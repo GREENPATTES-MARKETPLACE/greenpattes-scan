@@ -11,7 +11,8 @@
     "test": "node --test \"test/**/*.test.js\"",
     "lint:textes": "node scripts/lint-textes.mjs",
     "icons": "node scripts/icons.mjs",
-    "shots": "node scripts/shots.mjs"
+    "shots": "node scripts/shots.mjs",
+    "test:module": "php prestashop/greenpattesscan/tests/run.php"
   },
   "devDependencies": {
     "vite": "^6.4.6"
