@@ -1,0 +1,43 @@
+# Cadre juridique — règles obligatoires
+
+Version complète, avec les sources : document « GREENPATTES Scan : cadre juridique » (Bureau GREENPATTES, 16 décembre 2026). Ce n'est pas un avis juridique ; une relecture par un avocat est conseillée avant le lancement.
+
+## Ce qu'il faut retenir
+Une critique de produit échappe au dénigrement si elle remplit trois conditions cumulatives (Cass. 1re civ., 11 juillet 2018, n° 17-21.457) : sujet d'intérêt général (santé des animaux), **base factuelle suffisante** (chaque règle sourcée), **expression mesurée**. Yuka a perdu trois procès en première instance en 2021 (mots « cancérogène », « risque élevé », pétition sur les fiches) puis les a gagnés en appel en 2022-2023 grâce à une base factuelle solide.
+
+| Risque | Ce que fait l'appli |
+| --- | --- |
+| Dénigrement | Chaque règle cite sa source ; faits mesurés ; aucune pétition ni appel au boycott sur une fiche ; droit de réponse des fabricants sous 15 jours ouvrés |
+| Pratique commerciale trompeuse (C. conso L121-1) | Pas de « validé par des vétérinaires » ; méthode publique et provisoire ; mêmes règles pour les produits GREENPATTES |
+| Labels environnementaux maison (directive UE 2024/825, applicable depuis le 27/09/2026) | Aucune note environnementale, aucune allégation générique (« écologique », « éco-responsable ») ; seulement des faits et des labels officiels |
+| Publicité (LCEN art. 20) et classement (C. conso L111-7) | Partenaires séparés, marqués « Partenaire » lisiblement, annonceur nommé ; page « Comment nous classons » accessible partout |
+| Allégations de santé (règl. 767/2009, DGCCRF) | Jamais d'effet de traitement ou de guérison attribué ; médicaments vétérinaires non notés |
+| Abonnement (C. conso L215-1, L215-1-1) | Bouton « Résilier votre contrat » en 3 clics, rappel avant reconduction, rétractation 14 jours |
+| Données ouvertes (ODbL) | « (c) contributeurs Open Pet Food Facts » sur chaque écran concerné ; base dérivée repartagée sous ODbL ; photos CC-BY-SA |
+| RGPD | Compte facultatif, données minimales, consentement pour l'audience, hébergement UE, photos supprimées après traitement sauf accord |
+| IA | Indiquer que les informations lues sur une photo viennent d'une IA et demander de les vérifier |
+
+## Vocabulaire (contrôlé par `npm run lint:textes`)
+| À écrire | Interdit |
+| --- | --- |
+| « Contient de l'huile essentielle d'arbre à thé, signalée comme toxique pour le chat par [source] » | « poison », « dangereux », « à fuir » |
+| « Additif classé à surveiller selon [source] » | « cancérogène », « cancérigène », « risque élevé », « toxique » pour un additif autorisé |
+| « Score Santé : 32/100 selon la méthode GREENPATTES Scan, version 1.0 » | « mauvais produit », « produit dangereux » |
+| « Emballage déclaré recyclable », « Fabriqué en France », « Label AB » | « écologique », « éco-responsable », « écoresponsable », « bon pour la planète », « respectueux de l'environnement », « Impact planète A/B/C/D/E » |
+| « Ne remplace pas l'avis d'un vétérinaire » | « recommandé par les vétérinaires », « validé par notre comité vétérinaire » |
+| « Informations lues sur la photo par une IA : vérifiez-les » | présenter une lecture IA comme certaine |
+
+## Méthode
+1. Chaque règle qui fait baisser une note cite une source publique reconnue (Anses, EFSA, FEDIAF, règlements UE, centres antipoison vétérinaires, publications scientifiques).
+2. Méthode publiée, versionnée, datée ; chaque fiche indique la version.
+3. Mêmes règles pour tous les produits, y compris ceux vendus sur GREENPATTES (signalés comme tels).
+4. Alertes factuelles : substance, espèce, source.
+5. Données insuffisantes → pas de note.
+6. Aucune pétition ni appel à interdire ou boycotter sur une fiche.
+7. Médicaments vétérinaires non notés.
+
+## Avant le lancement
+- Page publique Méthode avec sources ; page « Comment nous classons » ; CGU, CGV, confidentialité, mentions légales.
+- Mention ODbL sur chaque écran concerné.
+- Relecture de tous les textes avec le tableau Vocabulaire.
+- Relecture par un avocat en droit de la consommation (conseillée).

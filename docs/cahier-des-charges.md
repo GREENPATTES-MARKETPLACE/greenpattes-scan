@@ -1,0 +1,67 @@
+# Cahier des charges validé — 16 décembre 2026
+
+Source : dossier projet « GREENPATTES Scan » de Chloé (Bureau GREENPATTES). Ce fichier prime sur tout autre document en cas de contradiction.
+
+## Décisions
+| Sujet | Décision |
+| --- | --- |
+| Objectifs | Faire connaître GREENPATTES, amener des ventes, créer un revenu propre (Premium), rester cohérent avec l'indice de transparence de greenpattes.com |
+| Format | Appli web installable (PWA) iOS et Android, sans stores ; code sur GitHub `GREENPATTES-MARKETPLACE/greenpattes-scan` |
+| Public et date | Grand public, V1 le 4 janvier 2027 |
+| Espèces | Toutes : chiens, chats, lapins, cobayes, chinchillas, rongeurs, furets, oiseaux, poissons, reptiles, chevaux |
+| Familles | Alimentation et friandises, soins et hygiène, litières, jouets et accessoires ; sans données suffisantes → « En cours d'analyse » + ajout par photos |
+| Reconnaissance | Code-barres (gratuit, illimité) ; photo du paquet par IA de vision (10 par mois en gratuit, illimité en Premium, plafond d'usage raisonnable 200/mois) |
+| Analyse | Score Santé /100 (composition, additifs, qualité nutritionnelle) ; adaptation au profil (espèce, âge, allergies, alerte si toxique) ; informations environnementales **factuelles** (pas de note A à E) |
+| Méthode | Publique, sourcée, versionnée, marquée provisoire ; pas de comité vétérinaire ; « Ne remplace pas l'avis d'un vétérinaire » |
+| Lien greenpattes.com | Discret ; « Disponible sur GREENPATTES · Voir le produit » seulement si le produit scanné est vendu sur le site ; rien sur les alternatives |
+| Catalogue GREENPATTES | Mis à jour chaque nuit depuis le site public ; correspondance marque + nom (pas d'EAN dans PrestaShop) |
+| Données | Open Pet Food Facts, Open Products Facts (ODbL), catalogue vendeurs, photos utilisateurs, fiches fabricants |
+| Validation des ajouts | Un agent du Bureau prépare, Chloé valide en un clic |
+| Modèle | Freemium ; Premium 1,99 €/mois ou 14,99 €/an via Stripe (après le lancement) |
+| Partenaires | Espace « Marques partenaires » séparé, mention « Partenaire », note minimale 50/100, aucun effet sur notes et classements |
+| Budget | Gratuit au début (GitHub Pages, Supabase gratuit UE) ; IA de vision payée à l'usage |
+
+## Gratuit et Premium
+| | Gratuit | Premium |
+| --- | --- | --- |
+| Prix | 0 € | 1,99 €/mois ou 14,99 €/an |
+| Scan code-barres | Illimité | Illimité |
+| Analyse photo | 10/mois | Illimitée (plafond 200/mois) |
+| Profils d'animaux | 1 | Illimités |
+| Fiche, alertes, alternatives, recherche | Oui | Oui |
+| Comparateur | Non | Oui |
+| Alertes de rappel (RappelConso) | Non | Oui |
+| Historique et favoris | 30 derniers scans | Illimités, synchronisés |
+
+Au lancement du 4 janvier, le Premium et l'ajout par photos s'affichent « Bientôt » (liste d'attente Premium).
+
+## Parcours principal
+1. L'appli s'ouvre sur l'accueil ; l'utilisateur choisit l'animal actif et touche « Scanner ».
+2. Il vise le code-barres (ou, étape 2, photographie le paquet).
+3. La fiche s'affiche en moins de 2 secondes : score, niveau, alertes pour son animal, informations environnementales.
+4. Il ouvre le détail : points forts, points faibles, ingrédients et additifs expliqués avec leurs sources.
+5. Il voit les alternatives mieux notées (même catégorie, même espèce, triées par note).
+6. Produit inconnu : « En cours d'analyse » et invitation à l'ajouter.
+
+## Méthode de notation (à sourcer règle par règle dans `rules.js`)
+Lecture : 75–100 Excellent (vert foncé), 50–74 Bon (vert clair), 25–49 Médiocre (orange), 0–24 Mauvais (rouge) ; la couleur est toujours doublée du mot.
+
+Règles de sécurité, appliquées avant la grille :
+1. Substance toxique pour l'espèce du profil → alerte factuelle (substance, espèce, source), score plafonné à 10.
+2. Produit non destiné à l'espèce → alerte « Non adapté à [nom] ».
+3. Médicament vétérinaire (AMM) → pas de score ; statut, ordonnance, espèces autorisées, notice officielle, renvoi au vétérinaire.
+4. Additif ou substance non autorisé(e) dans l'UE → score plafonné à 24, avec explication.
+5. Données insuffisantes → pas de note, « En cours d'analyse ».
+
+Grilles :
+- Alimentation (aliments complets) : qualité nutritionnelle 50 (écart de l'analyse déclarée, en matière sèche, au référentiel de l'espèce), composition 30 (ingrédient principal adapté, ingrédients nommés, pourcentages déclarés, pas de sucres ajoutés), additifs 20.
+- Friandises : composition 45, sucres/sel/graisses 35, additifs 20.
+- Soins et hygiène (hors médicaments) : ingrédients à risque 60, adaptation à l'espèce 20, transparence de l'étiquette 20 ; biocides : « efficacité non évaluée ».
+- Litières : santé respiratoire 40 (poussière, parfum), adaptation à l'espèce 40 (agglomérante déconseillée lapins/rongeurs, résineux non traités déconseillés rongeurs), transparence 20.
+- Jouets et accessoires : matériaux 50, risques physiques 30, transparence 20.
+
+Référentiels par espèce : chien et chat (recommandations FEDIAF ; taurine et glucides estimés pour le chat), lapin/cobaye/chinchilla (fibres élevées, foin en premier, mélanges de graines pénalisés, vitamine C pour le cobaye), rongeurs et furet (furet carnivore strict), oiseaux (mélanges de graines grasses pénalisés, extrudés complets valorisés), poissons et reptiles (adéquation au régime), chevaux (fibres, amidon, sucres).
+
+Personnalisation : le score reste le même pour tous ; le profil ajoute une ligne « Compatibilité avec [nom] » (âge minimum, allergène, non adapté).
+
+Informations environnementales (factuelles, sans note) : emballage déclaré (recyclable, recharge, vrac), pays de fabrication, labels officiels reconnus (AB, Ecocert, FSC…), matières renouvelables déclarées.
