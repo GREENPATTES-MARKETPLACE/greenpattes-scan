@@ -334,14 +334,25 @@ test('profil : stade de vie (chaton, senior)', () => {
 test('questionnaire : peau sensible, respiration, mâchonneur, gestation (le score ne change pas)', () => {
   const shampoing = { name: 'Shampooing pour chien', ingredientsText: 'Aqua, coco-glucoside, parfum' };
   const sans = analyze(shampoing, { name: 'Rex', species: 'chien' });
-  const peau = analyze(shampoing, { name: 'Rex', species: 'chien', sante: ['peau'], gestation: true });
+  const peau = analyze(shampoing, { name: 'Rex', species: 'chien', sante: ['peau'], gestation: 'true' });
   assert.equal(sans.score, peau.score);
   assert.ok(peau.compatibility.some((c) => /peau sensible/.test(c.text) && c.source));
   assert.ok(peau.compatibility.some((c) => c.type === 'info' && /gestation/.test(c.text)));
   const litiere = analyze({ name: 'Litière agglomérante bentonite parfumée lavande pour chat' }, { name: 'Mina', species: 'chat', sante: ['respiration'] });
   assert.ok(litiere.compatibility.some((c) => /respiratoires/.test(c.text)));
-  const jouet = analyze({ name: 'Souris en peluche avec plumes pour chat', description: 'Polyester' }, { name: 'Mina', species: 'chat', machonneur: true });
+  const jouet = analyze({ name: 'Souris en peluche avec plumes pour chat', description: 'Polyester' }, { name: 'Mina', species: 'chat', machonneur: 'true' });
   assert.ok(jouet.compatibility.some((c) => /mâchonne/.test(c.text)));
   const friandise = analyze({ name: 'Friandises pour chien', ingredientsText: 'Poulet 50 %, sucre, riz', analysis: { protein: 30, fat: 10 } }, { name: 'Rex', species: 'chien', silhouette: 'surpoids' });
   assert.ok(friandise.compatibility.some((c) => /surpoids/.test(c.text)));
+});
+
+test('questionnaire par espèce : gabarit du chien, régime du reptile, type d\'eau du poisson', () => {
+  const maxi = { name: 'Croquettes Maxi Adult pour chien grande race', ingredientsText: 'Poulet 30 %, riz', analysis: { protein: 26, fat: 14 } };
+  assert.ok(analyze(maxi, { name: 'Pixel', species: 'chien', taille: 'mini' }).compatibility.some((c) => /petit gabarit/.test(c.text)));
+  const chiot = { name: 'Croquettes Junior pour chien', ingredientsText: 'Poulet 30 %, riz', analysis: { protein: 28, fat: 15 } };
+  assert.ok(analyze(chiot, { name: 'Titan', species: 'chien', taille: 'geant', ageMonths: 6 }).compatibility.some((c) => c.type === 'info' && /calcium/.test(c.text) && c.source));
+  const insectes = { name: 'Aliment pour reptiles', categoriesTags: ['en:reptile-food'], ingredientsText: 'Insectes 40 %, luzerne', analysis: { protein: 30, fat: 8 } };
+  assert.ok(analyze(insectes, { name: 'Caillou', species: 'reptile', regime: 'herbivore' }).compatibility.some((c) => /herbivore/.test(c.text)));
+  const tropical = { name: 'Flocons pour poissons tropicaux', categoriesTags: ['en:fish-food'], ingredientsText: 'Poisson 40 %, céréales', analysis: { protein: 45, fat: 8 } };
+  assert.ok(analyze(tropical, { name: 'Bulle', species: 'poisson', eau: 'froide' }).compatibility.some((c) => /eau douce froide/.test(c.text)));
 });

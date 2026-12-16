@@ -12,11 +12,14 @@ const barre = (titre, retour) => `<div class="barre">
 function resumeSante(p) {
   const P = rules.profil;
   const items = [
+    p.race || '',
     ...(p.sante || []).map((k) => P.sante[k]),
     ...(p.allergies || []).map((k) => `allergie ${rules.allergens[k]?.label.replace(/^(du |de la |de l'|de l’)/, '')}`),
     ...(p.sensibilites || []).map((k) => `sensible aux ${P.sensibilites[k]?.toLowerCase()}`),
     p.silhouette === 'surpoids' ? 'surpoids' : '',
-    p.gestation ? 'gestante ou allaitante' : '',
+    p.gestation === 'true' || p.gestation === true ? 'gestante ou allaitante' : '',
+    p.eau ? P.questions.eau.options[p.eau]?.toLowerCase() : '',
+    p.regime ? P.questions.regime.options[p.regime]?.toLowerCase() : '',
   ].filter(Boolean);
   return items.length ? `<small class="allergies-ligne">${esc(items.join(' · '))}</small>` : '';
 }
@@ -52,163 +55,198 @@ export function listeAnimaux({ limite = false } = {}) {
 const sansArticle = (t) => t.replace(/^(du |de la |de l'|de l’)/, '');
 const maj = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 
-function choix(nom, valeurs, actuelle, type = 'radio') {
-  return Object.entries(valeurs).map(([v, libelle]) => {
+/** Étapes du questionnaire pour une espèce (les étapes vides sont retirées). */
+function etapesPour(espece) {
+  const E = rules.profil.especes[espece];
+  const titres = { poisson: 'Son aquarium', reptile: 'Son alimentation', oiseau: 'Son habitat', cheval: 'Son activité' };
+  return [
+    { id: 'identite', titre: 'Qui est-ce ?' },
+    { id: 'gabarit', titre: espece === 'chien' ? 'Âge et gabarit' : 'Âge et silhouette', vide: !E.gabarit.length },
+    { id: 'vie', titre: titres[espece] || 'Mode de vie', vide: !E.vie.length },
+    { id: 'sante', titre: 'Santé et sensibilités', vide: !E.sante.length && !E.allergies && !E.sensibilites.length },
+  ].filter((e) => !e.vide);
+}
+
+function pastilles(nom, options, actuelle, type = 'radio') {
+  return Object.entries(options).map(([v, libelle]) => {
     const coche = type === 'radio' ? String(actuelle) === v : (actuelle || []).includes(v);
     return `<label class="case"><input type="${type}" name="${nom}" value="${v}"${coche ? ' checked' : ''}><span>${esc(libelle)}</span></label>`;
   }).join('');
 }
 
-const ETAPES = ['Qui est-ce ?', 'Âge et silhouette', 'Mode de vie', 'Santé et sensibilités'];
+function questionHtml(id, rep) {
+  const P = rules.profil;
+  if (id === 'age') {
+    const enAns = Number.isFinite(rep.ageMonths) && rep.ageMonths >= 12 && rep.ageMonths % 12 === 0;
+    const val = Number.isFinite(rep.ageMonths) ? (enAns ? rep.ageMonths / 12 : rep.ageMonths) : '';
+    return `<div class="champ"><label for="f-age">Âge</label><div class="age">
+      <input id="f-age" name="age" inputmode="decimal" value="${val}" placeholder="—">
+      <select name="ageUnite" aria-label="Unité de l'âge"><option value="ans"${enAns || !Number.isFinite(rep.ageMonths) ? ' selected' : ''}>ans</option><option value="mois"${Number.isFinite(rep.ageMonths) && !enAns ? ' selected' : ''}>mois</option></select>
+    </div></div>`;
+  }
+  if (id === 'poids') return `<div class="champ"><label for="f-poids">Poids <span class="facultatif">kg</span></label><input id="f-poids" name="weight" inputmode="decimal" value="${rep.weightKg ? String(rep.weightKg).replace('.', ',') : ''}" placeholder="—"></div>`;
+  const q = P.questions[id];
+  if (!q) return '';
+  if (q.femelleSeulement && rep.sexe === 'male') return '';
+  return `<fieldset class="champ" data-q="${id}"><legend>${esc(q.label)}${q.facultatif ? ' <span class="facultatif">facultatif</span>' : ''}</legend><div class="cases">${pastilles(id, q.options, rep[id])}</div></fieldset>`;
+}
+
+function etapeHtml(etape, rep) {
+  const P = rules.profil;
+  const E = P.especes[rep.species];
+  if (etape.id === 'identite') {
+    const tuiles = Object.entries(rules.species).map(([k, sp]) => `<label class="tuile-espece"><input type="radio" name="species" value="${k}"${k === rep.species ? ' checked' : ''}><span>${illusEspece(k, 52)}${sp.label}</span></label>`).join('');
+    const races = P.races[rep.species];
+    return `<div class="champ">
+        <label for="f-nom">Nom</label>
+        <input id="f-nom" name="name" value="${esc(rep.name || '')}" autocomplete="off" maxlength="30" required aria-describedby="e-nom">
+        <p class="erreur" id="e-nom" role="alert"></p>
+      </div>
+      <fieldset class="champ"><legend>Espèce</legend><div class="tuiles-especes">${tuiles}</div></fieldset>
+      ${E.race && races ? `<div class="champ">
+        <label for="f-race">${esc(E.race)} <span class="facultatif">facultatif</span></label>
+        <input id="f-race" name="race" list="liste-races" value="${esc(rep.race || '')}" autocomplete="off" maxlength="50" placeholder="Commencez à taper…">
+        <datalist id="liste-races">${Object.keys(races).map((r) => `<option value="${esc(r)}"></option>`).join('')}</datalist>
+        <p class="aide-race" id="aide-race">${rep.race && races[rep.race] && Object.keys(races[rep.race]).length ? 'Caractéristiques préremplies d\'après la race : vous pouvez les modifier.' : ''}</p>
+      </div>` : ''}
+      ${E.identite.map((q) => questionHtml(q, rep)).join('')}`;
+  }
+  if (etape.id === 'sante') {
+    const allergies = Object.fromEntries(Object.entries(rules.allergens).map(([k, a]) => [k, maj(sansArticle(a.label))]));
+    const sante = Object.fromEntries(E.sante.map((k) => [k, P.sante[k]]));
+    const sens = Object.fromEntries(E.sensibilites.map((k) => [k, P.sensibilites[k]]));
+    return `${E.sante.length ? `<fieldset class="champ"><legend>Points de santé à surveiller</legend><div class="cases">${pastilles('sante', sante, rep.sante, 'checkbox')}</div></fieldset>` : ''}
+      ${E.allergies ? `<fieldset class="champ"><legend>Allergies ou intolérances alimentaires</legend><div class="cases">${pastilles('allergies', allergies, rep.allergies, 'checkbox')}</div></fieldset>` : ''}
+      ${E.sensibilites.length ? `<fieldset class="champ"><legend>${rep.species === 'oiseau' ? 'Sensibilités' : ['chien', 'cheval'].includes(rep.species) ? 'Tolère mal, dans les soins' : 'Tolère mal, dans les soins et litières'}</legend><div class="cases">${pastilles('sensibilites', sens, rep.sensibilites, 'checkbox')}</div></fieldset>` : ''}
+      <p class="note-sante">${icones.info}<span>Ces réponses servent uniquement aux alertes sur les fiches. Elles restent sur votre téléphone et ne remplacent pas l'avis de votre vétérinaire.</span></p>`;
+  }
+  return E[etape.id].map((q) => questionHtml(q, rep)).join('');
+}
 
 export function formulaireAnimal(id, params = new URLSearchParams()) {
   const depuisIntro = params.get('intro') === '1';
   const existant = id ? profilParId(id) : null;
   if (id && !existant) return listeAnimaux();
   if (!existant && profils().length >= MAX_PROFILS_GRATUIT) return listeAnimaux({ limite: true });
-  const P = rules.profil;
-  const p = existant || { name: '', species: 'chien', ageMonths: null, weightKg: null, neutered: undefined, allergies: [], sante: [], sensibilites: [] };
-  const enAns = Number.isFinite(p.ageMonths) && p.ageMonths >= 12 && p.ageMonths % 12 === 0;
-  const ageValeur = Number.isFinite(p.ageMonths) ? (enAns ? p.ageMonths / 12 : p.ageMonths) : '';
-  const tuiles = Object.entries(rules.species).map(([k, sp]) => `<label class="tuile-espece"><input type="radio" name="species" value="${k}"${k === p.species ? ' checked' : ''}><span>${illusEspece(k, 52)}${sp.label}</span></label>`).join('');
-  const allergies = Object.fromEntries(Object.entries(rules.allergens).map(([k, a]) => [k, maj(sansArticle(a.label))]));
-  const ouiNon = { true: 'Oui', false: 'Non' };
+  const rep = JSON.parse(JSON.stringify(existant || { name: '', species: 'chien', sante: [], allergies: [], sensibilites: [] }));
+  if (rep.neutered !== undefined && rep.sterilise === undefined && rep.neutered !== null) rep.sterilise = String(rep.neutered);
   return {
     titre: existant ? existant.name : 'Ajouter un animal',
     onglet: 'animaux',
     html: `${barre(existant ? `Profil de ${esc(existant.name)}` : 'Ajouter un animal', '#/animaux')}
     <main class="contenu">
-      <div class="etapes-progression" aria-hidden="true">${ETAPES.map((_, i) => `<span data-pas="${i}"${i === 0 ? ' class="actif"' : ''}></span>`).join('')}</div>
+      <div class="etapes-progression" id="progression" aria-hidden="true"></div>
       <form class="carte formulaire assistant" id="form-animal" novalidate>
-        <p class="etape-compteur" id="etape-compteur">Étape 1 sur ${ETAPES.length}</p>
-
-        <section class="etape-form" data-etape="0">
-          <h2>Qui est-ce&nbsp;?</h2>
-          <div class="champ">
-            <label for="f-nom">Nom</label>
-            <input id="f-nom" name="name" value="${esc(p.name)}" autocomplete="off" maxlength="30" required aria-describedby="e-nom">
-            <p class="erreur" id="e-nom" role="alert"></p>
-          </div>
-          <fieldset class="champ"><legend>Espèce</legend><div class="tuiles-especes">${tuiles}</div></fieldset>
-          <fieldset class="champ"><legend>Sexe <span class="facultatif">facultatif</span></legend><div class="cases">${choix('sexe', P.sexes, p.sexe)}</div></fieldset>
-          <div class="champ">
-            <label for="f-race">Race <span class="facultatif">facultatif</span></label>
-            <input id="f-race" name="race" value="${esc(p.race || '')}" autocomplete="off" maxlength="40" placeholder="Ex. Maine coon, bélier nain…">
-          </div>
-        </section>
-
-        <section class="etape-form" data-etape="1" hidden>
-          <h2>Âge et silhouette</h2>
-          <div class="champ-ligne">
-            <div class="champ">
-              <label for="f-age">Âge</label>
-              <div class="age">
-                <input id="f-age" name="age" inputmode="decimal" value="${ageValeur}" placeholder="—">
-                <select name="ageUnite" aria-label="Unité de l'âge"><option value="ans"${enAns || !Number.isFinite(p.ageMonths) ? ' selected' : ''}>ans</option><option value="mois"${Number.isFinite(p.ageMonths) && !enAns ? ' selected' : ''}>mois</option></select>
-              </div>
-            </div>
-            <div class="champ">
-              <label for="f-poids">Poids <span class="facultatif">kg</span></label>
-              <input id="f-poids" name="weight" inputmode="decimal" value="${p.weightKg ? String(p.weightKg).replace('.', ',') : ''}" placeholder="—">
-            </div>
-          </div>
-          <fieldset class="champ"><legend>Silhouette</legend><div class="cases">${choix('silhouette', P.silhouettes, p.silhouette)}</div></fieldset>
-          <fieldset class="champ"><legend>Stérilisé</legend><div class="cases">${choix('neutered', ouiNon, p.neutered)}</div></fieldset>
-        </section>
-
-        <section class="etape-form" data-etape="2" hidden>
-          <h2>Mode de vie</h2>
-          <fieldset class="champ"><legend>Où vit-il&nbsp;?</legend><div class="cases">${choix('habitat', P.habitats, p.habitat)}</div></fieldset>
-          <fieldset class="champ"><legend>Activité</legend><div class="cases">${choix('activite', P.activites, p.activite)}</div></fieldset>
-          <fieldset class="champ"><legend>Mâchonne beaucoup ses jouets</legend><div class="cases">${choix('machonneur', ouiNon, p.machonneur)}</div></fieldset>
-          <fieldset class="champ" id="champ-gestation"><legend>Gestante ou allaitante</legend><div class="cases">${choix('gestation', ouiNon, p.gestation)}</div></fieldset>
-        </section>
-
-        <section class="etape-form" data-etape="3" hidden>
-          <h2>Santé et sensibilités</h2>
-          <fieldset class="champ"><legend>Points de santé à surveiller</legend><div class="cases">${choix('sante', P.sante, p.sante, 'checkbox')}</div></fieldset>
-          <fieldset class="champ"><legend>Allergies ou intolérances alimentaires</legend><div class="cases">${choix('allergies', allergies, p.allergies, 'checkbox')}</div></fieldset>
-          <fieldset class="champ"><legend>Tolère mal, dans les soins et litières</legend><div class="cases">${choix('sensibilites', P.sensibilites, p.sensibilites, 'checkbox')}</div></fieldset>
-          <p class="note-sante">${icones.info}<span>Ces réponses servent uniquement aux alertes sur les fiches. Elles restent sur votre téléphone et ne remplacent pas l'avis de votre vétérinaire.</span></p>
-        </section>
-
+        <p class="etape-compteur" id="etape-compteur"></p>
+        <h2 id="etape-titre"></h2>
+        <div class="etape-form" id="etape-corps"></div>
         <div class="assistant-boutons">
-          <button class="bouton-texte" type="button" id="precedent" hidden>Retour</button>
+          <button class="bouton-texte" type="button" id="precedent">Retour</button>
           <button class="bouton-principal" type="button" id="suivant">Suivant</button>
-          <button class="bouton-principal" type="submit" id="enregistrer" hidden>Enregistrer</button>
+          <button class="bouton-principal" type="submit" id="enregistrer">Enregistrer</button>
         </div>
         ${existant ? '<button class="bouton-texte danger" type="button" id="supprimer">Supprimer ce profil</button>' : ''}
       </form>
     </main>`,
     monter(racine, aller) {
+      const P = rules.profil;
       const form = racine.querySelector('#form-animal');
-      const nom = form.querySelector('#f-nom');
-      const etapes = [...form.querySelectorAll('.etape-form')];
-      const pas = [...racine.querySelectorAll('.etapes-progression span')];
-      const precedent = form.querySelector('#precedent');
-      const suivant = form.querySelector('#suivant');
-      const enregistrer = form.querySelector('#enregistrer');
+      const corps = racine.querySelector('#etape-corps');
       let i = 0;
-      const majGestation = () => {
+
+      // Lit les champs de l'étape affichée dans « rep »
+      const lire = () => {
         const d = new FormData(form);
-        form.querySelector('#champ-gestation').hidden = d.get('sexe') === 'male' || !P.especesGestation.includes(d.get('species'));
+        const etape = etapesPour(rep.species)[i];
+        if (!etape) return;
+        if (etape.id === 'identite') {
+          if (form.querySelector('#f-nom')) rep.name = String(d.get('name') || '').trim();
+          if (d.get('species')) rep.species = d.get('species');
+          if (form.querySelector('#f-race')) rep.race = String(d.get('race') || '').trim() || null;
+        }
+        if (form.querySelector('#f-age')) {
+          const age = parseFloat(String(d.get('age') || '').replace(',', '.').replace(/[^\d.]/g, ''));
+          rep.ageMonths = Number.isFinite(age) && age > 0 ? Math.round(d.get('ageUnite') === 'ans' ? age * 12 : age) : null;
+        }
+        if (form.querySelector('#f-poids')) {
+          const poids = parseFloat(String(d.get('weight') || '').replace(',', '.'));
+          rep.weightKg = Number.isFinite(poids) && poids > 0 ? Math.round(poids * 100) / 100 : null;
+        }
+        form.querySelectorAll('fieldset[data-q]').forEach((f) => { rep[f.dataset.q] = d.get(f.dataset.q) || null; });
+        if (etape.id === 'sante') {
+          rep.sante = d.getAll('sante');
+          rep.allergies = d.getAll('allergies');
+          rep.sensibilites = d.getAll('sensibilites');
+        }
       };
-      const montrer = (n) => {
-        i = n;
-        etapes.forEach((e, k) => { e.hidden = k !== i; });
-        pas.forEach((s, k) => s.classList.toggle('actif', k <= i));
-        precedent.hidden = i === 0;
-        suivant.hidden = i === etapes.length - 1 && !existant;
-        enregistrer.hidden = i < etapes.length - 1 && !existant;
-        if (existant) suivant.hidden = i === etapes.length - 1;
-        form.querySelector('#etape-compteur').textContent = `Étape ${i + 1} sur ${etapes.length}`;
-        majGestation();
-        window.scrollTo(0, 0);
+
+      const afficherEtape = () => {
+        const etapes = etapesPour(rep.species);
+        i = Math.min(i, etapes.length - 1);
+        const etape = etapes[i];
+        racine.querySelector('#progression').innerHTML = etapes.map((_, k) => `<span${k <= i ? ' class="actif"' : ''}></span>`).join('');
+        racine.querySelector('#progression').style.gridTemplateColumns = `repeat(${etapes.length}, 1fr)`;
+        racine.querySelector('#etape-compteur').textContent = `Étape ${i + 1} sur ${etapes.length}`;
+        racine.querySelector('#etape-titre').innerHTML = esc(etape.titre).replace(' ?', '&nbsp;?');
+        corps.innerHTML = etapeHtml(etape, rep);
+        const derniere = i === etapes.length - 1;
+        form.querySelector('#precedent').hidden = i === 0;
+        form.querySelector('#suivant').hidden = derniere;
+        form.querySelector('#enregistrer').hidden = !derniere && !existant;
+        brancherEtape();
       };
+
+      const brancherEtape = () => {
+        const nom = form.querySelector('#f-nom');
+        nom?.addEventListener('input', () => { racine.querySelector('#e-nom').textContent = ''; nom.removeAttribute('aria-invalid'); });
+        form.querySelectorAll('input[name=species]').forEach((r) => r.addEventListener('change', () => { lire(); rep.race = null; afficherEtape(); }));
+        form.querySelectorAll('input[name=sexe]').forEach((r) => r.addEventListener('change', () => { lire(); }));
+        const race = form.querySelector('#f-race');
+        race?.addEventListener('change', () => {
+          const attributs = P.races[rep.species]?.[race.value.trim()];
+          const aide = racine.querySelector('#aide-race');
+          if (attributs && Object.keys(attributs).length) {
+            Object.assign(rep, attributs);
+            aide.textContent = 'Caractéristiques préremplies d\'après la race : vous pouvez les modifier.';
+          } else aide.textContent = '';
+        });
+      };
+
       const nomValide = () => {
-        if (nom.value.trim()) return true;
+        if (rep.name) return true;
+        i = 0; afficherEtape();
+        const nom = form.querySelector('#f-nom');
         racine.querySelector('#e-nom').textContent = 'Indiquez le nom de votre animal.';
         nom.setAttribute('aria-invalid', 'true');
-        montrer(0);
         nom.focus();
         return false;
       };
-      nom.addEventListener('input', () => { racine.querySelector('#e-nom').textContent = ''; nom.removeAttribute('aria-invalid'); });
-      form.addEventListener('change', majGestation);
-      suivant.addEventListener('click', () => { if (i === 0 && !nomValide()) return; montrer(i + 1); });
-      precedent.addEventListener('click', () => montrer(i - 1));
+
+      form.querySelector('#suivant').addEventListener('click', () => {
+        lire();
+        if (i === 0 && !nomValide()) return;
+        i += 1; afficherEtape(); window.scrollTo(0, 0);
+      });
+      form.querySelector('#precedent').addEventListener('click', () => { lire(); i -= 1; afficherEtape(); window.scrollTo(0, 0); });
       form.addEventListener('submit', (e) => {
         e.preventDefault();
+        lire();
         if (!nomValide()) return;
-        const d = new FormData(form);
-        const age = parseFloat(String(d.get('age') || '').replace(',', '.').replace(/[^\d.]/g, ''));
-        const poids = parseFloat(String(d.get('weight') || '').replace(',', '.'));
-        const bool = (v) => (v === 'true' ? true : v === 'false' ? false : null);
-        const peutGestation = d.get('sexe') !== 'male' && P.especesGestation.includes(d.get('species'));
-        enregistrerProfil({
-          ...p,
-          name: nom.value.trim(),
-          species: d.get('species'),
-          sexe: d.get('sexe') || null,
-          race: String(d.get('race') || '').trim() || null,
-          ageMonths: Number.isFinite(age) && age > 0 ? Math.round(d.get('ageUnite') === 'ans' ? age * 12 : age) : null,
-          weightKg: Number.isFinite(poids) && poids > 0 ? Math.round(poids * 100) / 100 : null,
-          silhouette: d.get('silhouette') || null,
-          neutered: bool(d.get('neutered')),
-          habitat: d.get('habitat') || null,
-          activite: d.get('activite') || null,
-          machonneur: bool(d.get('machonneur')),
-          gestation: peutGestation ? bool(d.get('gestation')) : null,
-          sante: d.getAll('sante'),
-          allergies: d.getAll('allergies'),
-          sensibilites: d.getAll('sensibilites'),
-        });
+        const E = P.especes[rep.species];
+        const autorisees = new Set(['name', 'species', 'race', 'id', 'sante', 'allergies', 'sensibilites', ...E.identite, ...E.gabarit, ...E.vie].map((k) => ({ age: 'ageMonths', poids: 'weightKg' }[k] || k)));
+        const profil = Object.fromEntries(Object.entries(rep).filter(([k]) => autorisees.has(k)));
+        profil.sante = (rep.sante || []).filter((k) => E.sante.includes(k));
+        profil.allergies = E.allergies ? (rep.allergies || []) : [];
+        profil.sensibilites = (rep.sensibilites || []).filter((k) => E.sensibilites.includes(k));
+        if (profil.sexe === 'male') delete profil.gestation;
+        profil.neutered = profil.sterilise === 'true' ? true : profil.sterilise === 'false' ? false : null;
+        enregistrerProfil(profil);
         aller(depuisIntro ? '#/scan' : '#/animaux');
       });
       racine.querySelector('#supprimer')?.addEventListener('click', () => {
-        if (window.confirm(`Supprimer le profil de ${p.name} ?`)) { supprimerProfil(p.id); aller('#/animaux'); }
+        if (window.confirm(`Supprimer le profil de ${rep.name} ?`)) { supprimerProfil(rep.id); aller('#/animaux'); }
       });
-      montrer(0);
+      afficherEtape();
     },
   };
 }

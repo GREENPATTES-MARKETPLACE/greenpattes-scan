@@ -203,3 +203,35 @@
 - « Mes animaux » résume les points de santé et sensibilités de chaque animal.
 - Vérifié : 44 tests, build et vocabulaire OK ; parcours complet du questionnaire en 390 px (dont l'erreur « nom manquant ») et alerte « respiration » sur une litière minérale.
 - Prochaine tâche liée : les recommandations par besoin.
+
+## 16 décembre 2026 (nuit) — Questionnaire adapté à chaque espèce (demande de Chloé)
+- Le questionnaire se construit selon l'espèce (`rules.profil.especes`) : seules les étapes et questions utiles s'affichent.
+  - Poisson : 2 étapes (identité, type d'eau), sans âge, poids ni stérilisation.
+  - Chien : pas de question litière.
+  - Gestation proposée seulement aux femelles des espèces concernées.
+- Race ou type, avec suggestions, qui préremplit les caractéristiques (modifiables) :
+  - 39 races de chien (gabarit, poil, museau court) ;
+  - 15 races de chat (poil, museau court) ;
+  - lapins (gabarit, poil) et cobayes (poil) ;
+  - types de rongeurs, d'oiseaux, de poissons (type d'eau), de reptiles (régime) et de chevaux.
+- Points clés retenus par espèce :
+  - chien : gabarit, poil, museau court, activité, animal qui mâchonne ; santé des oreilles, des articulations et du cœur ;
+  - chat : vie en intérieur ou dehors, poil, urinaire, reins, boules de poils, respiration ;
+  - lapin, cobaye, chinchilla, rongeurs : habitat, foin à volonté, dents, digestion, respiration ;
+  - oiseau : habitat, plumage, sensibilité aux aérosols ;
+  - poisson : type d'eau ;
+  - reptile : régime ;
+  - cheval : activité, sensibilité à l'amidon et aux sucres (fourbure), respiration, articulations.
+- Nouvelles alertes (sans effet sur le score) :
+  - croquettes pour grands chiens données à un petit chien, et l'inverse ;
+  - chiot de grand gabarit : apports en calcium adaptés recommandés par la FEDIAF (information) ;
+  - premier ingrédient animal pour un reptile herbivore, ou végétal pour un reptile carnivore ou insectivore (source : Mader 2006, ajoutée aux sources) ;
+  - aliment pour un autre type d'eau ;
+  - amidon et sucres pour un cheval sensible (NRC 2007) ;
+  - aérosols près d'un oiseau ;
+  - foin à volonté pour les herbivores qui n'en ont pas ;
+  - litière en copeaux et respiration.
+- Correction : le stockage local relisait d'anciennes valeurs gardées en mémoire après une suppression.
+- Vérifié :
+  - 45 tests, build et vocabulaire OK ;
+  - parcours chien (Labrador → gabarit « Grand » prérempli, puis alerte calcium sur une vraie fiche), poisson (2 étapes, eau froide préremplie), reptile (tortue → herbivore), chat mâle (pas de question de gestation).

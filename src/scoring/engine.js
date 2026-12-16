@@ -449,22 +449,28 @@ function compatibility(p, profile, targetSpecies, rules, sources, { verdict = tr
   if (min !== null && Number.isFinite(profile.ageMonths) && profile.ageMonths < min) {
     lines.push({ type: 'alerte', text: fill(rules.texts.tooYoung, { min: duree(min), name, age: duree(profile.ageMonths) }) });
   }
-  // Questionnaire : santé, sensibilités, mode de vie
+  // Questionnaire : santé, sensibilités, réponses propres à l'espèce
   const P = rules.profil;
   if (P) {
     const flags = new Set([...(profile.sante || []), ...(profile.sensibilites || [])]);
-    if (profile.silhouette === 'surpoids') flags.add('surpoids');
-    if (profile.machonneur) flags.add('machonneur');
-    if (profile.gestation) flags.add('gestation');
+    for (const q of Object.keys(P.questions)) if (profile[q] !== undefined && profile[q] !== null) flags.add(`${q}:${profile[q]}`);
+    // compatibilité avec les anciens profils
+    if (profile.silhouette === 'surpoids') flags.add('silhouette:surpoids');
     for (const r of P.regles) {
       if (!flags.has(r.si) || !r.familles.includes(p.family)) continue;
+      if (r.ageMaxMois && !(Number.isFinite(profile.ageMonths) && profile.ageMonths <= r.ageMaxMois)) continue;
+      if (r.absents && hasAny(p._allRaw, r.absents)) continue;
       let trouve = [];
       if (r.mots) {
         const texte = r.sauf && hasAny(p._allRaw, r.sauf) ? '' : `${p._ing} ${p._all}`;
         trouve = findWords(texte, r.mots);
         if (!trouve.length) continue;
       }
-      lines.push({ type: r.mots ? 'alerte' : 'info', text: fill(r.texte, { name, trouve: fr(trouve, rules) }), source: r.source ? src(rules, sources, r.source) : undefined });
+      if (r.premier) {
+        trouve = findWords(norm(p.ingredients[0]?.text || ''), r.premier);
+        if (!trouve.length) continue;
+      }
+      lines.push({ type: r.type || 'alerte', text: fill(r.texte, { name, trouve: fr(trouve, rules) }), source: r.source ? src(rules, sources, r.source) : undefined });
     }
   }
   const L = rules.lifeStages;

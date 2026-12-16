@@ -381,7 +381,7 @@ body.defile .barre { border-bottom-color: var(--bord); }
 @media (prefers-reduced-motion: reduce) { .intro-slides { transition: none; } }
 
 /* Questionnaire en étapes */
-.etapes-progression { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 0 2px; }
+.etapes-progression { display: grid; grid-template-columns: repeat(4, 1fr); min-height: 5px; gap: 6px; margin: 0 2px; }
 .etapes-progression span { height: 5px; border-radius: 3px; background: #D3E6DD; transition: background .2s; }
 .etapes-progression span.actif { background: var(--vert); }
 .etape-compteur { margin: 0; font-size: 13px; font-weight: 600; color: var(--texte-doux); text-transform: uppercase; letter-spacing: .04em; }
@@ -397,3 +397,6 @@ body.defile .barre { border-bottom-color: var(--bord); }
 .verdict-infos { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
 .verdict-infos li { display: flex; gap: 8px; font-size: 14px; color: var(--texte-doux); }
 .verdict-infos svg { width: 18px; height: 18px; flex: none; color: var(--vert); margin-top: 1px; }
+.aide-race { margin: 0; font-size: 13px; color: var(--vert); }
+.aide-race:empty { display: none; }
+#etape-titre { font-size: 21px; margin-top: -8px; }

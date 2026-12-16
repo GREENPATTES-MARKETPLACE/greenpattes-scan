@@ -4,7 +4,8 @@ const memoire = new Map();
 export function lire(cle, defaut) {
   try {
     const v = localStorage.getItem(cle);
-    return v === null ? (memoire.has(cle) ? memoire.get(cle) : defaut) : JSON.parse(v);
+    // Le stockage fonctionne : il fait foi (la mémoire ne sert que s'il est indisponible)
+    return v === null ? defaut : JSON.parse(v);
   } catch {
     return memoire.has(cle) ? memoire.get(cle) : defaut;
   }
