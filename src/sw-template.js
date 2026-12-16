@@ -22,11 +22,11 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return; // API externes : pas de cache ici (cache applicatif dédié)
   if (req.mode === 'navigate') {
     // Page : réseau d'abord, cache si hors ligne
-    event.respondWith(fetch(req).catch(() => caches.match('./')));
+    event.respondWith(fetch(req).catch(() => caches.match('./', { ignoreVary: true })));
     return;
   }
   // Fichiers de l'appli : cache d'abord
-  event.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((res) => {
+  event.respondWith(caches.match(req, { ignoreVary: true }).then((hit) => hit || fetch(req).then((res) => {
     if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
     return res;
   })));

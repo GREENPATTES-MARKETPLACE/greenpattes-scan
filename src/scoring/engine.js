@@ -23,14 +23,14 @@ const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const reCache = new Map();
 function wordRe(word) {
   const w = norm(word);
-  if (!reCache.has(w)) reCache.set(w, new RegExp(`(^|[^a-z0-9])${escapeRe(w)}(?=$|[^a-z0-9])`));
+  if (!reCache.has(w)) reCache.set(w, new RegExp(`(^|[^a-z0-9])${escapeRe(w)}(?:s|x|es)?(?=$|[^a-z0-9])`));
   return reCache.get(w);
 }
 const reCacheG = new Map();
 /** Retire toutes les occurrences d'un mot entier. */
 export function removeWord(text, word) {
   const w = norm(word);
-  if (!reCacheG.has(w)) reCacheG.set(w, new RegExp(`(^|[^a-z0-9])${escapeRe(w)}(?=$|[^a-z0-9])`, 'g'));
+  if (!reCacheG.has(w)) reCacheG.set(w, new RegExp(`(^|[^a-z0-9])${escapeRe(w)}(?:s|x|es)?(?=$|[^a-z0-9])`, 'g'));
   return text.replace(reCacheG.get(w), '$1 ');
 }
 /** Vrai si le mot (ou l'expression) apparaît comme mot entier dans le texte normalisé. */
@@ -41,6 +41,8 @@ export function findWords(text, words = []) {
   return found.filter((w) => !found.some((o) => o !== w && norm(o).length > norm(w).length && hasWord(norm(o), w)));
 }
 const hasAny = (text, words) => findWords(text, words).length > 0;
+/** Liste lisible en français des mots reconnus (sans doublon). */
+const fr = (list, rules) => [...new Set(list.map((w) => rules.displayFr?.[w] || w))].join(', ');
 const fill = (tpl, vars) => String(tpl).replace(/\{(\w+)\}/g, (_, k) => (vars[k] ?? ''));
 const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
 const round = (v) => Math.round(v);
@@ -85,8 +87,17 @@ export function prepare(product, rules = defaultRules) {
   return p;
 }
 
+/** Retire les mentions parasites avant la liste (« Composition : », « Ingrédients : ») et les astérisques. */
+export function cleanIngredientsText(text) {
+  let t = String(text || '').replace(/\*/g, '').replace(/\s+/g, ' ').trim();
+  const m = t.match(/^(.{0,120}?)(composition|ingr[ée]dients?|ingredients|zusammensetzung)\s*:\s*/i);
+  if (m) t = t.slice(m[0].length);
+  return t;
+}
+
 export function splitIngredients(text) {
   if (!text) return [];
+  text = cleanIngredientsText(text);
   const out = [];
   let depth = 0, cur = '';
   const str = String(text);
@@ -128,6 +139,9 @@ export function detectFamily(p, rules = defaultRules) {
   if (p.family && rules.families[p.family]) return p.family;
   const tags = new Set(p.categoriesTags || []);
   for (const [fam, list] of Object.entries(rules.familyTags)) if (list.some((t) => tags.has(t))) return fam;
+  for (const [fam, parts] of Object.entries(rules.familyTagParts || {})) {
+    if ([...tags].some((t) => !/food|feed/.test(t) && parts.some((part) => t.includes(part)))) return fam;
+  }
   const text = `${p._name} ${p._cat} ${p._desc}`;
   for (const fam of ['litieres', 'soins', 'jouets', 'friandises']) if (hasAny(text, rules.familyWords[fam])) return fam;
   return 'alimentation';
@@ -236,7 +250,7 @@ function scoreComposition(p, speciesId, max, grid, rules, sources, ctx) {
   const vague = findWords(p._ing, rules.vagueIngredients);
   const namedPts = clamp(grid.named - Math.max(0, vague.length - c.vagueThreshold + 1) * c.vaguePenaltyPer, 0, grid.named);
   pts += namedPts;
-  if (vague.length) notes.push({ type: 'moins', text: `Ingrédients désignés par catégorie, sans précision : ${vague.join(', ')}`, source: src(rules, sources, c.source.named) });
+  if (vague.length) notes.push({ type: 'moins', text: `Ingrédients désignés par catégorie, sans précision : ${fr(vague, rules)}`, source: src(rules, sources, c.source.named) });
   else notes.push({ type: 'plus', text: 'Ingrédients désignés précisément' });
   // 3. Pourcentages déclarés
   const withPct = p.ingredients.filter((i) => Number.isFinite(i.percent)).length;
@@ -246,7 +260,7 @@ function scoreComposition(p, speciesId, max, grid, rules, sources, ctx) {
   if (grid.noSugar) {
     const sugars = findWords(p._ing, rules.addedSugars);
     if (!sugars.length) pts += grid.noSugar;
-    else notes.push({ type: 'moins', text: `Sucres ajoutés : ${sugars.join(', ')}`, source: src(rules, sources, c.source.noSugar) });
+    else notes.push({ type: 'moins', text: `Sucres ajoutés : ${fr(sugars, rules)}`, source: src(rules, sources, c.source.noSugarByDiet?.[rules.species[speciesId]?.diet] || c.source.noSugar) });
   }
   // 5. Règles propres à l'espèce ou au régime
   const diet = rules.species[speciesId]?.diet;
@@ -282,7 +296,7 @@ function scoreAdditives(p, max, rules, sources) {
       notes.push({ type: 'moins', text: `${code.toUpperCase()} ${a.name} : ${fill(rules.texts.additive, { classe: cl.label, source: s ? s.court : '' })}`, source: s });
     }
   }
-  if (!notes.length) notes.push({ type: 'plus', text: codes.length ? 'Aucun additif classé à surveiller ou à limiter' : 'Aucun additif déclaré' });
+  if (!notes.length) notes.push({ type: 'plus', text: codes.length ? 'Aucun additif classé à surveiller' : 'Aucun additif déclaré' });
   return { points: clamp(round(pts), 0, max), notes, codes };
 }
 
@@ -291,7 +305,7 @@ function scoreTreatNutrients(p, max, rules, sources) {
   let pts = max;
   const notes = [];
   const sugars = findWords(p._ing, rules.addedSugars);
-  if (sugars.length) { pts -= T.sugarPenalty; notes.push({ type: 'moins', text: `Sucres ajoutés : ${sugars.join(', ')}`, source: src(rules, sources, T.source.sugar) }); }
+  if (sugars.length) { pts -= T.sugarPenalty; notes.push({ type: 'moins', text: `Sucres ajoutés : ${fr(sugars, rules)}`, source: src(rules, sources, T.source.sugar) }); }
   const salt = findWords(p._ing, rules.saltWords);
   if (salt.length) { pts -= T.saltPenalty; notes.push({ type: 'moins', text: 'Sel ajouté', source: src(rules, sources, T.source.salt) }); }
   if (Number.isFinite(p.analysis.fat)) {
@@ -343,7 +357,7 @@ function scoreLitter(p, speciesId, family, rules, sources) {
   out.adaptation = { points: clamp(a, 0, crit[1].max), notes: n2 };
   const mats = findWords(p._prodRaw, L.materials);
   out.transparence = mats.length
-    ? { points: L.transparence.declared, notes: [{ type: 'plus', text: `Matière indiquée : ${mats.join(', ')}` }] }
+    ? { points: L.transparence.declared, notes: [{ type: 'plus', text: `Matière indiquée : ${fr(mats, rules)}` }] }
     : { points: L.transparence.missing, notes: [{ type: 'moins', text: 'Matière non déclarée', source: src(rules, sources, rules.care.source.transparence) }] };
   return out;
 }
@@ -366,7 +380,7 @@ function scoreToy(p, family, rules, sources) {
   out.physiques = { points: clamp(ph, 0, crit[1].max), notes: n2 };
   const mats = findWords(p._prodRaw, T.materials);
   out.transparence = mats.length
-    ? { points: T.transparence.declared, notes: [{ type: 'plus', text: `Matériaux indiqués : ${mats.join(', ')}` }] }
+    ? { points: T.transparence.declared, notes: [{ type: 'plus', text: `Matériaux indiqués : ${fr(mats, rules)}` }] }
     : { points: T.transparence.missing, notes: [{ type: 'moins', text: 'Matériaux non déclarés', source: src(rules, sources, rules.care.source.transparence) }] };
   return out;
 }
@@ -383,6 +397,10 @@ export function environmentFacts(p, rules = defaultRules) {
   for (const [w, l] of Object.entries(E.labelWords)) if (hasWord(ltext, w)) labels.add(l);
   facts.push(...labels);
   const made = (p.manufacturingCountriesTags || []).map((t) => E.countries[t]).filter(Boolean);
+  if (!made.length && p.manufacturingPlaces) {
+    const known = Object.values(E.countries).find((c) => norm(c) === norm(p.manufacturingPlaces));
+    if (known) made.push(known);
+  }
   if (made.length) facts.push(fill(E.texts.made, { country: made.join(', ') }));
   else if (p.manufacturingPlaces) facts.push(fill(E.texts.madePlace, { place: String(p.manufacturingPlaces).trim() }));
   const ren = findWords(norm(`${p.materials || ''} ${p._desc} ${p.labels || ''}`), E.renewable);
@@ -417,6 +435,11 @@ function compatibility(p, profile, targetSpecies, rules, sources, { verdict = tr
   if (p.family === 'litieres' && profile.species && profile.species !== targetSpecies) {
     const concerns = scoreLitter(p, profile.species, 'litieres', rules, sources).adaptation.notes.filter((n) => n.type === 'moins');
     for (const c of concerns) lines.push({ type: 'alerte', text: fill(rules.texts.speciesConcern, { name, text: c.text }), source: c.source });
+  }
+  if (profile.species && profile.species !== targetSpecies) {
+    for (const t of findToxics(p, profile.species, rules, sources)) {
+      lines.push({ type: 'alerte', text: fill(rules.texts.toxicProfile, { name, substance: t.label, article: rules.species[profile.species].article, source: t.source.court }), source: t.source });
+    }
   }
   for (const a of profile.allergies || []) {
     const al = rules.allergens[norm(a)] || rules.allergens[a];
@@ -462,12 +485,11 @@ export function analyze(product, profile = null, rules = defaultRules, sources =
 
   // Alertes de sécurité (calculées même si les données sont insuffisantes)
   const alerts = [];
-  const toxicSpecies = [...new Set([profile?.species, target].filter(Boolean))];
   let toxicHit = false;
-  for (const sp of toxicSpecies) {
-    for (const t of findToxics(p, sp, rules, sources)) {
+  if (target) {
+    for (const t of findToxics(p, target, rules, sources)) {
       toxicHit = true;
-      alerts.push({ type: 'toxique', substance: t.label, text: fill(rules.texts.toxic, { substance: t.label, article: rules.species[sp].article, source: t.source.court }), source: t.source });
+      alerts.push({ type: 'toxique', substance: t.label, text: fill(t.text || rules.texts.toxic, { substance: t.label, article: rules.species[target].article, source: t.source.court }), source: t.source });
     }
   }
   const codes = additiveCodes(p, rules);
@@ -483,16 +505,22 @@ export function analyze(product, profile = null, rules = defaultRules, sources =
 
   // Données suffisantes ?
   const need = rules.minimumData[family];
-  let enough = true;
-  if (need.ingredients && !p.ingredients.length) enough = false;
-  if (need.analysis && !need.analysis.every((k) => Number.isFinite(p.analysis[k]))) enough = false;
+  const missing = [];
+  if (need.ingredients && !p.ingredients.length) missing.push('ingredients');
+  if (need.analysis && !need.analysis.every((k) => Number.isFinite(p.analysis[k]))) missing.push('analysis');
   if (need.material) {
     const mats = family === 'litieres' ? rules.litter.materials : rules.toys.materials;
-    if (!hasAny(p._prodRaw, mats)) enough = false;
+    if (!hasAny(p._prodRaw, mats)) missing.push('material');
   }
-  if (!speciesForRules && (family === 'alimentation' || family === 'friandises')) enough = false;
-  if (!enough) {
-    return { ...base, status: 'insufficient', score: null, level: null, criteria: [], alerts: [...alerts, { type: 'info', text: rules.texts.insufficient }], compatibility: compat };
+  if (!speciesForRules && (family === 'alimentation' || family === 'friandises')) missing.push('species');
+  if (family === 'alimentation' && speciesForRules && Number.isFinite(p.analysis.protein)) {
+    const ref = rules.nutrition.bySpecies[speciesForRules];
+    const moist = moistureOf(p, rules).value;
+    if (ref?.protein && (p.analysis.protein / (100 - moist)) * 100 < ref.protein[0] * rules.nutrition.implausibleFactor) missing.push('implausible');
+  }
+  if (missing.length) {
+    const detail = fill(rules.texts.insufficientDetail, { list: missing.map((m) => rules.texts.missing[m]).join(' ; ') });
+    return { ...base, status: 'insufficient', missing, missingText: detail, score: null, level: null, criteria: [], alerts: [...alerts, { type: 'info', text: rules.texts.insufficient }], compatibility: compat };
   }
 
   // Grille

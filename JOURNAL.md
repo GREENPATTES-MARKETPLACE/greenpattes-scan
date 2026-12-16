@@ -42,3 +42,35 @@
 ### À faire par Chloé
 - [ ] **Activer GitHub Pages** : dépôt `greenpattes-scan` › Settings › Pages › Build and deployment › Source : « GitHub Actions ». Attention : pour un dépôt **privé**, GitHub Pages demande une offre payante de l'organisation (GitHub Team). Deux options, à toi de choisir : passer le dépôt en public (le code ne contient aucun secret), ou souscrire l'offre. Je ne fais ni l'un ni l'autre. Une fois fait, relance « Déploiement GitHub Pages » dans l'onglet Actions (ou attends la prochaine séance) ; l'adresse sera `https://greenpattes-marketplace.github.io/greenpattes-scan/`.
 - [ ] (Conseillé) Faire relire `src/scoring/rules.js` (sources et seuils) par un vétérinaire ou un nutritionniste avant le lancement ; la méthode reste marquée « provisoire ».
+
+## 16 décembre 2026 (fin d'après-midi) — Étape 1 : accueil, scanner, données, fiche
+
+### Fait
+- **Accueil** : choix de l'animal actif (11 espèces, mémorisé), bouton « Scanner un produit », « Saisir le code-barres », 5 derniers scans avec score, lecture du score, mentions.
+- **Scanner** : caméra arrière, `BarcodeDetector` quand il existe, sinon `@zxing/browser` chargé à la demande ; contrôle de la clé du code-barres ; vibration ; lampe torche si l'appareil la propose ; saisie manuelle (espaces acceptés, messages distincts selon l'erreur) ; messages clairs si la caméra est refusée ou absente ; caméra coupée en quittant l'écran.
+- **Données** : Open Pet Food Facts puis Open Products Facts, normalisation (analyse « crude-* » ou classique, nouveau format `nutrition`, entités HTML décodées, valeurs aberrantes écartées, mentions parasites retirées des ingrédients), cache local d'une semaine (80 produits), message « Connexion impossible » + Réessayer.
+- **Fiche produit** : anneau de score + mot du niveau, phrase « Score Santé : X/100 selon la méthode… », alertes, « Compatibilité avec [animal] », détail par critère avec jauges, points forts/faibles et lien vers chaque source, « Emballage et origine » (faits seulement), liste des sources, mentions obligatoires, lien vers la fiche d'origine. Fiches « Médicament vétérinaire : non noté » et « En cours d'analyse » (avec ce qui manque et invitation à compléter la fiche ouverte).
+
+### Vérifié
+- `npm test` : 41 tests verts (dont 3 fiches réelles enregistrées dans `test/fixtures`). `npm run build` sans avertissement. `npm run lint:textes` conforme.
+- Scanner testé de bout en bout dans Chromium avec une caméra simulée filmant un vrai code EAN-13 : ZXing le lit et ouvre la bonne fiche. (`BarcodeDetector` et la lampe ne sont pas testables ici : à essayer sur un vrai téléphone.)
+- Captures 390 px et 1280 px regardées (accueil, saisie, fiches notée / en cours d'analyse / inconnue). Pas de débordement, y compris avec de longs noms dans l'historique.
+- Hors ligne : une fiche déjà vue se recharge sans réseau.
+- Deuxième relecture indépendante (29 fiches de vrais produits, 20 codes) : corrigé le débordement de l'accueil, viandes au pluriel et « pork » non reconnues, score qui changeait avec l'espèce choisie, ingrédients parasites, analyse invraisemblable (protéines à 2,7 %) notée 0 au lieu d'« En cours d'analyse », collier et spray classés « Alimentation », mots anglais non traduits, formulation propylène glycol (texte américain = interdiction, pas « toxique »), classement des additifs présenté comme celui de l'EFSA (désormais « par la méthode GREENPATTES Scan, d'après… »), source du sucre pour les herbivores, page blanche hors ligne au rechargement, zones à toucher trop petites, jauges colorées selon chaque critère, vignette de secours.
+
+### Décisions
+- Pas de maquette dans le dépôt : j'ai suivi la charte de `CLAUDE.md` (Poppins/Inter, #006D6D, #F2FAF6, #A4E6C3, couleurs de score). Si Chloé a la maquette « GREENPATTES Scan » en image ou PDF, la déposer dans `docs/maquette/` : j'alignerai les écrans dessus.
+- Une substance toxique pour l'espèce du **produit** plafonne le score ; pour l'espèce du **profil** seulement (ex. friandise pour chien et profil chat), elle apparaît en alerte dans « Compatibilité », sans changer le score (cahier des charges : même score pour tous).
+- Les deux classes d'additifs s'affichent « à surveiller (vigilance renforcée) » et « à surveiller (vigilance modérée) ».
+- Les images des produits viennent des serveurs Open Food Facts ; dans mon environnement de travail elles sont bloquées (les captures montrent la vignette patte), mais elles s'affichent chez les utilisateurs.
+
+### Restes connus (prochaines séances)
+- Friandises avec céréales en premier et ingrédients vagues : 65 « Bon », un peu généreux ; à revoir avec la page Méthode.
+- Les noms de produits sont affichés tels que saisis dans les bases ouvertes (minuscules, fiches techniques entières).
+
+### Prochaine tâche
+- Profils d'animaux (espèce, âge, poids, stérilisation, allergies), puis recherche par nom, alternatives, pages légales, historique et favoris.
+
+### À faire par Chloé
+- [ ] **Toujours bloquant : activer GitHub Pages** (voir l'entrée précédente). Sans cela, l'appli n'a pas d'adresse publique.
+- [ ] (Facultatif) Ajouter `images.openpetfoodfacts.org` et `images.openproductsfacts.org` à l'accès réseau du code, pour que mes captures montrent les photos des produits.

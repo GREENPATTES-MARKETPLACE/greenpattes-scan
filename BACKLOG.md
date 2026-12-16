@@ -10,10 +10,10 @@ Prendre toujours la première tâche non cochée. Une tâche n'est cochée que l
 - [x] `lint:textes` : script qui échoue si un mot interdit du tableau Vocabulaire apparaît dans `src/`
 
 ## Étape 1 — Le cœur (19–27 décembre)
-- [ ] Accueil fidèle à la maquette : choix de l'animal actif, bouton Scanner, derniers scans
-- [ ] Scanner caméra (BarcodeDetector puis ZXing), saisie manuelle du code en secours, lampe torche si disponible
-- [ ] Lecture produit Open Pet Food Facts puis Open Products Facts, normalisation des données, cache local
-- [ ] Fiche produit : score Santé, niveau et couleur doublée d'un mot, décomposition par critère, points forts et faibles expliqués, alertes, informations environnementales factuelles, sources, mentions obligatoires
+- [x] Accueil fidèle à la maquette : choix de l'animal actif, bouton Scanner, derniers scans
+- [x] Scanner caméra (BarcodeDetector puis ZXing), saisie manuelle du code en secours, lampe torche si disponible
+- [x] Lecture produit Open Pet Food Facts puis Open Products Facts, normalisation des données, cache local
+- [x] Fiche produit : score Santé, niveau et couleur doublée d'un mot, décomposition par critère, points forts et faibles expliqués, alertes, informations environnementales factuelles, sources, mentions obligatoires
 - [ ] Profils d'animaux (espèce, âge, poids, stérilisation, allergies) : 1 profil en gratuit, stockage local
 - [ ] Recherche par nom ou marque, tolérante aux fautes
 - [ ] Alternatives mieux notées : même catégorie, même espèce, triées par note uniquement

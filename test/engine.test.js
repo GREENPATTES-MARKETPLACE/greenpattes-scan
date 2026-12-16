@@ -114,7 +114,7 @@ test('additifs : classés « à surveiller » avec source, jamais qualifiés de 
   const add = r.criteria.find((c) => c.id === 'additifs');
   assert.equal(add.points, 20 - 2 * rules.additives.classes.surveiller.penalty);
   for (const n of add.notes.filter((x) => x.type === 'moins')) {
-    assert.match(n.text, /à surveiller selon/);
+    assert.match(n.text, /à surveiller .* d'après/);
     assert.doesNotMatch(n.text, /toxique/i);
     assert.ok(n.source);
   }
@@ -284,4 +284,39 @@ test('relecture : notes plus justes pour muesli, graines, cobaye sans vitamine C
   assert.ok(graines.score < 75, `graines ${graines.score}`);
   const thon = analyze({ name: 'Pâtée au thon pour chat', ingredientsText: 'Thon 70 %, bouillon, taurine', analysis: { protein: 14, fat: 2, fiber: 0.3, ash: 2, moisture: 78 } });
   assert.ok(!thon.weaknesses.some((w) => /Protéines/.test(w.text)));
+});
+
+// Corrections issues de la deuxième relecture (vrais produits)
+test('relecture 2 : pluriels et viandes courantes reconnus comme premier ingrédient', () => {
+  const a = analyze({ name: 'Croquettes pour chat', ingredientsText: 'Sardines entières crues (28%), maquereau, foie', analysis: { protein: 38, fat: 18 } });
+  assert.ok(a.strengths.some((n) => /Premier ingrédient adapté/.test(n.text)));
+  const b = analyze({ name: 'Treats for dogs', categoriesTags: ['en:dog-treats'], ingredientsText: 'Pork, wheat flour, sugar', analysis: { protein: 20, fat: 10 } });
+  assert.ok(b.strengths.some((n) => /Premier ingrédient adapté/.test(n.text)));
+  assert.ok(b.weaknesses.some((n) => /Sucres ajoutés : sucre/.test(n.text)), 'mot anglais traduit');
+});
+
+test('relecture 2 : une substance toxique pour l\'espèce du profil seulement ne change pas le score', () => {
+  const p = { name: 'Friandises pour chien', ingredientsText: 'Bœuf 50 %, propylène glycol, sel', analysis: { protein: 25, fat: 10 } };
+  const chien = analyze(p, { name: 'Rex', species: 'chien' });
+  const chat = analyze(p, { name: 'Mina', species: 'chat' });
+  assert.equal(chien.score, chat.score);
+  assert.ok(chat.compatibility.some((c) => /Pour Mina/.test(c.text) && /propylène glycol/.test(c.text)));
+});
+
+test('relecture 2 : famille d\'après les étiquettes de catégorie (collier, spray)', () => {
+  assert.equal(analyze({ name: 'Junior Halsband', categoriesTags: ['en:pet-collars-harnesses'] }).family, 'jouets');
+  assert.equal(analyze({ name: 'Spray', categoriesTags: ['en:pet-fragrances-deodorizing-sprays'] }).family, 'soins');
+});
+
+test('relecture 2 : analyse invraisemblable → pas de note, donnée manquante expliquée', () => {
+  const r = analyze({ name: 'Croquettes pour chien', ingredientsText: 'Poulet 30 %, riz', analysis: { protein: 2.7, fat: 12 } });
+  assert.equal(r.status, 'insufficient');
+  assert.ok(r.missing.includes('implausible'));
+  const r2 = analyze({ name: 'Terrine pour chat', ingredientsText: 'Saumon 14 %, viandes' });
+  assert.match(r2.missingText, /analyse nutritionnelle/);
+});
+
+test('relecture 2 : mentions parasites retirées de la liste d\'ingrédients', () => {
+  const r = analyze({ name: 'Pâtée pour chien', ingredientsText: 'Aliment complémentaire pour chiens adultes. Composition : Céréales*, viandes', analysis: { protein: 8, fat: 5, moisture: 80 } });
+  assert.ok(r.weaknesses.some((n) => /Premier ingrédient peu adapté au régime de l'espèce : Céréales$/.test(n.text)), JSON.stringify(r.weaknesses.map((w) => w.text)));
 });

@@ -28,9 +28,11 @@ try {
     const page = await ctx.newPage();
     const erreurs = [];
     page.on('pageerror', (e) => erreurs.push(e.message));
-    page.on('console', (m) => { if (m.type() === 'error') erreurs.push(m.text()); });
+    page.on('console', (m) => { if (m.type() === 'error' && !/ERR_TUNNEL_CONNECTION_FAILED|status of 404/.test(m.text())) erreurs.push(m.text()); }); // images externes bloquées ici ; 404 = produit absent d'une base (attendu)
     for (const chemin of pages) {
+      await page.goto('about:blank');
       await page.goto(`http://localhost:${PORT}${chemin}`, { waitUntil: 'networkidle' });
+      await page.waitForFunction(() => !document.querySelector('.chargement'), null, { timeout: 15000 }).catch(() => console.error(`  chargement non terminé : ${chemin}`));
       await page.evaluate(() => document.fonts.ready);
       const debord = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
       const nom = (chemin.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '') || 'accueil') + `-${largeur}.png`;

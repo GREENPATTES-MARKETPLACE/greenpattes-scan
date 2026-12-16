@@ -1,0 +1,67 @@
+// Normalisation d'une fiche Open Pet Food Facts / Open Products Facts vers le format du moteur.
+// Fonction pure (testée dans test/normalize.test.js).
+
+const ENTITES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
+/** Décode les entités HTML parfois présentes dans les données ouvertes (« &gt; 270% »). */
+export const decode = (s) => String(s ?? '').replace(/&(#\d+|[a-z]+);/gi, (m, e) => (e[0] === '#' ? String.fromCharCode(parseInt(e.slice(1), 10)) : ENTITES[e.toLowerCase()] ?? m));
+const first = (...vals) => vals.find((v) => v !== undefined && v !== null && v !== '');
+const num = (v) => {
+  const n = typeof v === 'string' ? parseFloat(v.replace(',', '.')) : v;
+  return Number.isFinite(n) ? n : undefined;
+};
+// Une valeur nulle ou négative pour les protéines ou les graisses est une erreur de saisie : on l'ignore.
+const positive = (v) => (Number.isFinite(v) && v > 0 ? v : undefined);
+const nonNegative = (v) => (Number.isFinite(v) && v >= 0 ? v : undefined);
+
+export function normalizeOff(raw, source = 'opff') {
+  if (!raw) return null;
+  const n = raw.nutriments || {};
+  const agg = raw.nutrition?.aggregated_set;
+  const aggNutrients = agg && agg.per === '100g' ? agg.nutrients || {} : {};
+  const pick = (...keys) => first(...keys.map((k) => num(n[`${k}_100g`])), ...keys.map((k) => num(aggNutrients[k]?.value)));
+  const name = first(raw.product_name_fr, raw.product_name, raw.generic_name_fr, raw.generic_name, raw.abbreviated_product_name_fr);
+  const ingredientsText = first(raw.ingredients_text_fr, raw.ingredients_text, raw.ingredients_text_en);
+  const analysis = {
+    protein: positive(pick('crude-protein', 'proteins')),
+    fat: positive(pick('crude-fat', 'fat')),
+    fiber: nonNegative(pick('crude-fibre', 'crude-fiber', 'fiber')),
+    ash: nonNegative(pick('crude-ash', 'ash')),
+    moisture: nonNegative(pick('moisture', 'water')),
+  };
+  for (const k of Object.keys(analysis)) if (analysis[k] === undefined) delete analysis[k];
+  const manufacturingCountriesTags = (raw.manufacturing_places_tags || [])
+    .map((t) => (t.startsWith('en:') ? t : `en:${t.replace(/^[a-z]{2}:/, '')}`));
+  return {
+    code: String(raw.code || raw._id || ''),
+    source,
+    name: name ? decode(name).trim() : '',
+    brand: raw.brands ? decode(raw.brands).split(',')[0].trim() : '',
+    quantity: raw.quantity || '',
+    image: first(raw.image_front_small_url, raw.image_front_url, raw.image_small_url) || '',
+    categories: first(raw.categories, '') || '',
+    categoriesTags: raw.categories_tags || [],
+    ingredientsText: ingredientsText ? decode(ingredientsText).replace(/_/g, '').trim() : '',
+    additivesTags: raw.additives_tags || [],
+    analysis,
+    labels: raw.labels || '',
+    labelsTags: raw.labels_tags || [],
+    packaging: [raw.packaging, raw.packaging_text_fr, raw.packaging_text].filter(Boolean).join(', '),
+    packagingTags: raw.packaging_tags || [],
+    manufacturingPlaces: decode(raw.manufacturing_places || ''),
+    manufacturingCountriesTags,
+    description: decode(first(raw.generic_name_fr, raw.generic_name, '')),
+    url: source === 'opf'
+      ? `https://world.openproductsfacts.org/product/${raw.code}`
+      : `https://world.openpetfoodfacts.org/product/${raw.code}`,
+  };
+}
+
+/** Code-barres EAN-8, EAN-13, UPC-A (12) ou GTIN-14 valide (clé de contrôle). */
+export function isValidBarcode(code) {
+  const c = String(code || '').replace(/\s/g, '');
+  if (!/^\d{8}$|^\d{12,14}$/.test(c)) return false;
+  const digits = c.split('').map(Number);
+  const check = digits.pop();
+  const sum = digits.reverse().reduce((s, d, i) => s + d * (i % 2 === 0 ? 3 : 1), 0);
+  return (10 - (sum % 10)) % 10 === check;
+}

@@ -97,10 +97,13 @@ export default {
     allergen: 'Contient {allergen}, signalé comme allergie dans le profil de {name}.',
     tooYoung: 'Indiqué à partir de {min} ; {name} a {age}.',
     capped: 'Score plafonné à {cap}/100 par une règle de sécurité (voir les alertes) ; la somme des critères serait de {sum}/100.',
+    toxicProfile: 'Pour {name} : contient {substance}, substance signalée comme toxique pour {article} par {source}.',
+    missing: { ingredients: 'liste des ingrédients absente', analysis: 'analyse nutritionnelle (protéines, matières grasses) absente', species: 'espèce de destination non indiquée', material: 'matière ou matériaux non indiqués', implausible: 'analyse déclarée peu vraisemblable (erreur de saisie probable)' },
+    insufficientDetail: 'À compléter : {list}.',
     toxicNote: 'Contient {substance} (voir l\'alerte)',
     speciesConcern: 'Pour {name} : {text}.',
     complementary: 'Aliment complémentaire : référentiel nutritionnel donné à titre indicatif.',
-    additive: 'Additif classé {classe} selon {source}.',
+    additive: 'additif classé {classe} par la méthode GREENPATTES Scan, d\'après {source}.',
   },
 
   // Mentions négatives retirées avant de chercher un ingrédient pénalisant (« sans parfum », « grain free »…)
@@ -138,6 +141,8 @@ export default {
     curve: { belowMin: 0, atMin: 0.5, aboveMax: 0.25 },
     // Un nutriment sous le minimum de référence plafonne la qualité nutritionnelle à cette fraction du maximum
     belowMinCap: 0.4,
+    // Protéines (matière sèche) sous cette fraction du minimum de l'espèce : analyse jugée peu vraisemblable, pas de note
+    implausibleFactor: 0.4,
     nutrientLabels: { protein: 'Protéines', fat: 'Matières grasses', fiber: 'Fibres', ash: 'Cendres', carbs: 'Glucides estimés' },
     bySpecies: {
       chien: { source: 'fediaf', protein: [18, 24, 100, 100], fat: [5.5, 10, 20, 30], fiber: [0, 1.5, 5, 10], ash: [0, 4, 9, 12] },
@@ -204,6 +209,13 @@ export default {
     litieres: ['en:cat-litter', 'en:pet-litter', 'en:litters'],
     jouets: ['en:pet-toys', 'en:pet-accessories', 'en:dog-toys', 'en:cat-toys'],
   },
+  // Morceaux d'étiquettes de catégorie reconnus (ex. « en:pet-collars-harnesses »)
+  familyTagParts: {
+    litieres: ['litter', 'litiere'],
+    soins: ['shampoo', 'grooming', 'hygiene', 'fragrance', 'deodoriz', 'spray', 'pet-care', 'flea', 'cleaning'],
+    jouets: ['toy', 'collar', 'harness', 'leash', 'bowl', 'feeder', 'bed', 'carrier', 'scratch', 'cage', 'aquarium-equipment', 'accessor'],
+    friandises: ['treat', 'snack', 'chew'],
+  },
   familyWords: {
     friandises: ['friandise', 'friandises', 'treat', 'treats', 'snack', 'snacks', 'bâtonnet', 'bâtonnets', 'biscuit', 'biscuits', 'os à mâcher', 'à mâcher', 'récompense', 'récompenses', 'stick', 'sticks', 'dental', 'dentastix'],
     soins: ['shampoing', 'shampooing', 'shampoo', 'lotion', 'spray', 'dentifrice', 'nettoyant auriculaire', 'pelage', 'répulsif', 'anti-puces', 'antiparasitaire', 'pipette', 'pipettes', 'baume', 'nettoyant', 'lingettes', 'soin des coussinets'],
@@ -244,10 +256,11 @@ export default {
     vagueThreshold: 1,            // nombre d'ingrédients vagues toléré avant la pénalité
     vaguePenaltyPer: 3,
     source: { firstIngredient: 'nrc2006', named: 'reg767', percentages: 'reg767', noSugar: 'nrc2006' },
+    noSugarByDiet: { herbivore: 'lapinNutrition', granivore: 'koutsos2001' },
   },
   firstIngredientGood: {
-    carnivore: ['viande', 'viandes', 'poulet', 'boeuf', 'bœuf', 'dinde', 'canard', 'agneau', 'porc', 'lapin', 'saumon', 'poisson', 'thon', 'truite', 'hareng', 'sardine', 'cerf', 'gibier', 'caille', 'oie', 'insecte', 'insectes', 'volaille', 'chair', 'chicken', 'beef', 'turkey', 'duck', 'lamb', 'salmon', 'fish', 'meat', 'tuna'],
-    'carnivore-omnivore': ['viande', 'viandes', 'poulet', 'boeuf', 'bœuf', 'dinde', 'canard', 'agneau', 'porc', 'lapin', 'saumon', 'poisson', 'thon', 'truite', 'hareng', 'cerf', 'gibier', 'insecte', 'insectes', 'volaille', 'chair', 'chicken', 'beef', 'turkey', 'duck', 'lamb', 'salmon', 'fish', 'meat'],
+    carnivore: ['viande', 'poulet', 'boeuf', 'bœuf', 'dinde', 'canard', 'agneau', 'porc', 'lapin', 'saumon', 'poisson', 'thon', 'truite', 'hareng', 'sardine', 'maquereau', 'anchois', 'cabillaud', 'colin', 'merlan', 'lieu', 'crevette', 'cerf', 'gibier', 'sanglier', 'caille', 'oie', 'veau', 'cheval', 'kangourou', 'autruche', 'foie', 'coeur', 'cœur', 'abats', 'insecte', 'volaille', 'chair', 'poulets', 'chicken', 'beef', 'turkey', 'duck', 'lamb', 'pork', 'salmon', 'fish', 'meat', 'tuna', 'sardine', 'mackerel', 'herring', 'venison', 'liver', 'rabbit', 'whitefish', 'trout', 'cod'],
+    'carnivore-omnivore': ['viande', 'poulet', 'boeuf', 'bœuf', 'dinde', 'canard', 'agneau', 'porc', 'lapin', 'saumon', 'poisson', 'thon', 'truite', 'hareng', 'sardine', 'maquereau', 'anchois', 'cabillaud', 'colin', 'merlan', 'lieu', 'crevette', 'cerf', 'gibier', 'sanglier', 'caille', 'oie', 'veau', 'cheval', 'kangourou', 'autruche', 'foie', 'coeur', 'cœur', 'abats', 'insecte', 'volaille', 'chair', 'poulets', 'chicken', 'beef', 'turkey', 'duck', 'lamb', 'pork', 'salmon', 'fish', 'meat', 'tuna', 'sardine', 'mackerel', 'herring', 'venison', 'liver', 'rabbit', 'whitefish', 'trout', 'cod'],
     herbivore: ['foin', 'fléole', 'luzerne', 'herbe', 'herbes', 'graminées', 'fibres de fléole', 'prairie', 'hay', 'timothy', 'alfalfa'],
     omnivore: [],
     granivore: [],
@@ -258,7 +271,9 @@ export default {
   },
   vagueIngredients: ['viandes et sous-produits animaux', 'sous-produits animaux', 'sous-produits d\'origine animale', 'sous-produits d\'origine végétale', 'céréales', 'extraits de protéines végétales', 'substances minérales', 'légumes', 'poissons et sous-produits de poissons', 'huiles et graisses', 'produits de boulangerie', 'sucres', 'meat and animal derivatives', 'animal derivatives', 'cereals', 'vegetable protein extracts', 'derivatives of vegetable origin'],
 
-  addedSugars: ['sucre', 'sucres', 'glucose', 'sirop', 'caramel', 'mélasse', 'dextrose', 'fructose', 'saccharose', 'miel', 'sorbitol', 'sugar', 'molasses', 'honey', 'syrup'],
+  addedSugars: ['sucre', 'sucres', 'socker', 'zucker', 'azúcar', 'zucchero', 'glucose', 'sirop', 'caramel', 'mélasse', 'dextrose', 'fructose', 'saccharose', 'miel', 'sorbitol', 'sugar', 'molasses', 'honey', 'syrup'],
+  // Traduction à l'affichage des mots anglais reconnus
+  displayFr: { sugar: 'sucre', molasses: 'mélasse', honey: 'miel', syrup: 'sirop', salt: 'sel', 'sodium chloride': 'chlorure de sodium', clay: 'argile', wood: 'bois', paper: 'papier', corn: 'maïs', silica: 'silice', hemp: 'chanvre', rubber: 'caoutchouc', cotton: 'coton', 'stainless steel': 'acier inoxydable', cereals: 'céréales', 'meat and animal derivatives': 'viandes et sous-produits animaux', 'animal derivatives': 'sous-produits animaux', 'vegetable protein extracts': 'extraits de protéines végétales', 'derivatives of vegetable origin': 'sous-produits d\'origine végétale', fragrance: 'parfum', scented: 'parfumée', pine: 'pin', cedar: 'cèdre' },
   saltWords: ['sel', 'chlorure de sodium', 'salt', 'sodium chloride'],
 
   // Friandises : sucres, sel, graisses (35 points)
@@ -279,8 +294,8 @@ export default {
   // Additifs : classes de prudence (jamais « toxique » pour un additif autorisé)
   additives: {
     classes: {
-      surveiller: { label: 'à surveiller', penalty: 8 },
-      limiter: { label: 'à limiter', penalty: 4 },
+      surveiller: { label: 'à surveiller (vigilance renforcée)', penalty: 8 },
+      limiter: { label: 'à surveiller (vigilance modérée)', penalty: 4 },
       neutre: { label: 'sans réserve connue', penalty: 0 },
     },
     list: {
@@ -330,7 +345,7 @@ export default {
       { words: ['perméthrine', 'permethrin'], label: 'de la perméthrine', source: 'permethrineChat' },
       { words: ['arbre à thé', 'tea tree', 'melaleuca'], label: 'de l\'huile essentielle d\'arbre à thé', source: 'arbreATthe' },
       { words: ['paracétamol', 'acetaminophen'], label: 'du paracétamol', source: 'aspca' },
-      { words: ['propylène glycol', 'propylene glycol', 'e1520'], label: 'du propylène glycol', source: 'propyleneGlycolChat' },
+      { words: ['propylène glycol', 'propylene glycol', 'e1520'], label: 'du propylène glycol', text: 'Contient du propylène glycol : son usage est interdit dans les aliments pour chats aux États-Unis ({source}), en raison de ses effets sur les globules rouges du chat.', source: 'propyleneGlycolChat' },
       { words: ['oignon', 'oignons', 'ail', 'onion', 'garlic', 'poireau'], label: 'de l\'oignon ou de l\'ail (genre Allium)', source: 'allium' },
       { words: ['huile essentielle d\'eucalyptus', 'huile essentielle de menthe', 'huile essentielle de cannelle', 'huile essentielle de citron', 'huile essentielle d\'orange', 'huile essentielle de clou de girofle', 'eucalyptus globulus oil', 'mentha piperita oil'], label: 'une huile essentielle signalée comme mal tolérée par le chat', source: 'aspca' },
     ],
