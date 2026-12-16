@@ -48,16 +48,19 @@ a { color: var(--vert); }
 .contenu { padding: 0 16px 24px; margin-top: -36px; display: grid; gap: 16px; }
 @media (min-width: 900px) {
   .contenu { grid-template-columns: 1.1fr 1fr; align-items: start; padding: 0 32px 32px; }
-  .entete { padding-left: 32px; padding-right: 32px; }
+  .entete { padding-left: 32px; padding-right: 32px; padding-bottom: 72px; border-radius: 0 0 36px 36px; }
+  .entete .logo { height: 56px; }
+  .entete h1 { font-size: 34px; }
+  .contenu > section:first-child { grid-row: span 2; }
 }
 .carte { background: var(--carte); border-radius: var(--rayon); box-shadow: var(--ombre); padding: 20px; }
 .carte h2 { font-size: 18px; font-weight: 600; }
 .carte .sous { color: var(--texte-doux); font-size: 14px; margin: 4px 0 0; }
 
-.animaux { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+.animaux { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
 .puce {
   border: 1.5px solid var(--bord); background: #fff; color: var(--texte);
-  border-radius: 999px; padding: 8px 14px; font-weight: 500; font-size: 15px; min-height: 44px;
+  border-radius: 999px; padding: 8px 14px; font-weight: 500; font-size: 15px; min-height: 44px; white-space: nowrap;
 }
 .puce[aria-pressed='true'] { background: var(--vert); border-color: var(--vert); color: #fff; }
 

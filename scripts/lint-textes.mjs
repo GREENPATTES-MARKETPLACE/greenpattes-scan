@@ -4,7 +4,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, extname } from 'node:path';
 
 export const INTERDITS = [
-  'poison', 'poisons', 'empoisonne', 'empoisonnement',
+  'poison', 'poisons', 'poisoning', 'empoisonne', 'empoisonnement',
   'dangereux', 'dangereuse', 'dangereuses',
   'à fuir', 'a fuir',
   'cancérogène', 'cancérogènes', 'cancérigène', 'cancérigènes', 'cancerogene', 'cancerigene',
@@ -18,7 +18,8 @@ export const INTERDITS = [
 ];
 
 // Noms propres ou adresses de sources qui contiennent un mot de la liste sans être une allégation
-const AUTORISES = ['animal poison control', 'animal-poison-control', 'pet poison helpline'];
+// (titres exacts de publications scientifiques citées en source, jamais utilisés comme qualificatif d'un produit)
+const AUTORISES = ['animal poison control', 'animal-poison-control', 'pet poison helpline', 'allium species poisoning in dogs and cats', 'experimental benzoic acid poisoning in the cat'];
 
 const RACINES = ['src', 'index.html', 'public'];
 const EXTENSIONS = new Set(['.js', '.mjs', '.html', '.css', '.json', '.webmanifest', '.md', '.txt', '.svg']);

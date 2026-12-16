@@ -15,7 +15,7 @@ function serviceWorker() {
         for (const f of readdirSync(dir)) {
           const p = join(dir, f);
           if (statSync(p).isDirectory()) walk(p);
-          else if (!p.endsWith('sw.js') && !p.endsWith('.map') && !p.endsWith('.woff')) files.push('./' + relative(dist, p).split('\\').join('/'));
+          else if (!p.endsWith('sw.js') && !p.endsWith('.map') && !p.endsWith('.woff') && !p.endsWith('.nojekyll')) files.push('./' + relative(dist, p).split('\\').join('/'));
         }
       };
       walk(dist);

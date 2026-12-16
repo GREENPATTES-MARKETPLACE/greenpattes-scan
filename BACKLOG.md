@@ -3,11 +3,11 @@
 Prendre toujours la première tâche non cochée. Une tâche n'est cochée que lorsqu'elle respecte la « Définition de fini » de `CLAUDE.md`.
 
 ## Étape 0 — Fondations (16–18 décembre)
-- [ ] Projet Vite + PWA (manifest, icônes à partir du logo GREENPATTES, service worker), scripts `dev`, `build`, `test`, `lint:textes`, `shots` (captures Playwright 390 px et 1280 px)
-- [ ] Déploiement GitHub Pages par GitHub Actions ; noter l'adresse publique dans `JOURNAL.md`
-- [ ] `src/scoring/rules.js` : méthode complète et sourcée (voir `docs/cahier-des-charges.md` et `docs/cadre-juridique.md`) — grilles par famille, référentiels par espèce, additifs, substances toxiques par espèce avec source de chaque entrée, version `1.0-provisoire`
-- [ ] `src/scoring/engine.js` + tests : règles de sécurité (toxique pour l'espèce → alerte et score plafonné, non adapté à l'espèce, médicament non noté, additif interdit, données insuffisantes → « En cours d'analyse »), grilles des 4 familles, compatibilité avec le profil (âge, allergies), informations environnementales factuelles
-- [ ] `lint:textes` : script qui échoue si un mot interdit du tableau Vocabulaire apparaît dans `src/`
+- [x] Projet Vite + PWA (manifest, icônes à partir du logo GREENPATTES, service worker), scripts `dev`, `build`, `test`, `lint:textes`, `shots` (captures Playwright 390 px et 1280 px)
+- [ ] Déploiement GitHub Pages par GitHub Actions ; noter l'adresse publique dans `JOURNAL.md` — *workflow prêt, tests et build verts en CI ; bloqué : GitHub Pages à activer par Chloé*
+- [x] `src/scoring/rules.js` : méthode complète et sourcée (voir `docs/cahier-des-charges.md` et `docs/cadre-juridique.md`) — grilles par famille, référentiels par espèce, additifs, substances toxiques par espèce avec source de chaque entrée, version `1.0-provisoire`
+- [x] `src/scoring/engine.js` + tests : règles de sécurité (toxique pour l'espèce → alerte et score plafonné, non adapté à l'espèce, médicament non noté, additif interdit, données insuffisantes → « En cours d'analyse »), grilles des 4 familles, compatibilité avec le profil (âge, allergies), informations environnementales factuelles
+- [x] `lint:textes` : script qui échoue si un mot interdit du tableau Vocabulaire apparaît dans `src/`
 
 ## Étape 1 — Le cœur (19–27 décembre)
 - [ ] Accueil fidèle à la maquette : choix de l'animal actif, bouton Scanner, derniers scans

@@ -177,7 +177,7 @@ test('profil : allergie et âge minimum', () => {
   const r = analyze({ name: 'Croquettes pour chien', ingredientsText: 'Poulet 30 %, riz', analysis: { protein: 26, fat: 14 } }, profilChien);
   assert.ok(r.compatibility.some((c) => /poulet/.test(c.text) && /Rex/.test(c.text)));
   const r2 = analyze({ name: 'Croquettes pour chien senior, à partir de 7 ans', ingredientsText: 'Agneau 30 %, riz', analysis: { protein: 26, fat: 14 } }, { name: 'Filou', species: 'chien', ageMonths: 6 });
-  assert.ok(r2.compatibility.some((c) => /84 mois/.test(c.text)));
+  assert.ok(r2.compatibility.some((c) => /à partir de 7 ans ; Filou a 6 mois/.test(c.text)), JSON.stringify(r2.compatibility));
   const r3 = analyze(croquettesChat, profilChat);
   assert.ok(r3.compatibility.some((c) => c.type === 'ok'));
 });
@@ -241,4 +241,47 @@ test('méthode : version provisoire, niveaux et plafonds du cahier des charges, 
   assert.doesNotMatch(JSON.stringify(rules), /comité vétérinaire|grades/i);
   const sums = Object.values(rules.families).map((f) => f.criteria.reduce((s, c) => s + c.max, 0));
   assert.ok(sums.every((s) => s === 100));
+});
+
+// Corrections issues de la relecture indépendante du 16/12
+test('relecture : exceptions retirées partout (pépins de raisin répétés, beurre de cacao)', () => {
+  const r = analyze({ name: 'Biscuits pour chien aux pépins de raisin', ingredientsText: 'Farine de riz, extrait de pépins de raisin, huile de pépins de raisin', analysis: { protein: 10, fat: 5 } });
+  assert.ok(!r.alerts.some((a) => a.type === 'toxique'), JSON.stringify(r.alerts));
+  const b = analyze({ name: 'Baume coussinets pour chien', ingredientsText: 'Beurre de karité, beurre de cacao, cire d\'abeille' });
+  assert.ok(!b.alerts.some((a) => a.type === 'toxique'));
+});
+
+test('relecture : pas de verdict de compatibilité sans score', () => {
+  const r = analyze({ name: 'Produit inconnu' }, profilChien);
+  assert.ok(!r.compatibility.some((c) => c.type === 'ok'));
+});
+
+test('relecture : « destiné au chat », pas « à le chat »', () => {
+  const r = analyze(croquettesChat, profilChien);
+  assert.ok(r.compatibility.some((c) => /destiné au chat/.test(c.text)));
+});
+
+test('relecture : le score ne dépend pas du profil ; la contre-indication apparaît dans la compatibilité', () => {
+  const litiere = { name: 'Litière agglomérante bentonite pour chat' };
+  const a = analyze(litiere, { name: 'Pompon', species: 'lapin' });
+  const b = analyze(litiere, profilChat);
+  assert.equal(a.score, b.score);
+  assert.ok(a.compatibility.some((c) => /Pompon/.test(c.text) && /agglomérante/.test(c.text)));
+});
+
+test('relecture : additif interdit et toxique visibles dans la décomposition, plafond expliqué', () => {
+  const r = analyze({ ...croquettesChat, ingredientsText: croquettesChat.ingredientsText + ', éthoxyquine' }, profilChat);
+  assert.equal(r.criteria.find((c) => c.id === 'additifs').points, 0);
+  const t = analyze({ name: 'Pipette pour chat', ingredientsText: 'Perméthrine, solvant, eau' }, profilChat);
+  assert.ok(!t.strengths.some((s) => /Aucun ingrédient/.test(s.text)));
+  assert.ok(t.infos.some((i) => /plafonné à 10\/100/.test(i.text)));
+});
+
+test('relecture : notes plus justes pour muesli, graines, cobaye sans vitamine C ; protéines élevées non pénalisées', () => {
+  const muesli = analyze({ name: 'Muesli pour lapin', ingredientsText: 'Maïs, blé, graines de tournesol, mélasse, foin', analysis: { protein: 12, fat: 4, fiber: 9, moisture: 10 } });
+  assert.ok(muesli.score < 50, `muesli ${muesli.score}`);
+  const graines = analyze({ name: 'Mélange de graines pour perruche', ingredientsText: 'Millet, alpiste, graines de tournesol, avoine', analysis: { protein: 13, fat: 8, fiber: 7 } });
+  assert.ok(graines.score < 75, `graines ${graines.score}`);
+  const thon = analyze({ name: 'Pâtée au thon pour chat', ingredientsText: 'Thon 70 %, bouillon, taurine', analysis: { protein: 14, fat: 2, fiber: 0.3, ash: 2, moisture: 78 } });
+  assert.ok(!thon.weaknesses.some((w) => /Protéines/.test(w.text)));
 });
