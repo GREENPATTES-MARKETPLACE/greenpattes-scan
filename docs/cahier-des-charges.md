@@ -65,3 +65,11 @@ Référentiels par espèce : chien et chat (recommandations FEDIAF ; taurine et 
 Personnalisation : le score reste le même pour tous ; le profil ajoute une ligne « Compatibilité avec [nom] » (âge minimum, allergène, non adapté).
 
 Informations environnementales (factuelles, sans note) : emballage déclaré (recyclable, recharge, vrac), pays de fabrication, labels officiels reconnus (AB, Ecocert, FSC…), matières renouvelables déclarées.
+
+## Décisions de Chloé du 16 décembre 2026 (soir)
+- Intro en 3 écrans au premier lancement, puis profil de l'animal et compte.
+- **Comptes dès le 4 janvier** (email + mot de passe ; Google plus tard), **stockés dans PrestaShop 9 via un module dédié** (`greenpattesscan`), prêt pour le 4 janvier 2027. Le compte reste facultatif (RGPD, cadre juridique).
+- Barre du haut : logo (accueil), favoris, classements, menu ⋯ (Compte, Aide, autres options).
+- Onglet Scanner : caméra, saisie du code, recherche par nom. **Recherche gratuite au lancement, puis Premium** quand le paiement sera en place.
+- Mes animaux : besoins déclarés et recommandations **sans conseil médical** (produits dont l'étiquette annonce l'usage, triés par score, renvoi au vétérinaire). Premium mis en avant pour plusieurs animaux.
+- Sur chaque fiche : informations issues de bases ouvertes, erreurs possibles ; contact fabricants pour envoyer une fiche technique complète.

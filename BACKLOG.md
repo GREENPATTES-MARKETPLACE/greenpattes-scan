@@ -15,9 +15,17 @@ Prendre toujours la première tâche non cochée. Une tâche n'est cochée que l
 - [x] Lecture produit Open Pet Food Facts puis Open Products Facts, normalisation des données, cache local
 - [x] Fiche produit : score Santé, niveau et couleur doublée d'un mot, décomposition par critère, points forts et faibles expliqués, alertes, informations environnementales factuelles, sources, mentions obligatoires
 - [x] Profils d'animaux (espèce, âge, poids, stérilisation, allergies) : 1 profil en gratuit, stockage local
-- [ ] Recherche par nom ou marque, tolérante aux fautes
+- [ ] Barre du haut : logo GREENPATTES (retour accueil), favoris (étoile), classements, menu ⋯ (Compte, Aide, Méthode, Comment nous classons, pages légales)
+- [ ] Onglet Scanner : caméra, saisie du code, **recherche par nom ou marque** tolérante aux fautes (gratuite au lancement « offerte pendant le lancement », Premium ensuite)
+- [ ] Accueil : explication de l'appli, du score et des critères (points clés), historique des scans
+- [ ] Avertissement sur chaque fiche : informations issues de bases ouvertes, erreurs possibles ; « Vous êtes fabricant ? Envoyez votre fiche technique complète » (contact@greenpattes.com, droit de réponse 15 jours ouvrés)
+- [ ] Intro en 3 écrans (Bienvenue, Analyse des produits, Recommandations) puis création du profil de l'animal et du compte ; acceptation des conditions d'utilisation ; « Plus tard » possible (RGPD : compte facultatif)
+- [ ] Mes animaux : besoins déclarés (stérilisé, surpoids, sensibilité digestive, peau sensible, âge…) et recommandations = produits dont l'étiquette annonce cet usage, triés par score, sans conseil médical ; Premium mis en avant pour plusieurs animaux
+- [ ] Classements : produits par catégorie et espèce, triés par score
+- [ ] Module PrestaShop 9 `greenpattesscan` : comptes (email + mot de passe, clients greenpattes.com), profils d'animaux, favoris ; API pour l'appli (jeton signé, limitation des tentatives, CORS) ; testé sur un PrestaShop 9 local ; notice d'installation pour Chloé
+- [ ] Comptes dans l'appli : inscription, connexion (mot de passe enregistrable par le téléphone), mot de passe oublié, synchronisation des profils et favoris avec le module ; connexion Google « Bientôt » (identifiant Google Cloud à créer par Chloé)
 - [ ] Alternatives mieux notées : même catégorie, même espèce, triées par note uniquement
-- [ ] Fiche « médicament vétérinaire » sans note ; fiche « En cours d'analyse » avec invitation à ajouter le produit
+- [x] Fiche « médicament vétérinaire » sans note ; fiche « En cours d'analyse » avec invitation à ajouter le produit
 - [ ] Pages : Méthode (publique, sourcée), Comment nous classons, Mentions légales, Confidentialité, CGU, Contact fabricants (droit de réponse sous 15 jours ouvrés)
 - [ ] Historique (30 derniers scans) et favoris
 
