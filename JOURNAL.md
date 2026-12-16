@@ -180,3 +180,6 @@
 ### À faire par Chloé
 - [ ] Déposer dans `docs/` les informations des mentions légales : raison sociale, SIRET, adresse, directeur de publication, hébergeur de greenpattes.com. Je rédigerai ensuite les pages Mentions légales, Confidentialité et Conditions d'utilisation.
 - [ ] Préciser la version exacte de PrestaShop 9 et l'hébergeur de la boutique, pour tester le module dans les mêmes conditions.
+
+## 16 décembre 2026 (nuit) — Accroche de l'intro
+- À la demande de Chloé, « vous aide à choisir les bons produits » remplacé par « vous aide à comprendre la composition des produits de vos animaux ». La première formule promettait un résultat et sous-entendait de « mauvais » produits (pratique commerciale trompeuse, expression mesurée).

@@ -4,7 +4,7 @@ import { illustrationScan } from '../illustrations.js';
 import { marquerIntroVue, profilActif } from '../app/etat.js';
 
 const SLIDES = [
-  { titre: 'Bienvenue&nbsp;!', texte: 'GREENPATTES Scan vous aide à choisir les bons produits pour vos animaux : aliments, friandises, soins, litières et jouets.', illus: () => illustrationAccueil() },
+  { titre: 'Bienvenue&nbsp;!', texte: 'GREENPATTES Scan vous aide à comprendre la composition des produits de vos animaux : aliments, friandises, soins, litières et jouets.', illus: () => illustrationAccueil() },
   { titre: 'Analyse des produits', texte: 'Scannez un code-barres : chaque produit reçoit un score Santé sur 100, expliqué critère par critère, avec ses sources.', illus: () => illustrationScan },
   { titre: 'Recommandations', texte: 'Présentez votre animal : espèce, âge, allergies, besoins. Chaque fiche vous signale ce qui ne lui convient pas.', illus: () => `<div class="illu-reco">${illusEspece('chat', 112)}<span class="illu-reco-badge">${icones.ok}</span><span class="illu-reco-alerte">${icones.alerte}</span></div>` },
 ];
