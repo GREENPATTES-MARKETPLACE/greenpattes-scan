@@ -21,10 +21,10 @@ Prendre toujours la première tâche non cochée. Une tâche n'est cochée que l
 - [ ] Pages : Méthode (publique, sourcée), Comment nous classons, Mentions légales, Confidentialité, CGU, Contact fabricants (droit de réponse sous 15 jours ouvrés)
 - [ ] Historique (30 derniers scans) et favoris
 
-## Étape 2 — Photo et GREENPATTES (28 décembre – 1er janvier)
-- [ ] Catalogue GREENPATTES : récupération nocturne du catalogue public de greenpattes.com (nom, marque, lien, prix) → JSON publié avec l'appli ; correspondance marque + nom
+## Étape 2 — Lien GREENPATTES (28 décembre – 1er janvier)
+- [ ] Catalogue GREENPATTES : récupération nocturne du catalogue public de greenpattes.com (nom, marque, lien, prix) par GitHub Actions → JSON publié avec l'appli ; correspondance marque + nom
 - [ ] Encart « Disponible sur GREENPATTES · Voir le produit » sur la fiche du produit scanné uniquement
-- [ ] Reconnaissance par photo : fonction Supabase (Edge Function) qui appelle l'IA de vision avec la clé `ANTHROPIC_API_KEY` posée par Chloé ; extraction marque, nom, ingrédients, analyse, origine, labels ; écran « Informations lues par une IA : vérifiez-les » ; quota 10 photos par mois en gratuit — *bloqué tant que Supabase et la clé ne sont pas prêts*
+- [ ] Écran « Reconnaissance par photo : bientôt » propre (décision de Chloé du 16/12 : V1 au code-barres seulement ; l'IA de vision sera décidée le 4 janvier)
 
 ## Étape 3 — Finition et vérification (2–3 janvier)
 - [ ] Relecture indépendante complète par un sous-agent (parcours réel sur mobile, 20 produits variés de toutes espèces et familles), corrections
@@ -33,6 +33,7 @@ Prendre toujours la première tâche non cochée. Une tâche n'est cochée que l
 - [ ] Rapport final pour Chloé : adresse de l'appli, ce qui marche, captures, ce qui reste « Bientôt »
 
 ## Après le lancement (mi-janvier)
+- [ ] Reconnaissance par photo (Edge Function Supabase + IA de vision, clé posée par Chloé, quota 10/mois en gratuit) — si Chloé valide le 4 janvier
 - [ ] Ajout de produit par 4 photos + back-office de validation (agent du Bureau, validation en un clic par Chloé)
 - [ ] Comptes utilisateurs et Premium Stripe (1,99 €/mois ou 14,99 €/an), résiliation en 3 clics
 - [ ] Espace « Marques partenaires » (mention « Partenaire », note minimale 50/100, aucun effet sur les notes)

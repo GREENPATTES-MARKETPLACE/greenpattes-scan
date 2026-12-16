@@ -6,7 +6,7 @@
 - Brouillon de règles de notation dans `src/scoring/rules.js` (à compléter avec les sources et sans note environnementale).
 
 ### À faire par Chloé
-- [ ] Accès réseau du code (claude.ai › Paramètres › Fonctionnalités) : ajouter `world.openpetfoodfacts.org`, `world.openproductsfacts.org`, `greenpattes.com` (les registres npm sont déjà autorisés).
-- [ ] Supabase : compte + projet `greenpattes-scan` en Europe, puis connecteur Supabase dans Claude (avant le 22 décembre).
-- [ ] Clé d'IA de vision posée par Chloé dans Supabase › Edge Functions › Secrets sous `ANTHROPIC_API_KEY` (avant le 28 décembre).
+- [x] Accès réseau du code : Open Pet Food Facts, Open Products Facts et greenpattes.com joignables (vérifié le 16/12).
+- [x] Supabase : organisation GREENPATTES (formule gratuite) et projet `greenpattes-scan` créés le 16/12, région Paris (eu-west-3), URL https://lccrgjnncdzarxyfuxgi.supabase.co. Pas utilisé par la V1 du 4 janvier.
+- Décision du 16/12 : V1 au code-barres seulement. Clé d'IA de vision : décision le 4 janvier.
 - [ ] Stripe (mi-janvier).

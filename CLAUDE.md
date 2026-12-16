@@ -41,3 +41,6 @@ Documents de référence (à relire au début de chaque séance) :
 - Données : API Open Pet Food Facts et Open Products Facts (lecture depuis le navigateur), puis base Supabase (UE) pour les produits ajoutés et le catalogue GREENPATTES.
 - Hébergement : GitHub Pages via GitHub Actions (`.github/workflows/deploy.yml`).
 - Tests : `node --test` pour le moteur ; Playwright pour les captures.
+
+## Supabase
+Projet `greenpattes-scan` (organisation GREENPATTES, formule gratuite — ne jamais passer à une formule payante), région Paris, URL `https://lccrgjnncdzarxyfuxgi.supabase.co`. La V1 du 4 janvier n'en a pas besoin : tout fonctionne sans compte ni serveur (stockage local, données ouvertes, catalogue GREENPATTES en JSON). Supabase servira après le lancement (ajouts de produits, comptes, Premium, photo).
