@@ -235,3 +235,28 @@
 - Vérifié :
   - 45 tests, build et vocabulaire OK ;
   - parcours chien (Labrador → gabarit « Grand » prérempli, puis alerte calcium sur une vraie fiche), poisson (2 étapes, eau froide préremplie), reptile (tortue → herbivore), chat mâle (pas de question de gestation).
+
+## 16 décembre 2026 (soir, séance programmée) — Besoins, alternatives, historique, module PrestaShop
+### Fait
+- **Mes animaux → « Besoins de [nom] »** (`#/besoins/<id>`, lien sous chaque animal) :
+  - 19 besoins dans `rules.besoins` (stérilisé, surpoids, jeune, senior, gestation, petit et grand gabarit, digestion, peau, boules de poils, urinaire, reins, dents, articulations, diabète, cœur, oreilles, amidon et sucres pour le cheval, plumage), déduits du profil et de l'espèce ;
+  - produits dont **l'étiquette** (nom, catégories, labels — jamais les ingrédients) annonce l'usage, de la même espèce, sans incompatibilité avec le profil, **triés uniquement par score** ; les produits sans score viennent après, sous « Non notés : informations manquantes » ;
+  - encadré « Ce n'est pas un conseil médical… demandez l'avis de votre vétérinaire » ; pour urinaire, reins, articulations, diabète et cœur, rappel du règlement (UE) 2020/354 sur les aliments diététiques (source ajoutée) ;
+  - profil sans besoin : invitation à compléter le profil.
+- **Fiche → « Alternatives mieux notées »** : même espèce, même famille, même format (sec ou humide) pour les aliments, score strictement supérieur, produits ne convenant pas à l'animal écartés, 5 au plus, triées par score, sans aucun lien de vente. Produit sans score : « Produits notés de la même catégorie ».
+- **Correction du moteur** : l'espèce n'est plus déduite de la marque (« Royal Canin Kitten » était classé « chien » à cause de « canin »). Test ajouté.
+- **Historique** : mention « Les 30 derniers scans, gardés sur ce téléphone » et bouton « Effacer l'historique ». Noms de produits sur 2 lignes au lieu d'être coupés.
+- **Module PrestaShop 9 `greenpattesscan`** (dossier `prestashop/`) : premier jet complet — API inscription, connexion, mot de passe oublié (page de la boutique), profils et favoris ; jeton signé HMAC invalidé au changement de mot de passe ; 5 tentatives par quart d'heure par IP et par e-mail ; CORS limité à l'adresse de l'appli ; suppression et export RGPD. Notice brouillon : `docs/notice-module-prestashop.md`.
+### Vérifié
+- 49 tests (`npm test`), build sans avertissement, vocabulaire conforme.
+- Tests du module (`npm run test:module`, 15 vérifications : jeton, CORS, limitation) et `php -l` sur tous les fichiers.
+- Captures 390 et 1280 px : Mes animaux, besoins d'un chat (stérilisé, surpoids, boules de poils, urinaire), d'un chien (articulations, dents), d'un lapin sans besoin ; fiches avec alternatives (aliment sec chat, pâtée chien notée et non notée, litière) ; historique et effacement testé. Aucun débordement, aucune erreur dans la page.
+### Décisions
+- Version de la méthode inchangée (1.0-provisoire) : les besoins ne modifient aucun score.
+- Mots ambigus retirés des besoins (« skin » seul, « peau » seule, « heart ») pour ne pas proposer des friandises « peau de saumon » ou « cœurs de poulet ».
+- Comptes, module : la tâche n'est **pas cochée**. Ce poste de travail ne permet pas d'installer un PrestaShop 9 de test (pas de Docker, pas de MySQL, téléchargements bloqués). Je l'ai écrit maintenant pour ne pas bloquer les comptes du 4 janvier ; il reste à le tester sur une vraie boutique.
+### Prochaine tâche
+- Comptes dans l'appli (écrans inscription, connexion, synchronisation) branchés sur l'API du module, avec repli propre « Bientôt » tant que le module n'est pas installé ; puis pages légales.
+### À faire par Chloé
+- [ ] Toujours en attente : informations des mentions légales (raison sociale, SIRET, adresse, directeur de publication, hébergeur) et version exacte de PrestaShop 9 + hébergeur.
+- [ ] Si possible, une **copie de test (préproduction) de la boutique** pour installer le module avant la production (voir la notice).
