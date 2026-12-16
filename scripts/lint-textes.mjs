@@ -1,0 +1,61 @@
+// Contrôle du vocabulaire (docs/cadre-juridique.md, tableau « Vocabulaire »).
+// Échoue si un mot ou une expression interdite apparaît dans src/, index.html ou public/.
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { join, extname } from 'node:path';
+
+export const INTERDITS = [
+  'poison', 'poisons', 'empoisonne', 'empoisonnement',
+  'dangereux', 'dangereuse', 'dangereuses',
+  'à fuir', 'a fuir',
+  'cancérogène', 'cancérogènes', 'cancérigène', 'cancérigènes', 'cancerogene', 'cancerigene',
+  'risque élevé', 'risques élevés', 'haut risque',
+  'mauvais produit', 'mauvais produits', 'produit dangereux',
+  'écologique', 'écologiques', 'ecologique', 'éco-responsable', 'éco-responsables', 'écoresponsable', 'écoresponsables', 'eco-responsable', 'ecoresponsable',
+  'bon pour la planète', 'bonne pour la planète', 'respectueux de l\'environnement', 'respectueuse de l\'environnement', 'respectueux de la planète',
+  'impact planète', 'impact planete', 'éco-score', 'eco-score', 'ecoscore', 'note environnementale',
+  'recommandé par les vétérinaires', 'recommandé par des vétérinaires', 'validé par des vétérinaires', 'validé par les vétérinaires',
+  'approuvé par les vétérinaires', 'comité vétérinaire', 'validé par notre comité',
+];
+
+// Noms propres ou adresses de sources qui contiennent un mot de la liste sans être une allégation
+const AUTORISES = ['animal poison control', 'animal-poison-control', 'pet poison helpline'];
+
+const RACINES = ['src', 'index.html', 'public'];
+const EXTENSIONS = new Set(['.js', '.mjs', '.html', '.css', '.json', '.webmanifest', '.md', '.txt', '.svg']);
+
+const norm = (s) => s.toLowerCase().replace(/[’`]/g, "'");
+const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const motifs = INTERDITS.map((m) => ({ m, re: new RegExp(`(^|[^\\p{L}\\p{N}])${esc(norm(m))}(?=$|[^\\p{L}\\p{N}])`, 'u') }));
+
+function fichiers(chemin) {
+  let st;
+  try { st = statSync(chemin); } catch { return []; }
+  if (st.isFile()) return EXTENSIONS.has(extname(chemin)) ? [chemin] : [];
+  return readdirSync(chemin).flatMap((f) => fichiers(join(chemin, f)));
+}
+
+export function verifierTexte(texte) {
+  const trouves = [];
+  texte.split('\n').forEach((ligne, i) => {
+    let l = norm(ligne);
+    for (const a of AUTORISES) l = l.split(a).join(' ');
+    for (const { m, re } of motifs) if (re.test(l)) trouves.push({ ligne: i + 1, mot: m });
+  });
+  return trouves;
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  let erreurs = 0;
+  const liste = RACINES.flatMap(fichiers);
+  for (const f of liste) {
+    for (const t of verifierTexte(readFileSync(f, 'utf8'))) {
+      console.error(`${f}:${t.ligne} — mot interdit : « ${t.mot} »`);
+      erreurs++;
+    }
+  }
+  if (erreurs) {
+    console.error(`\n${erreurs} occurrence(s) interdite(s). Voir docs/cadre-juridique.md, tableau Vocabulaire.`);
+    process.exit(1);
+  }
+  console.log(`Vocabulaire conforme : ${liste.length} fichiers contrôlés, aucun mot interdit.`);
+}

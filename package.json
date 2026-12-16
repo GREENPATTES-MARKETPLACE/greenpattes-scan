@@ -1,0 +1,23 @@
+{
+  "name": "greenpattes-scan",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "GREENPATTES Scan : appli web installable qui analyse les produits pour animaux.",
+  "scripts": {
+    "dev": "vite",
+    "build": "node scripts/icons.mjs --check && vite build",
+    "preview": "vite preview --port 4173 --strictPort",
+    "test": "node --test \"test/**/*.test.js\"",
+    "lint:textes": "node scripts/lint-textes.mjs",
+    "icons": "node scripts/icons.mjs",
+    "shots": "node scripts/shots.mjs"
+  },
+  "devDependencies": {
+    "vite": "^6.4.6"
+  },
+  "dependencies": {
+    "@fontsource/inter": "^5.3.2",
+    "@fontsource/poppins": "^5.3.1"
+  }
+}

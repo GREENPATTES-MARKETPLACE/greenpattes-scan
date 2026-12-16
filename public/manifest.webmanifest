@@ -1,0 +1,19 @@
+{
+  "name": "GREENPATTES Scan",
+  "short_name": "GP Scan",
+  "description": "Scannez un produit pour animal : score Santé sur 100, alertes adaptées à votre animal, informations factuelles sur l'emballage et l'origine.",
+  "lang": "fr",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F2FAF6",
+  "theme_color": "#006D6D",
+  "categories": ["shopping", "lifestyle"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
