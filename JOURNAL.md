@@ -82,5 +82,13 @@
 - Mon accès GitHub ne permet pas de modifier les réglages du dépôt : la bascule et l'activation de Pages sont à faire par Chloé.
 
 ### À faire par Chloé
-- [ ] Settings › General › Danger Zone › Change visibility › Make public.
-- [ ] Settings › Pages › Build and deployment › Source : « GitHub Actions ».
+- [x] Settings › General › Danger Zone › Change visibility › Make public (fait le 16/12).
+- [x] Settings › Pages › Source : « GitHub Actions » (fait le 16/12).
+
+## 16 décembre 2026 (soir) — Appli en ligne
+- **Adresse publique : https://greenpattes-marketplace.github.io/greenpattes-scan/**
+- Déploiement GitHub Actions réussi (tests, vocabulaire, build, publication). Page d'accueil et manifest répondent (HTTP 200, titre « GREENPATTES Scan », manifest valide).
+- Limite : mon environnement de travail ne peut pas ouvrir `*.github.io` dans le navigateur de test ; les relectures de l'appli déployée se font pour l'instant sur la même version construite localement.
+
+### À faire par Chloé
+- [ ] (Conseillé) Ajouter `greenpattes-marketplace.github.io` à l'accès réseau du code (claude.ai › Paramètres), pour que les relectures testent directement l'appli en ligne.
