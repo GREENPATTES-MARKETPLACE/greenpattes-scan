@@ -387,3 +387,7 @@ test('besoins : chaque besoin vétérinaire renvoie à la source réglementaire'
     assert.ok(b.label && b.usage && b.mots.length && b.recherche.length && b.familles.length, id);
   }
 });
+
+test('espèce : la marque « Royal Canin » ne fait pas d\'un aliment pour chaton un aliment pour chien', () => {
+  assert.equal(detectSpecies(prepare({ name: 'Kitten', brand: 'Royal Canin', categories: 'Dry pet food' })), 'chat');
+});

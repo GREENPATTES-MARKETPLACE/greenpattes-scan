@@ -116,3 +116,64 @@ export async function produitsPourBesoin(profil, besoinId) {
     .sort((a, b2) => (Number.isFinite(b2.score) ? b2.score : -1) - (Number.isFinite(a.score) ? a.score : -1))
     .slice(0, 30);
 }
+
+// ---------- Alternatives mieux notées ----------
+// « Même catégorie » = même espèce, même famille et, pour les aliments, même format (sec ou humide) quand il est connu.
+const SEC = ['croquette', 'croquettes', 'kibble', 'dry', 'sec', 'biscuits', 'granules', 'granulés', 'extrudes', 'extrudés'];
+const HUMIDE = ['patee', 'pâtée', 'pâtées', 'terrine', 'mousse', 'emince', 'émincé', 'émincés', 'effiles', 'effilés', 'sachet', 'sachets', 'boite', 'boîte', 'gelee', 'gelée', 'sauce', 'wet', 'pouch', 'humide', 'bouchees', 'bouchées'];
+const sansAccent = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const contientMot = (texte, mots) => mots.some((m) => new RegExp(`(^|[^a-z])${sansAccent(m)}(?=$|[^a-z])`).test(texte));
+
+/** 'sec', 'humide' ou null, d'après les catégories puis le nom. */
+export function formatAliment(produit) {
+  const tags = (produit.categoriesTags || []).join(' ');
+  if (/dry-/.test(tags)) return 'sec';
+  if (/wet-/.test(tags)) return 'humide';
+  const t = sansAccent(`${produit.name || ''} ${produit.categories || ''}`);
+  const sec = contientMot(t, SEC);
+  const hum = contientMot(t, HUMIDE);
+  return sec && !hum ? 'sec' : hum && !sec ? 'humide' : null;
+}
+
+const TAGS_ALTERNATIVES = {
+  alimentation: (sp, format) => {
+    const anglais = { chien: 'dog', chat: 'cat' }[sp];
+    const base = rules.species[sp]?.tags?.filter((t) => /food|feed/.test(t) && !/treat|litter/.test(t)).slice(0, 1) || [];
+    return anglais && format ? [`en:${format === 'sec' ? 'dry' : 'wet'}-${anglais}-food`, ...base] : base;
+  },
+  friandises: (sp) => ({ chien: ['en:dog-treats'], chat: ['en:cat-treats'] }[sp] || rules.species[sp]?.tags?.slice(0, 1) || []),
+  litieres: (sp) => (sp === 'chat' ? ['en:cat-litter'] : []),
+};
+
+/**
+ * Alternatives mieux notées : même catégorie, même espèce, triées uniquement par score.
+ * Les produits signalés comme ne convenant pas au profil sont écartés. Jamais de lien de vente ici.
+ */
+export async function alternatives(produit, r, profil) {
+  if (!r || r.status === 'medicine' || !r.species || !TAGS_ALTERNATIVES[r.family]) return [];
+  const format = r.family === 'alimentation' ? formatAliment(produit) : null;
+  const tags = TAGS_ALTERNATIVES[r.family](r.species, format);
+  if (!tags.length) return [];
+  const base = r.family === 'litieres' ? 'opf' : 'opff';
+  const cle = `gp-alt-${base}-${tags[0]}`;
+  const cache = lire(cle, null);
+  let candidats = cache && Date.now() - cache.t < 24 * 3600 * 1000 ? cache.produits : null;
+  if (!candidats) {
+    const d = await lireJson(`${BASES[base]}/api/v2/search?categories_tags=${tags.join('|')}&countries_tags=en:france&sort_by=unique_scans_n&page_size=100&fields=${CHAMPS}`);
+    candidats = (d.products || []).filter((p) => p.code && (p.product_name || p.product_name_fr)).map((p) => normalizeOff(p, base))
+      .filter((p) => Number.isFinite(analyze(p, null).score));
+    ecrire(cle, { t: Date.now(), produits: candidats });
+  }
+  const seuil = Number.isFinite(r.score) ? r.score : -1;
+  const vus = new Set([`${produit.brand || ''}|${produit.name}`.toLowerCase()]);
+  return candidats
+    .filter((p) => p.code !== produit.code)
+    .map((p) => ({ p, a: analyze(p, profil) }))
+    .filter(({ p, a }) => a.species === r.species && a.family === r.family && a.score > seuil
+      && (!format || formatAliment(p) === format)
+      && !(a.compatibility || []).some((c) => c.type === 'alerte'))
+    .map(({ p, a }) => noterProduit(p, a))
+    .filter((e) => { const k = `${e.brand || ''}|${e.name}`.toLowerCase(); return vus.has(k) ? false : vus.add(k); })
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 5);
+}

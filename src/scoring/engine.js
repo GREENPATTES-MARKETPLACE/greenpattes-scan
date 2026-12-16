@@ -120,7 +120,8 @@ export function detectSpecies(p, rules = defaultRules) {
   if (p.species && rules.species[p.species]) return p.species;
   const tags = new Set(p.categoriesTags || []);
   for (const [id, sp] of Object.entries(rules.species)) if ((sp.tags || []).some((t) => tags.has(t))) return id;
-  const text = `${p._name} ${p._cat} ${p._desc}`;
+  // Sans la marque : « Royal Canin » ne désigne pas une espèce (canin)
+  const text = `${norm(p.name)} ${p._cat} ${p._desc}`;
   let best = null, bestScore = 0;
   for (const [id, sp] of Object.entries(rules.species)) {
     let s = 0;

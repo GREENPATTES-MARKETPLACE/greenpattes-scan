@@ -1,6 +1,8 @@
 import rules from '../scoring/rules.js';
 import { analyze, levelFor } from '../scoring/engine.js';
 import { chercherProduit } from '../data/products.js';
+import { alternatives } from '../data/recherche.js';
+import { ligneProduit } from './favoris.js';
 import { profilActif, ajouterHistorique, estFavori, basculerFavori } from '../app/etat.js';
 import { esc, icones } from '../ui.js';
 import { illusEspece } from '../animaux-illus.js';
@@ -188,6 +190,19 @@ export function fiche(params, code) {
         <section class="carte chargement" aria-label="Chargement"><div class="squelette"></div><div class="squelette court"></div><div class="squelette"></div></section>
       </main>
     </div>`,
+    async alternatives(racine, produit, r, profil) {
+      const zone = racine.querySelector('#alternatives');
+      try {
+        const liste = await alternatives(produit, r, profil);
+        if (!zone.isConnected) return;
+        const note = Number.isFinite(r.score);
+        if (!liste.length && !note) return;
+        zone.innerHTML = `<h2>${note ? 'Alternatives mieux notées' : 'Produits notés de la même catégorie'}</h2>
+          <p class="sous">Même espèce, même catégorie, triés uniquement par score Santé${profil ? `, sans ce qui ne convient pas à ${esc(profil.name)}` : ''}. <a href="#/classement-explique">Comment nous classons</a></p>
+          ${liste.length ? `<ol class="liste-histo">${liste.map(ligneProduit).join('')}</ol>` : '<p class="alt-vide">Aucun produit mieux noté trouvé pour l\'instant dans cette catégorie.</p>'}`;
+        zone.hidden = false;
+      } catch { /* hors ligne : pas d'alternatives */ }
+    },
     async monter(racine) {
       const zone = racine.querySelector('#fiche');
       racine.querySelector('#retour').addEventListener('click', (e) => { e.preventDefault(); window.retourAppli(); });
@@ -199,7 +214,11 @@ export function fiche(params, code) {
           return;
         }
         const r = analyze(produit, profil);
-        zone.innerHTML = ficheHtml(produit, r, profil) + avertissementHtml() + mentionsHtml(produit);
+        const altPossible = r.status !== 'medicine' && r.species;
+        zone.innerHTML = ficheHtml(produit, r, profil)
+          + (altPossible ? '<section class="carte alternatives" id="alternatives" aria-live="polite" hidden></section>' : '')
+          + avertissementHtml() + mentionsHtml(produit);
+        if (altPossible) this.alternatives(racine, produit, r, profil);
         const entree = { code, name: produit.name, brand: produit.brand, image: produit.image, score: r.score, color: r.level?.color, species: r.species, statut: r.status === 'medicine' ? 'Médicament' : r.status === 'insufficient' ? 'Infos manquantes' : '' };
         const etoile = racine.querySelector('#favori');
         etoile.hidden = false;

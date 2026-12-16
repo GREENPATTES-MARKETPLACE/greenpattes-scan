@@ -415,3 +415,9 @@ body.defile .barre { border-bottom-color: var(--bord); }
 .encart-veto a { color: inherit; }
 .titre-section.petit { font-size: 15px; margin-top: 18px; }
 .sous.petit { font-size: 13px; }
+
+/* Alternatives mieux notées (fiche) */
+.alternatives h2 { margin: 0 0 4px; }
+.alternatives > .sous { margin: 0 0 6px; font-size: 13.5px; }
+.alternatives .liste-histo { margin: 0 -4px; padding: 0; }
+.alt-vide { margin: 8px 0 0; color: var(--texte-doux); font-size: 14px; }

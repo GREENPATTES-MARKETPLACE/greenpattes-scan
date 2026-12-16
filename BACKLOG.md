@@ -25,7 +25,7 @@ Prendre toujours la première tâche non cochée. Une tâche n'est cochée que l
 - [x] Classements : produits par catégorie et espèce, triés par score
 - [ ] Module PrestaShop 9 `greenpattesscan` : comptes (email + mot de passe, clients greenpattes.com), profils d'animaux, favoris ; API pour l'appli (jeton signé, limitation des tentatives, CORS) ; testé sur un PrestaShop 9 local ; notice d'installation pour Chloé
 - [ ] Comptes dans l'appli : inscription, connexion (mot de passe enregistrable par le téléphone), mot de passe oublié, synchronisation des profils et favoris avec le module ; connexion Google « Bientôt » (identifiant Google Cloud à créer par Chloé)
-- [ ] Alternatives mieux notées : même catégorie, même espèce, triées par note uniquement
+- [x] Alternatives mieux notées : même catégorie, même espèce, triées par note uniquement
 - [x] Fiche « médicament vétérinaire » sans note ; fiche « En cours d'analyse » avec invitation à ajouter le produit
 - [ ] Pages : Méthode (publique, sourcée), Comment nous classons, Mentions légales, Confidentialité, CGU, Contact fabricants (droit de réponse sous 15 jours ouvrés)
 - [ ] Historique (30 derniers scans) et favoris
