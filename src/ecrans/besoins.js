@@ -1,0 +1,70 @@
+// « Selon ses besoins » : produits dont l'étiquette annonce un usage correspondant aux besoins déclarés
+// dans le profil, triés uniquement par score Santé. Aucun conseil médical, renvoi au vétérinaire.
+import rules, { sources } from '../scoring/rules.js';
+import { esc, icones, avatar } from '../ui.js';
+import { besoinsDuProfil } from '../scoring/engine.js';
+import { produitsPourBesoin } from '../data/recherche.js';
+import { profilParId, profilActif } from '../app/etat.js';
+import { barrePage } from './pages.js';
+import { ligneProduit } from './favoris.js';
+
+const fill = (t, v) => String(t).replace(/\{(\w+)\}/g, (_, k) => v[k] ?? '');
+
+export function pageBesoins(id, params) {
+  const profil = (id && profilParId(id)) || profilActif();
+  const B = rules.besoins;
+  const mentions = `<p class="pied">${esc(fill(rules.mentions.methode, { version: rules.version }))}<br>${esc(rules.mentions.odbl)}</p>`;
+  if (!profil) {
+    return {
+      titre: 'Selon ses besoins', onglet: 'animaux',
+      html: `${barrePage('Selon ses besoins')}<main class="contenu">
+        <div class="carte vide-scans"><p><strong>Aucun animal enregistré</strong></p><p class="sous">Présentez votre animal pour voir les produits qui annoncent un usage adapté à ses besoins.</p>
+        <a class="bouton-principal bloc" href="#/animaux/nouveau">Ajouter un animal</a></div></main>`,
+    };
+  }
+  const ids = besoinsDuProfil(profil);
+  const choisi = ids.includes(params.get('b')) ? params.get('b') : ids[0];
+  const b = B.liste[choisi];
+  const puces = ids.map((k) => `<a class="puce-cat sans-illus${k === choisi ? ' active' : ''}" href="#/besoins/${esc(profil.id)}?b=${k}"${k === choisi ? ' aria-current="true"' : ''}><span>${esc(B.liste[k].label)}</span></a>`).join('');
+  const sourceVet = sources[B.sourceVeterinaire];
+  const entete = `<section class="carte besoins-entete">
+      <div class="besoins-animal">${avatar(profil, 44)}<p>${esc(fill(B.intro, { name: profil.name }))}</p></div>
+      <p class="note-sante">${icones.info}<span>${esc(B.avertissement)}</span></p>
+    </section>`;
+  return {
+    titre: `Besoins de ${profil.name}`,
+    onglet: 'animaux',
+    html: `${barrePage(`Besoins de ${esc(profil.name)}`)}
+    ${ids.length ? `<div class="defile-puces" role="navigation" aria-label="Besoins déclarés">${puces}</div>` : ''}
+    <main class="contenu">
+      ${entete}
+      ${ids.length ? `
+        <h2 class="titre-section">Usage annoncé : ${esc(b.usage)}</h2>
+        ${b.veterinaire ? `<p class="carte encart-veto">${icones.alerte}<span>${esc(B.veterinaire)} <small>Source : <a href="${esc(sourceVet.url)}" target="_blank" rel="noopener">${esc(sourceVet.court)}</a></small></span></p>` : ''}
+        <div id="besoin-liste" aria-live="polite"><section class="carte chargement"><div class="squelette"></div><div class="squelette court"></div><div class="squelette"></div></section></div>
+        <p class="sous petit">${esc(fill(B.ecartes, { name: profil.name }))} <a href="#/classement-explique">Comment nous classons</a></p>`
+      : `<div class="carte vide-scans">
+          <p><strong>Aucun besoin particulier déclaré</strong></p>
+          <p class="sous">Indiquez dans le profil de ${esc(profil.name)} son âge, sa stérilisation, sa silhouette ou ses points de santé&nbsp;: l'appli cherchera les produits qui annoncent cet usage.</p>
+          <a class="bouton-principal bloc" href="#/animaux/${esc(profil.id)}">Compléter le profil</a>
+        </div>`}
+      ${mentions}
+    </main>`,
+    async monter(racine) {
+      const zone = racine.querySelector('#besoin-liste');
+      if (!zone) return;
+      racine.querySelector('.puce-cat.active')?.scrollIntoView({ inline: 'center', block: 'nearest' });
+      try {
+        const liste = await produitsPourBesoin(profil, choisi);
+        const notes = liste.filter((p) => Number.isFinite(p.score));
+        const autres = liste.filter((p) => !Number.isFinite(p.score)).slice(0, 10);
+        zone.innerHTML = liste.length
+          ? `${notes.length ? `<ol class="carte liste-histo">${notes.map(ligneProduit).join('')}</ol>` : ''}
+             ${autres.length ? `<h3 class="titre-section petit">Non notés : informations manquantes</h3><ul class="carte liste-histo">${autres.map(ligneProduit).join('')}</ul>` : ''}`
+          : `<div class="carte vide-scans"><p><strong>Aucun produit trouvé pour l'instant</strong></p><p class="sous">Les bases ouvertes ne contiennent pas encore de produit pour ${esc(rules.species[profil.species]?.label.toLowerCase())} qui annonce cet usage. Scannez les produits que vous utilisez : chaque fiche signale ce qui ne convient pas à ${esc(profil.name)}.</p></div>`;
+      } catch {
+        zone.innerHTML = '<div class="carte vide-scans"><p><strong>Connexion impossible</strong></p><p class="sous">Vérifiez votre connexion internet puis réessayez.</p></div>';
+      }
+    },
+  };
+}

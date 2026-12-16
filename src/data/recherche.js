@@ -1,6 +1,7 @@
 // Recherche par nom et classements par catégorie, à partir des bases ouvertes.
 import { normalizeOff } from './normalize.js';
-import { analyze } from '../scoring/engine.js';
+import { analyze, usageAnnonce } from '../scoring/engine.js';
+import rules from '../scoring/rules.js';
 import { lire, ecrire } from '../app/stockage.js';
 
 const BASES = {
@@ -34,8 +35,9 @@ async function lireJson(url, delai = 12000) {
 
 /** Produit normalisé + analyse (sans profil : le score est le même pour tous). */
 function noter(raw, base) {
-  const produit = normalizeOff(raw, base);
-  const r = analyze(produit, null);
+  return noterProduit(normalizeOff(raw, base));
+}
+function noterProduit(produit, r = analyze(produit, null)) {
   return {
     code: produit.code, name: produit.name, brand: produit.brand, image: produit.image, species: r.species,
     score: r.score, color: r.level?.color, statut: r.status === 'medicine' ? 'Médicament' : r.status === 'insufficient' ? 'Infos manquantes' : '',
@@ -71,4 +73,46 @@ export async function classement(categorieId) {
     .slice(0, 30);
   ecrire(cle, { t: Date.now(), liste });
   return liste;
+}
+
+/**
+ * « Selon ses besoins » : produits dont l'étiquette annonce l'usage du besoin, pour l'espèce du profil,
+ * sans incompatibilité avec le profil, triés uniquement par score Santé (cache d'une journée).
+ */
+export async function produitsPourBesoin(profil, besoinId) {
+  const B = rules.besoins;
+  const b = B.liste[besoinId];
+  if (!b || !profil) return [];
+  const cle = `gp-besoin-${profil.species}-${besoinId}`;
+  const cache = lire(cle, null);
+  const brut = cache && Date.now() - cache.t < 24 * 3600 * 1000 ? cache.produits : null;
+  let produits = brut;
+  if (!produits) {
+    const espece = B.motsEspece[profil.species] || '';
+    const bases = b.familles.some((f) => ['soins', 'jouets'].includes(f)) ? ['opff', 'opf'] : ['opff'];
+    const requetes = bases.flatMap((base) => b.recherche.map((terme) => ({ base, q: `${terme} ${espece}`.trim() })));
+    const res = await Promise.allSettled(requetes.map(async ({ base, q }) => {
+      const d = await lireJson(`${BASES[base]}/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&json=1&page_size=60&fields=${CHAMPS}`);
+      return (d.products || []).filter((p) => p.code && (p.product_name || p.product_name_fr)).map((p) => normalizeOff(p, base));
+    }));
+    const ok = res.filter((r) => r.status === 'fulfilled');
+    if (!ok.length) throw new Error('hors-ligne');
+    const vus = new Set();
+    produits = ok.flatMap((r) => r.value).filter((p) => (vus.has(p.code) ? false : vus.add(p.code)));
+    // On ne garde en cache que les produits de l'espèce qui annoncent l'usage (le profil peut changer).
+    produits = produits.filter((p) => usageAnnonce(p, besoinId).length && analyze(p, null).species === profil.species);
+    ecrire(cle, { t: Date.now(), produits });
+  }
+  const vusNoms = new Set();
+  return produits
+    .map((p) => {
+      const r = analyze(p, profil);
+      const incompatible = (r.compatibility || []).some((c) => c.type === 'alerte');
+      return { ...noterProduit(p, r), incompatible, mots: usageAnnonce(p, besoinId) };
+    })
+    .filter((p) => !p.incompatible && p.statut !== 'Médicament')
+    .filter((p) => { const k = `${p.brand || ''}|${p.name}`.toLowerCase(); return vusNoms.has(k) ? false : vusNoms.add(k); })
+    // Notés d'abord, du meilleur score au moins bon ; puis les produits aux informations manquantes (non notés)
+    .sort((a, b2) => (Number.isFinite(b2.score) ? b2.score : -1) - (Number.isFinite(a.score) ? a.score : -1))
+    .slice(0, 30);
 }

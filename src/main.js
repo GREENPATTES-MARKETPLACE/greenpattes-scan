@@ -16,6 +16,7 @@ import { pageFavoris } from './ecrans/favoris.js';
 import { pageClassements } from './ecrans/classements.js';
 import { pageRecherche } from './ecrans/recherche.js';
 import { pagePremium } from './ecrans/premium.js';
+import { pageBesoins } from './ecrans/besoins.js';
 import { pageMethode, pageClassement, pageFabricants, pageAide, pageBientot } from './ecrans/pages.js';
 import { introVue } from './app/etat.js';
 
@@ -38,6 +39,8 @@ function route() {
   if (chemin === '/compte') return pageBientot('Mon compte');
   if (chemin.startsWith('/legal/')) return pageBientot({ mentions: 'Mentions légales', confidentialite: 'Confidentialité', cgu: 'Conditions d\'utilisation' }[chemin.slice(7)] || 'Informations légales');
   if (chemin === '/scan') return scan(params);
+  const bs = chemin.match(/^\/besoins(?:\/([a-z0-9]+))?$/);
+  if (bs) return pageBesoins(bs[1], params);
   if (chemin === '/animaux') return listeAnimaux();
   if (chemin === '/animaux/nouveau') return formulaireAnimal(null, params);
   const a = chemin.match(/^\/animaux\/([a-z0-9]+)$/);

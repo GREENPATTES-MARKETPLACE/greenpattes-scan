@@ -608,3 +608,39 @@ export function analyze(product, profile = null, rules = defaultRules, sources =
 }
 
 export default analyze;
+
+// ---------- Besoins déclarés (« Selon ses besoins ») ----------
+// Aucune efficacité n'est évaluée : on lit seulement l'usage annoncé sur l'étiquette (nom, catégories, labels).
+
+/** Besoins qui découlent du profil, dans l'ordre de rules.besoins.liste. */
+export function besoinsDuProfil(profile, rules = defaultRules) {
+  if (!profile || !rules.besoins) return [];
+  const sante = new Set(profile.sante || []);
+  const vrai = (v) => v === true || v === 'true';
+  return Object.entries(rules.besoins.liste).filter(([, b]) => {
+    if (b.especes && !b.especes.includes(profile.species)) return false;
+    const si = b.si || {};
+    if (si.sante) return sante.has(si.sante);
+    if (si.neutered) return vrai(profile.neutered);
+    if (si.gestation) return vrai(profile.gestation) && profile.sexe !== 'male';
+    if (si.silhouette) return profile.silhouette === si.silhouette;
+    if (si.taille) return si.taille.includes(profile.taille);
+    if (si.ageMaxMois) return Number.isFinite(profile.ageMonths) && profile.ageMonths <= si.ageMaxMois;
+    if (si.ageMinMois) return Number.isFinite(profile.ageMonths) && profile.ageMonths >= si.ageMinMois;
+    return false;
+  }).map(([id]) => id);
+}
+
+/**
+ * Mots de l'étiquette qui annoncent l'usage du besoin (tableau vide si aucun).
+ * Le produit doit aussi appartenir à une famille prévue pour ce besoin.
+ */
+export function usageAnnonce(product, besoinId, rules = defaultRules) {
+  const b = rules.besoins?.liste?.[besoinId];
+  if (!b) return [];
+  const p = prepare(product, rules);
+  const family = product.family || detectFamily(p, rules);
+  if (b.familles && !b.familles.includes(family)) return [];
+  const texte = stripNegations([p._name, p._cat, norm(p.labels), p._desc].join(' | '), rules);
+  return findWords(texte, b.mots);
+}

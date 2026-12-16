@@ -205,7 +205,7 @@ body.defile .barre { border-bottom-color: var(--bord); }
 .ligne-histo { display: flex; align-items: center; gap: 12px; padding: 12px 0; color: var(--texte); text-decoration: none; min-width: 0; }
 .ligne-histo img, .ligne-histo .vignette-vide { width: 56px; height: 56px; border-radius: 12px; object-fit: contain; background: #fff; border: 1px solid var(--bord); flex: none; }
 .histo-texte { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.histo-texte strong { font-weight: 600; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.histo-texte strong { font-weight: 600; font-size: 15px; line-height: 1.3; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
 .histo-texte small { color: var(--texte-doux); font-size: 13px; min-height: 2px; }
 .histo-score { display: flex; align-items: center; gap: 6px; margin-top: 3px; font-family: var(--titre); font-weight: 600; font-size: 14px; }
 .histo-score i { width: 12px; height: 12px; border-radius: 50%; flex: none; }
@@ -400,3 +400,18 @@ body.defile .barre { border-bottom-color: var(--bord); }
 .aide-race { margin: 0; font-size: 13px; color: var(--vert); }
 .aide-race:empty { display: none; }
 #etape-titre { font-size: 21px; margin-top: -8px; }
+
+/* Selon ses besoins */
+.lien-besoins { display: flex; align-items: center; gap: 10px; min-height: 48px; margin: 0 0 12px; padding: 8px 12px; border-radius: 12px; background: var(--fond); color: var(--vert); font-weight: 600; font-size: 14.5px; text-decoration: none; }
+.lien-besoins span { flex: 1; min-width: 0; }
+.lien-besoins svg { width: 20px; height: 20px; flex: none; }
+.puce-cat.sans-illus { padding: 4px 16px; }
+.besoins-entete { display: grid; gap: 12px; }
+.besoins-animal { display: flex; align-items: center; gap: 12px; }
+.besoins-animal p { margin: 0; font-size: 15px; line-height: 1.45; }
+.encart-veto { display: flex; gap: 10px; align-items: flex-start; background: #FFF4E8; border: 1.5px solid #F5C99B; color: #5C3205; font-size: 14px; line-height: 1.45; margin: 0 0 12px; }
+.encart-veto svg { width: 22px; height: 22px; flex: none; color: #B35A00; }
+.encart-veto small { display: block; margin-top: 4px; color: #7A4A14; }
+.encart-veto a { color: inherit; }
+.titre-section.petit { font-size: 15px; margin-top: 18px; }
+.sous.petit { font-size: 13px; }

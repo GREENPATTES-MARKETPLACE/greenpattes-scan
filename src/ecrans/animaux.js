@@ -1,4 +1,5 @@
 import rules from '../scoring/rules.js';
+import { besoinsDuProfil } from '../scoring/engine.js';
 import { esc, icones, avatar } from '../ui.js';
 import { illusEspece, illustrationAccueil } from '../animaux-illus.js';
 import { profils, profilParId, enregistrerProfil, supprimerProfil, ageTexte, MAX_PROFILS_GRATUIT } from '../app/etat.js';
@@ -38,7 +39,8 @@ export function listeAnimaux({ limite = false } = {}) {
           ${avatar(p, 52)}
           <span class="animal-texte"><strong>${esc(p.name)}</strong><small>${esc([rules.species[p.species]?.label, ageTexte(p.ageMonths), p.weightKg ? `${String(p.weightKg).replace('.', ',')} kg` : '', p.neutered === true ? 'stérilisé' : p.neutered === false ? 'non stérilisé' : ''].filter(Boolean).join(' · '))}</small>${resumeSante(p)}</span>
           <span class="chevron">${icones.chevron}</span>
-        </a></li>`).join('')}</ul>`
+        </a>
+        <a class="lien-besoins" href="#/besoins/${esc(p.id)}">${icones.patte}<span>${besoinsDuProfil(p).length ? `Produits selon les besoins de ${esc(p.name)}` : `Besoins de ${esc(p.name)}`}</span>${icones.chevron}</a></li>`).join('')}</ul>`
         : `<div class="carte vide-scans">
             ${illustrationAccueil()}
             <p><strong>Aucun animal enregistré</strong></p>

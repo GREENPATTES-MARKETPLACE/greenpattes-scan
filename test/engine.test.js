@@ -356,3 +356,34 @@ test('questionnaire par espèce : gabarit du chien, régime du reptile, type d\'
   const tropical = { name: 'Flocons pour poissons tropicaux', categoriesTags: ['en:fish-food'], ingredientsText: 'Poisson 40 %, céréales', analysis: { protein: 45, fat: 8 } };
   assert.ok(analyze(tropical, { name: 'Bulle', species: 'poisson', eau: 'froide' }).compatibility.some((c) => /eau douce froide/.test(c.text)));
 });
+
+// ---------- Selon ses besoins ----------
+import { besoinsDuProfil, usageAnnonce } from '../src/scoring/engine.js';
+
+test('besoins : déduits du profil, selon l\'espèce', () => {
+  const chat = { species: 'chat', neutered: true, ageMonths: 100, silhouette: 'surpoids', sante: ['urinaire', 'bouleDePoils', 'coeur'] };
+  assert.deepEqual(besoinsDuProfil(chat), ['senior', 'sterilise', 'surpoids', 'bouleDePoils', 'urinaire']); // « cœur » n'est pas proposé pour le chat
+  assert.deepEqual(besoinsDuProfil({ species: 'chien', ageMonths: 6, taille: 'geant' }), ['junior', 'grandGabarit']);
+  assert.deepEqual(besoinsDuProfil({ species: 'chien', sexe: 'male', gestation: 'true' }), []);
+  assert.deepEqual(besoinsDuProfil({ species: 'poisson' }), []);
+  assert.deepEqual(besoinsDuProfil(null), []);
+});
+
+test('besoins : usage lu sur l\'étiquette (nom, catégories), jamais dans les ingrédients', () => {
+  assert.deepEqual(usageAnnonce({ name: 'Croquettes chat stérilisé saumon', categories: 'Aliments pour chats' }, 'sterilise'), ['sterilise']);
+  assert.deepEqual(usageAnnonce({ name: 'Royal Canin Urinary Care', categories: 'Cat food' }, 'urinaire'), ['urinary care']);
+  // « peau de saumon » dans une friandise n'annonce pas un usage « peau sensible »
+  assert.deepEqual(usageAnnonce({ name: 'Friandises peau de saumon', categories: 'Dog treats' }, 'peau'), []);
+  // un mot présent seulement dans les ingrédients ne compte pas
+  assert.deepEqual(usageAnnonce({ name: 'Croquettes chien adulte', categories: 'Dog food', ingredientsText: 'poulet, riz, extrait pour la digestion' }, 'digestion'), []);
+  // un soin peut annoncer l'usage « peau »
+  assert.deepEqual(usageAnnonce({ name: 'Shampooing peau sensible pour chien', categories: 'Shampooings pour chiens' }, 'peau'), ['peau sensible']);
+});
+
+test('besoins : chaque besoin vétérinaire renvoie à la source réglementaire', () => {
+  assert.ok(rules.besoins.avertissement.includes('vétérinaire'));
+  assert.ok(sources[rules.besoins.sourceVeterinaire]?.url);
+  for (const [id, b] of Object.entries(rules.besoins.liste)) {
+    assert.ok(b.label && b.usage && b.mots.length && b.recherche.length && b.familles.length, id);
+  }
+});

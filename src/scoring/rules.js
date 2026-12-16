@@ -58,6 +58,7 @@ export const sources = {
   phtalates: { court: 'REACH, annexe XVII', titre: 'Règlement (CE) n° 1907/2006 (REACH), annexe XVII, entrées 51 et 52 (restriction des phtalates dans les articles en plastique)', url: 'https://echa.europa.eu/fr/substances-restricted-under-reach' },
   bisphenol: { court: 'Règlement (UE) 2024/3190', titre: 'Règlement (UE) 2024/3190 (interdiction du bisphénol A dans les matériaux au contact des denrées alimentaires) ; ECHA, BPA substance extrêmement préoccupante', url: 'https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32024R3190' },
   corpsEtrangers: { court: 'Hayes (2009)', titre: 'Hayes G., « Gastrointestinal foreign bodies in dogs and cats: a retrospective study of 208 cases », J. Small Anim. Pract. 50 (2009) 576-583', url: 'https://doi.org/10.1111/j.1748-5827.2009.00783.x' },
+  reg2020_354: { court: 'Règlement (UE) 2020/354', titre: 'Règlement (UE) 2020/354 établissant la liste des destinations des aliments pour animaux visant des objectifs nutritionnels particuliers (aliments diététiques), avec la mention « Il est recommandé de demander l\'avis d\'un vétérinaire avant l\'utilisation »', url: 'https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32020R0354' },
   anmv: { court: 'ANSES-ANMV', titre: 'ANSES-ANMV, Index des médicaments vétérinaires autorisés en France', url: 'https://www.ircp.anmv.anses.fr/' },
   methode: { court: 'Méthode GREENPATTES Scan', titre: 'Méthode GREENPATTES Scan (choix de pondération publié, sans pénalité propre)', url: '' },
 };
@@ -244,6 +245,62 @@ export default {
     young: { words: ['chaton', 'chatons', 'chiot', 'chiots', 'junior', 'kitten', 'puppy', 'croissance', 'growth'], maxMonths: 12 },
     senior: { words: ['senior', 'seniors', 'mature', '7+', '8+', '11+'], minMonths: 84 },
     adult: { words: ['adulte', 'adultes', 'adult'], minMonths: 12 },
+  },
+
+  // « Selon ses besoins » (Mes animaux) : produits dont l'ÉTIQUETTE annonce un usage correspondant à un besoin
+  // déclaré dans le profil. Ce n'est pas un conseil : aucune efficacité n'est évaluée, le tri se fait uniquement
+  // par score Santé, et les produits qui ne conviennent pas au profil sont écartés.
+  // Chaque besoin : condition sur le profil (si), espèces concernées, familles de produits, mots de l'étiquette
+  // (nom, catégories, labels — jamais les ingrédients), termes de recherche, et « veterinaire » quand la
+  // réglementation des aliments diététiques recommande l'avis d'un vétérinaire (règlement (UE) 2020/354).
+  besoins: {
+    intro: 'Produits dont l\'étiquette annonce un usage correspondant aux besoins déclarés de {name}, triés uniquement par score Santé.',
+    avertissement: 'Ce n\'est pas un conseil médical : l\'appli ne vérifie pas l\'efficacité annoncée par le fabricant. Demandez l\'avis de votre vétérinaire.',
+    veterinaire: 'Les aliments qui annoncent cet usage sont souvent des aliments diététiques : la réglementation demande d\'indiquer qu\'il est recommandé de demander l\'avis d\'un vétérinaire avant leur utilisation.',
+    sourceVeterinaire: 'reg2020_354',
+    ecartes: 'Les produits signalés comme ne convenant pas à {name} (espèce, âge, allergies, sensibilités) sont écartés.',
+    // Mots ajoutés à la recherche pour viser l'espèce
+    motsEspece: { chien: 'chien', chat: 'chat', lapin: 'lapin', cobaye: 'cobaye', chinchilla: 'chinchilla', rongeur: 'rongeur', furet: 'furet', oiseau: 'oiseau', poisson: 'poisson', reptile: 'reptile', cheval: 'cheval' },
+    liste: {
+      junior: { label: 'Jeune en croissance', usage: 'croissance (chiot, chaton, junior)', si: { ageMaxMois: 12 }, especes: ['chien', 'chat', 'furet'], familles: ['alimentation'],
+        mots: ['chaton', 'chiot', 'junior', 'kitten', 'puppy', 'croissance', 'growth'], recherche: ['junior', 'chiot chaton'] },
+      senior: { label: 'Senior', usage: 'animal âgé (senior)', si: { ageMinMois: 84 }, especes: ['chien', 'chat'], familles: ['alimentation'],
+        mots: ['senior', 'mature', '7+', '8+', '11+'], recherche: ['senior'] },
+      gestation: { label: 'Gestation ou allaitement', usage: 'gestation ou allaitement', si: { gestation: 'true' }, especes: ['chien', 'chat', 'lapin', 'cobaye', 'cheval'], familles: ['alimentation'],
+        mots: ['gestation', 'gestante', 'gestantes', 'allaitante', 'allaitantes', 'allaitement', 'lactation', 'lactating', 'pregnant', 'mother', 'mere', 'poulinieres', 'pouliniere', 'reproduction'], recherche: ['gestation', 'allaitement'] },
+      sterilise: { label: 'Stérilisé', usage: 'animal stérilisé', si: { neutered: true }, especes: ['chien', 'chat', 'furet', 'lapin'], familles: ['alimentation', 'friandises'],
+        mots: ['sterilise', 'sterilisee', 'sterilises', 'sterilisees', 'sterilised', 'sterilized', 'sterilisation', 'neutered', 'castre', 'castres'], recherche: ['sterilise', 'sterilised'] },
+      surpoids: { label: 'Surpoids', usage: 'contrôle du poids (light, allégé)', si: { silhouette: 'surpoids' }, especes: ['chien', 'chat', 'lapin', 'cobaye', 'chinchilla', 'rongeur', 'furet', 'oiseau', 'cheval'], familles: ['alimentation', 'friandises'],
+        mots: ['light', 'allege', 'allegee', 'weight control', 'weight care', 'weight management', 'controle du poids', 'gestion du poids', 'poids ideal', 'poids sante', 'minceur', 'faible en calories', 'reduit en calories', 'low calorie', 'low fat', 'obesity', 'obesite'], recherche: ['light', 'weight'] },
+      petitGabarit: { label: 'Petit gabarit', usage: 'petits chiens', si: { taille: ['mini', 'petit'] }, especes: ['chien'], familles: ['alimentation'],
+        mots: ['mini', 'small', 'small breed', 'petite race', 'petites races', 'petit chien', 'petits chiens', 'toy', 'x-small'], recherche: ['mini', 'small'] },
+      grandGabarit: { label: 'Grand gabarit', usage: 'grands chiens', si: { taille: ['grand', 'geant'] }, especes: ['chien'], familles: ['alimentation'],
+        mots: ['maxi', 'large', 'large breed', 'giant', 'grande race', 'grandes races', 'grand chien', 'grands chiens', 'xl', 'xxl'], recherche: ['maxi', 'large breed'] },
+      digestion: { label: 'Digestion sensible', usage: 'digestion sensible', si: { sante: 'digestion' }, especes: null, familles: ['alimentation', 'friandises'],
+        mots: ['digestion', 'digestive', 'digestif', 'digest', 'digestion sensible', 'sensitive digestion', 'gastro intestinal', 'gastrointestinal', 'gastro-intestinal', 'intestinal'], recherche: ['digestion', 'digestive'] },
+      peau: { label: 'Peau sensible', usage: 'peau et pelage', si: { sante: 'peau' }, especes: null, familles: ['alimentation', 'friandises', 'soins'],
+        mots: ['peau sensible', 'peaux sensibles', 'sensitive skin', 'skin care', 'skin & coat', 'peau et pelage', 'derma', 'dermato', 'dermatologique', 'dermatosis', 'peau seche', 'soin de la peau'], recherche: ['peau', 'skin'] },
+      bouleDePoils: { label: 'Boules de poils', usage: 'boules de poils', si: { sante: 'bouleDePoils' }, especes: ['chat'], familles: ['alimentation', 'friandises'],
+        mots: ['hairball', 'boule de poils', 'boules de poils', 'anti boules de poils', 'anti-boules de poils', 'hair ball'], recherche: ['hairball', 'boules de poils'] },
+      urinaire: { label: 'Voies urinaires', usage: 'voies urinaires', si: { sante: 'urinaire' }, especes: ['chien', 'chat', 'lapin', 'cobaye'], familles: ['alimentation'], veterinaire: true,
+        mots: ['urinary', 'urinaire', 'urinaires', 'voies urinaires', 'urinary care', 'urinary tract', 'struvite', 'urinary health'], recherche: ['urinary', 'urinaire'] },
+      reins: { label: 'Reins', usage: 'fonction rénale', si: { sante: 'reins' }, especes: ['chien', 'chat'], familles: ['alimentation'], veterinaire: true,
+        mots: ['renal', 'renale', 'kidney', 'kidney care', 'fonction renale', 'insuffisance renale'], recherche: ['renal', 'kidney'] },
+      dents: { label: 'Dents et gencives', usage: 'hygiène dentaire', si: { sante: 'dents' }, especes: ['chien', 'chat', 'furet', 'lapin', 'cobaye', 'chinchilla', 'rongeur'], familles: ['alimentation', 'friandises', 'soins', 'jouets'],
+        mots: ['dental', 'dentaire', 'dentaires', 'dents', 'oral care', 'hygiene bucco-dentaire', 'bucco-dentaire', 'tartre', 'dental care', 'dental sticks', 'dentastix', 'denta'], recherche: ['dental', 'dentaire'] },
+      articulations: { label: 'Articulations', usage: 'articulations et mobilité', si: { sante: 'articulations' }, especes: ['chien', 'chat', 'cheval'], familles: ['alimentation', 'friandises'], veterinaire: true,
+        mots: ['articulation', 'articulations', 'articulaire', 'articulaires', 'joint', 'joints', 'joint care', 'mobility', 'mobilite', 'osteoarthritis'], recherche: ['articulations', 'mobility'] },
+      diabete: { label: 'Diabète', usage: 'diabète', si: { sante: 'diabete' }, especes: ['chien', 'chat'], familles: ['alimentation'], veterinaire: true,
+        mots: ['diabetic', 'diabete', 'diabetes', 'glycemie', 'glucose control'], recherche: ['diabetic', 'diabete'] },
+      coeur: { label: 'Cœur', usage: 'fonction cardiaque', si: { sante: 'coeur' }, especes: ['chien'], familles: ['alimentation'], veterinaire: true,
+        mots: ['cardiac', 'cardiaque', 'cardio', 'fonction cardiaque'], recherche: ['cardiac', 'cardiaque'] },
+      oreilles: { label: 'Oreilles', usage: 'hygiène des oreilles', si: { sante: 'oreilles' }, especes: ['chien'], familles: ['soins'],
+        mots: ['oreille', 'oreilles', 'auriculaire', 'auriculaires', 'ear', 'ears', 'ear cleaner', 'nettoyant auriculaire'], recherche: ['oreilles', 'auriculaire'] },
+      metabolique: { label: 'Amidon et sucres', usage: 'faible teneur en amidon et en sucres', si: { sante: 'metabolique' }, especes: ['cheval'], familles: ['alimentation', 'friandises'],
+        mots: ['low starch', 'faible en amidon', 'pauvre en amidon', 'faible teneur en amidon', 'low sugar', 'faible en sucres', 'pauvre en sucres', 'fourbure', 'laminitis', 'laminite'], recherche: ['amidon', 'fourbure'] },
+      plumage: { label: 'Plumage et mue', usage: 'mue et plumage', si: { sante: 'plumage' }, especes: ['oiseau'], familles: ['alimentation'],
+        mots: ['mue', 'moult', 'moulting', 'molting', 'plumage', 'plumes'], recherche: ['mue', 'plumage'] },
+    },
   },
 
   // Allergènes proposés dans le profil, avec les mots qui les révèlent dans les ingrédients
