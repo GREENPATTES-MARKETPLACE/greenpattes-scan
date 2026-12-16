@@ -79,10 +79,10 @@ export default {
 
   // Lecture du score : la couleur est toujours doublée du mot.
   levels: [
-    { min: 75, label: 'Excellent', color: '#00B894', tint: '#CDEFE0' },
-    { min: 50, label: 'Bon', color: '#7CB342', tint: '#E6F2D6' },
-    { min: 25, label: 'Médiocre', color: '#E67E22', tint: '#FBE3CC' },
-    { min: 0, label: 'Mauvais', color: '#D63B3B', tint: '#F8D7D7' },
+    { min: 75, label: 'Excellent', color: '#00B894', tint: '#CDEFE0', ink: '#00785F' },
+    { min: 50, label: 'Bon', color: '#7CB342', tint: '#E6F2D6', ink: '#4E7A22' },
+    { min: 25, label: 'Médiocre', color: '#E67E22', tint: '#FBE3CC', ink: '#A8530C' },
+    { min: 0, label: 'Mauvais', color: '#D63B3B', tint: '#F8D7D7', ink: '#B42323' },
   ],
 
   // Règles de sécurité appliquées avant la grille

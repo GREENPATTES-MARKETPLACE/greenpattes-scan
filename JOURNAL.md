@@ -125,3 +125,26 @@
 - La mention « Données : (c) contributeurs… » garde l'écriture « (c) » imposée par `CLAUDE.md`.
 ### Prochaine tâche
 - Recherche par nom ou marque.
+
+## 16 décembre 2026 (soir) — Refonte visuelle inspirée des applis de scan (demande de Chloé)
+- Chloé trouvait l'accueil vide et peu explicite ; le mot « Scan » en haut et le fond du scanner n'étaient pas aux couleurs GREENPATTES. Elle a demandé de s'inspirer de Yuka, adapté à GREENPATTES et aux animaux.
+- Repris des applis de scan (sans copier logo ni charte) :
+  - l'historique comme cœur de l'accueil, avec une pastille de couleur, « 98/100 » et le mot du niveau en couleur ;
+  - la fiche en « Points d'attention / Points forts », un critère par ligne, dépliable.
+- 11 illustrations d'espèces dessinées aux couleurs de la marque (`src/animaux-illus.js`). Elles servent à :
+  - l'avatar de l'animal ;
+  - le choix de l'espèce en tuiles ;
+  - le bandeau d'accueil, avec l'espèce de l'animal au centre ;
+  - la vignette des produits sans photo.
+- Accueil sans historique : en-tête vert avec la rangée d'animaux, la question « Ce produit convient-il à [nom] ? », le bouton accent « Scanner un produit », puis « Comment ça marche » en 3 étapes et les 5 familles analysées.
+- Scanner : fond vert GREENPATTES, cadre et faisceau vert clair ; conseils de scan (celui sur la lampe seulement si l'appareil en a une).
+- Quand le produit ne convient pas à l'animal, un encadré rouge « Ne convient pas à [nom] » s'affiche juste sous le score, avec les raisons. Le score, lui, ne change pas (cahier des charges). L'historique le rappelle aussi.
+- Relecture indépendante : 12 remarques, corrigées. Points principaux :
+  - verdict « Excellent » trompeur pour un animal incompatible ;
+  - « En cours d'analyse » précisé en « informations manquantes », et « Produit introuvable » pour un code inconnu ;
+  - textes des additifs raccourcis, avec une puce rouge pour la vigilance renforcée ;
+  - palette des illustrations harmonisée (cheval, poisson, oiseau, tortue en vert) et chinchilla, hamster et cobaye rendus distincts ;
+  - allergies et stérilisation visibles dans « Mes animaux » ;
+  - noms en majuscules et quantités normalisés ;
+  - icône feuille remplacée par un colis (pas d'allusion écologique).
+- Vérifié : 43 tests, build, vocabulaire, captures 390/1280 px de tous les écrans.

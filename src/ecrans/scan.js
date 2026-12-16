@@ -43,6 +43,11 @@ export function scan(params) {
         <p class="erreur" id="erreur-code" role="alert"></p>
         ${saisieSeule ? '<a class="lien-secondaire" href="#/scan">Utiliser la caméra</a>' : ''}
       </form>
+      <ul class="conseils" aria-label="Conseils de scan" ${saisieSeule ? 'hidden' : ''}>
+        <li><span>1</span>Tenez le téléphone à 15 cm environ du paquet.</li>
+        <li><span>2</span>Placez le code-barres à l'horizontale, dans le cadre.</li>
+        <li id="conseil-lampe" hidden><span>3</span>Dans la pénombre, allumez la lampe en haut à droite.</li>
+      </ul>
     </div>`,
     async monter(racine, aller) {
       const video = racine.querySelector('#video');
@@ -99,6 +104,7 @@ export function scan(params) {
       const caps = piste.getCapabilities?.() || {};
       if (caps.torch) {
         lampe.hidden = false;
+        racine.querySelector('#conseil-lampe').hidden = false;
         lampe.addEventListener('click', async () => {
           const allume = lampe.getAttribute('aria-pressed') !== 'true';
           try {

@@ -3,26 +3,24 @@ import { analyze, levelFor } from '../scoring/engine.js';
 import { chercherProduit } from '../data/products.js';
 import { profilActif, ajouterHistorique } from '../app/etat.js';
 import { esc, icones } from '../ui.js';
+import { illusEspece } from '../animaux-illus.js';
+import { formatQuantite } from '../data/normalize.js';
 import { fill } from '../util.js';
 
+const vignette = (espece) => (espece ? illusEspece(espece, 64, '#F2FAF6') : icones.patte);
 const majuscule = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 const lienSource = (s) => (s ? `<span class="source">Source : ${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.court)}</a>` : esc(s.court)}</span>` : '');
 
-function anneau(score, niveau) {
-  const r = 52, c = 2 * Math.PI * r, part = (score / 100) * c;
-  return `<div class="anneau" role="img" aria-label="Score Santé ${score} sur 100, niveau ${esc(niveau.label)}">
-    <svg viewBox="0 0 120 120" aria-hidden="true">
-      <circle cx="60" cy="60" r="${r}" fill="none" stroke="${niveau.tint}" stroke-width="12"/>
-      <circle cx="60" cy="60" r="${r}" fill="none" stroke="${niveau.color}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${part} ${c}" transform="rotate(-90 60 60)"/>
-    </svg>
-    <div class="anneau-texte"><strong>${score}</strong><span>/100</span></div>
+function verdictHtml(r, profil) {
+  if (!profil || !r.compatibility?.length) return '';
+  const alertes = r.compatibility.filter((c) => c.type === 'alerte');
+  if (!alertes.length) {
+    return `<div class="verdict verdict-ok" id="t-compat">${icones.ok}<p><strong>Rien à signaler pour ${esc(profil.name)}</strong><span>Espèce, âge et allergies vérifiés.</span></p></div>`;
+  }
+  return `<div class="verdict verdict-alerte" id="t-compat">
+    <p class="verdict-titre">${icones.alerte}<strong>Ne convient pas à ${esc(profil.name)}</strong></p>
+    <ul>${alertes.map((c) => `<li>${esc(c.text)} ${lienSource(c.source)}</li>`).join('')}</ul>
   </div>`;
-}
-
-function bandeau(r, profil) {
-  const n = (r.compatibility || []).filter((c) => c.type === 'alerte').length;
-  if (!n || !profil) return '';
-  return `<a class="bandeau-compat" href="#t-compat" onclick="event.preventDefault();document.getElementById('t-compat').scrollIntoView({behavior:'smooth',block:'start'})">${icones.alerte}<span>${n > 1 ? `${n} points à vérifier pour ${esc(profil.name)}` : `Un point à vérifier pour ${esc(profil.name)}`}</span>${icones.chevron}</a>`;
 }
 
 function alertesHtml(alertes) {
@@ -34,32 +32,56 @@ function alertesHtml(alertes) {
     </div>`).join('')}</section>`;
 }
 
-function compatHtml(r, profil) {
-  if (!r.compatibility?.length) return '';
-  const nom = profil?.name || 'votre animal';
-  return `<section class="carte" aria-labelledby="t-compat">
-    <h2 id="t-compat">Compatibilité avec ${esc(nom)}</h2>
-    <ul class="compat">${r.compatibility.map((c) => `<li class="compat-${c.type}">${c.type === 'ok' ? icones.ok : icones.alerte}<span>${esc(c.text)} ${lienSource(c.source)}</span></li>`).join('')}</ul>
-  </section>`;
+const iconesCriteres = {
+  nutrition: '<path d="M4 11h16l-1.5 7.5A2 2 0 0 1 16.5 20h-9a2 2 0 0 1-2-1.5z"/><path d="M8 11c0-3 1.8-5 4-5s4 2 4 5"/>',
+  composition: '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/>',
+  additifs: '<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 15h9"/>',
+  sucresSel: '<path d="M7 4h10l2 4H5z"/><path d="M5 8h14v10a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/><path d="M9 13h6"/>',
+  risques: '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
+  adaptation: '<ellipse cx="6.5" cy="10" rx="1.8" ry="2.3"/><ellipse cx="17.5" cy="10" rx="1.8" ry="2.3"/><ellipse cx="9.8" cy="6" rx="1.8" ry="2.3"/><ellipse cx="14.2" cy="6" rx="1.8" ry="2.3"/><path d="M12 12.5c-2.6 0-5.2 3.4-5.2 5.6 0 2 1.9 2.4 3 2 1.4-.5 3-.5 4.4 0 1.1.4 3-.1 3-2 0-2.2-2.6-5.6-5.2-5.6z"/>',
+  transparence: '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.4"/>',
+  respiratoire: '<path d="M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7"/>',
+  materiaux: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>',
+  physiques: '<circle cx="12" cy="12" r="8"/><path d="M12 8v5M12 16v.5"/>',
+};
+const iconeCritere = (id) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${iconesCriteres[id] || iconesCriteres.composition}</svg>`;
+
+function ligneCritere(c) {
+  const ratio = c.points / c.max;
+  const niveau = levelFor(ratio * 100);
+  const faibles = c.notes.filter((n) => n.type === 'moins').length;
+  const resume = faibles ? `${faibles} point${faibles > 1 ? 's' : ''} faible${faibles > 1 ? 's' : ''}` : 'Aucun point faible';
+  return `<li><details class="critere">
+    <summary>
+      <span class="critere-icone">${iconeCritere(c.id)}</span>
+      <span class="critere-texte"><strong>${esc(c.label)}</strong><small>${esc(resume)}</small></span>
+      <span class="critere-valeur">${c.points}/${c.max}<i style="background:${niveau.color}" aria-label="${esc(niveau.label)}"></i></span>
+      <span class="chevron">${icones.chevron}</span>
+    </summary>
+    <div class="critere-detail">
+      <div class="jauge" aria-hidden="true"><span style="width:${ratio * 100}%;background:${niveau.color}"></span></div>
+      <ul class="notes">${c.notes.map((n) => `<li class="note-${n.type}${n.grave ? ' grave' : ''}"><span class="puce-note">${n.type === 'plus' ? icones.plus : n.type === 'moins' ? icones.moins : icones.info}</span><span>${esc(n.text)} ${lienSource(n.source)}</span></li>`).join('')}</ul>
+    </div>
+  </details></li>`;
 }
 
 function criteresHtml(r) {
-  return `<section class="carte" aria-labelledby="t-detail">
-    <h2 id="t-detail">Détail du score</h2>
-    ${r.infos?.some((n) => !r.criteria.some((c) => c.notes.includes(n))) ? `<ul class="infos">${r.infos.filter((n) => !r.criteria.some((c) => c.notes.includes(n))).map((n) => `<li>${icones.info}<span>${esc(n.text)}</span></li>`).join('')}</ul>` : ''}
-    <ul class="criteres">${r.criteria.map((c) => `
-      <li>
-        <div class="critere-tete"><span>${esc(c.label)}</span><strong>${c.points}/${c.max}</strong></div>
-        <div class="jauge" aria-hidden="true"><span style="width:${(c.points / c.max) * 100}%;background:${levelFor((c.points / c.max) * 100).color}"></span></div>
-        <ul class="notes">${c.notes.map((n) => `<li class="note-${n.type}"><span class="puce-note">${n.type === 'plus' ? icones.plus : n.type === 'moins' ? icones.moins : icones.info}</span><span>${esc(n.text)} ${lienSource(n.source)}</span></li>`).join('')}</ul>
-      </li>`).join('')}</ul>
-  </section>`;
+  const attention = r.criteria.filter((c) => c.points / c.max < 0.75);
+  const forts = r.criteria.filter((c) => c.points / c.max >= 0.75);
+  const infos = (r.infos || []).filter((n) => !r.criteria.some((c) => c.notes.includes(n)));
+  const bloc = (id, titre, liste) => (liste.length ? `<section aria-labelledby="${id}">
+      <h2 class="titre-section" id="${id}">${titre}</h2>
+      <ul class="carte liste-criteres">${liste.map(ligneCritere).join('')}</ul>
+    </section>` : '');
+  return `${infos.length ? `<ul class="infos carte">${infos.map((n) => `<li>${icones.info}<span>${esc(n.text)}</span></li>`).join('')}</ul>` : ''}
+    ${bloc('t-attention', 'Points d\'attention', attention)}
+    ${bloc('t-forts', 'Points forts', forts)}`;
 }
 
 function environnementHtml(r) {
   const faits = r.environment.length ? r.environment : [rules.environment.texts.none];
   return `<section class="carte" aria-labelledby="t-env">
-    <h2 id="t-env">${icones.feuille}Emballage et origine</h2>
+    <h2 id="t-env">${icones.colis}Emballage et origine</h2>
     <p class="sous">Informations déclarées, sans note.</p>
     <ul class="faits">${faits.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>
   </section>`;
@@ -80,18 +102,18 @@ function sourcesHtml(r) {
 function mentionsHtml(produit) {
   return `<footer class="pied pied-fiche">
     <p>${esc(fill(rules.mentions.methode, { version: rules.version }))}</p>
-    <p>${esc(rules.mentions.odbl)}${produit?.url ? ` · <a href="${esc(produit.url)}" target="_blank" rel="noopener">Voir la fiche d'origine</a>` : ''}</p>
+    ${produit ? `<p>${esc(rules.mentions.odbl)}${produit.url ? ` · <a href="${esc(produit.url)}" target="_blank" rel="noopener">Voir la fiche d'origine</a>` : ''}</p>` : ''}
   </footer>`;
 }
 
 function tete(produit, r) {
   const espece = r.speciesLabel ? ` · ${esc(r.speciesLabel)}` : '';
   return `<div class="produit-tete">
-    ${produit.image ? `<img class="produit-image" src="${esc(produit.image)}" alt="" width="88" height="88" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="produit-image vignette-vide" hidden>${icones.patte}</span>` : `<span class="produit-image vignette-vide">${icones.patte}</span>`}
+    ${produit.image ? `<img class="produit-image" src="${esc(produit.image)}" alt="" width="88" height="88" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="produit-image vignette-vide" hidden>${vignette(r.species)}</span>` : `<span class="produit-image vignette-vide">${vignette(r.species)}</span>`}
     <div class="produit-titre">
       <p class="produit-famille">${esc(r.familyLabel)}${espece}</p>
       <h1>${esc(majuscule(produit.name) || 'Produit sans nom')}</h1>
-      <p class="produit-marque">${esc([produit.brand && produit.brand !== produit.name ? produit.brand : '', produit.quantity].filter(Boolean).join(' · '))}</p>
+      <p class="produit-marque">${esc([produit.brand && produit.brand.toLowerCase() !== String(produit.name).toLowerCase() ? produit.brand : '', formatQuantite(produit.quantity)].filter(Boolean).join(' · '))}</p>
     </div>
   </div>`;
 }
@@ -101,17 +123,16 @@ function ficheHtml(produit, r, profil) {
   if (r.status === 'scored') {
     bloc = `<section class="carte carte-score" style="--teinte:${r.level.tint}">
       ${tete(produit, r)}
-      <div class="score-ligne">
-        ${anneau(r.score, r.level)}
-        <div class="score-texte">
-          <p class="niveau" style="--point:${r.level.color}">${esc(r.level.label)}</p>
-          <p class="score-mention">${esc(r.scoreLine)}</p>
-        </div>
+      <div class="score-bloc" role="img" aria-label="Score Santé ${r.score} sur 100, niveau ${esc(r.level.label)}">
+        <span class="score-point" style="background:${r.level.color}"></span>
+        <span class="score-chiffres"><strong>${r.score}</strong>/100</span>
+        <span class="score-niveau" style="color:${r.level.ink || r.level.color}">${esc(r.level.label)}</span>
       </div>
-      ${bandeau(r, profil)}
+      <p class="score-mention">${esc(r.scoreLine)}</p>
+      ${verdictHtml(r, profil)}
     </section>
     ${alertesHtml(r.alerts)}
-    ${compatHtml(r, profil)}
+    ${r.status === 'scored' ? '' : verdictHtml(r, profil)}
     ${criteresHtml(r)}
     ${environnementHtml(r)}
     ${sourcesHtml(r)}`;
@@ -120,15 +141,15 @@ function ficheHtml(produit, r, profil) {
       <div class="statut statut-medicament">${icones.info}<p><strong>Médicament vétérinaire : non noté</strong></p></div>
     </section>
     ${alertesHtml(r.alerts)}
-    ${compatHtml(r, profil)}
+    ${r.status === 'scored' ? '' : verdictHtml(r, profil)}
     ${sourcesHtml(r)}`;
   } else {
     bloc = `<section class="carte carte-score">${tete(produit, r)}
-      <div class="statut statut-analyse">${icones.info}<p><strong>En cours d'analyse</strong><br>Les informations disponibles ne suffisent pas pour calculer un score. ${esc(r.missingText || '')}</p></div>
+      <div class="statut statut-analyse">${icones.info}<p><strong>En cours d'analyse : informations manquantes</strong><br>Pas encore de score pour ce produit. ${esc(r.missingText || '')}</p></div>
       <p class="sous">Vous pouvez compléter cette fiche sur <a href="${esc(produit.url)}" target="_blank" rel="noopener">${produit.source === 'opf' ? 'Open Products Facts' : 'Open Pet Food Facts'}</a> (photos de l'étiquette, ingrédients, analyse). L'ajout depuis GREENPATTES Scan arrive bientôt.</p>
     </section>
     ${alertesHtml(r.alerts.filter((a) => !/En cours d'analyse/.test(a.text)))}
-    ${compatHtml(r, profil)}
+    ${r.status === 'scored' ? '' : verdictHtml(r, profil)}
     ${environnementHtml(r)}
     ${sourcesHtml(r)}`;
   }
@@ -137,7 +158,7 @@ function ficheHtml(produit, r, profil) {
 
 function inconnuHtml(code) {
   return `<section class="carte carte-score">
-    <div class="statut statut-analyse">${icones.info}<p><strong>En cours d'analyse</strong><br>Ce produit (code ${esc(code)}) n'est pas encore dans nos bases.</p></div>
+    <div class="statut statut-analyse">${icones.info}<p><strong>Produit introuvable</strong><br>Le code ${esc(code)} n'est ni dans Open Pet Food Facts ni dans Open Products Facts. Ce n'est peut-être pas un produit pour animal.</p></div>
     <p class="sous">Vous pouvez l'ajouter sur <a href="https://world.openpetfoodfacts.org/" target="_blank" rel="noopener">Open Pet Food Facts</a> (aliments) ou <a href="https://world.openproductsfacts.org/" target="_blank" rel="noopener">Open Products Facts</a> (litières, soins, jouets). L'ajout par photos depuis GREENPATTES Scan arrive bientôt.</p>
     <a class="bouton-principal bloc" href="#/scan">Scanner un autre produit</a>
   </section>`;
@@ -173,8 +194,8 @@ export function fiche(params, code) {
         document.title = `${produit.name || 'Produit'} — GREENPATTES Scan`;
         ajouterHistorique({
           code, name: produit.name, brand: produit.brand, image: produit.image,
-          score: r.score, color: r.level?.color, attention: (r.compatibility || []).some((c) => c.type === 'alerte'),
-          statut: r.status === 'medicine' ? 'Médicament' : r.status === 'insufficient' ? 'En cours' : '',
+          score: r.score, color: r.level?.color, species: r.species, profil: profil?.name, attention: (r.compatibility || []).some((c) => c.type === 'alerte'),
+          statut: r.status === 'medicine' ? 'Médicament' : r.status === 'insufficient' ? 'Infos manquantes' : '',
         });
       } catch {
         zone.innerHTML = `<section class="carte"><div class="statut statut-analyse">${icones.info}<p><strong>Connexion impossible</strong><br>Vérifiez votre connexion internet puis réessayez.</p></div>

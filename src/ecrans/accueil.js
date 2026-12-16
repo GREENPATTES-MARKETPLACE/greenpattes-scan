@@ -1,59 +1,86 @@
 import rules from '../scoring/rules.js';
 import logoBlanc from '../logo-blanc.svg';
 import { esc, icones, avatar } from '../ui.js';
+import { iconesFamilles } from '../illustrations.js';
+import { illustrationAccueil, illusEspece } from '../animaux-illus.js';
+import { levelFor } from '../scoring/engine.js';
 import { profilActif, historique, ageTexte } from '../app/etat.js';
 
-function animalHtml() {
-  const p = profilActif();
-  if (!p) {
-    return `<a class="carte animal-carte vide" href="#/animaux/nouveau">
-      <span class="avatar avatar-vide" aria-hidden="true">${icones.plus}</span>
-      <span class="animal-texte"><strong>Ajouter mon animal</strong><small>Alertes selon son espèce, son âge et ses allergies</small></span>
-      <span class="chevron">${icones.chevron}</span>
-    </a>`;
-  }
-  const details = [rules.species[p.species]?.label, ageTexte(p.ageMonths)].filter(Boolean).join(' · ');
-  return `<a class="carte animal-carte" href="#/animaux">
-    ${avatar(p.name)}
-    <span class="animal-texte"><small>Analyses pour</small><strong>${esc(p.name)}</strong><small>${esc(details)}</small></span>
-    <span class="chevron">${icones.chevron}</span>
-  </a>`;
+function puceAnimal(p) {
+  if (!p) return `<a class="puce-animal vide" href="#/animaux/nouveau">${icones.plus}<span>Mon animal</span></a>`;
+  return `<a class="puce-animal" href="#/animaux" aria-label="Animal actif : ${esc(p.name)}">${avatar(p, 32)}<span>${esc(p.name)}</span></a>`;
 }
 
-function derniersHtml() {
-  const h = historique().slice(0, 8);
-  if (!h.length) {
-    return `<div class="carte vide-scans">
-      <span class="vide-icone">${icones.scan}</span>
-      <p><strong>Aucun produit scanné</strong></p>
-      <p class="sous">Visez le code-barres d'un aliment, d'une litière ou d'un soin pour voir son score.</p>
-      <a class="bouton-principal bloc" href="#/scan">Scanner un produit</a>
-      <a class="lien-secondaire" href="#/scan?saisie=1">Saisir le code à la main</a>
-    </div>`;
-  }
-  return `<ul class="carte liste-produits">${h.map((e) => `
-    <li><a class="ligne-produit" href="#/produit/${esc(e.code)}">
-      ${e.image ? `<img src="${esc(e.image)}" alt="" loading="lazy" width="48" height="48" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="vignette-vide" hidden>${icones.patte}</span>` : `<span class="vignette-vide">${icones.patte}</span>`}
-      <span class="ligne-texte"><strong>${esc(e.name || 'Produit ' + e.code)}</strong><small>${esc(e.brand && e.brand !== e.name ? e.brand : '')}</small></span>
-      ${e.attention ? `<span class="mini-attention" title="Point à vérifier pour votre animal">${icones.alerte}<span class="visuellement-cache">Point à vérifier pour votre animal</span></span>` : ''}
-      ${Number.isFinite(e.score) ? `<span class="mini-score" style="--point:${e.color}">${e.score}</span>` : `<span class="mini-statut">${esc(e.statut || '')}</span>`}
-    </a></li>`).join('')}</ul>`;
+function etapesHtml(p) {
+  const etape = (n, titre, texte, fait, lien) => `
+    <li class="etape${fait ? ' faite' : ''}">
+      <span class="etape-num" aria-hidden="true">${fait ? icones.ok : n}</span>
+      <span class="etape-texte"><strong>${titre}</strong><small>${texte}</small></span>
+      ${lien || ''}
+    </li>`;
+  return `<section class="carte">
+    <h2>Comment ça marche</h2>
+    <ol class="etapes">
+      ${etape(1, p ? `Profil de ${esc(p.name)} enregistré` : 'Présentez votre animal', p ? esc([rules.species[p.species]?.label, ageTexte(p.ageMonths)].filter(Boolean).join(' · ')) : 'Espèce, âge, allergies : les alertes en tiennent compte.', !!p, p ? '' : '<a class="etape-lien" href="#/animaux/nouveau">Ajouter</a>')}
+      ${etape(2, 'Scannez le code-barres', 'Aliment, friandise, soin, litière ou jouet.', false)}
+      ${etape(3, 'Lisez le score Santé', 'Une note sur 100, expliquée critère par critère, avec ses sources.', false)}
+    </ol>
+  </section>`;
+}
+
+function famillesHtml() {
+  const familles = [['alimentation', 'Aliments'], ['friandises', 'Friandises'], ['soins', 'Soins'], ['litieres', 'Litières'], ['jouets', 'Jouets']];
+  return `<section class="familles" aria-labelledby="t-familles">
+    <h2 class="titre-section" id="t-familles">Ce que l'appli analyse</h2>
+    <ul class="familles-liste">${familles.map(([k, l]) => `<li><span class="famille-icone">${iconesFamilles[k]}</span>${l}</li>`).join('')}</ul>
+    <p class="familles-note">Pour 11 espèces : chiens, chats, lapins, cobayes, chinchillas, rongeurs, furets, oiseaux, poissons, reptiles et chevaux.</p>
+  </section>`;
+}
+
+function ligneHistorique(e) {
+  const niveau = Number.isFinite(e.score) ? levelFor(e.score) : null;
+  const image = e.image
+    ? `<img src="${esc(e.image)}" alt="" loading="lazy" width="56" height="56" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="vignette-vide" hidden>${e.species ? illusEspece(e.species, 52, '#F2FAF6') : icones.patte}</span>`
+    : `<span class="vignette-vide">${e.species ? illusEspece(e.species, 52, '#F2FAF6') : icones.patte}</span>`;
+  return `<li><a class="ligne-histo" href="#/produit/${esc(e.code)}">
+    ${image}
+    <span class="histo-texte">
+      <strong>${esc(e.name || 'Produit ' + e.code)}</strong>
+      <small>${esc(e.brand && e.brand.toLowerCase() !== String(e.name).toLowerCase() ? e.brand : '')}</small>
+      ${niveau
+        ? `<span class="histo-score"><i style="background:${niveau.color}"></i>${e.score}/100<em style="color:${niveau.ink}">${esc(niveau.label)}</em></span>`
+        : `<span class="histo-score neutre"><i></i>${esc(e.statut === 'Médicament' ? 'Médicament, non noté' : 'Informations manquantes')}</span>`}
+      ${e.attention ? `<span class="histo-alerte">${icones.alerte}Ne convient pas à ${esc(e.profil || 'votre animal')}</span>` : ''}
+    </span>
+    <span class="chevron">${icones.chevron}</span>
+  </a></li>`;
 }
 
 export function accueil() {
+  const p = profilActif();
+  const h = historique();
+  const pour = p ? esc(p.name) : 'votre animal';
   return {
     titre: 'GREENPATTES Scan',
     onglet: 'accueil',
     html: `
-    <header class="barre-app">
-      <img class="logo" src="${logoBlanc}" alt="GREENPATTES" width="68" height="36" />
-      <span class="barre-app-titre">Scan</span>
+    <header class="hero${h.length ? ' compact' : ''}">
+      <div class="hero-haut">
+        <img class="logo" src="${logoBlanc}" alt="GREENPATTES" width="72" height="38" />
+        ${puceAnimal(p)}
+      </div>
+      ${h.length ? '' : illustrationAccueil(p?.species)}
+      <h1>Ce produit convient-il à ${pour}&nbsp;?</h1>
+      <p>Scannez le code-barres d'un produit : score Santé sur 100 et alertes adaptées à ${pour}.</p>
+      <a class="bouton-hero" href="#/scan">${icones.scan}Scanner un produit</a>
+      ${h.length ? '' : '<a class="lien-hero" href="#/scan?saisie=1">Saisir le code à la main</a>'}
     </header>
-    <main class="contenu">
-      ${animalHtml()}
-      <h2 class="titre-section">Derniers scans</h2>
-      ${derniersHtml()}
-      ${historique().length ? `<p class="pied">${esc(rules.mentions.odbl)}</p>` : ''}
+    <main class="contenu accueil-contenu">
+      ${h.length ? `<section aria-labelledby="t-histo">
+        <div class="titre-ligne"><h2 class="titre-section" id="t-histo">Historique</h2><span class="compteur">${h.length} produit${h.length > 1 ? 's' : ''}</span></div>
+        <ul class="carte liste-histo">${h.slice(0, 30).map(ligneHistorique).join('')}</ul>
+        <p class="pied">${esc(rules.mentions.odbl)}</p>
+      </section>` : `${etapesHtml(p)}${famillesHtml()}`}
     </main>`,
   };
 }

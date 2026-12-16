@@ -14,8 +14,15 @@ const positive = (v) => (Number.isFinite(v) && v > 0 ? v : undefined);
 const nonNegative = (v) => (Number.isFinite(v) && v >= 0 ? v : undefined);
 
 /** Nom lisible : coupe les fiches techniques collées au nom (« … (étiquetage conforme…)Composant : … »). */
+export function formatQuantite(q) {
+  return String(q || '').replace(/(\d)\.(\d)/g, '$1,$2').replace(/(\d)\s*(kg|g|l|ml|cl)\b/gi, (m, d, u) => `${d} ${u.toLowerCase()}`).trim();
+}
+
 export function cleanName(n) {
   let t = decode(n).replace(/\s+/g, ' ').trim();
+  // Mots entièrement en majuscules (« LAPINS NAINS ») : remis en minuscules, sauf sigles courts
+  t = t.replace(/\b[A-ZÀ-Ý]{4,}\b/g, (m) => m.toLowerCase());
+  t = t.charAt(0).toUpperCase() + t.slice(1);
   const coupe = t.search(/\s*(\(|composants?\s*:|composition\s*:|ingr[ée]dients?\s*:)/i);
   if (t.length > 45 && coupe > 12) t = t.slice(0, coupe).trim();
   return t;

@@ -114,7 +114,7 @@ test('additifs : classés « à surveiller » avec source, jamais qualifiés de 
   const add = r.criteria.find((c) => c.id === 'additifs');
   assert.equal(add.points, 20 - 2 * rules.additives.classes.surveiller.penalty);
   for (const n of add.notes.filter((x) => x.type === 'moins')) {
-    assert.match(n.text, /à surveiller .* d'après/);
+    assert.match(n.text, /classé à surveiller/);
     assert.doesNotMatch(n.text, /toxique/i);
     assert.ok(n.source);
   }

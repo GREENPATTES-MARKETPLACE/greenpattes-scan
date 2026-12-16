@@ -293,7 +293,7 @@ function scoreAdditives(p, max, rules, sources) {
     if (cl.penalty > 0) {
       pts -= cl.penalty;
       const s = src(rules, sources, a.source);
-      notes.push({ type: 'moins', text: `${code.toUpperCase()} ${a.name} : ${fill(rules.texts.additive, { classe: cl.label, source: s ? s.court : '' })}`, source: s });
+      notes.push({ type: 'moins', grave: a.classe === 'surveiller', text: `${code.toUpperCase()} · ${a.name} : additif classé ${cl.label}`, source: s });
     }
   }
   if (!notes.length) notes.push({ type: 'plus', text: codes.length ? 'Aucun additif classé à surveiller' : 'Aucun additif déclaré' });
@@ -570,7 +570,7 @@ export function analyze(product, profile = null, rules = defaultRules, sources =
     ...base,
     status: 'scored',
     score,
-    level: { label: level.label, color: level.color, tint: level.tint },
+    level: { label: level.label, color: level.color, tint: level.tint, ink: level.ink },
     scoreLine: fill(rules.mentions.scoreLine, { score, version: rules.version }),
     criteria,
     strengths: notes.filter((n) => n.type === 'plus'),

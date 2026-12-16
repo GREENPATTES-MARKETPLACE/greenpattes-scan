@@ -115,3 +115,63 @@ a { color: var(--vert); }
 .pied { padding: 12px 4px 4px; color: var(--texte-doux); font-size: 12px; text-align: center; }
 .pied p { margin: 3px 0; }
 .badge-bientot { display: inline-block; background: var(--accent); color: var(--vert-fonce); font-weight: 700; font-size: 12px; border-radius: 999px; padding: 2px 10px; margin-right: 6px; vertical-align: 1px; }
+
+/* Accueil : en-tête GREENPATTES */
+.hero {
+  position: relative; overflow: hidden;
+  background: var(--vert); color: #fff;
+  padding: calc(env(safe-area-inset-top) + 14px) 20px 26px;
+  border-radius: 0 0 28px 28px;
+}
+.hero::before { /* halo d'accent discret derrière l'illustration */
+  content: ''; position: absolute; width: 300px; height: 300px; right: -90px; top: -40px;
+  border-radius: 50%; background: radial-gradient(circle, rgba(164,230,195,.28), rgba(164,230,195,0) 68%);
+  pointer-events: none;
+}
+.hero-haut { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.hero .logo { height: 38px; width: auto; display: block; }
+.puce-animal {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 40px; max-width: 55%;
+  padding: 4px 14px 4px 5px; border-radius: 999px; background: rgba(255,255,255,.14);
+  color: #fff; text-decoration: none; font-weight: 600; font-size: 15px;
+}
+.puce-animal span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.puce-animal .avatar { background: var(--accent); }
+.puce-animal.vide { padding-left: 12px; border: 1.5px dashed rgba(255,255,255,.5); background: none; }
+.puce-animal.vide svg { width: 16px; height: 16px; }
+.illu-scan { position: relative; display: block; width: 100%; max-width: 280px; height: auto; margin: 10px auto 4px; }
+.hero h1 { position: relative; font-size: 25px; font-weight: 700; letter-spacing: -.01em; }
+.hero p { position: relative; margin: 8px 0 0; color: #D7F0E5; font-size: 15.5px; max-width: 30em; }
+.bouton-hero {
+  position: relative; margin-top: 20px; min-height: 56px; border-radius: 16px;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  background: var(--accent); color: var(--vert-fonce); text-decoration: none;
+  font-family: var(--titre); font-weight: 700; font-size: 17px;
+}
+.bouton-hero svg { width: 24px; height: 24px; }
+.bouton-hero:active { background: #8FDDB4; }
+.lien-hero { position: relative; display: flex; justify-content: center; align-items: center; min-height: 44px; margin-top: 6px; color: #fff; font-weight: 600; font-size: 15px; }
+.accueil-contenu { gap: 14px; padding-top: 18px; }
+
+/* Étapes */
+.etapes { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 14px; counter-reset: e; }
+.etape { display: flex; align-items: center; gap: 12px; }
+.etape-num { width: 34px; height: 34px; flex: none; border-radius: 50%; display: grid; place-items: center; background: #E1F5EC; color: var(--vert); font-family: var(--titre); font-weight: 700; font-size: 15px; }
+.etape.faite .etape-num { background: var(--excellent); color: #fff; }
+.etape-num svg { width: 18px; height: 18px; }
+.etape-texte { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.etape-texte strong { font-weight: 600; font-size: 15px; }
+.etape-texte small { color: var(--texte-doux); font-size: 13.5px; }
+.etape-lien { font-weight: 700; font-size: 14px; color: var(--vert); text-decoration: none; padding: 10px 2px; }
+
+/* Familles analysées */
+.familles-liste { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.familles-liste li { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 500; color: var(--texte); text-align: center; }
+.famille-icone { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; background: #fff; border: 1px solid var(--bord); color: var(--vert); }
+.famille-icone svg { width: 26px; height: 26px; }
+.familles-note { margin: 12px 2px 0; font-size: 13px; color: var(--texte-doux); }
+
+.hero.compact { padding-bottom: 22px; }
+.hero.compact h1 { margin-top: 22px; font-size: 22px; }
+.hero.compact p { display: none; }
+.hero.compact .bouton-hero { margin-top: 16px; }
