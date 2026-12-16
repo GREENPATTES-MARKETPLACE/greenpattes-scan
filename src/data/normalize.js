@@ -13,6 +13,14 @@ const num = (v) => {
 const positive = (v) => (Number.isFinite(v) && v > 0 ? v : undefined);
 const nonNegative = (v) => (Number.isFinite(v) && v >= 0 ? v : undefined);
 
+/** Nom lisible : coupe les fiches techniques collées au nom (« … (étiquetage conforme…)Composant : … »). */
+export function cleanName(n) {
+  let t = decode(n).replace(/\s+/g, ' ').trim();
+  const coupe = t.search(/\s*(\(|composants?\s*:|composition\s*:|ingr[ée]dients?\s*:)/i);
+  if (t.length > 45 && coupe > 12) t = t.slice(0, coupe).trim();
+  return t;
+}
+
 export function normalizeOff(raw, source = 'opff') {
   if (!raw) return null;
   const n = raw.nutriments || {};
@@ -34,7 +42,7 @@ export function normalizeOff(raw, source = 'opff') {
   return {
     code: String(raw.code || raw._id || ''),
     source,
-    name: name ? decode(name).trim() : '',
+    name: name ? cleanName(name) : '',
     brand: raw.brands ? decode(raw.brands).split(',')[0].trim() : '',
     quantity: raw.quantity || '',
     image: first(raw.image_front_small_url, raw.image_front_url, raw.image_small_url) || '',

@@ -19,6 +19,12 @@ function anneau(score, niveau) {
   </div>`;
 }
 
+function bandeau(r, profil) {
+  const n = (r.compatibility || []).filter((c) => c.type === 'alerte').length;
+  if (!n || !profil) return '';
+  return `<a class="bandeau-compat" href="#t-compat" onclick="event.preventDefault();document.getElementById('t-compat').scrollIntoView({behavior:'smooth',block:'start'})">${icones.alerte}<span>${n > 1 ? `${n} points à vérifier pour ${esc(profil.name)}` : `Un point à vérifier pour ${esc(profil.name)}`}</span>${icones.chevron}</a>`;
+}
+
 function alertesHtml(alertes) {
   if (!alertes.length) return '';
   return `<section class="alertes" aria-label="Alertes">${alertes.map((a) => `
@@ -30,7 +36,7 @@ function alertesHtml(alertes) {
 
 function compatHtml(r, profil) {
   if (!r.compatibility?.length) return '';
-  const nom = profil.generique ? profil.name : profil.name;
+  const nom = profil?.name || 'votre animal';
   return `<section class="carte" aria-labelledby="t-compat">
     <h2 id="t-compat">Compatibilité avec ${esc(nom)}</h2>
     <ul class="compat">${r.compatibility.map((c) => `<li class="compat-${c.type}">${c.type === 'ok' ? icones.ok : icones.alerte}<span>${esc(c.text)} ${lienSource(c.source)}</span></li>`).join('')}</ul>
@@ -102,6 +108,7 @@ function ficheHtml(produit, r, profil) {
           <p class="score-mention">${esc(r.scoreLine)}</p>
         </div>
       </div>
+      ${bandeau(r, profil)}
     </section>
     ${alertesHtml(r.alerts)}
     ${compatHtml(r, profil)}
@@ -139,12 +146,13 @@ function inconnuHtml(code) {
 export function fiche(params, code) {
   return {
     titre: 'Fiche produit',
+    onglet: null,
     html: `
     <div class="ecran-fiche">
       <div class="barre">
-        <a class="bouton-rond clair" href="#/" aria-label="Retour à l'accueil">${icones.retour}</a>
+        <a class="bouton-rond clair" href="#/" aria-label="Retour" id="retour">${icones.retour}</a>
         <span class="barre-titre">Fiche produit</span>
-        <a class="bouton-rond clair" href="#/scan" aria-label="Scanner un autre produit">${icones.scan}</a>
+        <span class="bouton-rond-vide"></span>
       </div>
       <main class="contenu-fiche" id="fiche" aria-live="polite">
         <section class="carte chargement" aria-label="Chargement"><div class="squelette"></div><div class="squelette court"></div><div class="squelette"></div></section>
@@ -152,6 +160,7 @@ export function fiche(params, code) {
     </div>`,
     async monter(racine) {
       const zone = racine.querySelector('#fiche');
+      racine.querySelector('#retour').addEventListener('click', (e) => { e.preventDefault(); window.retourAppli(); });
       const profil = profilActif();
       try {
         const { produit } = await chercherProduit(code);
@@ -164,7 +173,7 @@ export function fiche(params, code) {
         document.title = `${produit.name || 'Produit'} — GREENPATTES Scan`;
         ajouterHistorique({
           code, name: produit.name, brand: produit.brand, image: produit.image,
-          score: r.score, color: r.level?.color,
+          score: r.score, color: r.level?.color, attention: (r.compatibility || []).some((c) => c.type === 'alerte'),
           statut: r.status === 'medicine' ? 'Médicament' : r.status === 'insufficient' ? 'En cours' : '',
         });
       } catch {

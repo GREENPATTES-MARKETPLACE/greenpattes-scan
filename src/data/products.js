@@ -12,7 +12,7 @@ const CHAMPS = [
   'additives_tags', 'nutriments', 'labels', 'labels_tags', 'packaging', 'packaging_text_fr', 'packaging_tags', 'manufacturing_places',
   'manufacturing_places_tags', 'nutrition',
 ].join(',');
-const CLE_CACHE = 'gp-cache-produits';
+const CLE_CACHE = 'gp-cache-produits-2';
 const DUREE_CACHE = 7 * 24 * 3600 * 1000; // une semaine
 const MAX_CACHE = 80;
 

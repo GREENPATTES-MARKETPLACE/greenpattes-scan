@@ -1,18 +1,38 @@
-// État de l'appli conservé sur l'appareil : animal actif, historique des scans.
+// État de l'appli conservé sur l'appareil : profils d'animaux, historique des scans.
 import { lire, ecrire } from './stockage.js';
-import rules from '../scoring/rules.js';
 
 const MAX_HISTORIQUE = 30;
+export const MAX_PROFILS_GRATUIT = 1;
 
+export function profils() { return lire('gp-profils', []); }
+
+/** Profil de l'animal actif, ou null si aucun animal n'est enregistré. */
 export function profilActif() {
-  const profils = lire('gp-profils', []);
-  if (profils.length) return profils[0];
-  const espece = lire('gp-espece', 'chien');
-  const sp = rules.species[espece] ? espece : 'chien';
-  return { name: `votre ${rules.species[sp].label.toLowerCase()}`, species: sp, generique: true };
+  const liste = profils();
+  if (!liste.length) return null;
+  const id = lire('gp-profil-actif', liste[0].id);
+  return liste.find((p) => p.id === id) || liste[0];
 }
 
-export function choisirEspece(espece) { ecrire('gp-espece', espece); }
+export function profilParId(id) { return profils().find((p) => p.id === id) || null; }
+
+export function enregistrerProfil(profil) {
+  const liste = profils();
+  const i = liste.findIndex((p) => p.id === profil.id);
+  if (i >= 0) liste[i] = profil;
+  else {
+    if (liste.length >= MAX_PROFILS_GRATUIT) throw new Error('limite');
+    profil.id = profil.id || `a${Date.now().toString(36)}`;
+    liste.push(profil);
+  }
+  ecrire('gp-profils', liste);
+  ecrire('gp-profil-actif', profil.id);
+  return profil;
+}
+
+export function supprimerProfil(id) {
+  ecrire('gp-profils', profils().filter((p) => p.id !== id));
+}
 
 export function historique() { return lire('gp-historique', []); }
 
@@ -20,4 +40,12 @@ export function ajouterHistorique(entree) {
   const h = historique().filter((e) => e.code !== entree.code);
   h.unshift({ ...entree, t: Date.now() });
   ecrire('gp-historique', h.slice(0, MAX_HISTORIQUE));
+}
+
+/** « 4 ans », « 7 mois », « 1 an » */
+export function ageTexte(mois) {
+  if (!Number.isFinite(mois)) return '';
+  if (mois < 24 && mois % 12 !== 0) return `${mois} mois`;
+  const ans = Math.floor(mois / 12);
+  return `${ans} an${ans > 1 ? 's' : ''}`;
 }

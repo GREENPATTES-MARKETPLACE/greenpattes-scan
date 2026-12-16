@@ -96,6 +96,9 @@ export default {
     biocide: 'Produit biocide : efficacité non évaluée par GREENPATTES Scan.',
     allergen: 'Contient {allergen}, signalé comme allergie dans le profil de {name}.',
     tooYoung: 'Indiqué à partir de {min} ; {name} a {age}.',
+    lifeYoung: 'Formulé pour les jeunes animaux en croissance ; {name} a {age}.',
+    lifeSenior: 'Formulé pour les animaux âgés ; {name} a {age}.',
+    lifeAdult: 'Formulé pour les adultes ; {name} a {age} et a encore des besoins de croissance.',
     capped: 'Score plafonné à {cap}/100 par une règle de sécurité (voir les alertes) ; la somme des critères serait de {sum}/100.',
     toxicProfile: 'Pour {name} : contient {substance}, substance signalée comme toxique pour {article} par {source}.',
     missing: { ingredients: 'liste des ingrédients absente', analysis: 'analyse nutritionnelle (protéines, matières grasses) absente', species: 'espèce de destination non indiquée', material: 'matière ou matériaux non indiqués', implausible: 'analyse déclarée peu vraisemblable (erreur de saisie probable)' },
@@ -233,6 +236,13 @@ export default {
   ageRules: {
     patterns: ['dès {n} mois', 'des {n} mois', 'à partir de {n} mois', 'a partir de {n} mois', 'from {n} months', '+{n} mois', 'plus de {n} mois'],
     yearPatterns: ['à partir de {n} ans', 'dès {n} ans', 'from {n} years', '+{n} ans'],
+  },
+  // Stades de vie annoncés sur l'étiquette (chien, chat, furet) — repères FEDIAF : croissance jusqu'à 12 mois
+  lifeStages: {
+    species: ['chien', 'chat', 'furet'],
+    young: { words: ['chaton', 'chatons', 'chiot', 'chiots', 'junior', 'kitten', 'puppy', 'croissance', 'growth'], maxMonths: 12 },
+    senior: { words: ['senior', 'seniors', 'mature', '7+', '8+', '11+'], minMonths: 84 },
+    adult: { words: ['adulte', 'adultes', 'adult'], minMonths: 12 },
   },
 
   // Allergènes proposés dans le profil, avec les mots qui les révèlent dans les ingrédients

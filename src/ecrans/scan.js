@@ -20,10 +20,11 @@ export function scan(params) {
 
   return {
     titre: 'Scanner un produit',
+    onglet: 'scan',
     html: `
-    <div class="ecran-scan">
+    <div class="ecran-scan${saisieSeule ? ' saisie-seule' : ''}">
       <div class="barre-scan">
-        <a class="bouton-rond" href="#/" aria-label="Retour à l'accueil">${icones.retour}</a>
+        <span class="bouton-rond-vide"></span>
         <h1>Scanner un produit</h1>
         <button class="bouton-rond" type="button" id="lampe" aria-label="Allumer la lampe" aria-pressed="false" hidden>${icones.lampe}</button>
       </div>

@@ -92,3 +92,36 @@
 
 ### À faire par Chloé
 - [ ] (Conseillé) Ajouter `greenpattes-marketplace.github.io` à l'accès réseau du code (claude.ai › Paramètres), pour que les relectures testent directement l'appli en ligne.
+
+## 16 décembre 2026 (soir) — Barre de navigation et profils d'animaux (demande de Chloé)
+### Fait
+- **Barre de navigation du bas**, proposition A « sobre » parmi les trois maquettes de Chloé. Ce choix garde un libellé sous chaque icône, alors que la B le cache sur les onglets inactifs. C'est aussi le plus proche des barres natives iOS et Android ; les pilules flottantes et onglets doux font « interface générée ». Onglets : Accueil, Scanner, Mes animaux.
+- **Refonte visuelle** pour un rendu d'appli native, pas de site généré :
+  - barre verte compacte avec le logo ;
+  - cartes à filet fin, sans ombres ni dégradés ;
+  - textes courts ;
+  - plus de bandeau d'accroche ni de carte « Lire le score » sur l'accueil ;
+  - colonne mobile centrée sur ordinateur ;
+  - barre de titre opaque, avec une séparation qui n'apparaît qu'au défilement.
+- **Accueil** :
+  - carte de l'animal actif ;
+  - derniers scans, avec une icône si un point est à vérifier pour l'animal ;
+  - quand l'historique est vide, invitation à scanner.
+- **Mes animaux** (tâche du backlog) :
+  - nom, espèce, âge en ans ou en mois (virgule acceptée), poids, stérilisation et 10 allergies ;
+  - 1 animal en gratuit ; au-delà, la mention « Bientôt : Premium » s'affiche ;
+  - modification et suppression ;
+  - stockage sur le téléphone uniquement, sans compte.
+- **Fiche** :
+  - bandeau « Un point à vérifier pour [nom] » sous le score quand la compatibilité signale un problème ;
+  - le bouton retour ne fait jamais sortir de l'appli ;
+  - noms de produits nettoyés (fiches techniques collées au nom).
+- **Moteur** : prise en compte du stade de vie annoncé sur l'étiquette (chaton/chiot/junior, adulte, senior), selon l'âge du profil.
+### Vérifié
+- 43 tests, build et vocabulaire OK.
+- Captures 390 px et 1280 px de tous les écrans, sans débordement ni erreur.
+- Relecture indépendante (œil de designer mobile) : 14 remarques, toutes corrigées, dont la saisie du code cachée sous la barre de navigation, « 1,5 an » enregistré comme 15 ans, le champ en erreur caché sous la barre de titre, le retour qui sortait de l'appli et l'onglet actif sur la fiche.
+### Décision
+- La mention « Données : (c) contributeurs… » garde l'écriture « (c) » imposée par `CLAUDE.md`.
+### Prochaine tâche
+- Recherche par nom ou marque.

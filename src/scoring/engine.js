@@ -449,11 +449,19 @@ function compatibility(p, profile, targetSpecies, rules, sources, { verdict = tr
   if (min !== null && Number.isFinite(profile.ageMonths) && profile.ageMonths < min) {
     lines.push({ type: 'alerte', text: fill(rules.texts.tooYoung, { min: duree(min), name, age: duree(profile.ageMonths) }) });
   }
+  const L = rules.lifeStages;
+  if (L && Number.isFinite(profile.ageMonths) && L.species.includes(profile.species) && (!targetSpecies || targetSpecies === profile.species)) {
+    const t = `${p._name} ${p._cat} ${p._desc}`;
+    const age = duree(profile.ageMonths);
+    if (hasAny(t, L.young.words) && profile.ageMonths > L.young.maxMonths) lines.push({ type: 'alerte', text: fill(rules.texts.lifeYoung, { name, age }) });
+    else if (hasAny(t, L.senior.words) && profile.ageMonths < L.senior.minMonths) lines.push({ type: 'alerte', text: fill(rules.texts.lifeSenior, { name, age }) });
+    else if (hasAny(t, L.adult.words) && !hasAny(t, L.young.words) && profile.ageMonths < L.adult.minMonths) lines.push({ type: 'alerte', text: fill(rules.texts.lifeAdult, { name, age }) });
+  }
   if (!lines.length && verdict) lines.push({ type: 'ok', text: `Aucune incompatibilité relevée avec le profil de ${name}.` });
   return lines;
 }
 
-const duree = (m) => (m >= 24 && m % 12 === 0 ? `${m / 12} ans` : `${m} mois`);
+const duree = (m) => (m >= 12 && m % 12 === 0 ? `${m / 12} an${m >= 24 ? 's' : ''}` : `${m} mois`);
 
 // ---------- Analyse complète ----------
 export function levelFor(score, rules = defaultRules) {

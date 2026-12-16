@@ -320,3 +320,13 @@ test('relecture 2 : mentions parasites retirées de la liste d\'ingrédients', (
   const r = analyze({ name: 'Pâtée pour chien', ingredientsText: 'Aliment complémentaire pour chiens adultes. Composition : Céréales*, viandes', analysis: { protein: 8, fat: 5, moisture: 80 } });
   assert.ok(r.weaknesses.some((n) => /Premier ingrédient peu adapté au régime de l'espèce : Céréales$/.test(n.text)), JSON.stringify(r.weaknesses.map((w) => w.text)));
 });
+
+test('profil : stade de vie (chaton, senior)', () => {
+  const p = { name: 'Croquettes chaton', categoriesTags: ['en:cat-food'], ingredientsText: 'Poulet 30 %, riz, taurine', analysis: { protein: 34, fat: 16 } };
+  const adulte = analyze(p, { name: 'Moka', species: 'chat', ageMonths: 48 });
+  assert.ok(adulte.compatibility.some((c) => /jeunes animaux/.test(c.text) && /4 ans/.test(c.text)));
+  const jeune = analyze(p, { name: 'Moka', species: 'chat', ageMonths: 7 });
+  assert.ok(jeune.compatibility.some((c) => c.type === 'ok'));
+  const senior = analyze({ ...p, name: 'Croquettes chat senior' }, { name: 'Moka', species: 'chat', ageMonths: 7 });
+  assert.ok(senior.compatibility.some((c) => /animaux âgés/.test(c.text)));
+});

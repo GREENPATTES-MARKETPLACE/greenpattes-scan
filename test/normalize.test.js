@@ -55,3 +55,9 @@ test('codes-barres : clé de contrôle', () => {
   assert.ok(!isValidBarcode('abc'));
   assert.equal(decode('a &gt; b &amp; c'), 'a > b & c');
 });
+
+test('nom de produit nettoyé', async () => {
+  const { cleanName } = await import('../src/data/normalize.js');
+  assert.equal(cleanName('Litière pour animaux familiers (étiquetage conforme à la norme AFNOR V 19-001)Composant : Bentonite 100%'), 'Litière pour animaux familiers');
+  assert.equal(cleanName('Six Fish (chat)'), 'Six Fish (chat)');
+});
