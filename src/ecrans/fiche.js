@@ -14,13 +14,15 @@ const lienSource = (s) => (s ? `<span class="source">Source : ${s.url ? `<a href
 function verdictHtml(r, profil) {
   if (!profil || !r.compatibility?.length) return '';
   const alertes = r.compatibility.filter((c) => c.type === 'alerte');
+  const infos = r.compatibility.filter((c) => c.type === 'info');
+  const infosHtml = infos.length ? `<ul class="verdict-infos">${infos.map((c) => `<li>${icones.info}<span>${esc(c.text)}</span></li>`).join('')}</ul>` : '';
   if (!alertes.length) {
-    return `<div class="verdict verdict-ok" id="t-compat">${icones.ok}<p><strong>Rien à signaler pour ${esc(profil.name)}</strong><span>Espèce, âge et allergies vérifiés.</span></p></div>`;
+    return `<div class="verdict verdict-ok" id="t-compat">${icones.ok}<p><strong>Rien à signaler pour ${esc(profil.name)}</strong><span>Espèce, âge, santé et sensibilités vérifiés.</span></p></div>${infosHtml}`;
   }
   return `<div class="verdict verdict-alerte" id="t-compat">
     <p class="verdict-titre">${icones.alerte}<strong>Ne convient pas à ${esc(profil.name)}</strong></p>
     <ul>${alertes.map((c) => `<li>${esc(c.text)} ${lienSource(c.source)}</li>`).join('')}</ul>
-  </div>`;
+  </div>${infosHtml}`;
 }
 
 function alertesHtml(alertes) {

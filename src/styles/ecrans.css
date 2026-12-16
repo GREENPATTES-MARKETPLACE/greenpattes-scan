@@ -379,3 +379,21 @@ body.defile .barre { border-bottom-color: var(--bord); }
 .illu-reco-alerte { left: -22px; bottom: 6px; color: var(--mediocre); }
 .illu-reco-badge svg, .illu-reco-alerte svg { width: 24px; height: 24px; }
 @media (prefers-reduced-motion: reduce) { .intro-slides { transition: none; } }
+
+/* Questionnaire en étapes */
+.etapes-progression { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 0 2px; }
+.etapes-progression span { height: 5px; border-radius: 3px; background: #D3E6DD; transition: background .2s; }
+.etapes-progression span.actif { background: var(--vert); }
+.etape-compteur { margin: 0; font-size: 13px; font-weight: 600; color: var(--texte-doux); text-transform: uppercase; letter-spacing: .04em; }
+.etape-form { display: grid; gap: 18px; }
+.etape-form[hidden] { display: none; }
+.etape-form h2 { font-size: 21px; }
+.assistant-boutons { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 4px; }
+.assistant-boutons .bouton-principal { flex: 1; max-width: 220px; margin-left: auto; }
+.assistant-boutons [hidden] { display: none; }
+.note-sante { display: flex; gap: 10px; margin: 0; padding: 12px; border-radius: 12px; background: var(--fond); font-size: 13.5px; color: var(--texte-doux); }
+.note-sante svg { width: 20px; height: 20px; flex: none; color: var(--vert); }
+.champ[hidden] { display: none; }
+.verdict-infos { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
+.verdict-infos li { display: flex; gap: 8px; font-size: 14px; color: var(--texte-doux); }
+.verdict-infos svg { width: 18px; height: 18px; flex: none; color: var(--vert); margin-top: 1px; }

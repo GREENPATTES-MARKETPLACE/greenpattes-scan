@@ -183,3 +183,23 @@
 
 ## 16 décembre 2026 (nuit) — Accroche de l'intro
 - À la demande de Chloé, « vous aide à choisir les bons produits » remplacé par « vous aide à comprendre la composition des produits de vos animaux ». La première formule promettait un résultat et sous-entendait de « mauvais » produits (pratique commerciale trompeuse, expression mesurée).
+
+## 16 décembre 2026 (nuit) — Questionnaire « Ajouter un animal » (demande de Chloé)
+- « code-barres » vérifié : orthographe correcte (Larousse ; Le Robert admet aussi « code-barre »), conservée dans toute l'appli.
+- Le questionnaire passe de 5 champs à **4 étapes** avec barre de progression :
+  1. nom, espèce, sexe, race ;
+  2. âge, poids, silhouette, stérilisation ;
+  3. habitat, activité, animal qui mâchonne beaucoup, gestation ou allaitement (proposé seulement pour les femelles des espèces concernées) ;
+  4. 8 points de santé, allergies alimentaires, sensibilités aux parfums et huiles essentielles.
+- Nouvelles **alertes de compatibilité** (`rules.profil.regles`, chacune sourcée sauf l'information « gestation »), qui ne changent jamais le score :
+  - soins parfumés ou à huiles essentielles et peau sensible ;
+  - produits parfumés et sensibilité aux parfums ;
+  - huiles essentielles et sensibilité déclarée ;
+  - litières parfumées ou minérales et respiration ;
+  - friandises sucrées ou grasses et surpoids ;
+  - sucres ajoutés et diabète ;
+  - petites pièces et animal qui mâchonne ;
+  - rappel « avis du vétérinaire » pour les soins pendant la gestation.
+- « Mes animaux » résume les points de santé et sensibilités de chaque animal.
+- Vérifié : 44 tests, build et vocabulaire OK ; parcours complet du questionnaire en 390 px (dont l'erreur « nom manquant ») et alerte « respiration » sur une litière minérale.
+- Prochaine tâche liée : les recommandations par besoin.

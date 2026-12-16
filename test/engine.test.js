@@ -330,3 +330,18 @@ test('profil : stade de vie (chaton, senior)', () => {
   const senior = analyze({ ...p, name: 'Croquettes chat senior' }, { name: 'Moka', species: 'chat', ageMonths: 7 });
   assert.ok(senior.compatibility.some((c) => /animaux âgés/.test(c.text)));
 });
+
+test('questionnaire : peau sensible, respiration, mâchonneur, gestation (le score ne change pas)', () => {
+  const shampoing = { name: 'Shampooing pour chien', ingredientsText: 'Aqua, coco-glucoside, parfum' };
+  const sans = analyze(shampoing, { name: 'Rex', species: 'chien' });
+  const peau = analyze(shampoing, { name: 'Rex', species: 'chien', sante: ['peau'], gestation: true });
+  assert.equal(sans.score, peau.score);
+  assert.ok(peau.compatibility.some((c) => /peau sensible/.test(c.text) && c.source));
+  assert.ok(peau.compatibility.some((c) => c.type === 'info' && /gestation/.test(c.text)));
+  const litiere = analyze({ name: 'Litière agglomérante bentonite parfumée lavande pour chat' }, { name: 'Mina', species: 'chat', sante: ['respiration'] });
+  assert.ok(litiere.compatibility.some((c) => /respiratoires/.test(c.text)));
+  const jouet = analyze({ name: 'Souris en peluche avec plumes pour chat', description: 'Polyester' }, { name: 'Mina', species: 'chat', machonneur: true });
+  assert.ok(jouet.compatibility.some((c) => /mâchonne/.test(c.text)));
+  const friandise = analyze({ name: 'Friandises pour chien', ingredientsText: 'Poulet 50 %, sucre, riz', analysis: { protein: 30, fat: 10 } }, { name: 'Rex', species: 'chien', silhouette: 'surpoids' });
+  assert.ok(friandise.compatibility.some((c) => /surpoids/.test(c.text)));
+});

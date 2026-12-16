@@ -246,6 +246,51 @@ export default {
   },
 
   // Allergènes proposés dans le profil, avec les mots qui les révèlent dans les ingrédients
+  // Questionnaire « Mes animaux » : options proposées et alertes de compatibilité qu'elles déclenchent.
+  // Les alertes ne changent jamais le score ; elles s'affichent dans « Ne convient pas à [nom] » / « À vérifier ».
+  profil: {
+    sexes: { male: 'Mâle', femelle: 'Femelle' },
+    silhouettes: { mince: 'Mince', ideale: 'Idéale', surpoids: 'En surpoids' },
+    habitats: { interieur: 'Intérieur', exterieur: 'Extérieur', mixte: 'Les deux' },
+    activites: { calme: 'Calme', normale: 'Normale', active: 'Très active' },
+    sante: {
+      peau: 'Peau sensible, démangeaisons',
+      digestion: 'Digestion sensible',
+      urinaire: 'Troubles urinaires',
+      reins: 'Reins',
+      articulations: 'Articulations',
+      respiration: 'Respiration, asthme',
+      dents: 'Dents, gencives',
+      diabete: 'Diabète',
+    },
+    sensibilites: { parfums: 'Parfums', huilesEssentielles: 'Huiles essentielles' },
+    // Espèces pour lesquelles on demande gestation / allaitement
+    especesGestation: ['chien', 'chat', 'lapin', 'cobaye', 'chinchilla', 'rongeur', 'furet', 'cheval'],
+    regles: [
+      { si: 'peau', familles: ['soins'], mots: ['parfum', 'fragrance', 'parfumé', 'linalool', 'limonene', 'sodium lauryl sulfate', 'laurylsulfate', 'huile essentielle', 'huiles essentielles', 'essential oil', 'alcohol denat', 'alcool dénaturé'], texte: 'Contient {trouve} ; {name} a la peau sensible : demandez conseil à votre vétérinaire.', source: 'sccsParfums' },
+      { si: 'parfums', familles: ['soins', 'litieres'], mots: ['parfum', 'fragrance', 'parfumé', 'parfumée', 'lavande', 'senteur', 'scented', 'linalool', 'limonene'], texte: 'Produit parfumé ; vous avez signalé que {name} tolère mal les parfums.', source: 'sccsParfums' },
+      { si: 'huilesEssentielles', familles: ['soins', 'litieres', 'alimentation', 'friandises'], mots: ['huile essentielle', 'huiles essentielles', 'essential oil', 'arbre à thé', 'tea tree', 'eucalyptus'], texte: 'Contient {trouve} ; vous avez signalé que {name} tolère mal les huiles essentielles.', source: 'arbreATthe' },
+      { si: 'respiration', familles: ['litieres'], mots: ['parfum', 'parfumée', 'lavande', 'senteur', 'scented', 'bentonite', 'argile', 'silice', 'clay'], sauf: ['sans poussière', 'dépoussiéré', 'dust free', 'low dust'], texte: 'Litière parfumée ou minérale ; {name} a des problèmes respiratoires.', source: 'asthmeFelin' },
+      { si: 'surpoids', familles: ['friandises'], mots: ['sucre', 'sucres', 'sirop', 'mélasse', 'miel', 'sugar', 'glucose', 'graisse', 'graisses', 'huile', 'fat'], texte: 'Friandise contenant {trouve} ; {name} est en surpoids : à donner avec modération.', source: 'nrc2006' },
+      { si: 'diabete', familles: ['alimentation', 'friandises'], mots: ['sucre', 'sucres', 'sirop', 'mélasse', 'miel', 'sugar', 'glucose', 'dextrose', 'fructose', 'caramel'], texte: 'Contient des sucres ajoutés ({trouve}) ; {name} est diabétique : demandez l\'avis de votre vétérinaire.', source: 'nrc2006' },
+      { si: 'machonneur', familles: ['jouets'], mots: ['ficelle', 'fil', 'plume', 'plumes', 'élastique', 'grelot', 'clochette', 'peluche', 'string', 'feather'], texte: 'Petites pièces ou fils ({trouve}) ; {name} mâchonne beaucoup : risque d\'ingestion.', source: 'corpsEtrangers' },
+      { si: 'gestation', familles: ['soins'], texte: 'Pendant la gestation ou l\'allaitement, demandez l\'avis de votre vétérinaire avant d\'utiliser un soin ou un antiparasitaire.' },
+    ],
+    // Mots d'étiquette pour les recommandations (produits qui annoncent cet usage)
+    usages: {
+      sterilise: ['stérilisé', 'stérilisée', 'sterilised', 'sterilized', 'neutered', 'castré'],
+      surpoids: ['light', 'allégé', 'weight', 'poids', 'surpoids', 'diet'],
+      digestion: ['digestion', 'digestive', 'sensitive', 'intestinal', 'sensible'],
+      urinaire: ['urinary', 'urinaire'],
+      reins: ['renal', 'rénal', 'kidney'],
+      articulations: ['mobility', 'mobilité', 'articulations', 'joint'],
+      dents: ['dental', 'dentaire', 'oral'],
+      peau: ['skin', 'peau', 'dermato', 'derma', 'pelage', 'coat'],
+      senior: ['senior', 'mature', '7+', '8+', '11+'],
+    },
+    rappelVeto: 'Ces suggestions reposent sur ce qu\'annonce l\'étiquette des produits. Elles ne remplacent pas l\'avis de votre vétérinaire, surtout en cas de maladie.',
+  },
+
   allergens: {
     poulet: { label: 'du poulet', words: ['poulet', 'chicken', 'volaille', 'volailles', 'poultry'] },
     boeuf: { label: 'du bœuf', words: ['bœuf', 'boeuf', 'beef'] },
