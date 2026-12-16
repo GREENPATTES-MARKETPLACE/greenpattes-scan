@@ -28,7 +28,7 @@ Prendre toujours la première tâche non cochée. Une tâche n'est cochée que l
 - [x] Alternatives mieux notées : même catégorie, même espèce, triées par note uniquement
 - [x] Fiche « médicament vétérinaire » sans note ; fiche « En cours d'analyse » avec invitation à ajouter le produit
 - [ ] Pages : Méthode (publique, sourcée), Comment nous classons, Mentions légales, Confidentialité, CGU, Contact fabricants (droit de réponse sous 15 jours ouvrés)
-- [ ] Historique (30 derniers scans) et favoris
+- [x] Historique (30 derniers scans) et favoris
 
 ## Étape 2 — Lien GREENPATTES (28 décembre – 1er janvier)
 - [ ] Catalogue GREENPATTES : récupération nocturne du catalogue public de greenpattes.com (nom, marque, lien, prix) par GitHub Actions → JSON publié avec l'appli ; correspondance marque + nom

@@ -3,7 +3,7 @@ import { esc, icones, avatar } from '../ui.js';
 import { iconesFamilles } from '../illustrations.js';
 import { illustrationAccueil, illusEspece } from '../animaux-illus.js';
 import { levelFor } from '../scoring/engine.js';
-import { profilActif, historique, ageTexte } from '../app/etat.js';
+import { profilActif, historique, ageTexte, effacerHistorique } from '../app/etat.js';
 
 function puceAnimal(p) {
   if (!p) return `<a class="puce-animal vide" href="#/animaux/nouveau">${icones.plus}<span>Mon animal</span></a>`;
@@ -94,8 +94,14 @@ export function accueil() {
       ${h.length ? `<section aria-labelledby="t-histo">
         <div class="titre-ligne"><h2 class="titre-section" id="t-histo">Historique</h2><span class="compteur">${h.length} produit${h.length > 1 ? 's' : ''}</span></div>
         <ul class="carte liste-histo">${h.slice(0, 30).map(ligneHistorique).join('')}</ul>
+        <div class="histo-pied"><small>Les 30 derniers scans, gardés sur ce téléphone.</small><button class="bouton-texte" type="button" id="effacer-histo">Effacer l'historique</button></div>
         <p class="pied">${esc(rules.mentions.odbl)}</p>
       </section>${scoreHtml()}` : `${etapesHtml(p)}${scoreHtml()}${famillesHtml()}`}
     </main>`,
+    monter(racine) {
+      racine.querySelector('#effacer-histo')?.addEventListener('click', () => {
+        if (window.confirm('Effacer tout l\'historique des scans ?')) { effacerHistorique(); window.dispatchEvent(new HashChangeEvent('hashchange')); }
+      });
+    },
   };
 }
