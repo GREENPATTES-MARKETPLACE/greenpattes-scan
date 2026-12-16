@@ -9,7 +9,15 @@ import { accueil } from './ecrans/accueil.js';
 import { scan } from './ecrans/scan.js';
 import { fiche } from './ecrans/fiche.js';
 import { listeAnimaux, formulaireAnimal } from './ecrans/animaux.js';
-import { barreNavigation } from './ui.js';
+import { barreNavigation, barreHaut, menuOptions } from './ui.js';
+import logoBlanc from './logo-blanc.svg';
+import { intro } from './ecrans/intro.js';
+import { pageFavoris } from './ecrans/favoris.js';
+import { pageClassements } from './ecrans/classements.js';
+import { pageRecherche } from './ecrans/recherche.js';
+import { pagePremium } from './ecrans/premium.js';
+import { pageMethode, pageClassement, pageFabricants, pageAide, pageBientot } from './ecrans/pages.js';
+import { introVue } from './app/etat.js';
 
 const racine = document.getElementById('app');
 let ecranActuel = null;
@@ -18,9 +26,20 @@ function route() {
   const [chemin, requete = ''] = (location.hash.replace(/^#/, '') || '/').split('?');
   const params = new URLSearchParams(requete);
   const m = chemin.match(/^\/produit\/(\d{6,14})$/);
+  if (chemin === '/intro') return intro();
+  if (chemin === '/favoris') return pageFavoris();
+  if (chemin === '/classements') return pageClassements(params);
+  if (chemin === '/recherche') return pageRecherche(params);
+  if (chemin === '/premium') return pagePremium();
+  if (chemin === '/methode') return pageMethode();
+  if (chemin === '/classement-explique') return pageClassement();
+  if (chemin === '/fabricants') return pageFabricants();
+  if (chemin === '/aide') return pageAide();
+  if (chemin === '/compte') return pageBientot('Mon compte');
+  if (chemin.startsWith('/legal/')) return pageBientot({ mentions: 'Mentions légales', confidentialite: 'Confidentialité', cgu: 'Conditions d\'utilisation' }[chemin.slice(7)] || 'Informations légales');
   if (chemin === '/scan') return scan(params);
   if (chemin === '/animaux') return listeAnimaux();
-  if (chemin === '/animaux/nouveau') return formulaireAnimal(null);
+  if (chemin === '/animaux/nouveau') return formulaireAnimal(null, params);
   const a = chemin.match(/^\/animaux\/([a-z0-9]+)$/);
   if (a) return formulaireAnimal(a[1]);
   if (m) return fiche(params, m[1]);
@@ -39,10 +58,28 @@ function afficher() {
   ecranActuel = route();
   pagesVues += 1;
   document.title = ecranActuel.titre === 'GREENPATTES Scan' ? 'GREENPATTES Scan' : `${ecranActuel.titre} — GREENPATTES Scan`;
-  racine.innerHTML = `<div class="app onglet-${ecranActuel.onglet || 'aucun'}">${ecranActuel.html}${barreNavigation(ecranActuel.onglet)}</div>`;
+  const nav = ecranActuel.onglet === 'cache' ? '' : barreNavigation(ecranActuel.onglet);
+  racine.innerHTML = `<div class="app onglet-${ecranActuel.onglet || 'aucun'}">${ecranActuel.barreHaut ? barreHaut(logoBlanc) : ''}${ecranActuel.html}${nav}${menuOptions()}</div>`;
+  brancherMenu();
   window.scrollTo(0, 0);
   ecranActuel.monter?.(racine, aller);
 }
+
+function brancherMenu() {
+  const menu = racine.querySelector('#menu');
+  const fond = racine.querySelector('#menu-fond');
+  const ouvrir = racine.querySelector('#ouvrir-menu');
+  if (!menu || !ouvrir) return;
+  const fermer = () => { menu.hidden = true; fond.hidden = true; ouvrir.focus(); };
+  ouvrir.addEventListener('click', () => { menu.hidden = false; fond.hidden = false; racine.querySelector('#fermer-menu').focus(); });
+  racine.querySelector('#fermer-menu').addEventListener('click', fermer);
+  fond.addEventListener('click', fermer);
+  menu.addEventListener('keydown', (e) => { if (e.key === 'Escape') fermer(); });
+  menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => { menu.hidden = true; fond.hidden = true; }));
+}
+
+// Premier lancement : présentation en 3 écrans
+if (!introVue() && (!location.hash || location.hash === '#/')) location.replace('#/intro');
 
 window.addEventListener('hashchange', afficher);
 afficher();

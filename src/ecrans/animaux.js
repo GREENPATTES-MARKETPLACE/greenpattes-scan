@@ -15,7 +15,8 @@ export function listeAnimaux({ limite = false } = {}) {
   return {
     titre: 'Mes animaux',
     onglet: 'animaux',
-    html: `${barre('Mes animaux')}
+    barreHaut: true,
+    html: `<h1 class="titre-page">Mes animaux</h1>
     <main class="contenu">
       ${liste.length ? `<ul class="carte liste-animaux">${liste.map((p) => `
         <li><a class="ligne-animal" href="#/animaux/${esc(p.id)}">
@@ -29,14 +30,15 @@ export function listeAnimaux({ limite = false } = {}) {
             <p class="sous">Ajoutez votre animal : chaque fiche signalera ce qui ne lui convient pas (espèce, âge, allergies).</p>
           </div>`}
       ${plein
-        ? `<div class="carte note-premium">${limite ? '<p><strong>Un seul animal pour le moment</strong></p>' : ''}<p><span class="badge-bientot">Bientôt</span>Plusieurs animaux avec GREENPATTES Scan Premium.</p></div>`
+        ? `<a class="carte offre-premium" href="#/premium">${limite ? '<strong>Un animal en version gratuite</strong>' : '<strong>Plusieurs animaux ?</strong>'}<span>Ajoutez tous vos compagnons avec GREENPATTES Scan Premium.</span><em>Découvrir Premium ${icones.chevron}</em></a>`
         : '<a class="bouton-principal bloc" href="#/animaux/nouveau">Ajouter un animal</a>'}
       <p class="note-locale">Ces informations restent sur votre téléphone. Aucun compte n'est nécessaire.</p>
     </main>`,
   };
 }
 
-export function formulaireAnimal(id) {
+export function formulaireAnimal(id, params = new URLSearchParams()) {
+  const depuisIntro = params.get('intro') === '1';
   const existant = id ? profilParId(id) : null;
   if (id && !existant) return listeAnimaux();
   if (!existant && profils().length >= MAX_PROFILS_GRATUIT) return listeAnimaux({ limite: true });
@@ -115,7 +117,7 @@ export function formulaireAnimal(id) {
           neutered: neutered === 'true' ? true : neutered === 'false' ? false : null,
           allergies: d.getAll('allergies'),
         });
-        aller('#/animaux');
+        aller(depuisIntro ? '#/scan' : '#/animaux');
       });
       racine.querySelector('#supprimer')?.addEventListener('click', () => {
         if (window.confirm(`Supprimer le profil de ${p.name} ?`)) { supprimerProfil(p.id); aller('#/animaux'); }

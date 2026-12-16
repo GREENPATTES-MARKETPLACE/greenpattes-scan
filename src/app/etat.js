@@ -49,3 +49,16 @@ export function ageTexte(mois) {
   const ans = Math.floor(mois / 12);
   return `${ans} an${ans > 1 ? 's' : ''}`;
 }
+
+// Favoris (sur l'appareil ; synchronisés avec le compte quand il existera)
+export function favoris() { return lire('gp-favoris', []); }
+export function estFavori(code) { return favoris().some((f) => f.code === code); }
+export function basculerFavori(entree) {
+  const f = favoris();
+  const i = f.findIndex((e) => e.code === entree.code);
+  if (i >= 0) f.splice(i, 1); else f.unshift({ ...entree, t: Date.now() });
+  ecrire('gp-favoris', f);
+  return i < 0;
+}
+export function introVue() { return lire('gp-intro-vue', false); }
+export function marquerIntroVue() { ecrire('gp-intro-vue', true); }

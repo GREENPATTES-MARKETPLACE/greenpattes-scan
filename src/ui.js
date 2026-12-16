@@ -6,6 +6,18 @@ export const icones = {
   maison: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5L12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg>',
   pattes: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><ellipse cx="6.5" cy="10" rx="1.8" ry="2.3"/><ellipse cx="17.5" cy="10" rx="1.8" ry="2.3"/><ellipse cx="9.8" cy="6" rx="1.8" ry="2.3"/><ellipse cx="14.2" cy="6" rx="1.8" ry="2.3"/><path d="M12 12.5c-2.6 0-5.2 3.4-5.2 5.6 0 2 1.9 2.4 3 2 1.4-.5 3-.5 4.4 0 1.1.4 3-.1 3-2 0-2.2-2.6-5.6-5.2-5.6z"/></svg>',
   colis: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg>',
+  etoile: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.9z"/></svg>',
+  etoilePleine: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.9z"/></svg>',
+  podium: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 20V9h6v11M3 20v-6h6M15 20v-8h6v8M2 20h20"/><path d="M12 3.5l.8 1.6 1.7.3-1.2 1.2.3 1.7-1.6-.8-1.6.8.3-1.7-1.2-1.2 1.7-.3z" fill="currentColor"/></svg>',
+  points: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
+  loupe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>',
+  personne: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
+  aide: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17v.5"/></svg>',
+  livre: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M8 7h7"/></svg>',
+  usine: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21V10l5 3V10l5 3V5h4l1 16z"/><path d="M7 17h2M12 17h2"/></svg>',
+  document: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg>',
+  replay: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4v4h4"/></svg>',
+  fermer: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
   crayon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>',
   chevron: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
   scan: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 8v8M10 8v8M13 8v8M17 8v8"/></svg>',
@@ -35,3 +47,38 @@ export function barreNavigation(actif) {
 
 /** Avatar d'un animal : illustration de son espèce. */
 export const avatar = (profil, taille = 44) => `<span class="avatar" aria-hidden="true">${illusEspece(profil?.species, taille)}</span>`;
+
+/** Barre du haut : logo (accueil), favoris, classements, menu. */
+export function barreHaut(logo) {
+  return `<header class="barre-haut">
+    <a class="barre-haut-logo" href="#/" aria-label="GREENPATTES, accueil"><img src="${logo}" alt="GREENPATTES" width="68" height="36"></a>
+    <nav class="barre-haut-actions" aria-label="Raccourcis">
+      <a class="icone-haut" href="#/favoris" aria-label="Mes favoris">${icones.etoile}</a>
+      <a class="icone-haut" href="#/classements" aria-label="Classements">${icones.podium}</a>
+      <button class="icone-haut" type="button" id="ouvrir-menu" aria-label="Plus d'options" aria-haspopup="dialog">${icones.points}</button>
+    </nav>
+  </header>`;
+}
+
+/** Menu « ⋯ » en feuille glissante. */
+export function menuOptions() {
+  const lien = (href, icone, texte, bientot) => `<li><a href="${href}"${bientot ? ' aria-disabled="true" class="bientot"' : ''}>${icone}<span>${texte}</span>${bientot ? '<em class="badge-bientot">Bientôt</em>' : icones.chevron}</a></li>`;
+  return `<div class="feuille-fond" id="menu-fond" hidden></div>
+  <div class="feuille" id="menu" role="dialog" aria-modal="true" aria-label="Options" hidden>
+    <div class="feuille-poignee" aria-hidden="true"></div>
+    <div class="feuille-tete"><h2>Options</h2><button class="bouton-rond clair" type="button" id="fermer-menu" aria-label="Fermer">${icones.fermer}</button></div>
+    <ul class="feuille-liste">
+      ${lien('#/compte', icones.personne, 'Mon compte', true)}
+      ${lien('#/aide', icones.aide, 'Aide et questions fréquentes')}
+      ${lien('#/methode', icones.livre, 'La méthode de notation')}
+      ${lien('#/classement-explique', icones.podium, 'Comment nous classons')}
+      ${lien('#/fabricants', icones.usine, 'Vous êtes fabricant ?')}
+      ${lien('#/intro', icones.replay, 'Revoir la présentation')}
+    </ul>
+    <ul class="feuille-liste discret">
+      ${lien('#/legal/mentions', icones.document, 'Mentions légales', true)}
+      ${lien('#/legal/confidentialite', icones.document, 'Confidentialité', true)}
+      ${lien('#/legal/cgu', icones.document, 'Conditions d\'utilisation', true)}
+    </ul>
+  </div>`;
+}

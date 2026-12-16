@@ -43,6 +43,7 @@ export function scan(params) {
         <p class="erreur" id="erreur-code" role="alert"></p>
         ${saisieSeule ? '<a class="lien-secondaire" href="#/scan">Utiliser la caméra</a>' : ''}
       </form>
+ <a class="carte lien-recherche" href="#/recherche">${icones.loupe}<span><strong>Rechercher par nom</strong><small>Sans code-barres · offert pendant le lancement</small></span>${icones.chevron}</a>
       <ul class="conseils" aria-label="Conseils de scan" ${saisieSeule ? 'hidden' : ''}>
         <li><span>1</span>Tenez le téléphone à 15 cm environ du paquet.</li>
         <li><span>2</span>Placez le code-barres à l'horizontale, dans le cadre.</li>

@@ -1,5 +1,4 @@
 import rules from '../scoring/rules.js';
-import logoBlanc from '../logo-blanc.svg';
 import { esc, icones, avatar } from '../ui.js';
 import { iconesFamilles } from '../illustrations.js';
 import { illustrationAccueil, illusEspece } from '../animaux-illus.js';
@@ -25,6 +24,24 @@ function etapesHtml(p) {
       ${etape(2, 'Scannez le code-barres', 'Aliment, friandise, soin, litière ou jouet.', false)}
       ${etape(3, 'Lisez le score Santé', 'Une note sur 100, expliquée critère par critère, avec ses sources.', false)}
     </ol>
+  </section>`;
+}
+
+function scoreHtml() {
+  const niveaux = rules.levels.map((l) => {
+    const suivants = rules.levels.filter((x) => x.min > l.min).map((x) => x.min);
+    const haut = suivants.length ? Math.min(...suivants) - 1 : 100;
+    return `<li><i style="background:${l.color}"></i><strong style="color:${l.ink}">${l.label}</strong><span>${l.min}–${haut}</span></li>`;
+  }).join('');
+  return `<section class="carte score-explique">
+    <h2>Comprendre le score Santé</h2>
+    <ul class="echelle">${niveaux}</ul>
+    <ul class="points-cles">
+      <li>${icones.ok}<span><strong>Composition, additifs, nutrition</strong> : la note dépend de ce qui est déclaré sur l'étiquette.</span></li>
+      <li>${icones.ok}<span><strong>Règles de sécurité</strong> : une substance toxique pour l'espèce limite la note à 10/100.</span></li>
+      <li>${icones.ok}<span><strong>Mêmes règles pour tous</strong>, chaque règle cite sa source.</span></li>
+    </ul>
+    <a class="lien-secondaire" href="#/methode">Voir la méthode complète</a>
   </section>`;
 }
 
@@ -63,12 +80,10 @@ export function accueil() {
   return {
     titre: 'GREENPATTES Scan',
     onglet: 'accueil',
+    barreHaut: true,
     html: `
     <header class="hero${h.length ? ' compact' : ''}">
-      <div class="hero-haut">
-        <img class="logo" src="${logoBlanc}" alt="GREENPATTES" width="72" height="38" />
-        ${puceAnimal(p)}
-      </div>
+      <div class="hero-haut">${puceAnimal(p)}</div>
       ${h.length ? '' : illustrationAccueil(p?.species)}
       <h1>Ce produit convient-il à ${pour}&nbsp;?</h1>
       <p>Scannez le code-barres d'un produit : score Santé sur 100 et alertes adaptées à ${pour}.</p>
@@ -80,7 +95,7 @@ export function accueil() {
         <div class="titre-ligne"><h2 class="titre-section" id="t-histo">Historique</h2><span class="compteur">${h.length} produit${h.length > 1 ? 's' : ''}</span></div>
         <ul class="carte liste-histo">${h.slice(0, 30).map(ligneHistorique).join('')}</ul>
         <p class="pied">${esc(rules.mentions.odbl)}</p>
-      </section>` : `${etapesHtml(p)}${famillesHtml()}`}
+      </section>${scoreHtml()}` : `${etapesHtml(p)}${scoreHtml()}${famillesHtml()}`}
     </main>`,
   };
 }

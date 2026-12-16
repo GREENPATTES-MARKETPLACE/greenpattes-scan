@@ -1,7 +1,7 @@
 import rules from '../scoring/rules.js';
 import { analyze, levelFor } from '../scoring/engine.js';
 import { chercherProduit } from '../data/products.js';
-import { profilActif, ajouterHistorique } from '../app/etat.js';
+import { profilActif, ajouterHistorique, estFavori, basculerFavori } from '../app/etat.js';
 import { esc, icones } from '../ui.js';
 import { illusEspece } from '../animaux-illus.js';
 import { formatQuantite } from '../data/normalize.js';
@@ -99,6 +99,13 @@ function sourcesHtml(r) {
   </details>`;
 }
 
+function avertissementHtml() {
+  return `<section class="carte avertissement">
+    <p>${icones.info}<span>Informations issues de bases ouvertes et collaboratives : elles peuvent contenir des erreurs. Vérifiez l'étiquette du produit.</span></p>
+    <a class="lien-fabricant" href="#/fabricants">Vous êtes fabricant et pas d'accord avec l'analyse ? Envoyez-nous votre fiche technique ${icones.chevron}</a>
+  </section>`;
+}
+
 function mentionsHtml(produit) {
   return `<footer class="pied pied-fiche">
     <p>${esc(fill(rules.mentions.methode, { version: rules.version }))}</p>
@@ -173,7 +180,7 @@ export function fiche(params, code) {
       <div class="barre">
         <a class="bouton-rond clair" href="#/" aria-label="Retour" id="retour">${icones.retour}</a>
         <span class="barre-titre">Fiche produit</span>
-        <span class="bouton-rond-vide"></span>
+        <button class="bouton-rond clair bouton-favori" type="button" id="favori" aria-pressed="${estFavori(code)}" aria-label="Ajouter aux favoris" hidden>${estFavori(code) ? icones.etoilePleine : icones.etoile}</button>
       </div>
       <main class="contenu-fiche" id="fiche" aria-live="polite">
         <section class="carte chargement" aria-label="Chargement"><div class="squelette"></div><div class="squelette court"></div><div class="squelette"></div></section>
@@ -190,7 +197,13 @@ export function fiche(params, code) {
           return;
         }
         const r = analyze(produit, profil);
-        zone.innerHTML = ficheHtml(produit, r, profil) + mentionsHtml(produit);
+        zone.innerHTML = ficheHtml(produit, r, profil) + avertissementHtml() + mentionsHtml(produit);
+        const entree = { code, name: produit.name, brand: produit.brand, image: produit.image, score: r.score, color: r.level?.color, species: r.species, statut: r.status === 'medicine' ? 'Médicament' : r.status === 'insufficient' ? 'Infos manquantes' : '' };
+        const etoile = racine.querySelector('#favori');
+        etoile.hidden = false;
+        const majEtoile = (on) => { etoile.setAttribute('aria-pressed', String(on)); etoile.setAttribute('aria-label', on ? 'Retirer des favoris' : 'Ajouter aux favoris'); etoile.innerHTML = on ? icones.etoilePleine : icones.etoile; };
+        majEtoile(estFavori(code));
+        etoile.addEventListener('click', () => majEtoile(basculerFavori(entree)));
         document.title = `${produit.name || 'Produit'} — GREENPATTES Scan`;
         ajouterHistorique({
           code, name: produit.name, brand: produit.brand, image: produit.image,

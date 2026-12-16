@@ -148,3 +148,35 @@
   - noms en majuscules et quantités normalisés ;
   - icône feuille remplacée par un colis (pas d'allusion écologique).
 - Vérifié : 43 tests, build, vocabulaire, captures 390/1280 px de tous les écrans.
+
+## 16 décembre 2026 (nuit) — Parcours complet demandé par Chloé
+### Décisions de Chloé
+- Comptes dès le 4 janvier, stockés dans PrestaShop 9 via un module dédié.
+- Recherche par nom gratuite au lancement, puis Premium.
+- Besoins de santé déclarés, sans conseil médical.
+- Le tout est noté dans le cahier des charges.
+### Fait
+- **Intro en 3 écrans** au premier lancement (Bienvenue, Analyse des produits, Recommandations), avec illustrations, glissement du doigt et « Passer ». Elle mène ensuite à la création du profil de l'animal, puis au scanner.
+- **Barre du haut verte** : logo (retour à l'accueil), favoris, classements et menu ⋯. Le menu ⋯ donne accès à :
+  - Mon compte (Bientôt) ;
+  - l'aide (questions fréquentes), la méthode et « Comment nous classons » ;
+  - « Vous êtes fabricant ? » et « Revoir la présentation » ;
+  - les pages légales (Bientôt).
+- **Favoris** : étoile sur la fiche et page « Mes favoris ».
+- **Classements** : 9 catégories par espèce, les produits les plus scannés en France triés uniquement par score, mis en cache une journée.
+- **Recherche par nom** depuis l'onglet Scanner, dans les deux bases, avec la mention « Premium · offert pendant le lancement ».
+- **Accueil** : carte « Comprendre le score Santé » (échelle et points clés) et lien vers la méthode.
+- **Pages** : Méthode (générée depuis `rules.js`, avec toutes les sources), Comment nous classons, Aide, Fabricants (adresse de contact publique du site, réponse sous 15 jours ouvrés).
+- **Fiche** : avertissement « informations issues de bases ouvertes, erreurs possibles », lien fabricants et étoile favori.
+- **Premium** : page de présentation (profils illimités, recherche, synchronisation, comparateur, alertes de rappel), « Bientôt disponible ». « Mes animaux » renvoie vers cette page quand on veut un deuxième animal.
+### Vérifié
+- 43 tests, build et vocabulaire OK.
+- Parcours complet en 390 px sans erreur ni débordement : intro, profil, scanner, recherche, fiche, favori, accueil, menu, favoris, classements, méthode, Premium, Mes animaux.
+### Reste (prochaines séances)
+- Besoins et recommandations dans « Mes animaux ».
+- **Module PrestaShop 9** et comptes dans l'appli.
+- Pages légales.
+- Alternatives mieux notées.
+### À faire par Chloé
+- [ ] Déposer dans `docs/` les informations des mentions légales : raison sociale, SIRET, adresse, directeur de publication, hébergeur de greenpattes.com. Je rédigerai ensuite les pages Mentions légales, Confidentialité et Conditions d'utilisation.
+- [ ] Préciser la version exacte de PrestaShop 9 et l'hébergeur de la boutique, pour tester le module dans les mêmes conditions.

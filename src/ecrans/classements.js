@@ -1,0 +1,37 @@
+import { esc } from '../ui.js';
+import { illusEspece } from '../animaux-illus.js';
+import { CATEGORIES, classement } from '../data/recherche.js';
+import { profilActif } from '../app/etat.js';
+import { barrePage } from './pages.js';
+import { ligneProduit } from './favoris.js';
+import rules from '../scoring/rules.js';
+
+export function pageClassements(params) {
+  const profil = profilActif();
+  const defaut = CATEGORIES.find((c) => c.espece === profil?.species) || CATEGORIES[0];
+  const choisie = CATEGORIES.find((c) => c.id === params.get('c')) || defaut;
+  const puces = CATEGORIES.map((c) => `<a class="puce-cat${c.id === choisie.id ? ' active' : ''}" href="#/classements?c=${c.id}"${c.id === choisie.id ? ' aria-current="true"' : ''}>${illusEspece(c.espece, 26, c.id === choisie.id ? '#A4E6C3' : '#E1F5EC')}<span>${esc(c.libelle)}</span></a>`).join('');
+  return {
+    titre: 'Classements',
+    onglet: null,
+    html: `${barrePage('Classements')}
+    <div class="defile-puces" role="navigation" aria-label="Catégories">${puces}</div>
+    <main class="contenu">
+      <p class="sous intro-classement">Les produits les plus scannés de la catégorie, triés uniquement par score Santé. <a href="#/classement-explique">Comment nous classons</a></p>
+      <div id="classement" aria-live="polite"><section class="carte chargement"><div class="squelette"></div><div class="squelette court"></div><div class="squelette"></div></section></div>
+      <p class="pied">${esc(rules.mentions.odbl)}</p>
+    </main>`,
+    async monter(racine) {
+      const zone = racine.querySelector('#classement');
+      racine.querySelector('.puce-cat.active')?.scrollIntoView({ inline: 'center', block: 'nearest' });
+      try {
+        const liste = await classement(choisie.id);
+        zone.innerHTML = liste.length
+          ? `<ol class="carte liste-histo classement">${liste.map((p, i) => ligneProduit(p).replace('<li>', `<li><span class="rang">${i + 1}</span>`)).join('')}</ol>`
+          : '<div class="carte vide-scans"><p><strong>Pas encore assez de produits notés</strong></p><p class="sous">Les bases ouvertes contiennent encore peu de fiches complètes dans cette catégorie.</p></div>';
+      } catch {
+        zone.innerHTML = '<div class="carte vide-scans"><p><strong>Connexion impossible</strong></p><p class="sous">Vérifiez votre connexion internet puis réessayez.</p></div>';
+      }
+    },
+  };
+}
