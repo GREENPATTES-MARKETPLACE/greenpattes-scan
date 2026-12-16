@@ -79,3 +79,8 @@
 - Décision de Chloé : pas d'offre payante GitHub ; le dépôt passe en **public** pour héberger l'appli gratuitement sur GitHub Pages.
 - Ajout de `LICENCE.md` (tous droits réservés, sauf données ODbL) et d'une mention dans le README.
 - Historique du dépôt vérifié avant la bascule : aucune clé ni aucun mot de passe.
+- Mon accès GitHub ne permet pas de modifier les réglages du dépôt : la bascule et l'activation de Pages sont à faire par Chloé.
+
+### À faire par Chloé
+- [ ] Settings › General › Danger Zone › Change visibility › Make public.
+- [ ] Settings › Pages › Build and deployment › Source : « GitHub Actions ».
