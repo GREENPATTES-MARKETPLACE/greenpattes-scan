@@ -74,3 +74,8 @@
 ### À faire par Chloé
 - [ ] **Toujours bloquant : activer GitHub Pages** (voir l'entrée précédente). Sans cela, l'appli n'a pas d'adresse publique.
 - [ ] (Facultatif) Ajouter `images.openpetfoodfacts.org` et `images.openproductsfacts.org` à l'accès réseau du code, pour que mes captures montrent les photos des produits.
+
+## 16 décembre 2026 (soir) — Dépôt public
+- Décision de Chloé : pas d'offre payante GitHub ; le dépôt passe en **public** pour héberger l'appli gratuitement sur GitHub Pages.
+- Ajout de `LICENCE.md` (tous droits réservés, sauf données ODbL) et d'une mention dans le README.
+- Historique du dépôt vérifié avant la bascule : aucune clé ni aucun mot de passe.

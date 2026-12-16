@@ -5,3 +5,5 @@ Appli web installable qui analyse les produits pour animaux (code-barres et phot
 Voir `CLAUDE.md`, `BACKLOG.md` et `docs/`.
 
 Données produits : (c) contributeurs Open Pet Food Facts et Open Products Facts, licence ODbL.
+
+Code, textes et design : (c) GREENPATTES, tous droits réservés — voir `LICENCE.md`.
