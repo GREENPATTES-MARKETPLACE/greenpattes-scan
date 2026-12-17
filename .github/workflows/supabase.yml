@@ -64,6 +64,6 @@ jobs:
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: |
-          for f in premium-paiement premium-statut premium-portail premium-webhook contribution-envoi; do
+          for f in premium-paiement premium-statut premium-portail premium-webhook contribution-envoi contribution-validation produit-publie; do
             supabase functions deploy "$f" --project-ref "$PROJET" --no-verify-jwt
           done

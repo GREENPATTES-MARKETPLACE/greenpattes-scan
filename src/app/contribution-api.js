@@ -60,4 +60,7 @@ export async function envoyerContribution(code, photos) {
   ecrire('gp-contributions', [{ id: d.id, code, statut: d.statut, t: Date.now() }, ...lire('gp-contributions', [])].slice(0, 50));
   return d;
 }
-export const mesContributions = () => lire('gp-contributions', []);
+/** État des contributions du compte (serveur), ou la liste gardée sur le téléphone si le service ne répond pas. */
+export async function mesContributions() {
+  try { return (await appeler({ liste: true })).contributions; } catch { return lire('gp-contributions', []).map((c) => ({ ...c, statut: 'envoyee' })); }
+}

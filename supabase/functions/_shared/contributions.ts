@@ -35,6 +35,13 @@ async function envoisDuJour(env: Env, f: Fetch, ref: string | null, depuis: stri
 
 export const envoiContribution = pourAppli(async (c, d: Deps) => {
   if (c.verifier === true) return [200, { ouvert: true, limites: LIMITES }];
+  if (c.liste === true) {
+    // « Mes contributions » : état des produits envoyés par ce compte
+    const moi = await identifierCompte(c.compte, d.env, d.fetch, { demoSansStripe: true });
+    const r = await d.fetch(`${d.env('SUPABASE_URL')}/rest/v1/contributions?compte_ref=eq.${encodeURIComponent(moi.ref)}&order=cree.desc&limit=50&select=id,code,statut,raison_refus,cree`, { headers: entetes(d.env) });
+    if (!r.ok) throw new Error(`base ${r.status}`);
+    return [200, { contributions: await r.json() }];
+  }
   if (!codeValide(c.code)) return [400, { erreur: 'code' }];
   if (c.accord !== true) return [400, { erreur: 'accord' }];
   const images: Record<string, { octets: Uint8Array; type: string }> = {};

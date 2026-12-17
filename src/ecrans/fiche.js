@@ -134,7 +134,7 @@ function avertissementHtml() {
 function mentionsHtml(produit) {
   return `<footer class="pied pied-fiche">
     <p>${esc(fill(rules.mentions.methode, { version: rules.version }))}</p>
-    ${produit ? `<p>${esc(rules.mentions.odbl)}${produit.url ? ` · <a href="${esc(produit.url)}" target="_blank" rel="noopener">Voir la fiche d'origine</a>` : ''}</p>` : ''}
+    ${produit?.contribution ? `<p>${esc(rules.mentions.contribution)}</p>` : produit ? `<p>${esc(rules.mentions.odbl)}${produit.url ? ` · <a href="${esc(produit.url)}" target="_blank" rel="noopener">Voir la fiche d'origine</a>` : ''}</p>` : ''}
   </footer>`;
 }
 

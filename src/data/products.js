@@ -1,6 +1,20 @@
-// Lecture d'un produit : cache local, puis Open Pet Food Facts, puis Open Products Facts.
+// Lecture d'un produit : cache local, puis fiches publiées par GREENPATTES (contributions validées),
+// puis Open Pet Food Facts, puis Open Products Facts.
 import { normalizeOff } from './normalize.js';
 import { lire, ecrire } from '../app/stockage.js';
+import { SUPABASE_URL } from '../app/premium-api.js';
+
+/** Fiche publiée après validation d'une contribution (base Supabase), ou null. Jamais bloquant. */
+async function fichePubliee(code) {
+  const ctrl = new AbortController();
+  const minuteur = setTimeout(() => ctrl.abort(), 2500);
+  try {
+    const r = await fetch(`${SUPABASE_URL}/functions/v1/produit-publie`, { method: 'POST', signal: ctrl.signal, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code }) });
+    if (!r.ok) return null;
+    const d = await r.json();
+    return d.produit?.contribution ? d.produit : null;
+  } catch { return null; } finally { clearTimeout(minuteur); }
+}
 
 const API = [
   { source: 'opff', base: 'https://world.openpetfoodfacts.org' },
@@ -51,6 +65,14 @@ async function lireJson(url, delai = 8000) {
 export async function chercherProduit(code) {
   const enCache = produitEnCache(code);
   if (enCache) return { produit: enCache, depuis: 'cache' };
+  // Les deux recherches partent en même temps : la fiche publiée par GREENPATTES passe en premier
+  const [publie, ouvert] = await Promise.all([fichePubliee(code), chercherBasesOuvertes(code).catch((e) => e)]);
+  if (publie) { mettreEnCache(code, publie); return { produit: publie, depuis: 'greenpattes' }; }
+  if (ouvert instanceof Error) throw ouvert;
+  return ouvert;
+}
+
+async function chercherBasesOuvertes(code) {
   let joint = false;
   for (const api of API) {
     try {

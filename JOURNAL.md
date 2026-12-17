@@ -484,7 +484,7 @@ Un sous-agent qui n'a pas écrit le code a testé Premium, le comparateur, les r
 ### Prochaine tâche
 - Étape 2 : ajout d'un produit par les utilisateurs.
 
-## 17 décembre 2026, 11 h 15 — Ajout d'un produit par les utilisateurs (1re partie : photos et envoi)
+## 17 décembre 2026, 11 h 04 — Ajout d'un produit par les utilisateurs (1re partie : photos et envoi)
 ### Fait
 - **Appli** : « Ajouter ce produit » sur la fiche « Produit introuvable » et « Compléter ce produit » sur les fiches « En cours d'analyse » → écran `#/ajouter/<code>` : conseils de prise de vue (lumière, texte net, ne photographier que le produit), 3 photos guidées (face avant, composition et constituants analytiques, code-barres) avec aperçu et « Reprendre », **compression sur le téléphone** (1 600 px, JPEG, ≈ 100 à 300 Ko), case d'accord non cochée (photos CC-BY-SA, données ODbL, photos refusées supprimées), envoi, écran « Merci ». Tant que le service n'est pas déployé : bandeau « L'envoi de photos ouvre très bientôt » et bouton « Bientôt disponible ».
 - **Supabase** : migration `contributions` (statut reçue / analysée / publiée / refusée, photos, lecture IA, données validées, raison du refus, date de l'accord) et `produits_publies`, compartiment Storage privé `contributions` (5 Mo, images seulement) ; Edge Function `contribution-envoi` (vraies images vérifiées par leur signature, 1,5 Mo par photo, 5 envois par compte et par jour, plafond global de 100 par jour en démonstration), ajoutée au déploiement.
@@ -493,3 +493,21 @@ Un sous-agent qui n'a pas écrit le code a testé Premium, le comparateur, les r
 - Playwright 390 et 1280 px : fiche introuvable → ajout, service fermé, photo manquante, accord manquant, envoi (3 photos JPEG d'environ 110 Ko reçues), merci. Captures regardées.
 ### Reste à faire (tâche non cochée)
 - Lecture de l'étiquette par IA (Edge Function, clé posée par Chloé), écran de validation de Chloé, publication (base Supabase consultée avant les bases ouvertes), e-mail Brevo au contributeur, « Mes contributions » dans Mon compte, suppression des photos refusées.
+
+## 17 décembre 2026, 11 h 10 — Ajout d'un produit par les utilisateurs (2e partie : lecture IA, validation, publication, e-mail) — tâche terminée
+### Fait
+- Edge Function `contribution-validation` (réservée à la clé `VALIDATION_CLE`) : liste des produits à valider avec liens temporaires vers les photos, **lecture de l'étiquette par IA** (API Claude, seulement si `IA_CLE` est posée ; consigne « n'invente rien »), « Publier » (fiche au format du moteur, valeurs nettoyées et bornées, photos non retenues supprimées) et « Refuser » (photos supprimées), **e-mail Brevo** au contributeur dans les deux cas (si `BREVO_CLE` est posée).
+- Edge Function `produit-publie` : la fiche publiée d'un code-barres. L'appli l'interroge **en même temps** que les bases ouvertes et lui donne la priorité ; mention « Fiche ajoutée par un utilisateur de GREENPATTES Scan et vérifiée par l'équipe GREENPATTES », licence ODbL.
+- Écran `#/validation` pour Chloé : photos, informations préremplies signalées « lues par une IA : vérifiez-les », espèce et famille, **score calculé en direct avec les mêmes règles**, Publier / Refuser avec raison.
+- « Mes contributions » dans Mon compte (publié, en vérification, non publié avec la raison).
+- Confidentialité : destinataires des photos (Supabase, IA, Brevo) ajoutés. Marche à suivre : `docs/ajout-produits.md`.
+### Vérifié
+- 81 tests (5 nouveaux : clé de validation, lecture IA simulée, publication puis lecture de la fiche notée par le moteur, refus avec e-mail, sans Brevo pas d'e-mail, nettoyage des valeurs), `deno check` des 7 fonctions, build sans avertissement, vocabulaire conforme.
+- Playwright 390 et 1280 px avec fonctions simulées : écran de validation (mauvaise clé, liste, score en direct 100/100, publication), Mes contributions ; parcours compte rejoué sans erreur.
+### Décisions
+- Lecture IA lancée à l'ouverture de l'écran de validation (pas à chaque envoi) : on ne paie l'IA que pour les produits qu'on regarde, et sans clé tout fonctionne en saisie manuelle.
+- Partage avec Open Pet Food Facts : reporté (compte contributeur à créer), noté dans `docs/ajout-produits.md`.
+### À faire par Chloé
+- [ ] Poser `VALIDATION_CLE` (une longue phrase de son choix), `BREVO_CLE` et, si elle le souhaite, `IA_CLE` dans les secrets Supabase (voir `docs/ajout-produits.md`) ; les fonctions se déploient avec les secrets GitHub déjà demandés.
+### Prochaine tâche
+- Base de produits GREENPATTES (catalogue public de greenpattes.com).

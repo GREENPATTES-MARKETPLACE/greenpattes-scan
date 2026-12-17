@@ -73,6 +73,7 @@ export function pageConfidentialite() {
         <li><strong>Open Food Facts</strong> (association, France) : bases Open Pet Food Facts et Open Products Facts ; reçoit le code-barres scanné ou le texte recherché, et l'adresse IP (photos des produits chargées depuis ses serveurs).</li>
         <li><strong>o2switch</strong> (France) : hébergement de greenpattes.com, de votre compte et du profil de vos animaux.</li>
         <li><strong>Supabase</strong> (serveurs dans l'Union européenne, région de Paris) : enregistrement de l'état de votre abonnement Premium (e-mail, formule, dates, statut).</li>
+        <li><strong>Ajout d'un produit</strong> : si vous envoyez des photos d'un produit, elles sont gardées par Supabase (UE) avec l'adresse e-mail de votre compte, lues par une IA de vision (Anthropic) pour préremplir la fiche, puis vérifiées par l'équipe GREENPATTES ; Brevo vous envoie le résultat par e-mail. Les photos refusées ou non retenues sont supprimées.</li>
         <li><strong>Stripe</strong> (Stripe Payments Europe Ltd, Irlande) : paiement de l'abonnement Premium, si vous vous abonnez ; reçoit votre e-mail et vos coordonnées de paiement.</li>
         <li><strong>Brevo</strong> (Sendinblue SAS, France) : envoi des e-mails liés à votre compte et, si vous l'avez accepté, des offres ; reçoit votre e-mail, votre prénom et les informations utiles pour adapter les offres (espèce, âge et besoins de votre animal).</li>
       </ul>

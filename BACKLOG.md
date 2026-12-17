@@ -43,7 +43,7 @@ Prendre toujours la première tâche non cochée. Une tâche n'est cochée que l
 - [ ] À faire par Chloé (noté dans le journal, ne bloque pas le développement en mode test) : ouvrir le compte Stripe de GREENPATTES ; poser les clés Stripe et le secret du webhook dans les secrets Supabase ; poser `SUPABASE_ACCESS_TOKEN` dans les secrets GitHub ; pour l'ajout de produits : clé d'une IA de vision et clé Brevo dans les secrets Supabase, et son accès à l'écran de validation
 
 ## Étape 2 — Lien GREENPATTES et base de produits (25 – 28 décembre)
-- [ ] **Ajout d'un produit par les utilisateurs** (décision de Chloé du 17/12, prêt pour le 31/12) — remplit la base grâce aux utilisateurs :
+- [x] **Ajout d'un produit par les utilisateurs** (décision de Chloé du 17/12, prêt pour le 31/12) — remplit la base grâce aux utilisateurs :
   - produit introuvable ou « En cours d'analyse » → bouton « Ajouter ce produit » : 3 photos guidées (face avant, composition et constituants analytiques, code-barres ou emballage), avec conseils de prise de vue, compression dans l'appli, envoi vers Supabase Storage (UE) ;
   - accord de l'utilisateur au moment de l'envoi : photos publiées sous licence CC-BY-SA et données sous licence ODbL (comme Open Pet Food Facts), case non précochée ; rappel de ne photographier que le produit ;
   - analyse : une IA de vision lit l'étiquette (nom, marque, espèce, famille, ingrédients, constituants analytiques, additifs) dans une Edge Function Supabase (clé de l'IA posée par Chloé dans les secrets Supabase ; sans clé, la fiche passe en saisie manuelle) ; le moteur calcule le score avec exactement les mêmes règles ;

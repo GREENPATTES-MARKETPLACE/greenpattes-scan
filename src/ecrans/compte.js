@@ -11,6 +11,7 @@ import { synchroniserApresConnexion, effacerDonneesLocales } from '../app/synchr
 import { profilActif, profils, favoris } from '../app/etat.js';
 import { statutLocal, actualiserStatut, lienPortail, oublierStatut } from '../app/premium-api.js';
 import { dateLongue } from './premium.js';
+import { mesContributions } from '../app/contribution-api.js';
 
 function formuleHtml(s) {
   if (!s?.premium) return `<div class="compte-ligne"><span>Gratuite</span><a class="lien-fort" href="#/premium">Découvrir Premium ${icones.chevron}</a></div>`;
@@ -282,6 +283,7 @@ export function monCompte() {
         </label>
         <p class="sous petit" id="m-offres-etat" aria-live="polite"></p>
       </section>
+      <section class="carte" id="m-contributions" hidden></section>
       <section class="carte compte-actions">
         <button class="bouton-contour-vert" type="button" id="m-deconnexion">Se déconnecter</button>
         <a class="bouton-texte danger" href="#/compte/supprimer">Supprimer mon compte</a>
@@ -304,6 +306,13 @@ export function monCompte() {
       };
       brancherFormule();
       actualiserStatut().then((s) => { if (zoneFormule.isConnected) { zoneFormule.innerHTML = formuleHtml(s); brancherFormule(); } });
+      mesContributions().then((liste) => {
+        const z = racine.querySelector('#m-contributions');
+        if (!z?.isConnected || !liste.length) return;
+        const etat = { recue: 'en vérification', analysee: 'en vérification', envoyee: 'envoyé', publiee: 'publié', refusee: 'non publié' };
+        z.innerHTML = `<h2>Mes contributions</h2><ul class="contributions">${liste.slice(0, 10).map((c) => `<li><a href="#/produit/${esc(c.code)}">${esc(c.code)}</a><span class="etat-${esc(c.statut)}">${etat[c.statut] || esc(c.statut)}</span>${c.raison_refus ? `<small>${esc(c.raison_refus)}</small>` : ''}</li>`).join('')}</ul><p class="sous petit">Merci de compléter la base&nbsp;!</p>`;
+        z.hidden = false;
+      });
       const offres = racine.querySelector('#m-offres');
       const etat = racine.querySelector('#m-offres-etat');
       offres.addEventListener('change', async () => {

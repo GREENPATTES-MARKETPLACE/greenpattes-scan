@@ -52,4 +52,6 @@ test('envoi réussi : 3 photos stockées, contribution « reçue », limite de 5
   assert.ok(m.lignes[0].accord_licences);
   for (let i = 1; i < LIMITES.parJour; i += 1) await envoiContribution(req({ code: '3000000000017', photos, accord: true, compte }), m.deps);
   assert.deepEqual(await lire(await envoiContribution(req({ code: '3000000000017', photos, accord: true, compte }), m.deps)), [429, { erreur: 'limite-jour' }]);
+  const [, liste] = await lire(await envoiContribution(req({ liste: true, compte }), m.deps));
+  assert.equal(liste.contributions.length, LIMITES.parJour);
 });

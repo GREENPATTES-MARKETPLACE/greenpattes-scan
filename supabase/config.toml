@@ -17,3 +17,9 @@ verify_jwt = false
 
 [functions.contribution-envoi]
 verify_jwt = false
+
+[functions.contribution-validation]
+verify_jwt = false
+
+[functions.produit-publie]
+verify_jwt = false

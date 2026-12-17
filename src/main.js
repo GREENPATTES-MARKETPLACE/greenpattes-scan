@@ -20,6 +20,7 @@ import { pageBesoins } from './ecrans/besoins.js';
 import { pageComparateur, pageComparerFavoris } from './ecrans/comparateur.js';
 import { pageRappels } from './ecrans/rappels.js';
 import { pageAjout } from './ecrans/ajout.js';
+import { pageValidation } from './ecrans/validation.js';
 import { pageMethode, pageClassement, pageFabricants, pageAide } from './ecrans/pages.js';
 import { introVue } from './app/etat.js';
 import { pageMentions, pageConfidentialite, pageCgu, pageCgv } from './ecrans/legal.js';
@@ -53,6 +54,7 @@ function route() {
   if (chemin === '/favoris') return pageFavoris();
   if (chemin === '/comparer') return pageComparateur(params);
   if (chemin === '/rappels') return pageRappels();
+  if (chemin === '/validation') return pageValidation();
   const aj = chemin.match(/^\/ajouter\/(\d{6,14})$/);
   if (aj) return pageAjout(aj[1]);
   if (chemin === '/comparer/favoris') return pageComparerFavoris();
