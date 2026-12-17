@@ -74,3 +74,18 @@ export function basculerFavori(entree) {
 }
 export function introVue() { return lire('gp-intro-vue', false); }
 export function marquerIntroVue() { ecrire('gp-intro-vue', true); }
+
+// Comparateur (Premium) : jusqu'à 3 produits, gardés sur le téléphone
+export const MAX_COMPARAISON = 3;
+export function comparaison() { return lire('gp-comparer', []); }
+export function dansComparaison(code) { return comparaison().includes(code); }
+/** Ajoute un produit ; renvoie false si le comparateur est déjà plein. */
+export function ajouterComparaison(code) {
+  const c = comparaison();
+  if (c.includes(code)) return true;
+  if (c.length >= MAX_COMPARAISON) return false;
+  ecrire('gp-comparer', [...c, code]);
+  return true;
+}
+export function retirerComparaison(code) { ecrire('gp-comparer', comparaison().filter((c) => c !== code)); }
+export function definirComparaison(codes) { ecrire('gp-comparer', [...new Set(codes)].slice(0, MAX_COMPARAISON)); }

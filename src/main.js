@@ -17,6 +17,7 @@ import { pageClassements } from './ecrans/classements.js';
 import { pageRecherche } from './ecrans/recherche.js';
 import { pagePremium, pageSouscrire, pageBienvenuePremium } from './ecrans/premium.js';
 import { pageBesoins } from './ecrans/besoins.js';
+import { pageComparateur, pageComparerFavoris } from './ecrans/comparateur.js';
 import { pageMethode, pageClassement, pageFabricants, pageAide } from './ecrans/pages.js';
 import { introVue } from './app/etat.js';
 import { pageMentions, pageConfidentialite, pageCgu, pageCgv } from './ecrans/legal.js';
@@ -47,6 +48,8 @@ function route() {
   if (chemin === '/compte/supprimer') return compteSupprimer();
   if (chemin === '/compte/supprime') return compteSupprime();
   if (chemin === '/favoris') return pageFavoris();
+  if (chemin === '/comparer') return pageComparateur(params);
+  if (chemin === '/comparer/favoris') return pageComparerFavoris();
   if (chemin === '/classements') return pageClassements(params);
   if (chemin === '/recherche') return pageRecherche(params);
   if (chemin === '/premium') return pagePremium();

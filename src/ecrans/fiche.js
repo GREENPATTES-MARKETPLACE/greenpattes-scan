@@ -3,7 +3,7 @@ import { analyze, levelFor } from '../scoring/engine.js';
 import { chercherProduit } from '../data/products.js';
 import { alternatives } from '../data/recherche.js';
 import { ligneProduit } from './favoris.js';
-import { profilActif, ajouterHistorique, estFavori, basculerFavori } from '../app/etat.js';
+import { profilActif, ajouterHistorique, estFavori, basculerFavori, comparaison, dansComparaison, ajouterComparaison, MAX_COMPARAISON } from '../app/etat.js';
 import { esc, icones } from '../ui.js';
 import { illusEspece } from '../animaux-illus.js';
 import { formatQuantite } from '../data/normalize.js';
@@ -147,6 +147,7 @@ function ficheHtml(produit, r, profil) {
       </div>
       <p class="score-mention">${esc(r.scoreLine)}</p>
       ${verdictHtml(r, profil)}
+      <div class="zone-comparer" id="zone-comparer"></div>
     </section>
     ${alertesHtml(r.alerts)}
     ${r.status === 'scored' ? '' : verdictHtml(r, profil)}
@@ -229,6 +230,19 @@ export function fiche(params, code) {
           + avertissementHtml() + mentionsHtml(produit);
         if (altPossible) this.alternatives(racine, produit, r, profil);
         const entree = { code, name: produit.name, brand: produit.brand, image: produit.image, score: r.score, color: r.level?.color, species: r.species, statut: r.status === 'medicine' ? 'Médicament' : r.status === 'insufficient' ? 'Infos manquantes' : '' };
+        const zc = racine.querySelector('#zone-comparer');
+        const majComparer = () => {
+          if (!zc) return;
+          const n = comparaison().length;
+          zc.innerHTML = dansComparaison(code)
+            ? `<a class="bouton-comparer actif" href="#/comparer">${icones.ok}<span>Dans le comparateur (${n}/${MAX_COMPARAISON})</span>${n > 1 ? '<em>Comparer</em>' : ''}</a>`
+            : `<button class="bouton-comparer" type="button" id="comparer">${icones.plus}<span>Comparer avec d'autres produits</span></button>`;
+          zc.querySelector('#comparer')?.addEventListener('click', () => {
+            if (!ajouterComparaison(code)) { location.hash = '#/comparer?plein=1'; return; }
+            majComparer();
+          });
+        };
+        majComparer();
         const etoile = racine.querySelector('#favori');
         etoile.hidden = false;
         const majEtoile = (on) => { etoile.setAttribute('aria-pressed', String(on)); etoile.setAttribute('aria-label', on ? 'Retirer des favoris' : 'Ajouter aux favoris'); etoile.innerHTML = on ? icones.etoilePleine : icones.etoile; };

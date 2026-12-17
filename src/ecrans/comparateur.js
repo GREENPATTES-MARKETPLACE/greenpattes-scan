@@ -1,0 +1,132 @@
+// Comparateur de produits (Premium) : 2 à 3 produits côte à côte — score, critères, compatibilité avec l'animal.
+import rules from '../scoring/rules.js';
+import { analyze } from '../scoring/engine.js';
+import { chercherProduit } from '../data/products.js';
+import { esc, icones } from '../ui.js';
+import { illusEspece, illustrationAccueil } from '../animaux-illus.js';
+import { barrePage } from './pages.js';
+import { profilActif, favoris, comparaison, retirerComparaison, definirComparaison, MAX_COMPARAISON } from '../app/etat.js';
+import { estPremium } from '../app/premium-api.js';
+
+function invitationPremium() {
+  return `<section class="carte premium-carte">
+    ${illustrationAccueil()}
+    <h2>Le comparateur fait partie de Premium</h2>
+    <p class="sous centre">Mettez jusqu'à ${MAX_COMPARAISON} produits côte à côte : score Santé, critère par critère, et ce qui convient ou non à votre animal.</p>
+    <a class="bouton-principal bloc" href="#/premium">Découvrir Premium</a>
+  </section>`;
+}
+
+function compatTexte(r, profil) {
+  if (!profil) return '';
+  const c = r.compatibility || [];
+  if (c.some((x) => x.type === 'alerte')) return `<span class="cmp-compat non">${icones.alerte}Ne convient pas</span>`;
+  if (c.some((x) => x.type === 'verif')) return `<span class="cmp-compat verif">${icones.info}À vérifier</span>`;
+  return `<span class="cmp-compat oui">${icones.ok}Rien à signaler</span>`;
+}
+
+function tableau(items, profil) {
+  const n = items.length;
+  const memeFamille = items.every((x) => x.r.family === items[0].r.family);
+  const meilleur = Math.max(...items.map((x) => (Number.isFinite(x.r.score) ? x.r.score : -1)));
+  const cell = (html, cls = '') => `<div class="cmp-cell ${cls}">${html}</div>`;
+  const ligne = (titre, cellules) => `<div class="cmp-ligne-titre" style="grid-column: 1 / span ${n}">${titre}</div>${cellules.join('')}`;
+  const tetes = items.map(({ p, r }) => cell(`
+    <a class="cmp-produit" href="#/produit/${esc(p.code)}">
+      <span class="cmp-vignette">${illusEspece(r.species, 44, '#F2FAF6')}</span>
+      <strong>${esc(p.name || `Produit ${p.code}`)}</strong>
+      <small>${esc(p.brand || '')}</small>
+    </a>
+    <button class="cmp-retirer" type="button" data-retirer="${esc(p.code)}" aria-label="Retirer ${esc(p.name || 'ce produit')} du comparateur">${icones.fermer}</button>`, 'cmp-tete'));
+  const scores = items.map(({ r }) => cell(Number.isFinite(r.score)
+    ? `<span class="cmp-score"><i style="background:${r.level.color}"></i><strong>${r.score}</strong>/100</span><em style="color:${r.level.ink || r.level.color}">${esc(r.level.label)}</em>${r.score === meilleur && n > 1 ? '<span class="cmp-meilleur">Meilleur score</span>' : ''}`
+    : `<span class="cmp-score neutre">${r.status === 'medicine' ? 'Non noté' : 'Informations manquantes'}</span>`));
+  let criteres = '';
+  if (memeFamille && items.every((x) => x.r.criteria?.length)) {
+    criteres = items[0].r.criteria.map((c, i) => ligne(esc(c.label), items.map(({ r }) => {
+      const k = r.criteria[i];
+      const part = k.max ? k.points / k.max : 0;
+      return cell(`<span class="cmp-barre" aria-hidden="true"><i style="width:${Math.round(part * 100)}%"></i></span><span>${k.points}/${k.max}</span>`, 'cmp-critere');
+    }))).join('');
+  }
+  return `<section class="carte cmp" style="--n:${n}">
+    <div class="cmp-grille">
+      ${tetes.join('')}
+      ${ligne('Score Santé', scores)}
+      ${profil ? ligne(`Pour ${esc(profil.name)}`, items.map(({ r }) => cell(compatTexte(r, profil)))) : ''}
+      ${criteres}
+    </div>
+    ${memeFamille ? '' : '<p class="sous petit">Produits de familles différentes : seuls les scores sont comparés, les critères ne sont pas les mêmes.</p>'}
+  </section>`;
+}
+
+export function pageComparateur(params) {
+  return {
+    titre: 'Comparateur',
+    onglet: null,
+    html: `${barrePage('Comparateur')}
+    <main class="contenu" id="cmp-zone" aria-live="polite">
+      <section class="carte chargement"><div class="squelette"></div><div class="squelette court"></div></section>
+    </main>`,
+    async monter(racine) {
+      const zone = racine.querySelector('#cmp-zone');
+      if (!estPremium()) { zone.innerHTML = invitationPremium(); return; }
+      const profil = profilActif();
+      const codes = comparaison();
+      const plein = params.get('plein') === '1' ? `<p class="bandeau-demo" role="note">${icones.info}<span>Le comparateur contient déjà ${MAX_COMPARAISON} produits : retirez-en un pour en ajouter un autre.</span></p>` : '';
+      const actions = `<a class="bouton-contour-vert bloc-lien" href="#/comparer/favoris">${icones.etoile}<span>Choisir dans mes favoris</span></a>`;
+      if (codes.length < 2) {
+        zone.innerHTML = `${plein}<section class="carte vide-scans">
+          <span class="vide-icone">${icones.podium}</span>
+          <p><strong>${codes.length ? 'Ajoutez un deuxième produit' : 'Aucun produit à comparer'}</strong></p>
+          <p class="sous">Sur la fiche d'un produit noté, touchez « Comparer avec d'autres produits », ou choisissez dans vos favoris.</p>
+        </section>${actions}`;
+        return;
+      }
+      const items = [];
+      for (const code of codes) {
+        try {
+          const { produit } = await chercherProduit(code);
+          if (produit) items.push({ p: produit, r: analyze(produit, profil) });
+        } catch { /* hors ligne : produit ignoré */ }
+      }
+      if (!zone.isConnected) return;
+      zone.innerHTML = `${plein}${tableau(items, profil)}${actions}
+        <p class="pied">${esc(rules.mentions.odbl)}<br>Méthode publique et sourcée, version ${esc(rules.version)} — Ne remplace pas l'avis d'un vétérinaire</p>`;
+      zone.querySelectorAll('[data-retirer]').forEach((b) => b.addEventListener('click', () => { retirerComparaison(b.dataset.retirer); this.monter(racine); }));
+    },
+  };
+}
+
+export function pageComparerFavoris() {
+  const f = favoris();
+  const choisis = new Set(comparaison());
+  return {
+    titre: 'Choisir les produits',
+    onglet: null,
+    html: `${barrePage('Choisir les produits')}
+    <main class="contenu">
+      ${f.length ? `<form class="carte" id="form-cmp">
+        <p class="sous">Choisissez de 2 à ${MAX_COMPARAISON} produits.</p>
+        <ul class="cmp-choix">${f.map((e) => `<li><label class="coche"><input type="checkbox" name="code" value="${esc(e.code)}"${choisis.has(e.code) ? ' checked' : ''}><span><strong>${esc(e.name || `Produit ${e.code}`)}</strong><small>${esc(e.brand || '')}${Number.isFinite(e.score) ? ` · ${e.score}/100` : ' · non noté'}</small></span></label></li>`).join('')}</ul>
+        <p class="erreur-form" id="erreur" role="alert" hidden></p>
+        <button class="bouton-principal bloc" type="submit">Comparer</button>
+      </form>` : `<div class="carte vide-scans"><span class="vide-icone">${icones.etoile}</span><p><strong>Aucun favori</strong></p><p class="sous">Sur la fiche d'un produit, touchez l'étoile pour le retrouver ici.</p></div>`}
+    </main>`,
+    monter(racine, aller) {
+      const form = racine.querySelector('#form-cmp');
+      if (!form) return;
+      const cases = [...form.querySelectorAll('input[name=code]')];
+      const limiter = () => { const n = cases.filter((c) => c.checked).length; cases.forEach((c) => { c.disabled = !c.checked && n >= MAX_COMPARAISON; }); };
+      cases.forEach((c) => c.addEventListener('change', limiter));
+      limiter();
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const codes = cases.filter((c) => c.checked).map((c) => c.value);
+        if (codes.length < 2) { const z = racine.querySelector('#erreur'); z.textContent = 'Choisissez au moins 2 produits.'; z.hidden = false; return; }
+        definirComparaison(codes);
+        aller('#/comparer');
+      });
+    },
+  };
+}

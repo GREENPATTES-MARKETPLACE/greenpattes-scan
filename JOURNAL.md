@@ -437,3 +437,15 @@ Un sous-agent qui n'a pas écrit le code a testé l'appli construite (même vers
 - L'e-mail de confirmation et le rappel avant renouvellement sont envoyés par Stripe : réglages à activer par Chloé (étape 5 de `docs/premium-stripe.md`, rappel 30 jours avant).
 ### Prochaine tâche
 - Comparateur de produits (Premium).
+
+## 17 décembre 2026, 10 h 50 — Comparateur de produits (Premium)
+### Fait
+- Fiche d'un produit noté : bouton « Comparer avec d'autres produits » (puis « Dans le comparateur (n/3) · Comparer »).
+- Favoris : « Comparer des favoris » (marqué Premium) → choix de 2 à 3 produits (les autres cases se désactivent à 3).
+- Page `#/comparer` : produits côte à côte (nom, marque, retrait), score Santé avec le mot du niveau et « Meilleur score », ligne « Pour [animal] » (Rien à signaler / À vérifier / Ne convient pas), puis chaque critère avec sa barre quand les produits sont de la même famille ; sinon, explication. Mentions ODbL et méthode.
+- Sans Premium : invitation à découvrir Premium (le choix des produits reste gardé).
+### Vérifié
+- Tests, build sans avertissement, vocabulaire conforme.
+- Playwright 390 et 1280 px avec de vraies fiches (Edgard & Cooper Gibier & Canard 86, Dentalife 68, Edgard & Cooper dinde & poulet 97, profil chien allergique au poulet) : invitation sans Premium, ajout depuis la fiche, choix dans les favoris (limite à 3), tableau à 3 puis à 2 produits avec critères. Captures regardées : rien de coupé, pas de débordement.
+### Prochaine tâche
+- Alertes de rappel de produits (RappelConso).
