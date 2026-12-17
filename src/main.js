@@ -91,5 +91,17 @@ window.addEventListener('hashchange', afficher);
 afficher();
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+  // Nouvelle version publiée : le nouveau service worker prend la main, on recharge une fois pour l'afficher
+  // (sinon l'appli installée garde l'ancienne version jusqu'à la réouverture suivante).
+  const avaitUnControleur = !!navigator.serviceWorker.controller;
+  let recharge = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!avaitUnControleur || recharge) return;
+    recharge = true;
+    location.reload();
+  });
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').then((reg) => {
+    // Vérifie les mises à jour quand l'appli revient au premier plan
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
+  }).catch(() => {}));
 }

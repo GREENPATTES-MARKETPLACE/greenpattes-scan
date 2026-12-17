@@ -274,3 +274,16 @@
 ### À faire par Chloé
 - [ ] Faire relire les trois pages par un avocat en droit de la consommation avant le lancement (conseillé par le cadre juridique).
 - [ ] Le moment venu : installer le module sur la préproduction en suivant `docs/notice-module-prestashop.md` et m'envoyer l'adresse de l'API affichée.
+
+## 17 décembre 2026 (matin) — Pages légales sur le modèle de Yuka, mise à jour automatique de l'appli
+- Chloé voyait encore « Bientôt » sur les pages légales : la nouvelle version était bien en ligne, mais l'appli installée gardait l'ancienne jusqu'à sa réouverture (service worker). **Correction** : quand une nouvelle version est publiée, l'appli se recharge d'elle-même une fois, et elle vérifie les mises à jour chaque fois qu'elle revient au premier plan. Testé avec Playwright (deux versions successives : rechargement automatique, nouveau texte affiché).
+- **Pages légales réécrites sur le plan de celles de Yuka** (demande de Chloé), adaptées à GREENPATTES, sans reprise de leur texte :
+  - Mentions légales : site et application, éditeur, directrice de la publication, hébergeurs (GitHub Pages pour l'appli, o2switch pour le site et les comptes), données ODbL, renvois.
+  - Politique de confidentialité : points clés puis 12 articles (données, finalités, bases juridiques, destinataires nommés, cookies, IA, transferts, durées, sécurité, droits, mineurs, contact).
+  - CGU : 10 articles (définitions, mission et indépendance — mêmes règles pour les produits GREENPATTES —, fonctionnement et lecture du score, compte, engagements, responsabilité, propriété intellectuelle, Premium à venir avec rétractation 14 jours et résiliation en 3 clics, dispositions générales, réclamations et médiation).
+  - Espaces insécables automatiques.
+- Module : les traces de tentatives de connexion sont effacées au bout de 15 minutes (cohérent avec la politique de confidentialité).
+- Vérifié : tests (appli et module), build, vocabulaire, captures 390 et 1280 px.
+### À faire par Chloé
+- [ ] Me donner le **nom du médiateur de la consommation** de GREENPATTES (celui indiqué dans les CGV de greenpattes.com) : l'article 10 des CGU y renvoie pour l'instant.
+- [ ] Relecture des trois pages par un avocat avant le lancement (conseillé).

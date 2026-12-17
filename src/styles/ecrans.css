@@ -429,3 +429,5 @@ body.defile .barre { border-bottom-color: var(--bord); }
 .page-legale .carte h2 { font-size: 17px; }
 .intro-legal { margin: 10px 0 0; font-size: 12.5px; text-align: center; opacity: .9; }
 .intro-legal a { color: inherit; text-decoration: underline; }
+.legal-intro { margin: 4px 4px 12px; font-size: 14.5px; line-height: 1.5; color: var(--texte-doux); }
+.page-legale .carte p + p { margin-top: 10px; }

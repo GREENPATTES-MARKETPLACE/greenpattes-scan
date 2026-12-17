@@ -27,6 +27,8 @@ class GpsLimiteur
     public static function tenter(string $cle): bool
     {
         $table = _DB_PREFIX_ . 'gpscan_tentative';
+        // Effacement des traces de plus de 15 minutes (politique de confidentialité)
+        Db::getInstance()->execute('DELETE FROM `' . $table . '` WHERE debut < ' . (int) (time() - self::FENETRE));
         $ligne = Db::getInstance()->getRow('SELECT n, debut FROM `' . $table . '` WHERE cle = \'' . pSQL($cle) . '\'');
         list($ok, $etat) = self::decider($ligne ?: null, time());
         Db::getInstance()->execute('REPLACE INTO `' . $table . '` (cle, n, debut) VALUES (\'' . pSQL($cle) . '\', ' . (int) $etat['n'] . ', ' . (int) $etat['debut'] . ')');

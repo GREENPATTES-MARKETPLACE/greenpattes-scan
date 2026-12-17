@@ -1,55 +1,133 @@
-// Pages légales de l'appli&nbsp;: mentions légales, confidentialité, conditions d'utilisation.
-// Informations fournies par Chloé le 17/12/2026 (docs/informations-legales.md). Relecture par un avocat conseillée.
+// Pages légales de l'appli : mentions légales, confidentialité, conditions générales d'utilisation.
+// Plan inspiré des pages légales de Yuka (help.yuka.io), adapté à GREENPATTES Scan.
+// Informations de l'éditeur fournies par Chloé le 17/12/2026 (docs/informations-legales.md).
+// Relecture par un avocat en droit de la consommation conseillée avant le lancement.
 import rules from '../scoring/rules.js';
 import { barrePage } from './pages.js';
 
 const MAJ = '17 décembre 2026';
 const CONTACT = 'contact@greenpattes.com';
 const mail = `<a href="mailto:${CONTACT}">${CONTACT}</a>`;
-const EDITEUR = `<p><strong>GREENPATTES</strong><br>16 rue de Nairobi, 67150 Erstein, France<br>SIRET&nbsp;: 988 643 490 00010 — RCS Strasbourg 988 643 490<br>E-mail&nbsp;: ${mail}</p>`;
+const ADRESSE = 'GREENPATTES, 16 rue de Nairobi, 67150 Erstein, France';
+const lien = (href, texte) => `<a href="${href}" target="_blank" rel="noopener">${texte}</a>`;
 
-const page = (titre, sections) => ({
+/** Espaces insécables de la typographie française (avant « : ; ? ! » et dans les guillemets). */
+const typo = (html) => html
+  .replace(/ ([:;?!])(?=[\s<]|$)/g, '&nbsp;$1')
+  .replace(/« /g, '«&nbsp;')
+  .replace(/ »/g, '&nbsp;»');
+
+const page = (titre, intro, sections) => ({
   titre,
   onglet: null,
   html: `${barrePage(titre)}<main class="contenu page-texte page-legale">
-    ${sections.map(([h, corps]) => `<section class="carte"><h2>${h}</h2>${corps}</section>`).join('')}
-    <p class="pied">Dernière mise à jour&nbsp;: ${MAJ}</p>
+    ${intro ? `<p class="legal-intro">${typo(intro)}</p>` : ''}
+    ${sections.map(([h, corps]) => `<section class="carte"><h2>${typo(h)}</h2>${typo(corps)}</section>`).join('')}
+    <p class="pied">Dernière mise à jour : ${MAJ}</p>
   </main>`,
 });
 
+// ---------------------------------------------------------------- Mentions légales
 export function pageMentions() {
-  return page('Mentions légales', [
-    ['Éditeur', `<p>L'appli GREENPATTES Scan et le site greenpattes.com sont édités par&nbsp;:</p>${EDITEUR}<p>Directrice de la publication&nbsp;: Chloé Vincent.</p>`],
-    ['Hébergement de l\'appli', '<p>Les pages de l\'appli sont hébergées par <strong>GitHub, Inc.</strong> (service GitHub Pages), 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis — <a href="https://github.com" target="_blank" rel="noopener">github.com</a>.</p>'],
-    ['Hébergement de greenpattes.com et des comptes', '<p><strong>o2switch</strong>, SAS au capital de 100 000 €, SIRET 510 909 807 00032, RCS Clermont-Ferrand, Chemin des Pardiaux, 63000 Clermont-Ferrand, France — téléphone&nbsp;: 04 44 44 60 40 — <a href="https://www.o2switch.fr" target="_blank" rel="noopener">o2switch.fr</a>.</p>'],
-    ['Données des fiches', `<p>Les fiches produits utilisent les bases ouvertes Open Pet Food Facts et Open Products Facts. ${rules.mentions.odbl}. Les photos de produits sont sous licence CC-BY-SA.</p><p>Le score Santé est calculé par GREENPATTES selon une <a href="#/methode">méthode publique et sourcée</a>, version ${rules.version}. Il ne remplace pas l'avis d'un vétérinaire.</p>`],
-    ['Fabricants&nbsp;: droit de réponse', `<p>Un fabricant qui conteste une analyse peut envoyer la fiche technique complète du produit à ${mail}. Nous répondons sous 15 jours ouvrés. <a href="#/fabricants">En savoir plus</a>.</p>`],
-    ['Propriété intellectuelle', '<p>Le nom GREENPATTES, le logo, les illustrations et le code de l\'appli appartiennent à GREENPATTES. Toute reproduction sans autorisation est interdite, sauf les données issues des bases ouvertes, qui restent sous leur licence d\'origine.</p>'],
+  return page('Mentions légales', '', [
+    ['Site et application', `<p>Le site <strong>greenpattes.com</strong> et l'application web <strong>GREENPATTES Scan</strong>, accessible depuis un navigateur et installable sur l'écran d'accueil d'un téléphone (iPhone et Android).</p>`],
+    ['Éditeur', `<p><strong>GREENPATTES</strong><br>16 rue de Nairobi, 67150 Erstein, France<br>SIRET : 988 643 490 00010<br>RCS Strasbourg 988 643 490<br>E-mail : ${mail}</p><p>Directrice de la publication : Chloé Vincent.</p>`],
+    ['Hébergeurs', `<p><strong>Application GREENPATTES Scan</strong> : GitHub, Inc. (service GitHub Pages), 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis — ${lien('https://github.com', 'github.com')}.</p>
+      <p><strong>Site greenpattes.com et comptes clients</strong> : o2switch, SAS au capital de 100 000 €, SIRET 510 909 807 00032, RCS Clermont-Ferrand, Chemin des Pardiaux, 63000 Clermont-Ferrand, France — téléphone : 04 44 44 60 40 — ${lien('https://www.o2switch.fr', 'o2switch.fr')}.</p>`],
+    ['Données des fiches produits', `<p>Les fiches utilisent les bases ouvertes Open Pet Food Facts et Open Products Facts. ${rules.mentions.odbl}. Les photos des produits sont publiées sous licence CC-BY-SA par leurs auteurs.</p>`],
+    ['Données personnelles', '<p>Le traitement de vos données est décrit dans la <a href="#/legal/confidentialite">politique de confidentialité</a>. Pour toute question : ' + mail + '.</p>'],
+    ['Conditions générales', '<p>L\'utilisation de l\'application est régie par les <a href="#/legal/cgu">conditions générales d\'utilisation</a>.</p>'],
   ]);
 }
 
+// ---------------------------------------------------------------- Confidentialité
 export function pageConfidentialite() {
-  return page('Confidentialité', [
-    ['En bref', '<ul><li>Aucun compte n\'est nécessaire pour utiliser l\'appli.</li><li>Sans compte, vos animaux, votre historique et vos favoris restent sur votre téléphone.</li><li>La caméra sert seulement à lire le code-barres&nbsp;: aucune image n\'est envoyée.</li><li>Pas de publicité, pas de revente de données, pas de mesure d\'audience à ce jour.</li></ul>'],
-    ['Responsable du traitement', EDITEUR],
-    ['Données gardées sur votre téléphone', '<p>Profils de vos animaux (espèce, âge, poids, points de santé et sensibilités déclarés), historique des 30 derniers scans, favoris et préférences de l\'appli. Ces données sont enregistrées dans le stockage de votre navigateur&nbsp;; GREENPATTES n\'y a pas accès. Vous pouvez les supprimer à tout moment&nbsp;: supprimez un profil dans «&nbsp;Mes animaux&nbsp;», effacez l\'historique depuis l\'accueil, ou effacez les données du site dans les réglages de votre navigateur.</p>'],
-    ['Si vous créez un compte (bientôt)', '<p>Le compte est facultatif. Il utilise le compte client de greenpattes.com&nbsp;: e-mail, prénom, nom et mot de passe (enregistré sous forme chiffrée, jamais en clair), ainsi que les profils de vos animaux et vos favoris pour les retrouver sur vos appareils. Base légale&nbsp;: l\'exécution du service que vous demandez (article 6.1.b du RGPD). Les données sont hébergées en France par o2switch et conservées tant que le compte existe&nbsp;; elles sont supprimées avec lui. Aucune inscription à la lettre d\'information n\'est faite sans votre accord.</p>'],
-    ['Services utilisés par l\'appli', '<ul><li><strong>Open Pet Food Facts et Open Products Facts</strong> (association Open Food Facts, France)&nbsp;: quand vous scannez ou cherchez un produit, le code-barres ou le texte recherché leur est envoyé pour obtenir la fiche, et les photos des produits sont chargées depuis leurs serveurs. Comme tout site, ils reçoivent l\'adresse IP de votre appareil.</li><li><strong>GitHub Pages</strong> (GitHub, Inc., États-Unis)&nbsp;: héberge les pages de l\'appli et reçoit l\'adresse IP au chargement, pour des raisons techniques et de sécurité. GitHub, Inc. adhère au cadre de protection des données UE–États-Unis (Data Privacy Framework).</li></ul><p>Les polices de caractères sont intégrées à l\'appli&nbsp;: aucun appel à un service de polices externe.</p>'],
-    ['Vos droits', `<p>Vous pouvez demander l'accès, la rectification, l'effacement ou la portabilité de vos données, ou vous opposer à leur traitement, en écrivant à ${mail}. Nous répondons sous un mois. Vous pouvez aussi saisir la CNIL (<a href="https://www.cnil.fr/fr/plaintes" target="_blank" rel="noopener">cnil.fr</a>).</p>`],
-    ['Cookies et traceurs', '<p>L\'appli ne dépose aucun cookie publicitaire ni traceur de mesure d\'audience. Le stockage local du navigateur sert uniquement au fonctionnement de l\'appli. Si une mesure d\'audience est ajoutée, votre accord vous sera demandé avant.</p>'],
+  return page('Politique de confidentialité', `Cette politique explique quelles données l'application GREENPATTES Scan utilise, pourquoi, et comment exercer vos droits. Responsable du traitement : ${ADRESSE} (${mail}).`, [
+    ['Les points clés', `<ul>
+      <li><strong>Aucun compte n'est nécessaire</strong> pour scanner un produit, lire sa fiche ou créer le profil de votre animal.</li>
+      <li>Sans compte, <strong>vos données restent sur votre téléphone</strong> : GREENPATTES n'y a pas accès.</li>
+      <li>La caméra sert uniquement à lire le code-barres, sur votre téléphone : <strong>aucune image n'est envoyée</strong>.</li>
+      <li><strong>Pas de publicité, pas de revente de données</strong>, pas de mesure d'audience à ce jour.</li>
+      <li>Aucune donnée de santé humaine n'est traitée ; les informations de santé concernent votre animal et restent sur votre téléphone, sauf si vous créez un compte.</li>
+    </ul>`],
+    ['1. Quelles données ?', `<p><strong>Gardées sur votre téléphone</strong> (stockage du navigateur) : profils de vos animaux (nom, espèce, race, âge, poids, silhouette, stérilisation, mode de vie, points de santé, allergies et sensibilités déclarés), historique des 30 derniers scans, favoris, produits récemment consultés (cache) et préférences de l'appli.</p>
+      <p><strong>Si vous créez un compte</strong> (fonction bientôt disponible) : e-mail, prénom, nom, mot de passe (enregistré uniquement sous forme d'empreinte chiffrée, jamais en clair), date d'acceptation des conditions, et les profils et favoris que vous choisissez de synchroniser.</p>
+      <p><strong>Données techniques</strong> : comme pour tout site, l'adresse IP de votre appareil et des informations de connexion (navigateur, date et heure) sont reçues par les hébergeurs et services listés à l'article 4.</p>
+      <p>GREENPATTES ne collecte pas votre géolocalisation, vos contacts, ni de données de paiement.</p>`],
+    ['2. Pour quoi faire ?', `<ul>
+      <li>Afficher la fiche du produit scanné ou recherché, son score Santé et ses informations ;</li>
+      <li>signaler ce qui ne convient pas à votre animal et proposer des produits selon ses besoins déclarés ;</li>
+      <li>conserver votre historique et vos favoris ;</li>
+      <li>avec un compte : vous identifier, retrouver vos profils et favoris sur vos appareils, répondre à vos demandes ;</li>
+      <li>assurer la sécurité du service (limitation des tentatives de connexion, prévention des abus).</li>
+    </ul><p>Toute autre utilisation ferait l'objet d'une information préalable et, si nécessaire, de votre consentement.</p>`],
+    ['3. Sur quelles bases juridiques ?', `<ul>
+      <li><strong>Exécution du service</strong> que vous demandez (article 6.1.b du RGPD) : fiches, alertes, compte.</li>
+      <li><strong>Intérêt légitime</strong> (article 6.1.f) : sécurité du service et prévention des abus.</li>
+      <li><strong>Consentement</strong> (article 6.1.a), que vous pouvez retirer à tout moment : lettre d'information ou mesure d'audience, si elles sont proposées un jour.</li>
+      <li><strong>Obligation légale</strong> (article 6.1.c) : réponse aux autorités lorsque la loi l'impose.</li>
+    </ul>`],
+    ['4. Avec qui ?', `<p>Vos données ne sont jamais vendues ni louées. Elles ne sont transmises qu'aux prestataires nécessaires au service :</p>
+      <ul>
+        <li><strong>GitHub, Inc.</strong> (GitHub Pages, États-Unis) : hébergement des pages de l'appli ; reçoit l'adresse IP lors du chargement.</li>
+        <li><strong>Open Food Facts</strong> (association, France) : bases Open Pet Food Facts et Open Products Facts ; reçoit le code-barres scanné ou le texte recherché, et l'adresse IP (photos des produits chargées depuis ses serveurs).</li>
+        <li><strong>o2switch</strong> (France) : hébergement de greenpattes.com et des comptes clients, lorsque les comptes seront ouverts.</li>
+      </ul>
+      <p>Les polices de caractères sont intégrées à l'appli : aucun appel à un service de polices externe.</p>`],
+    ['5. Cookies et traceurs', '<p>L\'appli ne dépose aucun cookie publicitaire ni traceur de mesure d\'audience. Elle utilise uniquement le stockage local de votre navigateur, indispensable à son fonctionnement (profils, historique, favoris, cache), qui ne nécessite pas de consentement. Si une mesure d\'audience est ajoutée, votre accord vous sera demandé avant.</p>'],
+    ['6. Intelligence artificielle', '<p>L\'appli n\'utilise aujourd\'hui aucune intelligence artificielle sur vos données. La reconnaissance d\'un produit par photo est à l\'étude : si elle est mise en place, cette politique sera mise à jour avant, le prestataire sera nommé, les photos seront supprimées après traitement sauf accord de votre part, et les informations lues par l\'IA seront signalées comme à vérifier.</p>'],
+    ['7. Transferts hors de l\'Union européenne', '<p>GitHub, Inc. est établi aux États-Unis et adhère au cadre de protection des données UE–États-Unis (Data Privacy Framework), reconnu par la Commission européenne. Les comptes clients sont hébergés en France.</p>'],
+    ['8. Durée de conservation', `<ul>
+      <li>Données sur votre téléphone : jusqu'à ce que vous les supprimiez (historique limité aux 30 derniers scans, fiches en cache renouvelées chaque semaine).</li>
+      <li>Compte : tant qu'il existe ; supprimé avec le compte client. Un compte sans connexion pendant 3 ans peut être supprimé après un e-mail de prévenance.</li>
+      <li>Traces de sécurité (tentatives de connexion) : conservées sous forme d'empreinte, sans e-mail ni adresse IP en clair, et effacées au bout de 15 minutes.</li>
+    </ul>`],
+    ['9. Sécurité', '<p>Connexions chiffrées (HTTPS), mots de passe jamais enregistrés en clair, jetons de connexion signés et invalidés au changement de mot de passe, tentatives de connexion limitées. Aucune mesure n\'offre une sécurité absolue : protégez l\'accès à votre téléphone et choisissez un mot de passe solide.</p>'],
+    ['10. Vos droits', `<p>Vous disposez d'un droit d'accès, de rectification, d'effacement, de limitation, de portabilité et d'opposition, ainsi que du droit de retirer votre consentement et de définir des directives sur le sort de vos données après votre décès. Écrivez à ${mail} ; nous répondons sous un mois. Une pièce d'identité peut être demandée en cas de doute raisonnable.</p>
+      <p>Sans compte, vous pouvez tout supprimer vous-même : supprimez un profil dans « Mes animaux », effacez l'historique depuis l'accueil, ou effacez les données du site dans les réglages de votre navigateur.</p>
+      <p>Vous pouvez introduire une réclamation auprès de la CNIL (${lien('https://www.cnil.fr/fr/plaintes', 'cnil.fr/plaintes')}).</p>`],
+    ['11. Mineurs', '<p>L\'appli s\'utilise sans compte et convient à tous. La création d\'un compte est réservée aux personnes de 15 ans et plus ; en dessous, l\'accord d\'un titulaire de l\'autorité parentale est nécessaire.</p>'],
+    ['12. Mises à jour et contact', `<p>Cette politique peut évoluer ; la date de mise à jour figure en bas de page, et un changement important vous sera signalé dans l'appli. Contact : ${mail} ou par courrier à ${ADRESSE}.</p>`],
   ]);
 }
 
+// ---------------------------------------------------------------- Conditions générales d'utilisation
 export function pageCgu() {
-  return page('Conditions d\'utilisation', [
-    ['Objet', '<p>Ces conditions encadrent l\'utilisation de l\'appli GREENPATTES Scan, éditée par GREENPATTES (voir les <a href="#/legal/mentions">mentions légales</a>). Utiliser l\'appli vaut acceptation de ces conditions.</p>'],
-    ['Le service', '<p>L\'appli lit le code-barres d\'un produit pour animal, affiche un score Santé sur 100, des informations factuelles (composition, emballage déclaré, origine) et des alertes selon le profil de votre animal. Elle est gratuite et utilisable sans compte. Des fonctions Premium payantes sont prévues&nbsp;: elles feront l\'objet de conditions de vente distinctes, présentées avant toute souscription.</p>'],
-    ['Nature des informations', `<p>Le score est calculé selon une <a href="#/methode">méthode publique, sourcée et provisoire</a> (version ${rules.version}), appliquée de la même façon à tous les produits, y compris ceux vendus sur greenpattes.com. Il ne constitue ni un avis vétérinaire, ni un conseil médical, ni une recommandation d'achat. <strong>Il ne remplace pas l'avis d'un vétérinaire.</strong></p><p>Les fiches proviennent de bases ouvertes et collaboratives et peuvent contenir des erreurs ou être incomplètes&nbsp;: vérifiez toujours l'étiquette du produit. Les alertes dépendent des informations que vous déclarez dans le profil de votre animal.</p>`],
-    ['Classements et alternatives', '<p>Les classements et alternatives sont triés uniquement par score Santé. Aucun fabricant ne paie pour y figurer. Un futur espace de marques partenaires sera séparé et signalé «&nbsp;Partenaire&nbsp;». <a href="#/classement-explique">Comment nous classons</a>.</p>'],
-    ['Compte (bientôt)', '<p>Le compte est facultatif. Vous êtes responsable de la confidentialité de votre mot de passe. Vous pouvez supprimer votre compte à tout moment depuis votre espace client greenpattes.com ou en écrivant à <a href="mailto:contact@greenpattes.com">contact@greenpattes.com</a>.</p>'],
-    ['Bon usage', '<p>Il est interdit de perturber le fonctionnement de l\'appli, d\'en extraire les données de façon automatisée en dehors des licences des bases ouvertes, ou de l\'utiliser à des fins illicites.</p>'],
-    ['Responsabilité', '<p>GREENPATTES apporte le plus grand soin aux informations affichées, sans pouvoir garantir qu\'elles soient exactes et complètes à tout moment. L\'appli peut être interrompue pour maintenance. GREENPATTES ne saurait être tenue responsable d\'un choix fait sur la seule base de l\'appli, notamment sans avis vétérinaire.</p>'],
-    ['Signaler une erreur', `<p>Une information vous semble fausse&nbsp;? Écrivez à ${mail}. Les fabricants disposent d'un <a href="#/fabricants">droit de réponse</a> traité sous 15 jours ouvrés.</p>`],
-    ['Modification et droit applicable', '<p>Ces conditions peuvent évoluer&nbsp;; la date de mise à jour figure en bas de page. Elles sont soumises au droit français. En cas de litige, une solution amiable sera recherchée avant toute action&nbsp;; à défaut, les tribunaux compétents sont ceux prévus par la loi.</p>'],
+  return page('Conditions d\'utilisation', `<strong>Conditions générales d'utilisation (CGU)</strong> de GREENPATTES Scan. L'application GREENPATTES Scan est éditée par ${ADRESSE} (voir les <a href="#/legal/mentions">mentions légales</a>). En l'utilisant, vous acceptez les présentes conditions, ainsi que la <a href="#/legal/confidentialite">politique de confidentialité</a> qui en fait partie. La version applicable est celle publiée dans l'appli.`, [
+    ['1. Définitions', `<ul>
+      <li><strong>Application</strong> : l'application web GREENPATTES Scan et ses services.</li>
+      <li><strong>Éditeur</strong> : GREENPATTES.</li>
+      <li><strong>Utilisateur</strong> : toute personne qui utilise l'Application, avec ou sans compte.</li>
+      <li><strong>Produits</strong> : produits pour animaux (aliments, friandises, soins et hygiène, litières, jouets et accessoires).</li>
+      <li><strong>Score Santé</strong> : note sur 100 attribuée à un Produit selon la méthode publiée.</li>
+      <li><strong>Bases de données</strong> : Open Pet Food Facts et Open Products Facts, bases ouvertes et collaboratives.</li>
+      <li><strong>Profil</strong> : informations sur un animal saisies par l'Utilisateur.</li>
+    </ul>`],
+    ['2. Mission et indépendance', `<p>L'Application aide à comprendre la composition des produits pour animaux, à repérer ce qui peut ne pas convenir à un animal donné, et à comparer des produits d'une même catégorie.</p>
+      <p>GREENPATTES exploite aussi la marketplace greenpattes.com. Pour garantir l'indépendance des analyses : <strong>les produits vendus sur greenpattes.com sont notés avec exactement les mêmes règles</strong> que les autres ; aucune marque ne peut payer pour modifier une note, une alerte ou un classement ; l'Application n'affiche pas de publicité ; le lien « Disponible sur GREENPATTES » n'apparaît que sur la fiche du produit scanné lui-même lorsqu'il est vendu sur le site, jamais sur les alternatives.</p>`],
+    ['3. Fonctionnement', `<p><strong>3.1 Données des produits.</strong> Les fiches proviennent des Bases de données, alimentées par des contributeurs et des fabricants à partir des étiquettes. L'Éditeur ne réalise aucune analyse en laboratoire.</p>
+      <p><strong>3.2 Méthode de notation.</strong> Le Score Santé est calculé par un algorithme qui applique une <a href="#/methode">méthode publique, sourcée et versionnée</a> (version ${rules.version}, provisoire). Chaque règle qui fait baisser une note cite sa source. Des règles de sécurité s'appliquent avant la note : substance signalée comme toxique pour l'espèce (note limitée à 10/100), additif non autorisé dans l'Union européenne (note limitée à 24/100), médicament vétérinaire (non noté), informations insuffisantes (« En cours d'analyse »).</p>
+      <p><strong>3.3 Lecture du score.</strong> Excellent (75 à 100), Bon (50 à 74), Médiocre (25 à 49), Mauvais (0 à 24). Le Score Santé est une <strong>opinion</strong> fondée sur la méthode publiée et sur l'étiquette déclarée ; il ne tient compte ni des quantités données, ni de l'état de santé de l'animal, ni de son mode de vie. Une note faible ne signifie pas qu'un produit est impropre à l'usage. Les informations environnementales sont des faits déclarés (emballage, pays de fabrication, labels officiels) et ne font l'objet d'aucune note.</p>
+      <p><strong>3.4 Profil de l'animal.</strong> Le Profil ne modifie jamais le Score Santé. Il sert à afficher des alertes de compatibilité (espèce, âge, allergies, sensibilités) et des produits dont l'étiquette annonce un usage correspondant aux besoins déclarés, sans conseil médical.</p>
+      <p><strong>3.5 Alternatives et classements.</strong> Les alternatives sont choisies dans la même espèce et la même catégorie, puis triées uniquement par Score Santé ; les produits signalés comme ne convenant pas au Profil sont écartés. Les classements présentent les produits les plus scannés d'une catégorie, triés par Score Santé. Aucun fabricant ne paie pour y figurer. Un futur espace de marques partenaires sera séparé et signalé « Partenaire ». <a href="#/classement-explique">Comment nous classons</a>.</p>
+      <p><strong>3.6 Version Premium.</strong> Des fonctions payantes sont prévues (profils illimités, comparateur, alertes de rappel de produits). Elles seront régies par des conditions générales de vente présentées avant toute souscription (article 8).</p>`],
+    ['4. Compte', `<p><strong>4.1 Création.</strong> Le compte est facultatif (fonction bientôt disponible). Il s'appuie sur le compte client greenpattes.com : un seul compte par personne, non partageable, réservé aux personnes de 15 ans et plus (en dessous, avec l'accord d'un titulaire de l'autorité parentale). Vous êtes responsable de la confidentialité de votre mot de passe et devez signaler sans délai tout usage frauduleux à ${mail}.</p>
+      <p><strong>4.2 Suspension par l'Éditeur.</strong> En cas de manquement aux présentes conditions, l'Éditeur peut suspendre un compte après vous en avoir informé par e-mail avec le motif ; vous pouvez contester en répondant à ce message.</p>
+      <p><strong>4.3 Suppression par l'Utilisateur.</strong> Vous pouvez supprimer votre compte à tout moment depuis votre espace client greenpattes.com ou en écrivant à ${mail}. Les profils et favoris synchronisés sont supprimés avec lui.</p>`],
+    ['5. Vos engagements', `<p>Vous vous engagez à utiliser l'Application conformément à la loi et aux présentes conditions. Sont notamment interdits : porter atteinte à la sécurité ou au fonctionnement du service (recherche de failles, contournement des protections, envoi massif de requêtes, logiciels malveillants) ; extraire de façon automatisée les notes, alertes et classements ; utiliser les notes, alertes ou classements à des fins commerciales ou publicitaires sans accord écrit de l'Éditeur, notamment pour dénigrer un produit ou un concurrent ; accéder aux données d'un autre utilisateur.</p>
+      <p>Les données issues des Bases de données restent réutilisables selon leur licence (ODbL), indépendamment de ces restrictions.</p>`],
+    ['6. Responsabilité de l\'Éditeur', `<p><strong>6.1 Nature des informations.</strong> Les informations affichées sont indicatives et générales. <strong>Elles ne remplacent pas l'avis d'un vétérinaire</strong> et ne constituent ni un diagnostic, ni un conseil médical, ni une recommandation d'achat. Ne retardez jamais une consultation à cause d'une information de l'Application. Pour un animal malade, allergique, en croissance, gestant ou sous traitement, demandez conseil à votre vétérinaire.</p>
+      <p><strong>6.2 Composition des produits.</strong> L'Éditeur relaie les informations déclarées sur les étiquettes et saisies dans les Bases de données ; il n'en est pas la source et ne peut garantir leur exactitude ni leur actualité. Vérifiez toujours l'étiquette du produit que vous avez en main. Un fabricant qui conteste une fiche peut envoyer sa fiche technique complète : nous répondons sous 15 jours ouvrés (<a href="#/fabricants">droit de réponse</a>).</p>
+      <p><strong>6.3 Évaluation des risques.</strong> L'Éditeur n'est pas une autorité scientifique. Les alertes et pénalités reposent sur les sources publiques citées (agences sanitaires, règlements européens, publications scientifiques, centres antipoison vétérinaires) ; elles ne constituent pas la preuve d'un effet sur un animal donné. L'Éditeur s'efforce de suivre l'évolution des connaissances et de la réglementation, sans pouvoir garantir l'intégration immédiate des dernières études.</p>
+      <p><strong>6.4 Alternatives, besoins et classements.</strong> Les produits proposés ne sont pas garantis identiques au produit scanné ni disponibles chez un vendeur donné. L'usage annoncé par un fabricant (par exemple « stérilisé » ou « urinaire ») n'est pas vérifié par l'Éditeur.</p>
+      <p><strong>6.5 Accès au service.</strong> L'Application est accessible gratuitement, sans garantie de disponibilité permanente : elle peut être interrompue pour maintenance, mise à jour ou en cas d'indisponibilité des hébergeurs, des Bases de données ou du réseau. Les données gardées sur votre téléphone peuvent être perdues si vous effacez les données de votre navigateur.</p>
+      <p><strong>6.6 Liens externes.</strong> Les liens vers des sources ou des sites tiers relèvent de leurs éditeurs, sur lesquels GREENPATTES n'a aucun contrôle.</p>
+      <p><strong>6.7 Limites.</strong> L'Éditeur ne saurait être tenu responsable d'un dommage indirect ni d'un choix fait sur la seule base de l'Application, sauf faute lourde ou intentionnelle de sa part, et sans préjudice des droits que la loi vous garantit en tant que consommateur.</p>`],
+    ['7. Propriété intellectuelle', `<p>Le nom et le logo GREENPATTES, les illustrations, les textes, la méthode de notation dans sa présentation et le code de l'Application appartiennent à GREENPATTES. Vous disposez d'un droit d'usage personnel, non exclusif et non cessible pendant l'utilisation de l'Application. Toute reproduction ou réutilisation sans autorisation écrite est interdite, à l'exception des données des Bases de données, qui restent sous licence ODbL (${rules.mentions.odbl.replace('Données : ', '')}), et des photos de produits, sous licence CC-BY-SA.</p>`],
+    ['8. Version Premium (à venir)', '<p>Aucun paiement n\'est possible dans l\'Application à ce jour. Lorsque la version Premium sera proposée, ses conditions générales de vente préciseront avant toute souscription : le prix toutes taxes comprises, la durée et la reconduction, le rappel envoyé avant chaque reconduction, votre droit de rétractation de 14 jours, et la possibilité de résilier en ligne en trois clics, à tout moment, par une fonction « Résilier votre contrat » facile d\'accès.</p>'],
+    ['9. Dispositions générales', '<p><strong>Modification.</strong> Ces conditions peuvent évoluer ; la date de mise à jour figure en bas de page et un changement important sera signalé dans l\'Application. <strong>Divisibilité.</strong> Si une clause est déclarée nulle, les autres restent applicables. <strong>Tolérance.</strong> Le fait de ne pas se prévaloir d\'une clause ne vaut pas renonciation. <strong>Droit applicable.</strong> Droit français, sans vous priver des dispositions plus protectrices du pays de votre résidence habituelle.</p>'],
+    ['10. Réclamations et litiges', `<p><strong>Réclamation.</strong> Adressez d'abord votre réclamation à ${mail} ou par courrier à ${ADRESSE}.</p>
+      <p><strong>Médiation.</strong> À défaut de solution amiable, vous pouvez recourir gratuitement à un médiateur de la consommation (articles L611-1 et suivants du Code de la consommation), après une réclamation écrite préalable et dans un délai d'un an à compter de celle-ci. Le médiateur compétent est celui désigné dans les conditions générales de vente de greenpattes.com.</p>
+      <p><strong>Tribunaux.</strong> En tant que consommateur, vous pouvez saisir la juridiction du lieu de votre domicile ou celle du siège de GREENPATTES, conformément à la loi.</p>`],
   ]);
 }
