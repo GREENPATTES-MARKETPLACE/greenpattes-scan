@@ -41,9 +41,9 @@ export function pageMethode() {
       <ol class="regles">
         <li>Une substance signalée comme toxique pour l'espèce, par une source publique, limite le score à ${rules.caps.toxic}/100.</li>
         <li>Un produit destiné à une autre espèce que votre animal est signalé « Ne convient pas ».</li>
-        <li>Les médicaments vétérinaires ne sont pas notés.</li>
+        <li>Les médicaments vétérinaires et les antiparasitaires (médicaments ou biocides) ne sont pas notés.</li>
         <li>Un additif dont l'usage n'est pas autorisé dans l'Union européenne limite le score à ${rules.caps.banned}/100.</li>
-        <li>Sans informations suffisantes, il n'y a pas de score.</li>
+        <li>Sans informations suffisantes, il n'y a pas de score. C'est aussi le cas quand l'analyse déclarée est impossible (valeur au-dessus de 100 g pour 100 g, total au-dessus de 100 %, énergie trop faible pour les protéines et graisses annoncées, d'après les coefficients du NRC 2006) ou quand la « composition » saisie est en fait une analyse : il s'agit presque toujours d'une erreur de saisie dans la base ouverte.</li>
       </ol>
     </section>
     <section class="carte">

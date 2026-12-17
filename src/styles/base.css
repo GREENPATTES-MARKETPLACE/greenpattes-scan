@@ -124,7 +124,7 @@ a { color: var(--vert); }
   border-radius: 0 0 28px 28px;
 }
 .hero::before { /* halo d'accent discret derrière l'illustration */
-  content: ''; position: absolute; width: 300px; height: 300px; right: -90px; top: -40px;
+  content: ''; position: absolute; width: 300px; height: 300px; right: -90px; top: 20px; /* halo transparent au bord haut : pas de raccord avec la barre */
   border-radius: 50%; background: radial-gradient(circle, rgba(164,230,195,.28), rgba(164,230,195,0) 68%);
   pointer-events: none;
 }
