@@ -23,6 +23,7 @@ import { pageAjout } from './ecrans/ajout.js';
 import { pageValidation } from './ecrans/validation.js';
 import { pageMethode, pageClassement, pageFabricants, pageAide, pagePhoto } from './ecrans/pages.js';
 import { introVue } from './app/etat.js';
+import { purgerCaches } from './app/stockage.js';
 import { pageMentions, pageConfidentialite, pageCgu, pageCgv } from './ecrans/legal.js';
 import { compteBienvenue, compteInscription, compteConnexion, compteOubli, monCompte, compteSupprimer, compteSupprime } from './ecrans/compte.js';
 import { estConnecte } from './app/compte-api.js';
@@ -30,6 +31,9 @@ import { actualiserStatut } from './app/premium-api.js';
 
 // Pages accessibles sans compte (le compte est obligatoire pour le reste, décision du 17/12)
 const SANS_COMPTE = /^\/(intro|compte\/(bienvenue|inscription|connexion|oubli|supprime)|legal\/.+|methode|classement-explique|fabricants|aide)$/;
+
+// Anciennes versions des copies locales (remplacées par une nouvelle clé) : effacées pour ne pas remplir le téléphone
+purgerCaches(/^gp-(alt3-|classement4-|besoin-|cache-produits-4$|catalogue$)/);
 
 const racine = document.getElementById('app');
 let ecranActuel = null;

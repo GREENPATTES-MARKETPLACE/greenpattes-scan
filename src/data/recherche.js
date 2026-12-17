@@ -16,8 +16,8 @@ const CHAMPS = 'code,lang,product_name,product_name_fr,product_name_en,generic_n
 export const CATEGORIES = [
   { id: 'chat-alimentation', espece: 'chat', famille: 'alimentation', libelle: 'Aliments pour chat', base: 'opff', tags: ['en:cat-food'] },
   { id: 'chien-alimentation', espece: 'chien', famille: 'alimentation', libelle: 'Aliments pour chien', base: 'opff', tags: ['en:dog-food'] },
-  { id: 'chat-friandises', espece: 'chat', famille: 'friandises', libelle: 'Friandises pour chat', base: 'opff', tags: ['en:cat-treats', 'en:cat-food'], taille: 250 },
-  { id: 'chien-friandises', espece: 'chien', famille: 'friandises', libelle: 'Friandises pour chien', base: 'opff', tags: ['en:dog-food'], taille: 250 },
+  { id: 'chat-friandises', espece: 'chat', famille: 'friandises', libelle: 'Friandises pour chat', base: 'opff', tags: ['en:cat-treats', 'en:cat-food'] },
+  { id: 'chien-friandises', espece: 'chien', famille: 'friandises', libelle: 'Friandises pour chien', base: 'opff', tags: ['en:dog-food'] },
   { id: 'chat-litieres', espece: 'chat', famille: 'litieres', libelle: 'Litières pour chat', base: 'opf', tags: ['en:cat-litter'] },
   { id: 'lapin-alimentation', espece: 'lapin', famille: 'alimentation', libelle: 'Aliments pour lapin', base: 'opff', tags: ['en:rabbit-food'] },
   { id: 'rongeur-alimentation', espece: 'rongeur', famille: 'alimentation', libelle: 'Aliments pour rongeurs', base: 'opff', tags: ['en:rodent-food'] },
@@ -25,6 +25,9 @@ export const CATEGORIES = [
   { id: 'poisson-alimentation', espece: 'poisson', famille: 'alimentation', libelle: 'Aliments pour poissons', base: 'opff', tags: ['en:fish-food'] },
   { id: 'cheval-alimentation', espece: 'cheval', famille: 'alimentation', libelle: 'Aliments pour chevaux', base: 'opff', tags: ['en:horse-food'] },
 ];
+
+// Nombre de pages de 100 produits lues pour un classement ou des alternatives (3 requêtes, sous la limite de 10 recherches par minute des bases ouvertes)
+const PAGES_CATEGORIE = 3;
 
 async function lireJson(url, delai = 12000) {
   const ctrl = new AbortController();
@@ -34,6 +37,19 @@ async function lireJson(url, delai = 12000) {
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     return await r.json();
   } finally { clearTimeout(minuteur); }
+}
+
+/**
+ * Produits les plus scannés en France pour des étiquettes de catégorie : plusieurs pages de 100 lues en même temps
+ * (l'API limite une page à 100 produits, et seule une fiche sur six environ est assez complète pour être notée).
+ * Échoue seulement si aucune page n'a pu être lue ; une page en échec (limite de requêtes) est simplement ignorée.
+ */
+export async function plusScannes(base, tags, pages = PAGES_CATEGORIE, lecteur = lireJson) {
+  const appels = Array.from({ length: pages }, (_, i) => lecteur(`${BASES[base]}/api/v2/search?categories_tags=${tags.join('|')}&countries_tags=en:france&sort_by=unique_scans_n&page_size=100&page=${i + 1}&fields=${CHAMPS}`));
+  const res = await Promise.allSettled(appels);
+  const ok = res.filter((r) => r.status === 'fulfilled');
+  if (!ok.length) throw res[0].reason;
+  return ok.flatMap((r) => r.value?.products || []);
 }
 
 /** Produit normalisé + analyse (sans profil : le score est le même pour tous). */
@@ -89,19 +105,19 @@ export async function rechercher(texte) {
 /** Classement d'une catégorie : produits notés, du meilleur score au moins bon (cache d'une journée). */
 export async function classement(categorieId) {
   const cat = CATEGORIES.find((c) => c.id === categorieId) || CATEGORIES[0];
-  const cle = `gp-classement3-${cat.id}`;
+  const cle = `gp-classement4-${cat.id}`;
   const cache = lire(cle, null);
   if (cache && Date.now() - cache.t < 24 * 3600 * 1000) return cache.liste;
-  let d;
+  let produits;
   try {
-    d = await lireJson(`${BASES[cat.base]}/api/v2/search?categories_tags=${cat.tags.join('|')}&countries_tags=en:france&sort_by=unique_scans_n&page_size=${cat.taille || 100}&fields=${CHAMPS}`);
+    produits = await plusScannes(cat.base, cat.tags);
   } catch (e) {
     // Base ouverte lente ou injoignable : dernier classement connu, même ancien, plutôt qu'un écran d'erreur
     if (cache?.liste?.length) return cache.liste;
     throw e;
   }
   const vus = new Set();
-  const liste = (d.products || [])
+  const liste = produits
     .filter((p) => p.code && (p.product_name || p.product_name_fr))
     .map((p) => noter(p, cat.base))
     .filter((p) => Number.isFinite(p.score) && p.famille === cat.famille && (!p.species || p.species === cat.espece))
@@ -159,7 +175,7 @@ export async function produitsPourBesoin(profil, besoinId) {
 // ---------- Alternatives mieux notées ----------
 // « Même catégorie » = même espèce, même famille et, pour les aliments, même format (sec ou humide) quand il est connu.
 const SEC = ['croquette', 'croquettes', 'kibble', 'dry', 'sec', 'biscuits', 'granules', 'granulés', 'extrudes', 'extrudés'];
-const HUMIDE = ['patee', 'pâtée', 'pâtées', 'terrine', 'mousse', 'emince', 'émincé', 'émincés', 'effiles', 'effilés', 'sachet', 'sachets', 'boite', 'boîte', 'gelee', 'gelée', 'sauce', 'wet', 'pouch', 'humide', 'bouchees', 'bouchées'];
+const HUMIDE = ['patee', 'pâtée', 'pâtées', 'terrine', 'mousse', 'emince', 'émincé', 'émincés', 'effiles', 'effilés', 'sachet', 'sachets', 'boite', 'boîte', 'gelee', 'gelée', 'sauce', 'wet', 'pouch', 'humide', 'bouchees', 'bouchées', 'tin', 'conserve', 'canette'];
 const contientMot = (texte, mots) => mots.some((m) => new RegExp(`(^|[^a-z])${sansAccent(m)}(?=$|[^a-z])`).test(texte));
 
 /** 'sec', 'humide' ou null, d'après les catégories puis le nom. */
@@ -170,7 +186,11 @@ export function formatAliment(produit) {
   const t = sansAccent(`${produit.name || ''} ${produit.categories || ''}`);
   const sec = contientMot(t, SEC);
   const hum = contientMot(t, HUMIDE);
-  return sec && !hum ? 'sec' : hum && !sec ? 'humide' : null;
+  if (sec !== hum) return sec ? 'sec' : 'humide';
+  // Ni le nom ni les catégories ne tranchent : humidité déclarée (aliment sec ≤ 14 %, humide ≥ 60 %)
+  const h = produit.analysis?.moisture;
+  if (Number.isFinite(h)) return h <= 14 ? 'sec' : h >= 60 ? 'humide' : null;
+  return null;
 }
 
 const TAGS_ALTERNATIVES = {
@@ -201,15 +221,13 @@ export async function alternatives(produit, r, profilActif) {
   const tags = TAGS_ALTERNATIVES[r.family](r.species, format);
   if (!tags.length) return [];
   const base = r.family === 'litieres' ? 'opf' : 'opff';
-  const cle = `gp-alt2-${base}-${tags[0]}`;
+  const cle = `gp-alt3-${base}-${tags[0]}`;
   const cache = lire(cle, null);
   let candidats = cache && Date.now() - cache.t < 24 * 3600 * 1000 ? cache.produits : null;
   let panne = null;
   if (!candidats) {
-    const taille = r.family === 'friandises' ? 250 : 100;
     try {
-      const d = await lireJson(`${BASES[base]}/api/v2/search?categories_tags=${tags.join('|')}&countries_tags=en:france&sort_by=unique_scans_n&page_size=${taille}&fields=${CHAMPS}`);
-      candidats = (d.products || []).filter((p) => p.code && (p.product_name || p.product_name_fr)).map((p) => normalizeOff(p, base))
+      candidats = (await plusScannes(base, tags)).filter((p) => p.code && (p.product_name || p.product_name_fr)).map((p) => normalizeOff(p, base))
         .filter((p) => Number.isFinite(analyze(p, null).score));
       ecrire(cle, { t: Date.now(), produits: candidats });
     } catch (e) {

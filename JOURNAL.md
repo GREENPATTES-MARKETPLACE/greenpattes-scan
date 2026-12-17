@@ -707,3 +707,20 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, dépôt). Phase A 
 - En attendant le 30/12 (relecture finale sur l'appli déployée) : corrections demandées par Chloé, puis finition visuelle et couverture des produits.
 ### À faire par Chloé
 - Rien de nouveau (récapitulatif dans l'entrée du 17/12, 17 h 35).
+
+## 18 décembre 2026, 01 h 25 — Amélioration : classements et alternatives beaucoup plus fournis
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Phase A : il ne reste que le rapport final du 31/12 ; séance consacrée à la couverture des produits.
+### Constat
+- Les bases ouvertes limitent une recherche à 100 produits, et seule une fiche sur six environ est assez complète pour être notée : le classement « Aliments pour chat » n'affichait que 8 produits, « Aliments pour chien » 5 environ.
+### Fait
+- Classements et alternatives lisent maintenant **3 pages de 100 produits en même temps** (les plus scannés en France) : 30 produits affichés pour les chiens, environ 28 pour les chats, plus de candidats pour les alternatives. Temps mesuré : 1 à 1,7 s. Une page en échec (limite de 10 recherches par minute des bases ouvertes) est ignorée ; si aucune ne répond, la dernière liste connue sert, comme avant.
+- **Alternatives au bon format** : une boîte « Tin » ou une conserve est reconnue comme aliment humide, et à défaut de mot clair l'humidité déclarée tranche (≤ 14 % sec, ≥ 60 % humide). Ex. Whiskas Lamb Tin : avant, des croquettes proposées ; maintenant des terrines et émincés.
+- **Stockage du téléphone protégé** : si le stockage est plein, les copies locales des bases ouvertes (reconstructibles) sont effacées pour que le compte, les animaux, l'historique et les favoris soient toujours enregistrés ; les anciennes versions de ces copies sont effacées au démarrage.
+### Vérifié
+- 111 tests (6 nouveaux, `test/couverture.test.js`), build sans avertissement, vocabulaire conforme, `npm run a11y` : 0 problème ; captures 390 et 1280 px des classements chat et chien et de la fiche 4008429957116 regardées (aucun débordement, aucune erreur JavaScript).
+### Décision
+- 3 pages et non plus : au-delà, on risque la limite de requêtes des bases ouvertes quand on change vite de catégorie. Aucune règle de notation modifiée (pas de nouvelle version de méthode).
+### Prochaine tâche
+- En attendant le 30/12 : corrections demandées par Chloé, puis finition et couverture (la plupart des fiches non notées manquent d'analyse ou de composition : l'ajout par photos y répond).
+### À faire par Chloé
+- Rien de nouveau (récapitulatif dans l'entrée du 17/12, 17 h 35).
