@@ -466,7 +466,7 @@ Un sous-agent qui n'a pas écrit le code a testé l'appli construite (même vers
 ### Prochaine tâche
 - Étape 2 : ajout d'un produit par les utilisateurs.
 
-## 17 décembre 2026, 11 h 15 — Relecture indépendante de l'étape 1 bis (Premium) et corrections
+## 17 décembre 2026, 11 h 00 — Relecture indépendante de l'étape 1 bis (Premium) et corrections
 Un sous-agent qui n'a pas écrit le code a testé Premium, le comparateur, les rappels et les CGV sur iPhone (fonctions de paiement simulées). Prix cohérents partout, cases non cochées, aucun débordement, aucune erreur JavaScript, aucun mot interdit.
 ### Corrigé
 - **Résiliation toujours possible** : si le portail Stripe ne répond pas, message propre à la résiliation et adresse contact@greenpattes.com affichée en permanence dans Mon compte (article 8 des CGV).
@@ -483,3 +483,13 @@ Un sous-agent qui n'a pas écrit le code a testé Premium, le comparateur, les r
 - Le médiateur de la consommation n'est toujours pas nommé (CGU et CGV renvoient aux CGV de greenpattes.com) : son nom est nécessaire avant l'ouverture du paiement.
 ### Prochaine tâche
 - Étape 2 : ajout d'un produit par les utilisateurs.
+
+## 17 décembre 2026, 11 h 15 — Ajout d'un produit par les utilisateurs (1re partie : photos et envoi)
+### Fait
+- **Appli** : « Ajouter ce produit » sur la fiche « Produit introuvable » et « Compléter ce produit » sur les fiches « En cours d'analyse » → écran `#/ajouter/<code>` : conseils de prise de vue (lumière, texte net, ne photographier que le produit), 3 photos guidées (face avant, composition et constituants analytiques, code-barres) avec aperçu et « Reprendre », **compression sur le téléphone** (1 600 px, JPEG, ≈ 100 à 300 Ko), case d'accord non cochée (photos CC-BY-SA, données ODbL, photos refusées supprimées), envoi, écran « Merci ». Tant que le service n'est pas déployé : bandeau « L'envoi de photos ouvre très bientôt » et bouton « Bientôt disponible ».
+- **Supabase** : migration `contributions` (statut reçue / analysée / publiée / refusée, photos, lecture IA, données validées, raison du refus, date de l'accord) et `produits_publies`, compartiment Storage privé `contributions` (5 Mo, images seulement) ; Edge Function `contribution-envoi` (vraies images vérifiées par leur signature, 1,5 Mo par photo, 5 envois par compte et par jour, plafond global de 100 par jour en démonstration), ajoutée au déploiement.
+### Vérifié
+- 76 tests (3 nouveaux : images refusées, accord obligatoire, 3 photos stockées, limite quotidienne), `deno check`, build sans avertissement, vocabulaire conforme.
+- Playwright 390 et 1280 px : fiche introuvable → ajout, service fermé, photo manquante, accord manquant, envoi (3 photos JPEG d'environ 110 Ko reçues), merci. Captures regardées.
+### Reste à faire (tâche non cochée)
+- Lecture de l'étiquette par IA (Edge Function, clé posée par Chloé), écran de validation de Chloé, publication (base Supabase consultée avant les bases ouvertes), e-mail Brevo au contributeur, « Mes contributions » dans Mon compte, suppression des photos refusées.

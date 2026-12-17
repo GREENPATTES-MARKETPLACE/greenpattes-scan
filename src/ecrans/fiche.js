@@ -179,7 +179,8 @@ function ficheHtml(produit, r, profil) {
   } else {
     bloc = `<section class="carte carte-score">${tete(produit, r)}
       <div class="statut statut-analyse">${icones.info}<p><strong>En cours d'analyse : informations manquantes</strong><br>Pas encore de score pour ce produit. ${esc(r.missingText || '')}</p></div>
-      <p class="sous">Vous pouvez compléter cette fiche sur <a href="${esc(produit.url)}" target="_blank" rel="noopener">${produit.source === 'opf' ? 'Open Products Facts' : 'Open Pet Food Facts'}</a> (photos de l'étiquette, ingrédients, analyse). L'ajout depuis GREENPATTES Scan arrive bientôt.</p>
+      <p class="sous">Vous pouvez compléter cette fiche sur <a href="${esc(produit.url)}" target="_blank" rel="noopener">${produit.source === 'opf' ? 'Open Products Facts' : 'Open Pet Food Facts'}</a> (photos de l'étiquette, ingrédients, analyse), ou envoyer vos photos à l'équipe GREENPATTES.</p>
+      <a class="bouton-principal bloc" href="#/ajouter/${esc(produit.code)}">${icones.plus} Compléter ce produit</a>
     </section>
     ${alertesHtml(r.alerts.filter((a) => !/En cours d'analyse/.test(a.text)))}
     ${r.status === 'scored' ? '' : verdictHtml(r, profil)}
@@ -192,8 +193,9 @@ function ficheHtml(produit, r, profil) {
 function inconnuHtml(code) {
   return `<section class="carte carte-score">
     <div class="statut statut-analyse">${icones.info}<p><strong>Produit introuvable</strong><br>Le code ${esc(code)} n'est ni dans Open Pet Food Facts ni dans Open Products Facts. Ce n'est peut-être pas un produit pour animal.</p></div>
-    <p class="sous">Vous pouvez l'ajouter sur <a href="https://world.openpetfoodfacts.org/" target="_blank" rel="noopener">Open Pet Food Facts</a> (aliments) ou <a href="https://world.openproductsfacts.org/" target="_blank" rel="noopener">Open Products Facts</a> (litières, soins, jouets). L'ajout par photos depuis GREENPATTES Scan arrive bientôt.</p>
-    <a class="bouton-principal bloc" href="#/scan">Scanner un autre produit</a>
+    <p class="sous">C'est un produit pour animal&nbsp;? Ajoutez-le en 3 photos : après vérification par l'équipe GREENPATTES, sa fiche sera disponible pour tous.</p>
+    <a class="bouton-principal bloc" href="#/ajouter/${esc(code)}">${icones.plus} Ajouter ce produit</a>
+    <a class="lien-secondaire" href="#/scan">Scanner un autre produit</a>
   </section>`;
 }
 

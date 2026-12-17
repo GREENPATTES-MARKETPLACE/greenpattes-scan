@@ -14,3 +14,6 @@ verify_jwt = false
 
 [functions.premium-webhook]
 verify_jwt = false
+
+[functions.contribution-envoi]
+verify_jwt = false

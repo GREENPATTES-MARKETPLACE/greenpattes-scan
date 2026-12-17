@@ -564,3 +564,20 @@ body.defile .barre { border-bottom-color: var(--bord); }
 .alerte-rappel .chevron, .alerte-rappel > svg:last-child { width: 20px; height: 20px; flex: none; }
 #alerte-rappels:empty { display: none; }
 .bouton-comparer .badge-bientot { margin: 0; font-style: normal; }
+/* Ajout d'un produit par photos */
+.conseils-photo { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 6px; font-size: 14px; }
+.conseils-photo li { display: flex; gap: 8px; align-items: flex-start; }
+.conseils-photo svg { width: 18px; height: 18px; flex: none; color: var(--excellent); margin-top: 1px; }
+.photo-etape { display: grid; grid-template-columns: 34px 1fr auto; gap: 10px 12px; align-items: center; padding-bottom: 14px; border-bottom: 1px solid var(--bord); }
+.photo-num { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: #E1F5EC; color: var(--vert); font-family: var(--titre); font-weight: 700; }
+.photo-etape.faite .photo-num { background: var(--excellent); color: #fff; }
+.photo-texte { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.photo-texte strong { font-size: 15px; }
+.photo-texte small { color: var(--texte-doux); font-size: 13px; line-height: 1.4; }
+.photo-bouton { position: relative; }
+.photo-bouton input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+.photo-bouton span { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 1.5px solid var(--vert); border-radius: 12px; color: var(--vert); font-weight: 600; font-size: 14.5px; white-space: nowrap; }
+.photo-bouton svg { width: 16px; height: 16px; }
+.photo-bouton input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; }
+.photo-apercu { grid-column: 2 / span 2; width: 100%; max-height: 180px; object-fit: contain; border-radius: 10px; background: var(--fond); }
+.carte-score .bouton-principal svg { width: 20px; height: 20px; margin-right: 6px; }

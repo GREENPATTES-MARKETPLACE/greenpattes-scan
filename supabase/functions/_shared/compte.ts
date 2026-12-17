@@ -13,7 +13,7 @@ export class ErreurCompte extends Error {
 
 const emailValide = (e: unknown) => typeof e === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e.trim()) && e.length <= 255;
 
-export async function identifierCompte(compte: { jeton?: string; email?: string } | undefined, env: Env, fetchFn: Fetch): Promise<Compte> {
+export async function identifierCompte(compte: { jeton?: string; email?: string } | undefined, env: Env, fetchFn: Fetch, { demoSansStripe = false } = {}): Promise<Compte> {
   const api = env('GPSCAN_API_URL');
   if (api) {
     if (!compte?.jeton || compte.jeton.startsWith('demo.')) throw new ErreurCompte('session');
@@ -26,7 +26,7 @@ export async function identifierCompte(compte: { jeton?: string; email?: string 
     return { ref: `ps:${email}`, email, demo: false };
   }
   // Démonstration (phase A)
-  if (!String(env('STRIPE_SECRET_KEY') || '').startsWith('sk_test_')) throw new ErreurCompte('demo-impossible', 403);
+  if (!demoSansStripe && !String(env('STRIPE_SECRET_KEY') || '').startsWith('sk_test_')) throw new ErreurCompte('demo-impossible', 403);
   const email = String(compte?.email || '').trim().toLowerCase();
   if (!emailValide(email)) throw new ErreurCompte('session');
   return { ref: `demo:${email}`, email, demo: true };
