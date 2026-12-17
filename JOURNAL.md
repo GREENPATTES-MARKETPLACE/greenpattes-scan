@@ -341,3 +341,21 @@
 - [ ] Choisir et ouvrir un compte chez un fournisseur d'IA de vision (quelques centimes par produit analysé), puis poser sa clé dans les secrets Supabase (Fred donnera la marche à suivre).
 - [ ] Poser la clé Brevo dans les secrets Supabase (envoi des e-mails aux contributeurs).
 - [ ] Si possible : demander aux vendeurs de remplir le code EAN-13 de leurs produits dans PrestaShop.
+
+## 17 décembre 2026, 10 h 30 (séance programmée) — Comptes dans l'appli (version de démonstration)
+### Fait
+- **Compte obligatoire** : après l'intro (ou « Passer »), écran « Votre compte GREENPATTES » : « Créer mon compte », « J'ai déjà un compte », « Continuer avec Google » marqué « Bientôt ». Sans compte, seules l'intro, les pages légales, la méthode, « Comment nous classons », l'aide et la page fabricants restent accessibles.
+- **Inscription** : prénom, nom, e-mail, mot de passe (8 caractères au moins, lettres et chiffres, bouton « Afficher »), case CGU et confidentialité obligatoire, **case séparée et non précochée** « J'ai 18 ans ou plus et je souhaite recevoir par e-mail les offres GREENPATTES adaptées au profil de mon animal », messages d'erreur clairs sur le bon champ. Ensuite : création du profil de l'animal.
+- **Connexion** (champs reconnus par les gestionnaires de mots de passe du téléphone), **mot de passe oublié** (page de la boutique avec le module ; explication en démonstration), **Mon compte** (nom, e-mail, formule Gratuite + lien Premium, nombre d'animaux et de favoris, interrupteur « Offres par e-mail », déconnexion), **suppression du compte** (mot de passe redemandé, tout est effacé, écran de confirmation).
+- `src/app/compte-api.js` : client de l'API du module avec **le même contrat** (inscription, connexion, oubli, moi, donnees), complété des actions `consentement` et `suppression` et du champ `offres` à ajouter au module en phase B. Tant que `VITE_API_COMPTE` est vide, une simulation sur le téléphone répond (mot de passe jamais gardé en clair, 5 tentatives par quart d'heure, réponse identique pour e-mail inconnu ou mauvais mot de passe). Bandeau « Version de démonstration : compte enregistré sur ce téléphone uniquement » sur les écrans de compte.
+- `src/app/synchro.js` : profils d'animaux et favoris envoyés au compte à chaque modification et récupérés à la connexion.
+- `npm run shots` ouvre un compte de démonstration avant les captures (`SANS_COMPTE=1` pour capturer les écrans d'accueil du compte).
+### Vérifié
+- 56 tests (dont 7 nouveaux sur les comptes : CGU, champs, offres non cochées par défaut, mot de passe non stocké en clair, limitation, synchronisation, suppression, session expirée), build sans avertissement, vocabulaire conforme.
+- Parcours complet Playwright en 390 et 1280 px : intro → Passer → bienvenue → inscription (erreurs, mot de passe trop simple) → profil de l'animal → Mon compte → offres activées → déconnexion → accès au scanner refusé sans compte → connexion (mauvais mot de passe puis bon) → mot de passe oublié → suppression. Aucun débordement, aucune erreur dans la page.
+### Décisions
+- Bascule vers le vrai module = un seul réglage : variable `VITE_API_COMPTE` (adresse de l'API) au build.
+- À la déconnexion, les profils, favoris et l'historique sont effacés du téléphone (ils restent dans le compte) : utile si le téléphone est partagé.
+- Règle du mot de passe de l'appli : 8 caractères, lettres et chiffres. En phase B, à aligner sur la règle de la boutique (PrestaShop peut exiger un mot de passe plus fort).
+### Prochaine tâche
+- Relecture indépendante de l'étape 1, puis Étape 1 bis : Premium côté serveur (Edge Functions Supabase, Stripe en mode test).

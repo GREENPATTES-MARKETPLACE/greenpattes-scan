@@ -68,7 +68,7 @@ export function menuOptions() {
     <div class="feuille-poignee" aria-hidden="true"></div>
     <div class="feuille-tete"><h2>Options</h2><button class="bouton-rond clair" type="button" id="fermer-menu" aria-label="Fermer">${icones.fermer}</button></div>
     <ul class="feuille-liste">
-      ${lien('#/compte', icones.personne, 'Mon compte', true)}
+      ${lien('#/compte', icones.personne, 'Mon compte')}
       ${lien('#/aide', icones.aide, 'Aide et questions fréquentes')}
       ${lien('#/methode', icones.livre, 'La méthode de notation')}
       ${lien('#/classement-explique', icones.podium, 'Comment nous classons')}

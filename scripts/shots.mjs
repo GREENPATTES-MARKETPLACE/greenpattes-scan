@@ -25,6 +25,17 @@ try {
   const browser = await chromium.launch();
   for (const largeur of [390, 1280]) {
     const ctx = await browser.newContext({ viewport: { width: largeur, height: largeur === 390 ? 844 : 800 }, deviceScaleFactor: 1, locale: 'fr-FR' });
+    // Compte obligatoire : les captures se font avec un compte de démonstration déjà ouvert
+    // (ajouter SANS_COMPTE=1 pour capturer les écrans d'accueil du compte).
+    if (!process.env.SANS_COMPTE) {
+      await ctx.addInitScript(() => {
+        try {
+          if (localStorage.getItem('gp-session')) return;
+          localStorage.setItem('gp-intro-vue', 'true');
+          localStorage.setItem('gp-session', JSON.stringify({ jeton: 'demo.capture', client: { prenom: 'Camille', nom: 'Exemple', email: 'camille@exemple.fr', offres: false } }));
+        } catch { /* page sans stockage (about:blank) */ }
+      });
+    }
     const page = await ctx.newPage();
     const erreurs = [];
     page.on('pageerror', (e) => erreurs.push(e.message));

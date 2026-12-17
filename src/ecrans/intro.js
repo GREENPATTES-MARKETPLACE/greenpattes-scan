@@ -2,6 +2,7 @@ import { icones } from '../ui.js';
 import { illustrationAccueil, illusEspece } from '../animaux-illus.js';
 import { illustrationScan } from '../illustrations.js';
 import { marquerIntroVue, profilActif } from '../app/etat.js';
+import { estConnecte } from '../app/compte-api.js';
 
 const SLIDES = [
   { titre: 'Bienvenue&nbsp;!', texte: 'GREENPATTES Scan vous aide à comprendre la composition des produits de vos animaux : aliments, friandises, soins, litières et jouets.', illus: () => illustrationAccueil() },
@@ -32,16 +33,17 @@ export function intro() {
       const slides = racine.querySelector('#slides');
       const bouton = racine.querySelector('#suivant');
       const points = [...racine.querySelectorAll('.intro-points span')];
-      const finir = () => { marquerIntroVue(); aller(profilActif() ? '#/scan' : '#/animaux/nouveau?intro=1'); };
+      const suite = () => (!estConnecte() ? '#/compte/bienvenue' : profilActif() ? '#/scan' : '#/animaux/nouveau?intro=1');
+      const finir = () => { marquerIntroVue(); aller(suite()); };
       const montrer = (n) => {
         i = Math.max(0, Math.min(SLIDES.length - 1, n));
         slides.style.transform = `translateX(-${i * 100}%)`;
         [...slides.children].forEach((s, k) => s.setAttribute('aria-hidden', String(k !== i)));
         points.forEach((p, k) => p.classList.toggle('actif', k === i));
-        bouton.textContent = i === SLIDES.length - 1 ? (profilActif() ? 'Scanner un produit' : 'Présenter mon animal') : 'Suivant';
+        bouton.textContent = i === SLIDES.length - 1 ? (!estConnecte() ? 'Commencer' : profilActif() ? 'Scanner un produit' : 'Présenter mon animal') : 'Suivant';
       };
       bouton.addEventListener('click', () => (i === SLIDES.length - 1 ? finir() : montrer(i + 1)));
-      racine.querySelector('#passer').addEventListener('click', () => { marquerIntroVue(); aller('#/'); });
+      racine.querySelector('#passer').addEventListener('click', () => { marquerIntroVue(); aller(estConnecte() ? '#/' : '#/compte/bienvenue'); });
       // Glisser du doigt
       let x0 = null;
       slides.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });

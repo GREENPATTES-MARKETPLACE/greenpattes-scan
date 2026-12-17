@@ -17,9 +17,14 @@ import { pageClassements } from './ecrans/classements.js';
 import { pageRecherche } from './ecrans/recherche.js';
 import { pagePremium } from './ecrans/premium.js';
 import { pageBesoins } from './ecrans/besoins.js';
-import { pageMethode, pageClassement, pageFabricants, pageAide, pageBientot } from './ecrans/pages.js';
+import { pageMethode, pageClassement, pageFabricants, pageAide } from './ecrans/pages.js';
 import { introVue } from './app/etat.js';
 import { pageMentions, pageConfidentialite, pageCgu } from './ecrans/legal.js';
+import { compteBienvenue, compteInscription, compteConnexion, compteOubli, monCompte, compteSupprimer, compteSupprime } from './ecrans/compte.js';
+import { estConnecte } from './app/compte-api.js';
+
+// Pages accessibles sans compte (le compte est obligatoire pour le reste, décision du 17/12)
+const SANS_COMPTE = /^\/(intro|compte\/(bienvenue|inscription|connexion|oubli|supprime)|legal\/.+|methode|classement-explique|fabricants|aide)$/;
 
 const racine = document.getElementById('app');
 let ecranActuel = null;
@@ -29,6 +34,18 @@ function route() {
   const params = new URLSearchParams(requete);
   const m = chemin.match(/^\/produit\/(\d{6,14})$/);
   if (chemin === '/intro') return intro();
+  if (!estConnecte() && !SANS_COMPTE.test(chemin)) {
+    if (!introVue()) { history.replaceState(null, '', '#/intro'); return intro(); }
+    history.replaceState(null, '', '#/compte/bienvenue');
+    return compteBienvenue();
+  }
+  if (estConnecte() && /^\/compte\/(bienvenue|inscription|connexion)$/.test(chemin)) { history.replaceState(null, '', '#/compte'); return monCompte(); }
+  if (chemin === '/compte/bienvenue') return compteBienvenue();
+  if (chemin === '/compte/inscription') return compteInscription();
+  if (chemin === '/compte/connexion') return compteConnexion();
+  if (chemin === '/compte/oubli') return compteOubli();
+  if (chemin === '/compte/supprimer') return compteSupprimer();
+  if (chemin === '/compte/supprime') return compteSupprime();
   if (chemin === '/favoris') return pageFavoris();
   if (chemin === '/classements') return pageClassements(params);
   if (chemin === '/recherche') return pageRecherche(params);
@@ -37,7 +54,7 @@ function route() {
   if (chemin === '/classement-explique') return pageClassement();
   if (chemin === '/fabricants') return pageFabricants();
   if (chemin === '/aide') return pageAide();
-  if (chemin === '/compte') return pageBientot('Mon compte');
+  if (chemin === '/compte') return monCompte();
   if (chemin === '/legal/mentions') return pageMentions();
   if (chemin === '/legal/confidentialite') return pageConfidentialite();
   if (chemin === '/legal/cgu') return pageCgu();
@@ -84,8 +101,6 @@ function brancherMenu() {
   menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => { menu.hidden = true; fond.hidden = true; }));
 }
 
-// Premier lancement : présentation en 3 écrans
-if (!introVue() && (!location.hash || location.hash === '#/')) location.replace('#/intro');
 
 window.addEventListener('hashchange', afficher);
 afficher();

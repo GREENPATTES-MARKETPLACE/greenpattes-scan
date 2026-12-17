@@ -1,5 +1,6 @@
 // État de l'appli conservé sur l'appareil : profils d'animaux, historique des scans.
 import { lire, ecrire } from './stockage.js';
+import { signalerChangement } from './synchro.js';
 
 const MAX_HISTORIQUE = 30;
 export const MAX_PROFILS_GRATUIT = 1;
@@ -27,11 +28,13 @@ export function enregistrerProfil(profil) {
   }
   ecrire('gp-profils', liste);
   ecrire('gp-profil-actif', profil.id);
+  signalerChangement();
   return profil;
 }
 
 export function supprimerProfil(id) {
   ecrire('gp-profils', profils().filter((p) => p.id !== id));
+  signalerChangement();
 }
 
 export function historique() { return lire('gp-historique', []); }
@@ -52,7 +55,7 @@ export function ageTexte(mois) {
   return `${ans} an${ans > 1 ? 's' : ''}`;
 }
 
-// Favoris (sur l'appareil ; synchronisés avec le compte quand il existera)
+// Favoris (sur l'appareil, synchronisés avec le compte)
 export function favoris() { return lire('gp-favoris', []); }
 export function estFavori(code) { return favoris().some((f) => f.code === code); }
 export function basculerFavori(entree) {
@@ -60,6 +63,7 @@ export function basculerFavori(entree) {
   const i = f.findIndex((e) => e.code === entree.code);
   if (i >= 0) f.splice(i, 1); else f.unshift({ ...entree, t: Date.now() });
   ecrire('gp-favoris', f);
+  signalerChangement();
   return i < 0;
 }
 export function introVue() { return lire('gp-intro-vue', false); }
