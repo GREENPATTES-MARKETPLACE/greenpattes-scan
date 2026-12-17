@@ -97,7 +97,7 @@ export function accueil() {
       ${h.length ? `<section aria-labelledby="t-histo">
         <div class="titre-ligne"><h2 class="titre-section" id="t-histo">Historique</h2><span class="compteur">${h.length} produit${h.length > 1 ? 's' : ''}</span></div>
         <ul class="carte liste-histo">${h.slice(0, 30).map(ligneHistorique).join('')}</ul>
-        <div class="histo-pied"><small>${estPremium() ? 'Tous vos scans' : `Les ${MAX_HISTORIQUE_GRATUIT} derniers scans`}, gardés sur ce téléphone.</small><button class="bouton-texte" type="button" id="effacer-histo">Effacer l'historique</button></div>
+        <div class="histo-pied"><small>${estPremium() ? 'Tous vos scans' : `Les ${MAX_HISTORIQUE_GRATUIT} derniers scans`}, gardés avec votre compte.</small><button class="bouton-texte" type="button" id="effacer-histo">Effacer l'historique</button></div>
         <p class="pied">${esc(rules.mentions.odbl)}</p>
       </section>${scoreHtml()}` : `${etapesHtml(p)}${scoreHtml()}${famillesHtml()}`}
     </main>`,

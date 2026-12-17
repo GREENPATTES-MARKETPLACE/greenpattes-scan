@@ -63,3 +63,22 @@ test('le sorbitol (polyol) n\'est pas compté comme sucre ajouté', () => {
   const r = analyze({ name: 'Friandises canard pour chien', categoriesTags: ['en:dog-treats'], ingredientsText: 'Canard 86 %, glycérine, sorbitol' });
   assert.ok(!r.weaknesses.some((n) => /Sucres ajoutés/.test(n.text)));
 });
+
+test('fiche Open Products Facts sans catégorie animale (savon) : pas analysée comme un aliment', () => {
+  const r = analyze({ source: 'opf', name: 'Savon de Marseille à l\'huile d\'olive', brand: 'Fer à cheval', categoriesTags: ['en:hygiene', 'en:soaps'] }, chien);
+  assert.equal(r.status, 'insufficient');
+  assert.deepEqual(r.missing, ['notPet']);
+  const collier = analyze({ source: 'opf', name: 'Collier', categoriesTags: ['en:pet-supplies', 'en:pet-collars-harnesses'] }, chien);
+  assert.ok(!collier.missing?.includes('notPet'));
+});
+
+test('analyse absente : pas de message « peu vraisemblable » en plus', () => {
+  const r = analyze({ name: 'Graines pour perruches', categoriesTags: ['en:bird-food'], ingredientsText: 'Millet, alpiste', analysis: { fat: 300 } });
+  assert.ok(r.missing.includes('analysis'));
+  assert.ok(!r.missing.includes('implausible'));
+});
+
+test('fiche Open Products Facts sans catégorie : décidé d\'après le nom', () => {
+  assert.deepEqual(analyze({ source: 'opf', name: 'Savon de marseille à l\'huile d\'olive', brand: 'Fer à cheval' }).missing, ['notPet']);
+  assert.ok(!analyze({ source: 'opf', name: 'Jouet balle pour chien' }).missing?.includes('notPet'));
+});

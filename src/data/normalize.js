@@ -24,7 +24,8 @@ export function formatQuantite(q) {
 export function cleanBrand(b) {
   const t = decode(b).split(',')[0].replace(/\s+/g, ' ').trim();
   if (!t || /^\d+$/.test(t)) return '';
-  return t === t.toLowerCase() ? t.replace(/(^|[\s-])([a-zà-ÿ])/g, (m, s, c) => s + c.toUpperCase()) : t;
+  // Mots entièrement en minuscules (3 lettres ou plus) : initiale en majuscule (« Royal canin » → « Royal Canin »)
+  return t.replace(/(^|[\s-])([a-zà-ÿ])([a-zà-ÿ]{2,})(?=$|[\s-])/g, (m, s, c, r) => s + c.toUpperCase() + r);
 }
 
 export function cleanName(n) {

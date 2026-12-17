@@ -183,6 +183,12 @@ function ficheHtml(produit, r, profil) {
     ${alertesHtml(r.alerts)}
     ${r.status === 'scored' ? '' : verdictHtml(r, profil)}
     ${sourcesHtml(r)}`;
+  } else if (r.missing?.includes('notPet')) {
+    bloc = `<section class="carte carte-score">${tete(produit, r)}
+      <div class="statut statut-analyse">${icones.info}<p><strong>Pas un produit pour animal ?</strong><br>${esc(r.missingText)}</p></div>
+      <p class="sous">GREENPATTES Scan analyse les produits pour animaux. Si c'en est un, vous pouvez corriger ses catégories sur <a href="${esc(produit.url)}" target="_blank" rel="noopener">Open Products Facts</a>.</p>
+      <a class="lien-secondaire" href="#/scan">Scanner un autre produit</a>
+    </section>`;
   } else {
     bloc = `<section class="carte carte-score">${tete(produit, r)}
       <div class="statut statut-analyse">${icones.info}<p><strong>En cours d'analyse : informations manquantes</strong><br>Pas encore de score pour ce produit. ${esc(r.missingText || '')}</p></div>
@@ -296,7 +302,7 @@ export function fiche(params, code) {
         majEtoile(estFavori(code));
         etoile.addEventListener('click', () => majEtoile(basculerFavori(entree)));
         document.title = `${produit.name || 'Produit'} — GREENPATTES Scan`;
-        ajouterHistorique({
+        if (!r.missing?.includes('notPet')) ajouterHistorique({
           code, name: produit.name, brand: produit.brand, image: produit.image,
           score: r.score, color: r.level?.color, species: r.species, profil: profil?.name, attention: (r.compatibility || []).some((c) => c.type === 'alerte'),
           statut: r.status === 'medicine' ? (r.familyLabel === 'Antiparasitaire' ? 'Antiparasitaire' : 'Médicament') : r.status === 'insufficient' ? 'Infos manquantes' : '',

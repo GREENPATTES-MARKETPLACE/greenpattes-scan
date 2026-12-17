@@ -16,7 +16,7 @@
 .mini-statut { font-size: 12px; color: var(--texte-doux); background: var(--fond); border-radius: 8px; padding: 4px 8px; white-space: nowrap; }
 
 /* Boutons communs */
-.bouton-rond[hidden] { display: none; }
+.bouton-rond[hidden] { visibility: hidden; } /* garde la place : titre centré */
 .bouton-rond { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; border: 0; background: rgba(255,255,255,.16); color: #fff; flex: none; }
 .bouton-rond svg { width: 24px; height: 24px; }
 .bouton-rond.clair { background: #fff; color: var(--vert); border: 1px solid var(--bord); }
@@ -429,7 +429,7 @@ body.defile .barre { border-bottom-color: var(--bord); }
 .page-legale ul { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 6px; }
 .page-legale .carte h2 { font-size: 17px; }
 .intro-legal { margin: 10px 0 0; font-size: 12.5px; text-align: center; opacity: .9; }
-.intro-legal a { color: inherit; text-decoration: underline; display: inline-block; padding: 12px 4px; }
+.intro-legal a { color: inherit; text-decoration: underline; display: inline-block; padding: 13px 4px; min-height: 44px; }
 .legal-intro { margin: 4px 4px 12px; font-size: 14.5px; line-height: 1.5; color: var(--texte-doux); }
 .page-legale .carte p + p { margin-top: 10px; }
 
@@ -608,3 +608,4 @@ body.defile .barre { border-bottom-color: var(--bord); }
 .lien-recherche .badge-bientot { margin: 0; font-style: normal; flex: none; }
 .illus-centre { display: grid; place-items: center; margin-bottom: 10px; }
 #form-ajout.ferme .photo-bouton, #form-ajout.ferme .coche { opacity: .5; }
+.barre-haut-logo { display: flex; align-items: center; min-height: 44px; }

@@ -117,7 +117,7 @@ export function pageSouscrire(params) {
         <label class="coche"><input type="checkbox" id="p-immediat"><span>Je demande l'accès immédiat à Premium et je reconnais perdre mon droit de rétractation de 14 jours dès le début de l'abonnement.</span></label>
         <p class="erreur-form" id="erreur" role="alert" hidden></p>
         <button class="bouton-principal bloc" type="submit" id="p-payer"${statutLocal()?.disponible === false ? ' disabled' : ''}>${statutLocal()?.disponible === false ? 'Bientôt disponible' : 'S\'abonner et payer'}</button>
-        <p class="sous centre petit">Vous allez être redirigé vers la page de paiement sécurisée de Stripe.</p>
+        <p class="sous centre petit" id="p-stripe">Vous allez être redirigé vers la page de paiement sécurisée de Stripe.</p>
       </form>
     </main>`,
     monter(racine) {
@@ -128,6 +128,7 @@ export function pageSouscrire(params) {
         for (const x of ['#p-cgv', '#p-immediat']) $(x).disabled = ferme;
         $('#p-payer').disabled = ferme;
         $('#p-payer').textContent = ferme ? 'Bientôt disponible' : 'S\'abonner et payer';
+        $('#p-stripe').hidden = ferme;
       };
       fermer(statutLocal()?.disponible === false);
       // Le paiement est-il ouvert ? (même contrôle que la page Premium)
@@ -167,7 +168,7 @@ export function pageBienvenuePremium() {
       const corps = racine.querySelector('#bienvenue-corps');
       let s = await actualiserStatut();
       // Le webhook de Stripe peut arriver quelques secondes après le retour dans l'appli
-      for (let i = 0; i < 5 && !s.premium && corps.isConnected; i += 1) {
+      for (let i = 0; i < 5 && !s.premium && s.disponible !== false && corps.isConnected; i += 1) {
         await new Promise((r) => setTimeout(r, 2000));
         s = await actualiserStatut();
       }

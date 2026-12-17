@@ -110,6 +110,7 @@ export default {
     allergenUnknown: 'Composition non disponible : impossible de vérifier s\'il contient {allergen}, signalé comme allergie dans le profil de {name}.',
     missing: { unreadable: 'liste des ingrédients illisible (lecture automatique de l\'étiquette ratée)', ingredients: 'liste des ingrédients absente', analysis: 'analyse nutritionnelle (protéines, matières grasses) absente', species: 'espèce de destination non indiquée', material: 'matière ou matériaux non indiqués', implausible: 'analyse déclarée peu vraisemblable (erreur de saisie probable)' },
     insufficientDetail: 'À compléter : {list}.',
+    notPet: 'Ce produit ne semble pas destiné aux animaux : ni ses catégories ni son nom dans Open Products Facts n\'indiquent un produit pour animal.',
     toxicNote: 'Contient {substance} (voir l\'alerte)',
     speciesConcern: 'Pour {name} : {text}.',
     complementary: 'Aliment complémentaire : référentiel nutritionnel donné à titre indicatif.',
@@ -257,6 +258,9 @@ export default {
   medicineLabel: 'Médicament vétérinaire',
   medicineWords: ['médicament vétérinaire', 'amm n°', 'amm no', 'autorisation de mise sur le marché', 'veterinary medicine', 'sur ordonnance', 'fr/v/'],
   medicineTags: ['en:veterinary-drugs', 'en:veterinary-medicines'],
+  // Fiche Open Products Facts dont aucune catégorie ne concerne les animaux (savon, livre…) : pas d'analyse
+  notPetLabel: 'Produit non identifié',
+  notPetTagHints: ['pet', 'animal', 'dog', 'cat-', 'cats', 'bird', 'fish', 'rodent', 'rabbit', 'horse', 'equine', 'litter', 'aquari', 'terrari', 'reptile', 'poultry', 'chien', 'chat', 'veterinar'],
   // Antiparasitaires (médicaments vétérinaires avec AMM ou biocides) : jamais notés, quelle que soit la famille reconnue
   antiparasiteLabel: 'Antiparasitaire',
   antiparasiteWords: ['antiparasitaire', 'antiparasitaires', 'anti-parasites', 'anti parasites', 'antiparasites', 'anti-puces', 'antipuces', 'anti puces', 'anti-tiques', 'antitiques', 'anti-poux', 'poux rouges', 'vermifuge', 'vermifuges', 'insecticide', 'insecticides', 'acaricide', 'spot-on', 'pipette antiparasitaire', 'collier antiparasitaire', 'flea', 'tick', 'dewormer', 'wormer'],

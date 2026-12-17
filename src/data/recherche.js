@@ -44,7 +44,7 @@ function noterProduit(produit, r = analyze(produit, null)) {
   return {
     code: produit.code, name: produit.name, brand: produit.brand, image: produit.image, species: r.species,
     score: r.score, color: r.level?.color, statut: r.status === 'medicine' ? 'Médicament' : r.status === 'insufficient' ? 'Infos manquantes' : '',
-    famille: r.family,
+    famille: r.family, horsAnimal: !!r.missing?.includes('notPet'),
   };
 }
 
@@ -80,6 +80,7 @@ export async function rechercher(texte) {
   const liste = [...ok.flatMap((r) => r.value), ...gp]
     .filter((p) => (vusCode.has(p.code) ? false : vusCode.add(p.code)))
     .filter((p) => { const k = `${p.brand || ''}|${p.name}`.toLowerCase(); return vusNom.has(k) ? false : vusNom.add(k); })
+    .filter((p) => !p.horsAnimal) // savon, livre… : pas un produit pour animal
     .filter((p) => !espece || !p.species || p.species === espece)
     .sort((a, b) => (Number.isFinite(b.score) ? b.score : -1) - (Number.isFinite(a.score) ? a.score : -1));
   return Object.assign(liste, { corrigee: corrigee !== sansAccent(texte) ? corrigee : null });
@@ -183,6 +184,8 @@ const TAGS_ALTERNATIVES = {
  */
 export async function alternatives(produit, r, profilActif) {
   if (!r || r.status === 'medicine' || !r.species || !TAGS_ALTERNATIVES[r.family]) return [];
+  // Produit annoncé aussi pour l'espèce de l'animal (« chien et chat ») : alternatives pour cette espèce
+  if (profilActif && (r.alsoSpecies || []).includes(profilActif.species)) r = { ...r, species: profilActif.species };
   // Le profil ne sert que s'il est de la même espèce que le produit
   const profil = profilActif && profilActif.species === r.species ? profilActif : null;
   // Produit qui ne convient pas à l'animal : les meilleurs produits qui lui conviennent, même moins bien notés

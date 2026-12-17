@@ -131,7 +131,7 @@ a { color: var(--vert); }
 .hero-haut { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .hero .logo { height: 38px; width: auto; display: block; }
 .puce-animal {
-  display: inline-flex; align-items: center; gap: 8px; min-height: 40px; max-width: 55%;
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; max-width: 55%;
   padding: 4px 14px 4px 5px; border-radius: 999px; background: rgba(255,255,255,.14);
   color: #fff; text-decoration: none; font-weight: 600; font-size: 15px;
 }

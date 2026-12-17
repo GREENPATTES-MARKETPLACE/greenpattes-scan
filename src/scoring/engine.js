@@ -149,6 +149,17 @@ export function detectAlsoSpecies(p, target, rules = defaultRules) {
   return [...also];
 }
 
+/** Fiche Open Products Facts sans aucune catégorie liée aux animaux (savon, livre…). */
+export function notPetProduct(p, target, rules = defaultRules) {
+  const tags = p.categoriesTags || [];
+  if (p.source !== 'opf' || target) return false;
+  if (tags.length) return !tags.some((t) => (rules.notPetTagHints || []).some((h) => t.includes(h)));
+  // Sans catégorie : rien dans le nom n'évoque un animal ni une famille de produits pour animaux
+  const nom = `${norm(p.name)} ${p._desc}`; // sans la marque (« Fer à Cheval » n'est pas un cheval)
+  const motsAnimaux = [...Object.values(rules.species).flatMap((s) => s.words), ...Object.values(rules.familyWords).flat(), 'animal', 'animaux', 'pet', 'pets'];
+  return Boolean(norm(p.name)) && !hasAny(nom, motsAnimaux) && !hasAny(nom, rules.antiparasiteWords || []);
+}
+
 /** Antiparasitaire (médicament vétérinaire ou biocide) : jamais noté. */
 export function isAntiparasite(p, rules = defaultRules) {
   const tags = new Set(p.categoriesTags || []);
@@ -606,6 +617,10 @@ export function analyze(product, profile = null, rules = defaultRules, sources =
     return { ...base, family: 'medicament', familyLabel: rules.antiparasiteLabel, status: 'medicine', score: null, level: null, criteria: [], alerts: [{ type: 'info', text: rules.texts.antiparasite, source: src(rules, sources, 'anmv') }], compatibility: compatibility(p, profile, target, rules, sources, { verdict: false }) };
   }
 
+  if (notPetProduct(p, target, rules)) {
+    return { ...base, familyLabel: rules.notPetLabel, status: 'insufficient', missing: ['notPet'], missingText: rules.texts.notPet, score: null, level: null, criteria: [], alerts: [], compatibility: [] };
+  }
+
   // Alertes de sécurité (calculées même si les données sont insuffisantes)
   const alerts = [];
   let toxicHit = false;
@@ -638,7 +653,8 @@ export function analyze(product, profile = null, rules = defaultRules, sources =
     if (!hasAny(p._prodRaw, mats)) missing.push('material');
   }
   if (!speciesForRules && (family === 'alimentation' || family === 'friandises')) missing.push('species');
-  if (['alimentation', 'friandises'].includes(family) && analysisImplausible(p.analysis, rules)) missing.push('implausible');
+  if (missing.includes('analysis')) { /* analyse incomplète : pas de jugement de vraisemblance */ }
+  else if (['alimentation', 'friandises'].includes(family) && analysisImplausible(p.analysis, rules)) missing.push('implausible');
   else if (family === 'alimentation' && speciesForRules && Number.isFinite(p.analysis.protein)) {
     const ref = rules.nutrition.bySpecies[speciesForRules];
     const moist = moistureOf(p, rules).value;

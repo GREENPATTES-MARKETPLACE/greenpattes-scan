@@ -37,7 +37,7 @@ export function listeAnimaux({ limite = false } = {}) {
       ${liste.length ? `<ul class="carte liste-animaux">${liste.map((p) => `
         <li><a class="ligne-animal" href="#/animaux/${esc(p.id)}">
           ${avatar(p, 52)}
-          <span class="animal-texte"><strong>${esc(p.name)}</strong><small>${esc([rules.species[p.species]?.label, ageTexte(p.ageMonths), p.weightKg ? `${String(p.weightKg).replace('.', ',')} kg` : '', p.neutered === true ? 'stérilisé' : p.neutered === false ? 'non stérilisé' : ''].filter(Boolean).join(' · '))}</small>${resumeSante(p)}</span>
+          <span class="animal-texte"><strong>${esc(p.name)}</strong><small>${esc([rules.species[p.species]?.label, ageTexte(p.ageMonths), p.weightKg ? `${String(p.weightKg).replace('.', ',')} kg` : '', p.neutered === true ? (p.sexe === 'femelle' ? 'stérilisée' : 'stérilisé') : p.neutered === false ? (p.sexe === 'femelle' ? 'non stérilisée' : 'non stérilisé') : ''].filter(Boolean).join(' · '))}</small>${resumeSante(p)}</span>
           <span class="chevron">${icones.chevron}</span>
         </a>
         <a class="lien-besoins" href="#/besoins/${esc(p.id)}">${icones.patte}<span>${besoinsDuProfil(p).length ? `Produits selon les besoins de ${esc(p.name)}` : `Besoins de ${esc(p.name)}`}</span>${icones.chevron}</a></li>`).join('')}</ul>`
