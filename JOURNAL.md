@@ -318,3 +318,8 @@
   - **Phase C** : comptes Apple et Google créés par Chloé, transformation en vraie application.
 - Noté pour plus tard : un abonnement Premium vendu dans une application iPhone ou Android doit passer par l'achat intégré d'Apple ou de Google (commission des stores).
 - Question posée à Chloé : veut-elle une rubrique « Offres GREENPATTES » dans l'appli, ou les offres seulement par e-mail ?
+
+## 17 décembre 2026 — Nouvelle échéance
+- Chloé avance la fin de l'application web au **31 décembre 2026**, pour pouvoir peaufiner et passer à l'application mobile début janvier. Elle guidera le design et testera chaque nouvelle fonctionnalité.
+- Planning du backlog recalé : étape 1 jusqu'au 24/12, étape 2 du 25 au 28/12, étape 3 du 29 au 31/12 (rapport et liste de vérification pour Chloé le 31/12).
+- Séances programmées prolongées jusqu'au 31 janvier 2027 (phases B et C), la phase B restant soumise à la validation écrite de Chloé.

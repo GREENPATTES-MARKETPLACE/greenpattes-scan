@@ -67,6 +67,7 @@ Personnalisation : le score reste le même pour tous ; le profil ajoute une lign
 Informations environnementales (factuelles, sans note) : emballage déclaré (recyclable, recharge, vrac), pays de fabrication, labels officiels reconnus (AB, Ecocert, FSC…), matières renouvelables déclarées.
 
 ## Décisions de Chloé du 17 décembre 2026 (priment sur les précédentes)
+- **Application web terminée pour le 31 décembre 2026** (au lieu du 4 janvier) ; début janvier, transformation en application mobile. Chloé guide le design et teste chaque nouvelle fonctionnalité.
 - **Compte obligatoire, comme Yuka** : l'utilisateur crée son compte (compte client greenpattes.com, module PrestaShop 9.0.3) après l'intro, avant d'utiliser l'appli.
 - **Finalité des données** : faire fonctionner l'appli et proposer à l'utilisateur des **offres adaptées au profil de son animal** ; rien d'autre, aucune revente.
 - **E-mails avec Brevo** (compte GREENPATTES existant) : e-mails de compte (bienvenue) et e-mails d'offres. Les e-mails d'offres partent uniquement aux utilisateurs qui ont coché la case d'accord (non précochée, RGPD art. 7.4 et L34-5 du CPCE), avec désinscription en un clic.

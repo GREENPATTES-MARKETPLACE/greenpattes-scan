@@ -1,7 +1,7 @@
 # Backlog GREENPATTES Scan
 
 Ordre décidé par Chloé le 17/12/2026 :
-1. **Phase A — Terminer l'application** (étapes 1 à 3 ci-dessous, objectif 4 janvier 2027), puis **validation par Chloé**.
+1. **Phase A — Terminer l'application** (étapes 1 à 3 ci-dessous, **objectif 31 décembre 2026**, décision de Chloé du 17/12), puis **validation par Chloé**, qui guide Fred sur le design et teste chaque nouvelle fonctionnalité.
 2. **Phase B — Après la validation** : Fred finalise le module PrestaShop et l'adapte à la boutique ; Chloé l'installe sur la préproduction, vérifie, puis la production ; l'appli bascule sur les vrais comptes.
 3. **Phase C — Applications** : Chloé crée et paie les comptes Apple et Google ; Fred transforme l'appli en vraie application App Store et Google Play.
 
@@ -14,7 +14,7 @@ Prendre toujours la première tâche non cochée. Une tâche n'est cochée que l
 - [x] `src/scoring/engine.js` + tests : règles de sécurité (toxique pour l'espèce → alerte et score plafonné, non adapté à l'espèce, médicament non noté, additif interdit, données insuffisantes → « En cours d'analyse »), grilles des 4 familles, compatibilité avec le profil (âge, allergies), informations environnementales factuelles
 - [x] `lint:textes` : script qui échoue si un mot interdit du tableau Vocabulaire apparaît dans `src/`
 
-## Étape 1 — Le cœur (19–27 décembre)
+## Étape 1 — Le cœur (jusqu'au 24 décembre)
 - [x] Accueil fidèle à la maquette : choix de l'animal actif, bouton Scanner, derniers scans
 - [x] Scanner caméra (BarcodeDetector puis ZXing), saisie manuelle du code en secours, lampe torche si disponible
 - [x] Lecture produit Open Pet Food Facts puis Open Products Facts, normalisation des données, cache local
@@ -34,12 +34,12 @@ Prendre toujours la première tâche non cochée. Une tâche n'est cochée que l
 - [x] Pages : Méthode (publique, sourcée), Comment nous classons, Mentions légales, Confidentialité, CGU, Contact fabricants (droit de réponse sous 15 jours ouvrés)
 - [x] Historique (30 derniers scans) et favoris
 
-## Étape 2 — Lien GREENPATTES (28 décembre – 1er janvier)
+## Étape 2 — Lien GREENPATTES (25 – 28 décembre)
 - [ ] Catalogue GREENPATTES : récupération nocturne du catalogue public de greenpattes.com (nom, marque, lien, prix) par GitHub Actions → JSON publié avec l'appli ; correspondance marque + nom
 - [ ] Encart « Disponible sur GREENPATTES · Voir le produit » sur la fiche du produit scanné uniquement
 - [ ] Écran « Reconnaissance par photo : bientôt » propre (décision de Chloé du 16/12 : V1 au code-barres seulement ; l'IA de vision sera décidée le 4 janvier)
 
-## Étape 3 — Finition et vérification (2–3 janvier)
+## Étape 3 — Finition et vérification (29 – 31 décembre)
 - [ ] Relecture indépendante complète par un sous-agent (parcours réel sur mobile, 20 produits variés de toutes espèces et familles), corrections
 - [ ] Contrôle juridique : `lint:textes`, mentions, page Méthode, ODbL, aucune note environnementale
 - [ ] Performance (fiche en moins de 2 s), accessibilité (contrastes, libellés), installation PWA iPhone et Android
@@ -59,7 +59,7 @@ Prendre toujours la première tâche non cochée. Une tâche n'est cochée que l
 - [ ] À faire par Chloé : installer le zip sur la préproduction, vérifier, puis sur la production ; envoyer l'adresse de l'API
 - [ ] Bascule de l'appli sur l'API du module (retrait du bandeau « démonstration »), test de bout en bout sur la préproduction puis la production
 
-## Phase C — Applications App Store et Google Play
+## Phase C — Applications App Store et Google Play (début janvier 2027)
 - [ ] À faire par Chloé : comptes Apple Developer (99 $/an) et Google Play Console (25 $), au nom de GREENPATTES
 - [ ] Emballage natif avec Capacitor (iOS et Android) : scanner natif (ML Kit / AVFoundation), icônes et écrans de démarrage, liens profonds, build par GitHub Actions
 - [ ] Conformité stores : suppression du compte dans l'appli, fiche « Confidentialité » Apple et « Sécurité des données » Google, captures et textes des fiches, compte de démonstration pour la relecture Apple
