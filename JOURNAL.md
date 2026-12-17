@@ -690,3 +690,8 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`).
 - Mettre les produits GREENPATTES dans les alternatives est conforme au cadre (mêmes règles, tri par score seul, pas de lien) ; la page « Comment nous classons » précise maintenant d'où viennent les produits comparés (bases ouvertes, catalogue greenpattes.com).
 ### Prochaine tâche
 - Améliorations en attendant le 30/12 : illustration du cheval.
+
+## 17 décembre 2026, 20 h 10 — Amélioration : illustration du cheval
+- Nouvelle tête de cheval dans le style des autres espèces (face vert clair, crinière et oreilles vert foncé, liste blanche, chanfrein allongé, naseaux) : l'ancienne, très sombre, se lisait mal. Visible sur l'accueil, le choix de l'espèce et les vignettes.
+- Vérifié : planche des 11 espèces regardée, captures 390 et 1280 px (accueil, « Ajouter un animal »), 103 tests, build sans avertissement, vocabulaire conforme.
+- Prochaine tâche : en attendant le 30/12, corrections demandées par Chloé puis améliorations (finition visuelle, couverture des produits).
