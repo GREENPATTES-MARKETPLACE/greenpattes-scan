@@ -101,7 +101,7 @@ export function pageSouscrire(params) {
     onglet: 'cache',
     html: `${barrePage('S\'abonner')}
     <main class="contenu">
-      ${bandeauTest()}
+      <div id="souscrire-bandeau">${statutLocal()?.disponible === false ? bandeauFerme : bandeauTest()}</div>
       <section class="carte recap">
         <h2>Récapitulatif</h2>
         <dl class="recap-liste">
@@ -116,13 +116,22 @@ export function pageSouscrire(params) {
         <label class="coche"><input type="checkbox" id="p-cgv"><span>J'ai lu et j'accepte les <a href="#/legal/cgv">conditions générales de vente Premium</a>.</span></label>
         <label class="coche"><input type="checkbox" id="p-immediat"><span>Je demande l'accès immédiat à Premium et je reconnais perdre mon droit de rétractation de 14 jours dès le début de l'abonnement.</span></label>
         <p class="erreur-form" id="erreur" role="alert" hidden></p>
-        <button class="bouton-principal bloc" type="submit" id="p-payer">S'abonner et payer</button>
+        <button class="bouton-principal bloc" type="submit" id="p-payer"${statutLocal()?.disponible === false ? ' disabled' : ''}>${statutLocal()?.disponible === false ? 'Bientôt disponible' : 'S\'abonner et payer'}</button>
         <p class="sous centre petit">Vous allez être redirigé vers la page de paiement sécurisée de Stripe.</p>
       </form>
     </main>`,
     monter(racine) {
       const $ = (x) => racine.querySelector(x);
       const erreur = (t, champ) => { const z = $('#erreur'); z.textContent = t; z.hidden = !t; if (champ) champ.focus(); };
+      const fermer = (ferme) => {
+        $('#souscrire-bandeau').innerHTML = ferme ? bandeauFerme : bandeauTest();
+        for (const x of ['#p-cgv', '#p-immediat']) $(x).disabled = ferme;
+        $('#p-payer').disabled = ferme;
+        $('#p-payer').textContent = ferme ? 'Bientôt disponible' : 'S\'abonner et payer';
+      };
+      fermer(statutLocal()?.disponible === false);
+      // Le paiement est-il ouvert ? (même contrôle que la page Premium)
+      actualiserStatut().then((st) => { if ($('#p-payer')?.isConnected) fermer(st.disponible === false); }).catch(() => {});
       $('#form-souscrire').addEventListener('submit', async (e) => {
         e.preventDefault();
         if (!$('#p-cgv').checked) return erreur('Acceptez les conditions générales de vente Premium.', $('#p-cgv'));
@@ -163,7 +172,11 @@ export function pageBienvenuePremium() {
         s = await actualiserStatut();
       }
       if (!corps.isConnected) return;
-      corps.innerHTML = s.premium
+      corps.innerHTML = s.disponible === false && !s.premium
+        ? `${illustrationAccueil()}<p><strong>Le paiement n'est pas encore ouvert</strong></p>
+           <p class="sous">Aucun abonnement n'a été souscrit. Vous pourrez vous abonner très bientôt.</p>
+           <a class="bouton-principal bloc" href="#/premium">Découvrir Premium</a>`
+        : s.premium
         ? `${illustrationAccueil()}<p><strong>Bienvenue dans Premium&nbsp;!</strong></p>
            <p class="sous">Formule ${nomFormule(s.formule)}${s.finPeriode ? `, renouvelée le ${dateLongue(s.finPeriode)}` : ''}. Vous recevez la confirmation par e-mail.</p>
            <a class="bouton-principal bloc" href="#/animaux">Ajouter mes autres animaux</a>

@@ -10,6 +10,7 @@ export const MESSAGES_CONTRIBUTION = {
   'limite-jour': 'Vous avez déjà envoyé 5 produits aujourd\'hui. Merci ! Réessayez demain.',
   session: 'Votre session a expiré. Reconnectez-vous.',
   ferme: 'L\'envoi de photos ouvre très bientôt.',
+  reseau: 'Connexion impossible. Vérifiez votre connexion internet puis réessayez.',
 };
 export class ErreurContribution extends Error {
   constructor(code) { super(MESSAGES_CONTRIBUTION[code] || 'L\'envoi n\'a pas abouti. Réessayez dans un instant.'); this.code = code; }
@@ -22,17 +23,18 @@ async function appeler(corps) {
   let r;
   try {
     r = await fetch(`${SUPABASE_URL}/functions/v1/contribution-envoi`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...corps, compte }) });
-  } catch { throw new ErreurContribution('ferme'); }
+  } catch { throw new ErreurContribution('reseau'); }
   const d = await r.json().catch(() => ({}));
   if (r.status === 404 && !d.erreur) throw new ErreurContribution('ferme');
   if (!r.ok) throw new ErreurContribution(d.erreur || 'service');
   return d;
 }
 
-/** Le service d'envoi est-il ouvert ? */
-export async function envoiOuvert() {
-  try { return !!(await appeler({ verifier: true })).ouvert; } catch { return false; }
+/** État du service d'envoi : 'ouvert', 'ferme' (pas encore déployé) ou 'reseau' (injoignable : panne ou hors ligne). */
+export async function etatEnvoi() {
+  try { return (await appeler({ verifier: true })).ouvert ? 'ouvert' : 'ferme'; } catch (e) { return e.code === 'reseau' ? 'reseau' : 'ferme'; }
 }
+export async function envoiOuvert() { return (await etatEnvoi()) === 'ouvert'; }
 
 /** Réduit une photo (côté le plus long 1600 px, JPEG) pour un envoi rapide et léger. */
 export function compresser(fichier, cote = 1600, qualite = 0.8) {

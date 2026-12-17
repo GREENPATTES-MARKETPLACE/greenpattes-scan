@@ -4,6 +4,7 @@ import { analyze, usageAnnonce } from '../scoring/engine.js';
 import rules from '../scoring/rules.js';
 import { lire, ecrire } from '../app/stockage.js';
 import { rechercherGreenpattes, produitsGreenpattes } from './greenpattes.js';
+import { corrigerRequete, sansAccent } from './correction.js';
 
 const BASES = {
   opff: 'https://world.openpetfoodfacts.org',
@@ -47,20 +48,41 @@ function noterProduit(produit, r = analyze(produit, null)) {
   };
 }
 
-/** Recherche plein texte dans les deux bases (accents et majuscules ignorés par les bases). */
+/** Espèce nommée dans la requête (« croquettes chien » → chien), ou null. */
+export function especeDeRequete(texte) {
+  const t = ` ${sansAccent(texte)} `;
+  for (const [id, sp] of Object.entries(rules.species)) {
+    if (sp.words.some((w) => t.includes(` ${sansAccent(w)} `))) return id;
+  }
+  return null;
+}
+
+/**
+ * Recherche plein texte dans les deux bases (accents et majuscules ignorés par les bases), tolérante aux fautes :
+ * la requête corrigée (« wiskas » → « whiskas ») est cherchée en même temps que la requête tapée.
+ * Renvoie un tableau ; `corrigee` indique la requête corrigée quand elle diffère.
+ */
 export async function rechercher(texte) {
-  const q = encodeURIComponent(texte.trim());
-  const resultats = await Promise.allSettled(Object.entries(BASES).map(async ([base, url]) => {
-    const d = await lireJson(`${url}/cgi/search.pl?search_terms=${q}&search_simple=1&json=1&page_size=24&fields=${CHAMPS}`);
+  const corrigee = corrigerRequete(texte);
+  const requetes = [...new Set([texte.trim(), corrigee])];
+  const appels = requetes.flatMap((q) => Object.entries(BASES).map(async ([base, url]) => {
+    const d = await lireJson(`${url}/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&json=1&page_size=24&fields=${CHAMPS}`);
     return (d.products || []).filter((p) => p.code && (p.product_name || p.product_name_fr)).map((p) => noter(p, base));
   }));
+  const resultats = await Promise.allSettled(appels);
   const ok = resultats.filter((r) => r.status === 'fulfilled');
-  const gp = (await rechercherGreenpattes(texte).catch(() => [])).map((p) => noterProduit(p));
+  const gp = (await Promise.all(requetes.map((q) => rechercherGreenpattes(q).catch(() => [])))).flat().map((p) => noterProduit(p));
   if (!ok.length && !gp.length) throw new Error('hors-ligne');
-  const vus = new Set();
+  const vusCode = new Set(), vusNom = new Set();
+  // Espèce demandée (« croquettes chien ») : seuls les produits de cette espèce, ou d'espèce inconnue
+  const espece = especeDeRequete(corrigee);
   // Ordre neutre : tous les résultats ensemble, par score (les non notés à la fin), sans priorité pour le catalogue GREENPATTES
-  return [...ok.flatMap((r) => r.value), ...gp].filter((p) => (vus.has(p.code) ? false : vus.add(p.code)))
+  const liste = [...ok.flatMap((r) => r.value), ...gp]
+    .filter((p) => (vusCode.has(p.code) ? false : vusCode.add(p.code)))
+    .filter((p) => { const k = `${p.brand || ''}|${p.name}`.toLowerCase(); return vusNom.has(k) ? false : vusNom.add(k); })
+    .filter((p) => !espece || !p.species || p.species === espece)
     .sort((a, b) => (Number.isFinite(b.score) ? b.score : -1) - (Number.isFinite(a.score) ? a.score : -1));
+  return Object.assign(liste, { corrigee: corrigee !== sansAccent(texte) ? corrigee : null });
 }
 
 /** Classement d'une catégorie : produits notés, du meilleur score au moins bon (cache d'une journée). */
@@ -130,7 +152,6 @@ export async function produitsPourBesoin(profil, besoinId) {
 // « Même catégorie » = même espèce, même famille et, pour les aliments, même format (sec ou humide) quand il est connu.
 const SEC = ['croquette', 'croquettes', 'kibble', 'dry', 'sec', 'biscuits', 'granules', 'granulés', 'extrudes', 'extrudés'];
 const HUMIDE = ['patee', 'pâtée', 'pâtées', 'terrine', 'mousse', 'emince', 'émincé', 'émincés', 'effiles', 'effilés', 'sachet', 'sachets', 'boite', 'boîte', 'gelee', 'gelée', 'sauce', 'wet', 'pouch', 'humide', 'bouchees', 'bouchées'];
-const sansAccent = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const contientMot = (texte, mots) => mots.some((m) => new RegExp(`(^|[^a-z])${sansAccent(m)}(?=$|[^a-z])`).test(texte));
 
 /** 'sec', 'humide' ou null, d'après les catégories puis le nom. */

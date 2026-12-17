@@ -15,7 +15,16 @@ const nonNegative = (v) => (Number.isFinite(v) && v >= 0 ? v : undefined);
 
 /** Nom lisible : coupe les fiches techniques collées au nom (« … (étiquetage conforme…)Composant : … »). */
 export function formatQuantite(q) {
-  return String(q || '').replace(/(\d)\.(\d)/g, '$1,$2').replace(/(\d)\s*(kg|g|l|ml|cl)\b/gi, (m, d, u) => `${d} ${u.toLowerCase()}`).trim();
+  const t = String(q || '').replace(/\s*(℮|\be)\s*$/i, '') // signe « ℮ » (quantité estimée) parfois saisi comme « e »
+    .replace(/(\d)\.(\d)/g, '$1,$2').replace(/(\d)\s*(kg|g|l|ml|cl)\b/gi, (m, d, u) => `${d} ${u.toLowerCase()}`).trim();
+  return /^[\d.,\s]+$/.test(t) ? '' : t; // nombre sans unité : pas affiché
+}
+
+/** Marque lisible : « edgard cooper » → « Edgard Cooper » ; un simple numéro n'est pas une marque. */
+export function cleanBrand(b) {
+  const t = decode(b).split(',')[0].replace(/\s+/g, ' ').trim();
+  if (!t || /^\d+$/.test(t)) return '';
+  return t === t.toLowerCase() ? t.replace(/(^|[\s-])([a-zà-ÿ])/g, (m, s, c) => s + c.toUpperCase()) : t;
 }
 
 export function cleanName(n) {
@@ -51,7 +60,7 @@ export function normalizeOff(raw, source = 'opff') {
     code: String(raw.code || raw._id || ''),
     source,
     name: name ? cleanName(name) : '',
-    brand: raw.brands ? decode(raw.brands).split(',')[0].trim() : '',
+    brand: raw.brands ? cleanBrand(raw.brands) : '',
     quantity: raw.quantity || '',
     image: first(raw.image_front_small_url, raw.image_front_url, raw.image_small_url) || '',
     categories: first(raw.categories, '') || '',

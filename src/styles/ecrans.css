@@ -16,6 +16,7 @@
 .mini-statut { font-size: 12px; color: var(--texte-doux); background: var(--fond); border-radius: 8px; padding: 4px 8px; white-space: nowrap; }
 
 /* Boutons communs */
+.bouton-rond[hidden] { display: none; }
 .bouton-rond { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; border: 0; background: rgba(255,255,255,.16); color: #fff; flex: none; }
 .bouton-rond svg { width: 24px; height: 24px; }
 .bouton-rond.clair { background: #fff; color: var(--vert); border: 1px solid var(--bord); }
@@ -157,7 +158,7 @@ body.defile .barre { border-bottom-color: var(--bord); }
 .cases { display: flex; flex-wrap: wrap; gap: 8px; }
 .case { position: relative; }
 .case input { position: absolute; opacity: 0; inset: 0; margin: 0; }
-.case span { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border: 1.5px solid var(--bord); border-radius: 999px; font-size: 15px; }
+.case span { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 1.5px solid var(--bord); border-radius: 999px; font-size: 15px; }
 .case input:checked + span { background: #E1F5EC; border-color: var(--vert); color: var(--vert-fonce); font-weight: 600; }
 .case input:focus-visible + span { outline: 3px solid var(--accent); }
 .bouton-texte { background: none; border: 0; min-height: 44px; font-weight: 600; color: var(--vert); }
@@ -354,7 +355,7 @@ body.defile .barre { border-bottom-color: var(--bord); }
 .atouts span { display: flex; flex-direction: column; }
 .atouts small { color: var(--texte-doux); }
 .prix { font-family: var(--titre); font-weight: 700; font-size: 18px; margin: 18px 0 0; }
-.bouton-principal:disabled { background: #B9CBC6; cursor: default; }
+.bouton-principal:disabled { background: #DCE8E4; color: #3F5653; cursor: default; }
 .centre { text-align: center; }
 
 /* Intro */
@@ -428,7 +429,7 @@ body.defile .barre { border-bottom-color: var(--bord); }
 .page-legale ul { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 6px; }
 .page-legale .carte h2 { font-size: 17px; }
 .intro-legal { margin: 10px 0 0; font-size: 12.5px; text-align: center; opacity: .9; }
-.intro-legal a { color: inherit; text-decoration: underline; }
+.intro-legal a { color: inherit; text-decoration: underline; display: inline-block; padding: 12px 4px; }
 .legal-intro { margin: 4px 4px 12px; font-size: 14.5px; line-height: 1.5; color: var(--texte-doux); }
 .page-legale .carte p + p { margin-top: 10px; }
 
@@ -449,14 +450,14 @@ body.defile .barre { border-bottom-color: var(--bord); }
 .champ-ligne.egal { grid-template-columns: 1fr 1fr; }
 .mdp { position: relative; }
 .champ .mdp input { padding-right: 96px; }
-.mdp-voir { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); min-height: 40px; min-width: 80px; padding: 0 10px; border: 0; border-radius: 10px; background: none; color: var(--vert); font-weight: 600; font-size: 14px; }
+.mdp-voir { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); min-height: 44px; min-width: 80px; padding: 0 10px; border: 0; border-radius: 10px; background: none; color: var(--vert); font-weight: 600; font-size: 14px; }
 .aide-champ { color: var(--texte-doux); font-size: 13px; }
 .coche { display: flex; align-items: flex-start; gap: 12px; font-size: 14.5px; line-height: 1.45; cursor: pointer; }
 .coche input { flex: none; width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--vert); }
 .coche input[aria-invalid='true'] { outline: 2px solid var(--mauvais); outline-offset: 2px; }
 .erreur-form { margin: 0; padding: 10px 12px; border-radius: 12px; background: #FDECEC; color: #7A1A1A; font-weight: 600; font-size: 14.5px; }
 .erreur-form[hidden] { display: none; }
-.lien-oubli { justify-self: start; margin-top: -8px; min-height: 40px; display: inline-flex; align-items: center; font-weight: 600; font-size: 14.5px; }
+.lien-oubli { justify-self: start; margin-top: -8px; min-height: 44px; display: inline-flex; align-items: center; font-weight: 600; font-size: 14.5px; }
 .lien-bas { margin: 4px 0 0; font-size: 15px; }
 .lien-bas a { font-weight: 700; }
 .compte-identite { display: flex; align-items: center; gap: 14px; }
@@ -547,6 +548,7 @@ body.defile .barre { border-bottom-color: var(--bord); }
 .cmp-barre { width: 100%; max-width: 90px; height: 6px; border-radius: 3px; background: #E3EFE9; overflow: hidden; }
 .cmp-barre i { display: block; height: 100%; background: var(--vert); border-radius: 3px; }
 .cmp-choix { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 12px; }
+.cmp-choix .coche { min-height: 44px; align-items: center; }
 .cmp-choix .coche span { display: flex; flex-direction: column; }
 .cmp-choix small { color: var(--texte-doux); font-size: 13px; }
 /* Rappels officiels */

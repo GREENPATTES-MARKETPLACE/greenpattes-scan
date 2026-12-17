@@ -109,6 +109,9 @@ export function pageComparateur(params) {
 }
 
 export function pageComparerFavoris() {
+  if (!estPremium()) {
+    return { titre: 'Comparateur', onglet: null, html: `${barrePage('Comparateur')}<main class="contenu">${invitationPremium()}</main>` };
+  }
   const f = favoris();
   const choisis = new Set(comparaison());
   return {

@@ -435,7 +435,7 @@ export function environmentFacts(p, rules = defaultRules) {
   const facts = [];
   const pack = norm([p.packaging, (p.packagingTags || []).join(' ')].join(' ').replace(/en:|fr:|-/g, ' '));
   for (const f of E.packaging) if (hasAny(pack, f.words) && !facts.includes(f.fact)) facts.push(f.fact);
-  const libre = String(p.packaging || '').replace(/\s+/g, ' ').trim();
+  const libre = String(p.packaging || '').replace(/\s*,\s*/g, ', ').replace(/\s+/g, ' ').trim();
   const allegation = (E.packagingClaimStems || []).some((r) => norm(libre).includes(r)) || hasAny(norm(libre), E.packagingClaimWords || []);
   if (!facts.length && libre && !allegation && !/(^|,)\s*(en|fr):/.test(libre) && E.texts.packagingDeclared) {
     const max = E.packagingDeclaredMax || 80;
@@ -452,7 +452,10 @@ export function environmentFacts(p, rules = defaultRules) {
     if (known) made.push(known);
   }
   if (made.length) facts.push(fill(E.texts.made, { country: made.join(', ') }));
-  else if (p.manufacturingPlaces) facts.push(fill(E.texts.madePlace, { place: String(p.manufacturingPlaces).trim() }));
+  else if (p.manufacturingPlaces) {
+    const lieu = String(p.manufacturingPlaces).replace(/\s*,\s*/g, ', ').trim().replace(/\bEU\b/g, 'UE');
+    facts.push(fill(E.texts.madePlace, { place: lieu.charAt(0).toUpperCase() + lieu.slice(1) }));
+  }
   const ren = findWords(norm(`${p.materials || ''} ${p._desc} ${p.labels || ''}`), E.renewable);
   if (ren.length && p.family !== 'alimentation') facts.push(fill(E.texts.renewable, { list: ren.join(', ') }));
   return facts;

@@ -33,7 +33,7 @@ export function pageRecherche(params) {
       try {
         const liste = await rechercher(q);
         zone.innerHTML = liste.length
-          ? `<p class="compteur">${liste.length} résultat${liste.length > 1 ? 's' : ''}</p><ul class="carte liste-histo">${liste.map(ligneProduit).join('')}</ul><p class="pied">${esc(rules.mentions.odbl)}<br>Produits vendus sur greenpattes.com : ${esc(rules.mentions.greenpattes.replace(/^Données : /, '').toLowerCase())}.</p>`
+          ? `<p class="compteur">${liste.length} résultat${liste.length > 1 ? 's' : ''}${liste.corrigee ? ` · recherche élargie à « ${esc(liste.corrigee)} »` : ''}</p><ul class="carte liste-histo">${liste.map(ligneProduit).join('')}</ul><p class="pied">${esc(rules.mentions.odbl)}<br>Produits vendus sur greenpattes.com : ${esc(rules.mentions.greenpattes.replace(/^Données : /, '').toLowerCase())}.</p>`
           : `<div class="carte vide-scans"><p><strong>Aucun produit trouvé</strong></p><p class="sous">Vérifiez l'orthographe, essayez la marque seule, ou scannez le code-barres.</p></div>`;
       } catch {
         zone.innerHTML = '<div class="carte vide-scans"><p><strong>Connexion impossible</strong></p><p class="sous">Vérifiez votre connexion internet puis réessayez.</p></div>';

@@ -33,6 +33,8 @@ try {
           if (localStorage.getItem('gp-session')) return;
           localStorage.setItem('gp-intro-vue', 'true');
           localStorage.setItem('gp-session', JSON.stringify({ jeton: 'demo.capture', client: { prenom: 'Camille', nom: 'Exemple', email: 'camille@exemple.fr', offres: false } }));
+          // Compte de démonstration correspondant (sinon la synchronisation refuse le jeton et déconnecte)
+          if (!localStorage.getItem('gp-demo-comptes')) localStorage.setItem('gp-demo-comptes', JSON.stringify([{ id: 'ccapture', email: 'camille@exemple.fr', prenom: 'Camille', nom: 'Exemple', cgu: new Date().toISOString(), offres: false, profils: [], favoris: [], historique: [], jetons: ['demo.capture'] }]));
         } catch { /* page sans stockage (about:blank) */ }
       });
     }

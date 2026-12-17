@@ -3,7 +3,7 @@ import { esc, icones } from '../ui.js';
 import { illustrationAccueil } from '../animaux-illus.js';
 import { barrePage } from './pages.js';
 import { estDemo } from '../app/compte-api.js';
-import { envoiOuvert, compresser, envoyerContribution } from '../app/contribution-api.js';
+import { etatEnvoi, compresser, envoyerContribution } from '../app/contribution-api.js';
 
 const ETAPES = [
   { id: 'face', titre: 'Face avant', conseil: 'Le produit en entier, nom et marque bien lisibles.' },
@@ -44,8 +44,13 @@ export function pageAjout(code) {
     monter(racine) {
       const $ = (x) => racine.querySelector(x);
       const erreur = (t) => { const z = $('#erreur'); z.textContent = t; z.hidden = !t; };
-      envoiOuvert().then((ok) => {
-        if (ok || !$('#ajout-ferme')?.isConnected) return;
+      etatEnvoi().then((etat) => {
+        if (etat === 'ouvert' || !$('#ajout-ferme')?.isConnected) return;
+        if (etat === 'reseau') {
+          // Panne ou hors ligne : on peut quand même préparer les photos et réessayer l'envoi
+          $('#ajout-ferme').innerHTML = `<p class="bandeau-demo" role="note">${icones.info}<span>Le service d'envoi ne répond pas pour le moment. Préparez vos photos : vous pourrez réessayer l'envoi dans un instant.</span></p>`;
+          return;
+        }
         $('#ajout-ferme').innerHTML = `<p class="bandeau-demo" role="note">${icones.info}<span>L'envoi de photos ouvre très bientôt. En attendant, vous pouvez ajouter le produit sur <a href="https://world.openpetfoodfacts.org/cgi/product.pl?code=${esc(code)}" target="_blank" rel="noopener">Open Pet Food Facts</a>.</span></p>`;
         racine.querySelectorAll('[data-photo], #a-accord').forEach((x) => { x.disabled = true; });
         $('#form-ajout').classList.add('ferme');
