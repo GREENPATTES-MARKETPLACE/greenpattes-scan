@@ -391,3 +391,16 @@ test('besoins : chaque besoin vétérinaire renvoie à la source réglementaire'
 test('espèce : la marque « Royal Canin » ne fait pas d\'un aliment pour chaton un aliment pour chien', () => {
   assert.equal(detectSpecies(prepare({ name: 'Kitten', brand: 'Royal Canin', categories: 'Dry pet food' })), 'chat');
 });
+
+test('environnement : emballage décrit en texte libre par le vendeur', () => {
+  assert.deepEqual(environmentFacts(prepare({ packaging: 'sac triple PE' })), ['Emballage en plastique']);
+  assert.ok(environmentFacts(prepare({ packaging: 'Barquette PP, opercule aluminium' })).includes('Emballage en métal'));
+  assert.deepEqual(environmentFacts(prepare({ packaging: 'Sachet zip refermable' })), ['Emballage déclaré : Sachet zip refermable']);
+  const long = environmentFacts(prepare({ packaging: 'x'.repeat(200) }))[0];
+  assert.ok(long.length <= 'Emballage déclaré : '.length + 80 && long.endsWith('…'));
+  assert.deepEqual(environmentFacts(prepare({ packaging: 'en:bag' })), []); // étiquettes techniques jamais affichées
+  // Allégations génériques du vendeur jamais reprises (directive UE 2024/825)
+  for (const t of ['Sachet éco-conçu', 'Emballage durable', 'Sachet green', 'Sachet biodégradable', 'Sachet zéro déchet']) {
+    assert.deepEqual(environmentFacts(prepare({ packaging: t })), [], t);
+  }
+});

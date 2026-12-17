@@ -392,6 +392,12 @@ export function environmentFacts(p, rules = defaultRules) {
   const facts = [];
   const pack = norm([p.packaging, (p.packagingTags || []).join(' ')].join(' ').replace(/en:|fr:|-/g, ' '));
   for (const f of E.packaging) if (hasAny(pack, f.words) && !facts.includes(f.fact)) facts.push(f.fact);
+  const libre = String(p.packaging || '').replace(/\s+/g, ' ').trim();
+  const allegation = (E.packagingClaimStems || []).some((r) => norm(libre).includes(r)) || hasAny(norm(libre), E.packagingClaimWords || []);
+  if (!facts.length && libre && !allegation && !/(^|,)\s*(en|fr):/.test(libre) && E.texts.packagingDeclared) {
+    const max = E.packagingDeclaredMax || 80;
+    facts.push(fill(E.texts.packagingDeclared, { text: libre.length > max ? `${libre.slice(0, max - 1).trim()}…` : libre }));
+  }
   const labels = new Set();
   for (const t of p.labelsTags || []) if (E.labels[t]) labels.add(E.labels[t]);
   const ltext = norm(p.labels);

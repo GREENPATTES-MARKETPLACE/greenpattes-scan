@@ -641,7 +641,8 @@ export default {
       { words: ['carton', 'cardboard'], fact: 'Emballage en carton' },
       { words: ['papier', 'kraft', 'paper'], fact: 'Emballage en papier' },
       { words: ['compostable'], fact: 'Emballage déclaré compostable' },
-      { words: ['plastique', 'plastic'], fact: 'Emballage en plastique' },
+      // Abréviations des résines plastiques (codes d'identification, norme ISO 1043-1) : « sac triple PE », « barquette PP »
+      { words: ['plastique', 'plastic', 'pe', 'pp', 'pet', 'pehd', 'pebd', 'hdpe', 'ldpe', 'pp/pe', 'polyéthylène', 'polypropylène', 'polyethylene', 'polypropylene', 'polystyrène'], fact: 'Emballage en plastique' },
       { words: ['métal', 'acier', 'aluminium', 'metal', 'steel', 'can'], fact: 'Emballage en métal' },
       { words: ['verre', 'glass'], fact: 'Emballage en verre' },
     ],
@@ -669,10 +670,17 @@ export default {
       'écolabel européen': 'Écolabel européen',
       'msc': 'Label MSC (pêche)',
     },
+    packagingDeclaredMax: 80,
+    // Texte libre du vendeur non repris s'il contient une allégation environnementale générique
+    // (directive UE 2024/825, applicable depuis le 27/09/2026) : racines cherchées dans le texte sans accents
+    packagingClaimStems: ['ecolog', 'ecorespons', 'eco-respons', 'planete', 'environnement', 'durable', 'biodegrad', 'dechet', 'climat', 'carbone', 'green', 'nature'],
+    packagingClaimWords: ['eco', 'vert', 'verte', 'responsable', 'propre', 'sain'],
     renewable: ['chanvre', 'bois', 'bambou', 'coton', 'jute', 'lin', 'papier', 'maïs', 'caoutchouc naturel', 'paille', 'sisal', 'laine', 'cellulose'],
     texts: {
       made: 'Fabriqué en {country}',
       madePlace: 'Lieu de fabrication déclaré : {place}',
+      // Texte libre du vendeur quand aucun matériau connu n'y est reconnu (repris tel quel, raccourci)
+      packagingDeclared: 'Emballage déclaré : {text}',
       renewable: 'Matières renouvelables déclarées : {list}',
       none: 'Aucune information environnementale déclarée pour ce produit.',
     },

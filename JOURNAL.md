@@ -568,3 +568,20 @@ Un sous-agent qui n'a pas écrit le code a testé les produits GREENPATTES, l'aj
 - [ ] Secrets de l'ajout de produits (`VALIDATION_CLE`, `BREVO_CLE`, `IA_CLE` facultative) : `docs/ajout-produits.md`.
 - [ ] Nom du médiateur de la consommation (CGU et CGV Premium).
 - [ ] Décider pour la note des produits de soin sans substance évaluable (voir l'entrée de 11 h 27).
+
+## 17 décembre 2026, 13 h 20 — Amélioration : emballage décrit en texte libre par les vendeurs
+Aucune nouvelle demande de Chloé dans le journal, le backlog ou `docs/` : les étapes 1, 1 bis et 2 sont finies, l'étape 3 est prévue du 29 au 31/12. Séance consacrée à l'amélioration notée le 17/12 à 11 h 15.
+### Fait
+- « Emballage et origine » reconnaît maintenant les abréviations des plastiques utilisées par les vendeurs (PE, PP, PET, PEHD, PEBD, polyéthylène, polypropylène… ; codes ISO 1043-1) : « sac triple PE » → « Emballage en plastique ».
+- Quand aucun matériau connu n'est reconnu, la description du vendeur est reprise telle quelle et raccourcie à 80 caractères : « Emballage déclaré : Sachet zip refermable ». Les étiquettes techniques des bases ouvertes (« en:bag ») ne sont jamais affichées.
+- **Garde-fou juridique** : une description qui contient une allégation générique (durable, éco-conçu, green, biodégradable, zéro déchet, planète, environnement…) n'est **jamais reprise** (directive UE 2024/825). Toutes les valeurs sont dans `src/scoring/rules.js` (aucune en dur dans le moteur).
+- Page Méthode : paragraphe « Emballage et origine » complété (reprise du texte du vendeur, sauf allégation générique) ; espaces insécables dans les guillemets.
+### Vérifié
+- 84 tests (1 nouveau : texte libre, abréviations, troncature, étiquettes techniques, 5 allégations refusées), build sans avertissement, vocabulaire conforme.
+- Playwright 390 et 1280 px avec un catalogue d'essai (« sac triple PE », « Sachet zip refermable ») : fiches et page Méthode regardées, aucun débordement, aucune erreur JavaScript.
+### Décision
+- Pas de changement de version de méthode : les notes ne changent pas, seule la section factuelle « Emballage et origine » est enrichie.
+### Prochaine tâche
+- Étape 3 (29–31/12). D'ici là : corrections demandées par Chloé, puis améliorations (noms de produits du catalogue, accessibilité).
+### À faire par Chloé
+- Rien de nouveau (récapitulatif dans l'entrée de 11 h 40).

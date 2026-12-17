@@ -40,7 +40,7 @@ export function pageMethode() {
       <h2>Les règles de sécurité</h2>
       <ol class="regles">
         <li>Une substance signalée comme toxique pour l'espèce, par une source publique, limite le score à ${rules.caps.toxic}/100.</li>
-        <li>Un produit destiné à une autre espèce que votre animal est signalé « Ne convient pas ».</li>
+        <li>Un produit destiné à une autre espèce que votre animal est signalé « Ne convient pas ».</li>
         <li>Les médicaments vétérinaires ne sont pas notés.</li>
         <li>Un additif dont l'usage n'est pas autorisé dans l'Union européenne limite le score à ${rules.caps.banned}/100.</li>
         <li>Sans informations suffisantes, il n'y a pas de score.</li>
@@ -48,7 +48,7 @@ export function pageMethode() {
     </section>
     <section class="carte">
       <h2>Emballage et origine</h2>
-      <p>Nous affichons seulement des faits déclarés : emballage, pays de fabrication, labels officiels. Aucune notation de l'environnement n'est faite.</p>
+      <p>Nous affichons seulement des faits déclarés : emballage, pays de fabrication, labels officiels. Quand le vendeur décrit l'emballage en quelques mots, nous reprenons sa description telle quelle, sauf si elle contient une allégation générique (par exemple « durable » ou « éco‑conçu ») que nous ne pouvons pas vérifier. Aucune notation de l'environnement n'est faite.</p>
     </section>
     <details class="carte sources"><summary>Toutes les sources (${Object.values(sources).filter((s) => s.url).length})</summary><ol>${liste}</ol></details>`);
 }
