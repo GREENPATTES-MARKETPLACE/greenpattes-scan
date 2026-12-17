@@ -60,10 +60,11 @@ export function pageClassement() {
       <h2>Un seul critère : le score Santé</h2>
       <p>Les classements et les alternatives sont triés uniquement par score Santé, du plus élevé au plus bas. Aucune marque ne paie pour être mieux placée.</p>
       <p>Les produits vendus sur greenpattes.com sont notés et classés avec exactement les mêmes règles. Le lien « Disponible sur GREENPATTES » n'apparaît que sur la fiche du produit scanné, jamais sur les alternatives.</p>
+      <p>Produits comparés : ceux d'Open Pet Food Facts et d'Open Products Facts vendus en France, et ceux de greenpattes.com dont la page publie la composition. Seuls les produits de la même espèce et de la même catégorie, avec un score, sont comparés.</p>
     </section>
     <section class="carte">
       <h2>Partenaires</h2>
-      <p>Un futur espace « Marques partenaires » sera séparé et toujours signalé « Partenaire ». Il n'aura aucun effet sur les notes ni sur les classements.</p>
+      <p>Un futur espace «&nbsp;Marques partenaires&nbsp;» sera séparé et toujours signalé «&nbsp;Partenaire&nbsp;». Il n'aura aucun effet sur les notes ni sur les classements.</p>
     </section>`);
 }
 

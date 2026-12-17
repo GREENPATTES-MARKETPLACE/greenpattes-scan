@@ -10,7 +10,7 @@ const BASES = {
   opff: 'https://world.openpetfoodfacts.org',
   opf: 'https://world.openproductsfacts.org',
 };
-const CHAMPS = 'code,product_name,product_name_fr,generic_name,generic_name_fr,brands,quantity,image_front_small_url,categories,categories_tags,ingredients_text,ingredients_text_fr,additives_tags,nutriments,nutrition,labels,labels_tags,packaging,packaging_tags,manufacturing_places,manufacturing_places_tags';
+const CHAMPS = 'code,lang,product_name,product_name_fr,product_name_en,generic_name,generic_name_fr,brands,quantity,image_front_small_url,categories,categories_tags,ingredients_text,ingredients_text_fr,additives_tags,nutriments,nutrition,labels,labels_tags,packaging,packaging_tags,manufacturing_places,manufacturing_places_tags';
 
 /** Catégories proposées dans les classements (espèce, famille, base et étiquettes Open Food Facts). */
 export const CATEGORIES = [
@@ -92,7 +92,14 @@ export async function classement(categorieId) {
   const cle = `gp-classement3-${cat.id}`;
   const cache = lire(cle, null);
   if (cache && Date.now() - cache.t < 24 * 3600 * 1000) return cache.liste;
-  const d = await lireJson(`${BASES[cat.base]}/api/v2/search?categories_tags=${cat.tags.join('|')}&countries_tags=en:france&sort_by=unique_scans_n&page_size=${cat.taille || 100}&fields=${CHAMPS}`);
+  let d;
+  try {
+    d = await lireJson(`${BASES[cat.base]}/api/v2/search?categories_tags=${cat.tags.join('|')}&countries_tags=en:france&sort_by=unique_scans_n&page_size=${cat.taille || 100}&fields=${CHAMPS}`);
+  } catch (e) {
+    // Base ouverte lente ou injoignable : dernier classement connu, même ancien, plutôt qu'un écran d'erreur
+    if (cache?.liste?.length) return cache.liste;
+    throw e;
+  }
   const vus = new Set();
   const liste = (d.products || [])
     .filter((p) => p.code && (p.product_name || p.product_name_fr))
@@ -197,13 +204,27 @@ export async function alternatives(produit, r, profilActif) {
   const cle = `gp-alt2-${base}-${tags[0]}`;
   const cache = lire(cle, null);
   let candidats = cache && Date.now() - cache.t < 24 * 3600 * 1000 ? cache.produits : null;
+  let panne = null;
   if (!candidats) {
     const taille = r.family === 'friandises' ? 250 : 100;
-    const d = await lireJson(`${BASES[base]}/api/v2/search?categories_tags=${tags.join('|')}&countries_tags=en:france&sort_by=unique_scans_n&page_size=${taille}&fields=${CHAMPS}`);
-    candidats = (d.products || []).filter((p) => p.code && (p.product_name || p.product_name_fr)).map((p) => normalizeOff(p, base))
-      .filter((p) => Number.isFinite(analyze(p, null).score));
-    ecrire(cle, { t: Date.now(), produits: candidats });
+    try {
+      const d = await lireJson(`${BASES[base]}/api/v2/search?categories_tags=${tags.join('|')}&countries_tags=en:france&sort_by=unique_scans_n&page_size=${taille}&fields=${CHAMPS}`);
+      candidats = (d.products || []).filter((p) => p.code && (p.product_name || p.product_name_fr)).map((p) => normalizeOff(p, base))
+        .filter((p) => Number.isFinite(analyze(p, null).score));
+      ecrire(cle, { t: Date.now(), produits: candidats });
+    } catch (e) {
+      // Base ouverte lente ou injoignable : on reprend la dernière liste connue, même ancienne, plutôt que rien
+      candidats = cache?.produits || null;
+      if (!candidats) panne = e;
+    }
   }
+  // Produits du catalogue GREENPATTES dont la composition est publiée : mêmes règles, même tri par score,
+  // jamais de lien de vente dans les alternatives (comme pour les classements)
+  const catalogue = base === 'opff'
+    ? await produitsGreenpattes((p) => p.species === r.species && p.family === r.family && p.ingredientsText).catch(() => [])
+    : [];
+  if (panne && !catalogue.length) throw panne;
+  candidats = (candidats || []).concat(catalogue);
   const seuil = Number.isFinite(r.score) && !incompatible ? r.score : -1;
   const vus = new Set([`${produit.brand || ''}|${produit.name}`.toLowerCase()]);
   const liste = candidats

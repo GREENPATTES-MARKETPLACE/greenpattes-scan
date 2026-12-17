@@ -678,3 +678,15 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`).
 - 101 tests, build sans avertissement, vocabulaire conforme, `npm run a11y` (accueil, favoris) : 0 problème ; captures 390 et 1280 px.
 ### Prochaine tâche
 - Améliorations en attendant le 30/12 : illustration du cheval, alternatives parfois absentes sur les friandises pour chat.
+
+## 17 décembre 2026, 19 h 55 — Amélioration : alternatives et classements plus fiables
+### Fait
+- **Alternatives** : les produits du catalogue GREENPATTES dont la composition est publiée sont maintenant proposés eux aussi (comme dans les classements), notés avec exactement les mêmes règles, triés uniquement par score, **sans aucun lien de vente** (l'encart « Disponible sur GREENPATTES » reste réservé à la fiche du produit scanné). Utile pour les catégories pauvres dans les bases ouvertes (friandises pour chat).
+- Base ouverte lente ou injoignable : les alternatives et les classements reprennent la dernière liste connue (même de plus de 24 h) au lieu de ne rien afficher (cause probable des alternatives absentes notées le 17/12 à 16 h 40).
+- Recherche, classements et alternatives lisent aussi le nom anglais et la langue des fiches (même règle de nom que la fiche).
+### Vérifié
+- Nouveau test `test/alternatives.test.js` (produit du catalogue mieux noté proposé, aucune adresse greenpattes.com dans la liste ; base ouverte en panne avec liste périmée) : 103 tests ; build sans avertissement ; vocabulaire conforme ; captures 390 et 1280 px d'une fiche notée et des classements.
+### Décision
+- Mettre les produits GREENPATTES dans les alternatives est conforme au cadre (mêmes règles, tri par score seul, pas de lien) ; la page « Comment nous classons » précise maintenant d'où viennent les produits comparés (bases ouvertes, catalogue greenpattes.com).
+### Prochaine tâche
+- Améliorations en attendant le 30/12 : illustration du cheval.
