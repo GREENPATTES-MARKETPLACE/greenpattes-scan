@@ -34,7 +34,16 @@ Prendre toujours la première tâche non cochée. Une tâche n'est cochée que l
 - [x] Pages : Méthode (publique, sourcée), Comment nous classons, Mentions légales, Confidentialité, CGU, Contact fabricants (droit de réponse sous 15 jours ouvrés)
 - [x] Historique (30 derniers scans) et favoris
 
-## Étape 2 — Lien GREENPATTES (25 – 28 décembre)
+## Étape 1 bis — Premium (demande de Chloé du 17/12, prêt pour le 31/12)
+- [ ] Premium côté serveur : Edge Functions Supabase (`supabase/functions/`) — création de session Stripe Checkout (abonnement mensuel 1,99 € ou annuel 14,99 € TTC), webhook Stripe (signature vérifiée) qui enregistre le statut dans une table `abonnements` (UE), lecture du statut Premium du compte connecté, lien vers le portail client Stripe (résiliation) ; migrations SQL ; workflow GitHub Actions de déploiement (secret `SUPABASE_ACCESS_TOKEN` posé par Chloé) ; tests des fonctions avec une doublure de Stripe ; tout fonctionne en **mode test Stripe** tant que Chloé n'a pas posé ses clés réelles
+- [ ] Premium côté appli : page Premium (avantages, prix TTC mensuel et annuel, économie de l'annuel), parcours « S'abonner » → CGV Premium → case accès immédiat et renonciation à la rétractation (non précochée) → bouton « S'abonner et payer » → Stripe Checkout → retour « Bienvenue dans Premium » ; « Mon compte » : statut, date de renouvellement, **« Résilier votre contrat » en 3 clics maximum** (portail Stripe) ; avantages débloqués : profils d'animaux illimités, historique et favoris illimités, recherche ; écrans de démonstration clairement marqués tant que le paiement est en mode test
+- [ ] Comparateur de produits (Premium) : 2 à 3 produits côte à côte (score, critères, alertes pour l'animal), depuis la fiche et les favoris
+- [ ] Alertes de rappel de produits (Premium) : produits des favoris et de l'historique comparés aux rappels publiés sur RappelConso (données publiques officielles), alerte dans l'appli avec lien vers la fiche officielle de rappel
+- [ ] Page « Conditions générales de vente Premium » (prix, durée, reconduction, rappel avant reconduction, rétractation et renonciation, résiliation, médiation) dans le menu et au moment de l'achat ; e-mail de confirmation et rappel avant reconduction annuelle (Stripe)
+- [ ] À faire par Chloé (noté dans le journal, ne bloque pas le développement en mode test) : ouvrir le compte Stripe de GREENPATTES ; poser les clés Stripe et le secret du webhook dans les secrets Supabase ; poser `SUPABASE_ACCESS_TOKEN` dans les secrets GitHub
+
+## Étape 2 — Lien GREENPATTES et base de produits (25 – 28 décembre)
+- [ ] Base de produits GREENPATTES : à partir du catalogue public de greenpattes.com (lecture seule), les produits dont la page publie la composition et les constituants analytiques sont analysés avec exactement les mêmes règles et consultables dans l'appli (recherche, classements, fiche), avec le code-barres quand il est affiché ; sinon, fiche « En cours d'analyse »
 - [ ] Catalogue GREENPATTES : récupération nocturne du catalogue public de greenpattes.com (nom, marque, lien, prix) par GitHub Actions → JSON publié avec l'appli ; correspondance marque + nom
 - [ ] Encart « Disponible sur GREENPATTES · Voir le produit » sur la fiche du produit scanné uniquement
 - [ ] Écran « Reconnaissance par photo : bientôt » propre (décision de Chloé du 16/12 : V1 au code-barres seulement ; l'IA de vision sera décidée le 4 janvier)
@@ -67,5 +76,5 @@ Prendre toujours la première tâche non cochée. Une tâche n'est cochée que l
 ## Plus tard
 - [ ] Reconnaissance par photo (Edge Function Supabase + IA de vision, clé posée par Chloé, quota 10/mois en gratuit) — si Chloé valide le 4 janvier
 - [ ] Ajout de produit par 4 photos + back-office de validation (agent du Bureau, validation en un clic par Chloé)
-- [ ] Premium (1,99 €/mois ou 14,99 €/an), résiliation en 3 clics : dans les applications, achat intégré Apple / Google obligatoire pour un abonnement numérique (commission des stores) ; Stripe possible pour la version web
+- [ ] Premium dans les applications des stores : achat intégré Apple / Google ou lien vers le paiement web (commissions : voir le journal du 17/12)
 - [ ] Espace « Marques partenaires » (mention « Partenaire », note minimale 50/100, aucun effet sur les notes)

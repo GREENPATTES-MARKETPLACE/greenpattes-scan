@@ -323,3 +323,13 @@
 - Chloé avance la fin de l'application web au **31 décembre 2026**, pour pouvoir peaufiner et passer à l'application mobile début janvier. Elle guidera le design et testera chaque nouvelle fonctionnalité.
 - Planning du backlog recalé : étape 1 jusqu'au 24/12, étape 2 du 25 au 28/12, étape 3 du 29 au 31/12 (rapport et liste de vérification pour Chloé le 31/12).
 - Séances programmées prolongées jusqu'au 31 janvier 2027 (phases B et C), la phase B restant soumise à la validation écrite de Chloé.
+
+## 17 décembre 2026 — Premium pour le 31 décembre et base de produits (Chloé)
+- Chloé veut le **Premium prêt pour le 31/12** pour gagner de l'argent au plus vite, et **une belle base de produits dès le départ**.
+- Backlog : nouvelle « Étape 1 bis — Premium » (Stripe Checkout et portail client, Edge Functions Supabase, page Premium, résiliation en 3 clics, comparateur, alertes RappelConso, CGV Premium) ; nouvelle tâche « Base de produits GREENPATTES » en tête de l'étape 2.
+- Cadre juridique précisé pour l'abonnement (prix TTC, bouton « S'abonner et payer », rappel avant reconduction, rétractation 14 jours ou renonciation expresse pour un accès immédiat, résiliation en 3 clics).
+- Supabase utilisé dès la phase A pour le Premium (formule gratuite), déploiement par GitHub Actions avec secrets posés par Chloé.
+- Point de vigilance : l'encaissement réel demande le compte Stripe de Chloé **et** les vrais comptes (module, phase B). Tout est construit et testé en mode test Stripe d'ici le 31/12 ; la mise en vente réelle suit la validation et l'installation du module.
+### À faire par Chloé
+- [ ] Ouvrir le compte Stripe de GREENPATTES (gratuit ; environ 1,5 % + 0,25 € par paiement par carte européenne).
+- [ ] Le moment venu : poser les clés Stripe dans les secrets Supabase et `SUPABASE_ACCESS_TOKEN` dans les secrets GitHub (Fred donnera la marche à suivre ; jamais de clé dans un message).

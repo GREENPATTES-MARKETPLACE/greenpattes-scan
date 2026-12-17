@@ -43,7 +43,7 @@ Documents de référence (à relire au début de chaque séance) :
 - Tests : `node --test` pour le moteur ; Playwright pour les captures.
 
 ## Supabase
-Projet `greenpattes-scan` (organisation GREENPATTES, formule gratuite — ne jamais passer à une formule payante), région Paris, URL `https://lccrgjnncdzarxyfuxgi.supabase.co`. La V1 du 4 janvier n'en a pas besoin (stockage local, données ouvertes, catalogue GREENPATTES en JSON). Supabase servira après le lancement (ajouts de produits, Premium, photo).
+Projet `greenpattes-scan` (organisation GREENPATTES, formule gratuite — ne jamais passer à une formule payante), région Paris, URL `https://lccrgjnncdzarxyfuxgi.supabase.co`. Depuis le 17/12, Supabase sert au **Premium** dès la phase A : Edge Functions (création de la session de paiement Stripe, webhook Stripe, statut Premium) et table des abonnements, en formule gratuite. Le code vit dans `supabase/` et se déploie par GitHub Actions avec les secrets posés par Chloé (`SUPABASE_ACCESS_TOKEN` dans GitHub ; clés Stripe dans les secrets Supabase). Jamais de clé dans le dépôt. Plus tard : ajouts de produits et photo.
 
 ## Décisions du 17 décembre 2026 (Chloé)
 - **Ordre des travaux** : d'abord terminer l'application (phase A) et la faire valider par Chloé ; le module PrestaShop n'est finalisé qu'après (phase B), puis les applications des stores (phase C). Voir l'en-tête de `BACKLOG.md`.

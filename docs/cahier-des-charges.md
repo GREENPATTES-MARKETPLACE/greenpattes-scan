@@ -17,7 +17,7 @@ Source : dossier projet « GREENPATTES Scan » de Chloé (Bureau GREENPATTES). C
 | Catalogue GREENPATTES | Mis à jour chaque nuit depuis le site public ; correspondance marque + nom (pas d'EAN dans PrestaShop) |
 | Données | Open Pet Food Facts, Open Products Facts (ODbL), catalogue vendeurs, photos utilisateurs, fiches fabricants |
 | Validation des ajouts | Un agent du Bureau prépare, Chloé valide en un clic |
-| Modèle | Freemium ; Premium 1,99 €/mois ou 14,99 €/an via Stripe (après le lancement) |
+| Modèle | Freemium ; Premium 1,99 €/mois ou 14,99 €/an via Stripe, **prêt pour le 31/12/2026** (décision du 17/12) ; dans les futures applications des stores : achat intégré Apple / Google ou lien vers le paiement web |
 | Partenaires | Espace « Marques partenaires » séparé, mention « Partenaire », note minimale 50/100, aucun effet sur notes et classements |
 | Budget | Gratuit au début (GitHub Pages, Supabase gratuit UE) ; IA de vision payée à l'usage |
 
@@ -33,7 +33,7 @@ Source : dossier projet « GREENPATTES Scan » de Chloé (Bureau GREENPATTES). C
 | Alertes de rappel (RappelConso) | Non | Oui |
 | Historique et favoris | 30 derniers scans | Illimités, synchronisés |
 
-Au lancement du 4 janvier, le Premium et l'ajout par photos s'affichent « Bientôt » (liste d'attente Premium).
+~~Au lancement du 4 janvier, le Premium et l'ajout par photos s'affichent « Bientôt »~~ → **Premium prêt pour le 31/12** (décision du 17/12) ; l'analyse photo et l'ajout par photos restent « Bientôt ».
 
 ## Parcours principal
 1. L'appli s'ouvre sur l'accueil ; l'utilisateur choisit l'animal actif et touche « Scanner ».
@@ -68,6 +68,8 @@ Informations environnementales (factuelles, sans note) : emballage déclaré (re
 
 ## Décisions de Chloé du 17 décembre 2026 (priment sur les précédentes)
 - **Application web terminée pour le 31 décembre 2026** (au lieu du 4 janvier) ; début janvier, transformation en application mobile. Chloé guide le design et teste chaque nouvelle fonctionnalité.
+- **Premium prêt pour le 31 décembre 2026**, pour gagner de l'argent au plus vite : paiement Stripe (Checkout et portail client hébergés par Stripe), 1,99 €/mois ou 14,99 €/an TTC. Contenu au lancement : profils d'animaux illimités, historique et favoris illimités et synchronisés, comparateur de produits, alertes de rappel de produits (RappelConso), recherche par nom ; analyse photo « Bientôt ». Construit et testé en mode test Stripe pendant la phase A ; encaissements réels dès que Chloé a ouvert son compte Stripe et que les vrais comptes sont en place.
+- **Une belle base de produits dès le départ** : en plus des bases ouvertes, les produits du catalogue public de greenpattes.com sont analysés avec les mêmes règles quand leur composition est publiée sur le site.
 - **Compte obligatoire, comme Yuka** : l'utilisateur crée son compte (compte client greenpattes.com, module PrestaShop 9.0.3) après l'intro, avant d'utiliser l'appli.
 - **Finalité des données** : faire fonctionner l'appli et proposer à l'utilisateur des **offres adaptées au profil de son animal** ; rien d'autre, aucune revente.
 - **E-mails avec Brevo** (compte GREENPATTES existant) : e-mails de compte (bienvenue) et e-mails d'offres. Les e-mails d'offres partent uniquement aux utilisateurs qui ont coché la case d'accord (non précochée, RGPD art. 7.4 et L34-5 du CPCE), avec désinscription en un clic.
