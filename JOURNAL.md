@@ -511,3 +511,19 @@ Un sous-agent qui n'a pas écrit le code a testé Premium, le comparateur, les r
 - [ ] Poser `VALIDATION_CLE` (une longue phrase de son choix), `BREVO_CLE` et, si elle le souhaite, `IA_CLE` dans les secrets Supabase (voir `docs/ajout-produits.md`) ; les fonctions se déploient avec les secrets GitHub déjà demandés.
 ### Prochaine tâche
 - Base de produits GREENPATTES (catalogue public de greenpattes.com).
+
+## 17 décembre 2026, 11 h 15 — Base de produits et catalogue GREENPATTES, encart « Disponible sur GREENPATTES »
+### Fait
+- `scripts/catalogue.mjs` (GitHub Actions, avant chaque build et chaque nuit) : parcourt les rayons publics de greenpattes.com (chien, chat, cheval, rongeurs, oiseaux, aquatique, reptiles ; pages autorisées par le robots.txt, une requête à la fois avec pause, aucune commande ni compte) et lit chaque page produit : nom, marque, lien, prix, **code-barres quand il est affiché** (données structurées de la page), espèce et famille (fil d'Ariane), **constituants analytiques** et **composition** (tableau ingrédient / origine / proportion), emballage déclaré. Résultat publié avec l'appli : `greenpattes.json`.
+- Essai réel depuis ce poste (40 premiers produits) : 462 pages produits trouvées ; les 40 lues ont une composition, 6 ont un code-barres. Croquettes VALYN notées 100/100 avec les mêmes règles.
+- **Appli** : un produit vendu sur greenpattes.com dont la page publie la composition est noté avec ses données (mention « Données : fiche du produit publiée sur greenpattes.com par le vendeur ») ; les produits sans code-barres ont leur fiche `#/produit/gp<numéro>` ; ils apparaissent dans la **recherche** et les **classements**, triés uniquement par score (à égalité : ordre alphabétique, aucune préférence).
+- **Encart « Disponible sur GREENPATTES · Voir le produit »** : seulement sur la fiche du produit scanné quand il est vendu sur le site (code-barres, sinon marque + nom identiques), avec la mention « noté avec exactement les mêmes règles que tous les produits » ; jamais sur les alternatives.
+- Avertissement de la fiche adapté à l'origine des données (bases ouvertes, vendeur greenpattes.com, contribution vérifiée).
+### Vérifié
+- 83 tests (2 nouveaux : lecture d'une page de rayon et d'une page produit au format du site, produit noté par le moteur), build sans avertissement, vocabulaire conforme.
+- Playwright 390 et 1280 px : fiche d'un produit vendu (encart, mention), fiche sans code-barres, recherche « velbecia » (12 résultats GREENPATTES), classement « Aliments pour chien » avec les croquettes VALYN. Captures regardées.
+### Points à revoir avec Chloé (méthode, sans rien changer aux règles d'ici là)
+- Plusieurs produits de soin (fleurs de Bach, lotions) obtiennent 100/100 : la grille « Soins et hygiène » note surtout l'absence d'ingrédients à risque. À discuter lors de la validation de la méthode, pour tous les produits à la fois.
+- « Emballage et origine » ne reprend pas encore l'emballage décrit en texte libre par les vendeurs (« sac triple PE ») : amélioration prévue.
+### Prochaine tâche
+- Écran « Reconnaissance par photo : bientôt ».

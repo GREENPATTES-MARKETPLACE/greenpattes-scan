@@ -37,7 +37,7 @@ let ecranActuel = null;
 function route() {
   const [chemin, requete = ''] = (location.hash.replace(/^#/, '') || '/').split('?');
   const params = new URLSearchParams(requete);
-  const m = chemin.match(/^\/produit\/(\d{6,14})$/);
+  const m = chemin.match(/^\/produit\/(\d{6,14}|gp\d{1,8})$/);
   if (chemin === '/intro') return intro();
   if (!estConnecte() && !SANS_COMPTE.test(chemin)) {
     if (!introVue()) { history.replaceState(null, '', '#/intro'); return intro(); }

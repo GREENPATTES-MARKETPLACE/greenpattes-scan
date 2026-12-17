@@ -3,6 +3,7 @@ import { normalizeOff } from './normalize.js';
 import { analyze, usageAnnonce } from '../scoring/engine.js';
 import rules from '../scoring/rules.js';
 import { lire, ecrire } from '../app/stockage.js';
+import { rechercherGreenpattes, produitsGreenpattes } from './greenpattes.js';
 
 const BASES = {
   opff: 'https://world.openpetfoodfacts.org',
@@ -54,15 +55,16 @@ export async function rechercher(texte) {
     return (d.products || []).filter((p) => p.code && (p.product_name || p.product_name_fr)).map((p) => noter(p, base));
   }));
   const ok = resultats.filter((r) => r.status === 'fulfilled');
-  if (!ok.length) throw new Error('hors-ligne');
+  const gp = (await rechercherGreenpattes(texte).catch(() => [])).map((p) => noterProduit(p));
+  if (!ok.length && !gp.length) throw new Error('hors-ligne');
   const vus = new Set();
-  return ok.flatMap((r) => r.value).filter((p) => (vus.has(p.code) ? false : vus.add(p.code)));
+  return [...gp, ...ok.flatMap((r) => r.value)].filter((p) => (vus.has(p.code) ? false : vus.add(p.code)));
 }
 
 /** Classement d'une catégorie : produits notés, du meilleur score au moins bon (cache d'une journée). */
 export async function classement(categorieId) {
   const cat = CATEGORIES.find((c) => c.id === categorieId) || CATEGORIES[0];
-  const cle = `gp-classement2-${cat.id}`;
+  const cle = `gp-classement3-${cat.id}`;
   const cache = lire(cle, null);
   if (cache && Date.now() - cache.t < 24 * 3600 * 1000) return cache.liste;
   const d = await lireJson(`${BASES[cat.base]}/api/v2/search?categories_tags=${cat.tags.join('|')}&countries_tags=en:france&sort_by=unique_scans_n&page_size=${cat.taille || 100}&fields=${CHAMPS}`);
@@ -71,8 +73,10 @@ export async function classement(categorieId) {
     .filter((p) => p.code && (p.product_name || p.product_name_fr))
     .map((p) => noter(p, cat.base))
     .filter((p) => Number.isFinite(p.score) && p.famille === cat.famille && (!p.species || p.species === cat.espece))
+    .concat((await produitsGreenpattes((p) => p.species === cat.espece && p.family === cat.famille && p.ingredientsText).catch(() => [])).map((p) => noterProduit(p)).filter((p) => Number.isFinite(p.score)))
     .filter((p) => { const k = `${p.brand || ''}|${p.name}`.toLowerCase(); return vus.has(k) ? false : vus.add(k); })
-    .sort((a, b) => b.score - a.score)
+    // Score seulement ; à égalité, ordre alphabétique (aucune préférence pour les produits vendus sur GREENPATTES)
+    .sort((a, b) => b.score - a.score || String(a.name).localeCompare(String(b.name), 'fr'))
     .slice(0, 30);
   ecrire(cle, { t: Date.now(), liste });
   return liste;

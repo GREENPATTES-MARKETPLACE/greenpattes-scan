@@ -595,3 +595,10 @@ body.defile .barre { border-bottom-color: var(--bord); }
 .contributions span { font-weight: 600; font-size: 13.5px; color: var(--texte-doux); }
 .contributions .etat-publiee { color: var(--vert); }
 .contributions .etat-refusee { color: #B42323; }
+/* Disponible sur GREENPATTES (discret) */
+.encart-gp { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--texte); padding: 12px 14px; }
+.encart-gp span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.encart-gp strong { font-size: 15px; color: var(--vert-fonce); }
+.encart-gp small { color: var(--texte-doux); font-size: 13px; }
+.encart-gp em { font-style: normal; font-weight: 700; font-size: 14px; color: var(--vert); display: inline-flex; align-items: center; white-space: nowrap; }
+.encart-gp em svg { width: 18px; height: 18px; }

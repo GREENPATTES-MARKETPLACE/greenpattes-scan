@@ -52,9 +52,9 @@ Prendre toujours la première tâche non cochée. Une tâche n'est cochée que l
   - **e-mail à l'utilisateur** quand sa fiche est publiée (ou refusée, avec la raison), envoyé par Brevo depuis l'Edge Function (clé Brevo posée par Chloé dans les secrets Supabase) ; suivi « Mes contributions » dans « Mon compte » ;
   - limites anti-abus (nombre d'envois par compte et par jour), photos refusées supprimées, photos d'origine supprimées après publication sauf celles retenues pour la fiche ;
   - tests : Edge Functions avec doublures de l'IA et de Brevo ; parcours complet en captures 390 px
-- [ ] Base de produits GREENPATTES : à partir du catalogue public de greenpattes.com (lecture seule), les produits dont la page publie la composition et les constituants analytiques sont analysés avec exactement les mêmes règles et consultables dans l'appli (recherche, classements, fiche), avec le code-barres quand il est affiché ; sinon, fiche « En cours d'analyse »
-- [ ] Catalogue GREENPATTES : récupération nocturne du catalogue public de greenpattes.com (nom, marque, lien, prix) par GitHub Actions → JSON publié avec l'appli ; correspondance marque + nom
-- [ ] Encart « Disponible sur GREENPATTES · Voir le produit » sur la fiche du produit scanné uniquement
+- [x] Base de produits GREENPATTES : à partir du catalogue public de greenpattes.com (lecture seule), les produits dont la page publie la composition et les constituants analytiques sont analysés avec exactement les mêmes règles et consultables dans l'appli (recherche, classements, fiche), avec le code-barres quand il est affiché ; sinon, fiche « En cours d'analyse »
+- [x] Catalogue GREENPATTES : récupération nocturne du catalogue public de greenpattes.com (nom, marque, lien, prix) par GitHub Actions → JSON publié avec l'appli ; correspondance marque + nom
+- [x] Encart « Disponible sur GREENPATTES · Voir le produit » sur la fiche du produit scanné uniquement
 - [ ] Écran « Reconnaissance par photo : bientôt » propre (décision de Chloé du 16/12 : V1 au code-barres seulement ; l'IA de vision sera décidée le 4 janvier)
 
 ## Étape 3 — Finition et vérification (29 – 31 décembre)

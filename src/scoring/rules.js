@@ -75,6 +75,7 @@ export default {
   mentions: {
     methode: 'Méthode publique et sourcée, version {version} — Ne remplace pas l\'avis d\'un vétérinaire',
     odbl: 'Données : (c) contributeurs Open Pet Food Facts / Open Products Facts, licence ODbL',
+    greenpattes: 'Données : fiche du produit publiée sur greenpattes.com par le vendeur',
     contribution: 'Fiche ajoutée par un utilisateur de GREENPATTES Scan et vérifiée par l\'équipe GREENPATTES. Données : (c) contributeurs GREENPATTES Scan, licence ODbL',
     scoreLine: 'Score Santé : {score}/100 selon la méthode GREENPATTES Scan, version {version}',
     ia: 'Informations lues sur la photo par une IA : vérifiez-les',

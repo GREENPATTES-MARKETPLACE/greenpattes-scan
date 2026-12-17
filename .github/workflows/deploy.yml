@@ -5,7 +5,7 @@ on:
     branches: [main]
   workflow_dispatch:
   schedule:
-    - cron: '17 2 * * *' # chaque nuit : rappels RappelConso à jour
+    - cron: '17 2 * * *' # chaque nuit : rappels RappelConso et catalogue GREENPATTES à jour
 
 permissions:
   contents: read
@@ -33,6 +33,10 @@ jobs:
       - name: Rappels de produits RappelConso (produits pour animaux)
         run: node scripts/rappels.mjs --diagnostic
         continue-on-error: true
+      - name: Catalogue public de greenpattes.com (lecture seule)
+        run: node scripts/catalogue.mjs
+        continue-on-error: true
+        timeout-minutes: 15
       - name: Build
         run: npm run build
       - uses: actions/configure-pages@v5

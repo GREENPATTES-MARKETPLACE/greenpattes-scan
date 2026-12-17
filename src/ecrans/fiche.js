@@ -10,6 +10,7 @@ import { formatQuantite } from '../data/normalize.js';
 import { fill } from '../util.js';
 import { rappelPour, marquerRappelVu } from '../app/rappels.js';
 import { estPremium } from '../app/premium-api.js';
+import { venduSurGreenpattes } from '../data/greenpattes.js';
 
 export const dateFr = (iso) => (iso ? new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }).replace(/^1 /, '1er ') : '');
 /** Encadré factuel d'un rappel officiel (source RappelConso). */
@@ -124,9 +125,12 @@ function sourcesHtml(r) {
   </details>`;
 }
 
-function avertissementHtml() {
+function avertissementHtml(produit) {
+  const origine = produit?.source === 'greenpattes' ? 'Informations publiées par le vendeur sur greenpattes.com'
+    : produit?.contribution ? 'Informations lues sur les photos d\'un utilisateur et vérifiées par l\'équipe GREENPATTES'
+      : 'Informations issues de bases ouvertes et collaboratives';
   return `<section class="carte avertissement">
-    <p>${icones.info}<span>Informations issues de bases ouvertes et collaboratives : elles peuvent contenir des erreurs. Vérifiez l'étiquette du produit.</span></p>
+    <p>${icones.info}<span>${origine} : elles peuvent contenir des erreurs. Vérifiez l'étiquette du produit.</span></p>
     <a class="lien-fabricant" href="#/fabricants">Vous êtes fabricant et pas d'accord avec l'analyse ? Envoyez-nous votre fiche technique ${icones.chevron}</a>
   </section>`;
 }
@@ -134,7 +138,7 @@ function avertissementHtml() {
 function mentionsHtml(produit) {
   return `<footer class="pied pied-fiche">
     <p>${esc(fill(rules.mentions.methode, { version: rules.version }))}</p>
-    ${produit?.contribution ? `<p>${esc(rules.mentions.contribution)}</p>` : produit ? `<p>${esc(rules.mentions.odbl)}${produit.url ? ` · <a href="${esc(produit.url)}" target="_blank" rel="noopener">Voir la fiche d'origine</a>` : ''}</p>` : ''}
+    ${produit?.source === 'greenpattes' ? `<p>${esc(rules.mentions.greenpattes)}</p>` : produit?.contribution ? `<p>${esc(rules.mentions.contribution)}</p>` : produit ? `<p>${esc(rules.mentions.odbl)}${produit.url ? ` · <a href="${esc(produit.url)}" target="_blank" rel="noopener">Voir la fiche d'origine</a>` : ''}</p>` : ''}
   </footer>`;
 }
 
@@ -244,9 +248,15 @@ export function fiche(params, code) {
         const altPossible = r.status !== 'medicine' && r.species;
         zone.innerHTML = ficheHtml(produit, r, profil)
           + (altPossible ? '<section class="carte alternatives" id="alternatives" aria-live="polite" hidden></section>' : '')
-          + avertissementHtml() + mentionsHtml(produit);
+          + avertissementHtml(produit) + mentionsHtml(produit);
         if (altPossible) this.alternatives(racine, produit, r, profil);
         const entree = { code, name: produit.name, brand: produit.brand, image: produit.image, score: r.score, color: r.level?.color, species: r.species, statut: r.status === 'medicine' ? 'Médicament' : r.status === 'insufficient' ? 'Infos manquantes' : '' };
+        // « Disponible sur GREENPATTES » : seulement sur la fiche du produit scanné, s'il est vendu sur le site (jamais sur les alternatives)
+        venduSurGreenpattes(produit).then((gp) => {
+          if (!gp?.url || !zone.isConnected) return;
+          zone.querySelector('.carte')?.insertAdjacentHTML('afterend', `<a class="carte encart-gp" href="${esc(gp.url)}" target="_blank" rel="noopener">
+            <span><strong>Disponible sur GREENPATTES</strong><small>Produit vendu sur greenpattes.com, noté avec exactement les mêmes règles que tous les produits.</small></span><em>Voir le produit ${icones.chevron}</em></a>`);
+        });
         // Rappel officiel (RappelConso) : signalé à tous, en tête de fiche
         rappelPour(code).then((rp) => {
           if (!rp || !zone.isConnected) return;

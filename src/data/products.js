@@ -3,6 +3,7 @@
 import { normalizeOff } from './normalize.js';
 import { lire, ecrire } from '../app/stockage.js';
 import { SUPABASE_URL } from '../app/premium-api.js';
+import { produitGreenpattes } from './greenpattes.js';
 
 /** Fiche publiée après validation d'une contribution (base Supabase), ou null. Jamais bloquant. */
 async function fichePubliee(code) {
@@ -65,6 +66,9 @@ async function lireJson(url, delai = 8000) {
 export async function chercherProduit(code) {
   const enCache = produitEnCache(code);
   if (enCache) return { produit: enCache, depuis: 'cache' };
+  // Produit vendu sur greenpattes.com dont la page publie la composition : données du vendeur
+  const gp = await produitGreenpattes(code);
+  if (gp && (gp.ingredientsText || /^gp/.test(code))) return { produit: gp, depuis: 'greenpattes' };
   // Les deux recherches partent en même temps : la fiche publiée par GREENPATTES passe en premier
   const [publie, ouvert] = await Promise.all([fichePubliee(code), chercherBasesOuvertes(code).catch((e) => e)]);
   if (publie) { mettreEnCache(code, publie); return { produit: publie, depuis: 'greenpattes' }; }

@@ -25,8 +25,8 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(fetch(req).catch(() => caches.match('./', { ignoreVary: true })));
     return;
   }
-  if (url.pathname.endsWith('/rappels.json')) {
-    // Rappels officiels : réseau d'abord (mis à jour chaque nuit), cache si hors ligne
+  if (url.pathname.endsWith('/rappels.json') || url.pathname.endsWith('/greenpattes.json')) {
+    // Rappels officiels et catalogue : réseau d'abord (mis à jour chaque nuit), cache si hors ligne
     event.respondWith(fetch(req).then((res) => {
       if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
       return res;

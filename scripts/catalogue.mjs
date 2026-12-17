@@ -1,0 +1,123 @@
+// Catalogue public de greenpattes.com (lecture seule, pages publiques) → public/greenpattes.json.
+// Lancé par GitHub Actions avant chaque build et chaque nuit. Pour chaque produit : nom, marque, lien, prix,
+// code-barres s'il est affiché, et, quand la page les publie, composition et constituants analytiques :
+// l'appli les note alors avec exactement les mêmes règles que tous les autres produits.
+// Politesse : une requête à la fois, pause entre deux pages, identifiant clair. Aucune commande, aucun compte.
+import { writeFileSync, existsSync, mkdirSync } from 'node:fs';
+
+const SITE = 'https://greenpattes.com';
+const SORTIE = 'public/greenpattes.json';
+const RAYONS = [
+  ['10-chien', 'chien'], ['11-chat', 'chat'], ['12-cheval', 'cheval'], ['13-rongeurs', 'rongeur'],
+  ['14-oiseaux', 'oiseau'], ['15-aquatique', 'poisson'], ['16-reptiles', 'reptile'],
+];
+const PAUSE = 300;
+const MAX_PRODUITS = 3000;
+const UA = 'GREENPATTES-Scan-catalogue/1.0 (+https://greenpattes-marketplace.github.io/greenpattes-scan/)';
+
+const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', '#039': "'" };
+export const texte = (h) => String(h ?? '').replace(/<[^>]+>/g, ' ').replace(/&(#\d+|#039|[a-z]+);/gi, (m, e) => ENT[e.toLowerCase()] ?? (e[0] === '#' ? String.fromCharCode(parseInt(e.slice(1), 10)) : m)).replace(/\s+/g, ' ').trim();
+const nombre = (s) => { const m = String(s).replace(',', '.').match(/-?\d+(\.\d+)?/); return m ? parseFloat(m[0]) : undefined; };
+
+/** Liens des produits d'une page de rayon et nombre total annoncé (« Affichage 1-30 de 361 »). */
+export function lireRayon(html) {
+  const liens = [...new Set([...html.matchAll(/https:\/\/greenpattes\.com\/(\d+)(?:-\d+)?-[a-z0-9-]+\.html/g)].map((m) => m[0]))];
+  const total = Number((html.match(/Affichage \d+-\d+ de (\d+)/) || [])[1] || 0);
+  return { liens, total };
+}
+
+function familleDepuis(fil) {
+  const t = fil.join(' > ').toLowerCase();
+  if (/friandise/.test(t)) return 'friandises';
+  if (/alimentation|croquette|pât[ée]e|nourriture|graines|foin|compl[ée]ment/.test(t)) return 'alimentation';
+  if (/liti[èe]re/.test(t)) return 'litieres';
+  if (/hygi[èe]ne|soin|toilettage|shampo|antiparasit/.test(t)) return 'soins';
+  return 'jouets';
+}
+
+/** Lecture d'une page produit : données publiques au format du moteur de notation. */
+export function lireProduit(html, url, especeRayon) {
+  const blocs = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => { try { return JSON.parse(m[1]); } catch { return null; } }).filter(Boolean);
+  const p = blocs.find((b) => b['@type'] === 'Product');
+  if (!p) return null;
+  const fil = (blocs.find((b) => b['@type'] === 'BreadcrumbList')?.itemListElement || []).map((x) => x.name).slice(1, -1);
+  // Constituants analytiques (tableau « Constituants Analytiques »)
+  const analysis = {};
+  const iCa = html.search(/Constituants Analytiques/i);
+  if (iCa >= 0) {
+    const table = html.slice(iCa, iCa + 6000).match(/<table[\s\S]*?<\/table>/)?.[0] || '';
+    for (const [, a, b] of table.matchAll(/<tr>\s*<td>([\s\S]*?)<\/td>\s*<td>([\s\S]*?)<\/td>/g)) {
+      const k = texte(a).toLowerCase(); const v = nombre(texte(b));
+      if (!Number.isFinite(v) || !/%/.test(texte(b))) continue;
+      if (/prot[ée]ine/.test(k)) analysis.protein = v;
+      else if (/mati[èe]res? grasses?|lipide/.test(k)) analysis.fat = v;
+      else if (/cellulose|fibre/.test(k)) analysis.fiber = v;
+      else if (/mati[èe]res? min[ée]rales?|cendres?/.test(k)) analysis.ash = v;
+      else if (/humidit[ée]/.test(k)) analysis.moisture = v;
+    }
+  }
+  // Champs structurés (Composition, Composition de l'emballage, Emballage recyclable ?…)
+  const champs = {};
+  for (const [, label, valeur] of html.matchAll(/spf-grid__label">([\s\S]*?)<\/span>\s*<div class="spf-grid__value[^"]*">([\s\S]*?)<\/div>/g)) champs[texte(label)] = valeur;
+  let ingredientsText = '';
+  if (champs.Composition) {
+    const lignes = [...champs.Composition.matchAll(/<tr><td>([\s\S]*?)<\/td>(?:<td>[\s\S]*?<\/td>)?(?:<td>([\s\S]*?)<\/td>)?<\/tr>/g)];
+    ingredientsText = lignes.length
+      ? lignes.map(([, ing, pc]) => `${texte(ing)}${nombre(pc) !== undefined ? ` ${String(nombre(pc)).replace('.', ',')} %` : ''}`).join(', ')
+      : texte(champs.Composition);
+  }
+  const emballage = [champs['Composition de l’emballage'] || champs["Composition de l'emballage"], /oui/i.test(texte(champs['Emballage recyclable ?'] || '')) ? 'recyclable' : ''].map(texte).filter(Boolean).join(', ');
+  const propre = String(p.offers?.url || url).split('#')[0];
+  const code = String(p.gtin13 || p.gtin || '').replace(/\D/g, '');
+  return {
+    code: /^\d{8,14}$/.test(code) ? code : '',
+    gp: Number((propre.match(/greenpattes\.com\/(\d+)/) || [])[1]) || null,
+    source: 'greenpattes', vendu: true,
+    name: texte(p.name), brand: texte(p.brand?.name || ''), image: p.image || '',
+    url: propre, prix: nombre(p.offers?.price),
+    categories: fil.join(', '), species: especeRayon, family: familleDepuis(fil),
+    ingredientsText, analysis, packaging: emballage, labels: '', additivesTags: [],
+  };
+}
+
+const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+async function page(url) {
+  const r = await fetch(url, { headers: { 'User-Agent': UA, Accept: 'text/html' } });
+  if (!r.ok) throw new Error(`${r.status} ${url}`);
+  return r.text();
+}
+
+async function principal() {
+  const limite = Number((process.argv.find((a) => a.startsWith('--max=')) || '').slice(6)) || MAX_PRODUITS;
+  const aLire = new Map();
+  for (const [rayon, espece] of RAYONS) {
+    for (let n = 1; n < 100; n += 1) {
+      const { liens, total } = lireRayon(await page(`${SITE}/${rayon}${n > 1 ? `?page=${n}` : ''}`));
+      const avant = aLire.size;
+      for (const l of liens) if (!aLire.has(l.split('#')[0])) aLire.set(l.split('#')[0], espece);
+      await pause(PAUSE);
+      if (!liens.length || aLire.size === avant || n * 30 >= total) break;
+    }
+  }
+  console.log(`Catalogue GREENPATTES : ${aLire.size} pages produits`);
+  const produits = [];
+  for (const [url, espece] of [...aLire].slice(0, limite)) {
+    try {
+      const p = lireProduit(await page(url), url, espece);
+      if (p) produits.push(p);
+    } catch (e) { console.log(`  ${e.message}`); }
+    await pause(PAUSE);
+  }
+  const avecCompo = produits.filter((p) => p.ingredientsText).length;
+  const avecCode = produits.filter((p) => p.code).length;
+  console.log(`${produits.length} produits lus ; ${avecCompo} avec composition ; ${avecCode} avec code-barres`);
+  mkdirSync('public', { recursive: true });
+  writeFileSync(SORTIE, JSON.stringify({ maj: new Date().toISOString().slice(0, 10), produits }));
+}
+
+if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop())) {
+  principal().catch((e) => {
+    console.log(`::warning::Catalogue GREENPATTES non mis à jour : ${e.message}`);
+    if (!existsSync(SORTIE)) { mkdirSync('public', { recursive: true }); writeFileSync(SORTIE, JSON.stringify({ maj: null, produits: [] })); }
+  });
+}
