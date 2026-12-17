@@ -40,9 +40,18 @@ Prendre toujours la première tâche non cochée. Une tâche n'est cochée que l
 - [ ] Comparateur de produits (Premium) : 2 à 3 produits côte à côte (score, critères, alertes pour l'animal), depuis la fiche et les favoris
 - [ ] Alertes de rappel de produits (Premium) : produits des favoris et de l'historique comparés aux rappels publiés sur RappelConso (données publiques officielles), alerte dans l'appli avec lien vers la fiche officielle de rappel
 - [ ] Page « Conditions générales de vente Premium » (prix, durée, reconduction, rappel avant reconduction, rétractation et renonciation, résiliation, médiation) dans le menu et au moment de l'achat ; e-mail de confirmation et rappel avant reconduction annuelle (Stripe)
-- [ ] À faire par Chloé (noté dans le journal, ne bloque pas le développement en mode test) : ouvrir le compte Stripe de GREENPATTES ; poser les clés Stripe et le secret du webhook dans les secrets Supabase ; poser `SUPABASE_ACCESS_TOKEN` dans les secrets GitHub
+- [ ] À faire par Chloé (noté dans le journal, ne bloque pas le développement en mode test) : ouvrir le compte Stripe de GREENPATTES ; poser les clés Stripe et le secret du webhook dans les secrets Supabase ; poser `SUPABASE_ACCESS_TOKEN` dans les secrets GitHub ; pour l'ajout de produits : clé d'une IA de vision et clé Brevo dans les secrets Supabase, et son accès à l'écran de validation
 
 ## Étape 2 — Lien GREENPATTES et base de produits (25 – 28 décembre)
+- [ ] **Ajout d'un produit par les utilisateurs** (décision de Chloé du 17/12, prêt pour le 31/12) — remplit la base grâce aux utilisateurs :
+  - produit introuvable ou « En cours d'analyse » → bouton « Ajouter ce produit » : 3 photos guidées (face avant, composition et constituants analytiques, code-barres ou emballage), avec conseils de prise de vue, compression dans l'appli, envoi vers Supabase Storage (UE) ;
+  - accord de l'utilisateur au moment de l'envoi : photos publiées sous licence CC-BY-SA et données sous licence ODbL (comme Open Pet Food Facts), case non précochée ; rappel de ne photographier que le produit ;
+  - analyse : une IA de vision lit l'étiquette (nom, marque, espèce, famille, ingrédients, constituants analytiques, additifs) dans une Edge Function Supabase (clé de l'IA posée par Chloé dans les secrets Supabase ; sans clé, la fiche passe en saisie manuelle) ; le moteur calcule le score avec exactement les mêmes règles ;
+  - **validation humaine avant publication** (base factuelle, cadre juridique) : écran de validation protégé pour Chloé (photos à côté des informations lues, corrections possibles, « Publier » ou « Refuser » en un clic) ; les informations lues par IA sont signalées comme telles jusqu'à validation ;
+  - publication : la fiche devient disponible pour tous au scan du code-barres (base Supabase consultée avant les bases ouvertes), avec la mention de la contribution ; partage des données avec Open Pet Food Facts / Open Products Facts prévu (licence ODbL) ;
+  - **e-mail à l'utilisateur** quand sa fiche est publiée (ou refusée, avec la raison), envoyé par Brevo depuis l'Edge Function (clé Brevo posée par Chloé dans les secrets Supabase) ; suivi « Mes contributions » dans « Mon compte » ;
+  - limites anti-abus (nombre d'envois par compte et par jour), photos refusées supprimées, photos d'origine supprimées après publication sauf celles retenues pour la fiche ;
+  - tests : Edge Functions avec doublures de l'IA et de Brevo ; parcours complet en captures 390 px
 - [ ] Base de produits GREENPATTES : à partir du catalogue public de greenpattes.com (lecture seule), les produits dont la page publie la composition et les constituants analytiques sont analysés avec exactement les mêmes règles et consultables dans l'appli (recherche, classements, fiche), avec le code-barres quand il est affiché ; sinon, fiche « En cours d'analyse »
 - [ ] Catalogue GREENPATTES : récupération nocturne du catalogue public de greenpattes.com (nom, marque, lien, prix) par GitHub Actions → JSON publié avec l'appli ; correspondance marque + nom
 - [ ] Encart « Disponible sur GREENPATTES · Voir le produit » sur la fiche du produit scanné uniquement
@@ -75,6 +84,5 @@ Prendre toujours la première tâche non cochée. Une tâche n'est cochée que l
 
 ## Plus tard
 - [ ] Reconnaissance par photo (Edge Function Supabase + IA de vision, clé posée par Chloé, quota 10/mois en gratuit) — si Chloé valide le 4 janvier
-- [ ] Ajout de produit par 4 photos + back-office de validation (agent du Bureau, validation en un clic par Chloé)
 - [ ] Premium dans les applications des stores : achat intégré Apple / Google ou lien vers le paiement web (commissions : voir le journal du 17/12)
 - [ ] Espace « Marques partenaires » (mention « Partenaire », note minimale 50/100, aucun effet sur les notes)

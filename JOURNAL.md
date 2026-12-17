@@ -333,3 +333,11 @@
 ### À faire par Chloé
 - [ ] Ouvrir le compte Stripe de GREENPATTES (gratuit ; environ 1,5 % + 0,25 € par paiement par carte européenne).
 - [ ] Le moment venu : poser les clés Stripe dans les secrets Supabase et `SUPABASE_ACCESS_TOKEN` dans les secrets GitHub (Fred donnera la marche à suivre ; jamais de clé dans un message).
+
+## 17 décembre 2026 — Ajout de produits par les utilisateurs avancé au 31/12 (Chloé)
+- Couverture actuelle des bases ouvertes (vérifiée ce jour) : Open Pet Food Facts ≈ 16 400 produits dans le monde, ≈ 5 000 vendus en France, ≈ 1 700 en France avec analyse complète ; Open Products Facts ≈ 100 produits pour animaux. D'où la décision de Chloé.
+- Nouvelle tâche en tête de l'étape 2 : photos guidées → lecture de l'étiquette par IA → score avec les mêmes règles → validation de Chloé en un clic → publication → e-mail Brevo au contributeur. Validation humaine obligatoire avant publication (base factuelle, cadre juridique mis à jour).
+### À faire par Chloé
+- [ ] Choisir et ouvrir un compte chez un fournisseur d'IA de vision (quelques centimes par produit analysé), puis poser sa clé dans les secrets Supabase (Fred donnera la marche à suivre).
+- [ ] Poser la clé Brevo dans les secrets Supabase (envoi des e-mails aux contributeurs).
+- [ ] Si possible : demander aux vendeurs de remplir le code EAN-13 de leurs produits dans PrestaShop.

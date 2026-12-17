@@ -15,7 +15,8 @@ Une critique de produit échappe au dénigrement si elle remplit trois condition
 | Abonnement (C. conso L215-1, L215-1-1, L221-5, L221-28) | Prix TTC et durée affichés avant paiement ; bouton de commande explicite (« S'abonner et payer ») ; CGV Premium acceptées ; bouton « Résilier votre contrat » en 3 clics maximum ; rappel par e-mail avant chaque reconduction annuelle ; droit de rétractation de 14 jours, sauf si l'utilisateur demande expressément l'accès immédiat et reconnaît perdre ce droit (case dédiée, non précochée) ; confirmation par e-mail ; mêmes notes et classements pour tous, Premium ou non |
 | Données ouvertes (ODbL) | « (c) contributeurs Open Pet Food Facts » sur chaque écran concerné ; base dérivée repartagée sous ODbL ; photos CC-BY-SA |
 | RGPD | Compte obligatoire (décision de Chloé du 17/12, comme Yuka) avec données minimales ; offres adaptées au profil de l'animal : finalité annoncée ; **e-mails d'offres seulement avec une case d'accord non précochée**, jamais condition pour créer le compte (RGPD art. 7.4), désinscription en un clic (CPCE L34-5) ; suppression du compte depuis l'appli (exigée aussi par Apple) ; consentement pour l'audience ; hébergement UE ; photos supprimées après traitement sauf accord |
-| IA | Indiquer que les informations lues sur une photo viennent d'une IA et demander de les vérifier |
+| IA | Indiquer que les informations lues sur une photo viennent d'une IA et demander de les vérifier ; **aucune fiche issue d'une contribution n'est publiée sans validation humaine** (base factuelle) |
+| Contributions des utilisateurs | Accord explicite au moment de l'envoi : photos sous CC-BY-SA, données sous ODbL ; ne photographier que le produit ; photos refusées ou non retenues supprimées ; contributeur informé par e-mail de la publication ou du refus |
 
 ## Vocabulaire (contrôlé par `npm run lint:textes`)
 | À écrire | Interdit |
