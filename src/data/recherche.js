@@ -58,7 +58,9 @@ export async function rechercher(texte) {
   const gp = (await rechercherGreenpattes(texte).catch(() => [])).map((p) => noterProduit(p));
   if (!ok.length && !gp.length) throw new Error('hors-ligne');
   const vus = new Set();
-  return [...gp, ...ok.flatMap((r) => r.value)].filter((p) => (vus.has(p.code) ? false : vus.add(p.code)));
+  // Ordre neutre : tous les résultats ensemble, par score (les non notés à la fin), sans priorité pour le catalogue GREENPATTES
+  return [...ok.flatMap((r) => r.value), ...gp].filter((p) => (vus.has(p.code) ? false : vus.add(p.code)))
+    .sort((a, b) => (Number.isFinite(b.score) ? b.score : -1) - (Number.isFinite(a.score) ? a.score : -1));
 }
 
 /** Classement d'une catégorie : produits notés, du meilleur score au moins bon (cache d'une journée). */

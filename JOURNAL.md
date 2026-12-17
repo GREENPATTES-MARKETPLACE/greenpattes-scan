@@ -528,7 +528,25 @@ Un sous-agent qui n'a pas écrit le code a testé Premium, le comparateur, les r
 ### Prochaine tâche
 - Écran « Reconnaissance par photo : bientôt ».
 
-## 17 décembre 2026, 11 h 18 — Écran « Reconnaissance par photo : bientôt »
+## 17 décembre 2026, 11 h 16 — Écran « Reconnaissance par photo : bientôt »
 - Onglet Scanner : nouvelle ligne « Reconnaître par photo · Photographiez le paquet, sans code-barres » marquée « Bientôt », qui ouvre une page propre (`#/photo`) : ce que fera la fonction, et en attendant « Scanner le code-barres », « Rechercher par nom ou marque » et l'ajout d'un produit en 3 photos. Décision de Chloé du 16/12 respectée (V1 au code-barres ; IA de vision décidée le 4 janvier).
 - Vérifié : tests, build, vocabulaire ; captures 390 et 1280 px regardées.
 - **Étape 2 terminée côté code** : relecture indépendante de l'étape 2 à faire à la prochaine séance (avec l'appli déployée, catalogue réel publié par la nuit).
+
+## 17 décembre 2026, 11 h 27 — Relecture indépendante de l'étape 2 et corrections
+Un sous-agent qui n'a pas écrit le code a testé les produits GREENPATTES, l'ajout d'un produit, l'écran de validation et la page « photo » (fonctions serveur simulées). Encart « Disponible sur GREENPATTES » seulement sur la fiche consultée, jamais dans les alternatives ; mentions présentes ; aucun mot interdit ; aucun débordement ; aucune erreur JavaScript.
+### Corrigé
+- Brosses, peignes, ciseaux du catalogue : classés « accessoires » (critères matériaux) et non « soins ».
+- **Recherche neutre** : les produits GREENPATTES ne sont plus mis en tête ; tous les résultats sont triés par score. Un code-barres tapé dans la recherche ouvre directement la fiche.
+- Classements et recherche : la source « fiche publiée sur greenpattes.com par le vendeur » est citée ; l'en-tête des classements le dit.
+- Fiche GREENPATTES sans composition : plus de renvoi vers Open Pet Food Facts ni de bouton « Compléter » cassé pour les produits sans code-barres.
+- Produit déjà envoyé : la fiche affiche « Produit envoyé, en vérification » (plus de double envoi) ; « Voir mes contributions » après l'envoi.
+- Ajout quand le service n'est pas ouvert : photos et case désactivées (plus de photos perdues), lien direct vers Open Pet Food Facts.
+- Validation : une mauvaise clé n'est jamais gardée, compteur mis à jour, nombres envoyés comme nombres, raison du refus envoyée seulement au refus, photos en grand sur téléphone, score en direct avec les critères qui baissent la note.
+### Vérifié
+- 83 tests, build sans avertissement, vocabulaire conforme ; parcours Playwright ajout, validation et produits GREENPATTES rejoués en 390 et 1280 px sans erreur.
+### À trancher avec Chloé (méthode, mêmes règles pour tous)
+- Les produits de soin sans substance à risque connue obtiennent 100/100 (les 12 fleurs de Bach Velbecia vendues sur GREENPATTES, par exemple). Les règles sont les mêmes pour tous, mais l'affichage peut sembler favorable aux produits du site. Proposition : exiger la liste complète des ingrédients et l'usage avant de noter un soin, ou plafonner la note quand rien n'est évaluable. Je n'ai pas changé la méthode sans son accord.
+- Une fiche vendeur qui ne déclare aucun additif obtient 20/20 en additifs (comme toute fiche sans additif déclaré).
+### Prochaine tâche
+- Étape 3 (29–31/12) : relecture complète sur l'appli déployée, contrôle juridique, performance et accessibilité, rapport final. En attendant : corrections demandées par Chloé.

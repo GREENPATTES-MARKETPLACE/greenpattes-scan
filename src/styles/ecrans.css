@@ -583,8 +583,9 @@ body.defile .barre { border-bottom-color: var(--bord); }
 .carte-score .bouton-principal svg { width: 20px; height: 20px; margin-right: 6px; }
 /* Validation des contributions (Chloé) */
 .validation h2 small { font-family: var(--corps); font-weight: 400; font-size: 13px; color: var(--texte-doux); }
-.validation-photos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.validation-photos img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 10px; background: var(--fond); }
+.validation-photos { display: grid; grid-template-columns: 1fr; gap: 8px; }
+@media (min-width: 600px) { .validation-photos { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.validation-photos img { width: 100%; max-height: 520px; object-fit: contain; border-radius: 10px; background: var(--fond); }
 .validation textarea { width: 100%; border: 1.5px solid var(--bord); border-radius: 12px; padding: 10px 14px; font: inherit; }
 .validation-score { margin: 0; font-weight: 700; color: var(--vert-fonce); }
 .validation-boutons { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
@@ -604,3 +605,4 @@ body.defile .barre { border-bottom-color: var(--bord); }
 .encart-gp em svg { width: 18px; height: 18px; }
 .lien-recherche .badge-bientot { margin: 0; font-style: normal; flex: none; }
 .illus-centre { display: grid; place-items: center; margin-bottom: 10px; }
+#form-ajout.ferme .photo-bouton, #form-ajout.ferme .coche { opacity: .5; }

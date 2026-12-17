@@ -46,7 +46,9 @@ export function pageAjout(code) {
       const erreur = (t) => { const z = $('#erreur'); z.textContent = t; z.hidden = !t; };
       envoiOuvert().then((ok) => {
         if (ok || !$('#ajout-ferme')?.isConnected) return;
-        $('#ajout-ferme').innerHTML = `<p class="bandeau-demo" role="note">${icones.info}<span>L'envoi de photos ouvre très bientôt. En attendant, vous pouvez ajouter le produit sur <a href="https://world.openpetfoodfacts.org/" target="_blank" rel="noopener">Open Pet Food Facts</a>.</span></p>`;
+        $('#ajout-ferme').innerHTML = `<p class="bandeau-demo" role="note">${icones.info}<span>L'envoi de photos ouvre très bientôt. En attendant, vous pouvez ajouter le produit sur <a href="https://world.openpetfoodfacts.org/cgi/product.pl?code=${esc(code)}" target="_blank" rel="noopener">Open Pet Food Facts</a>.</span></p>`;
+        racine.querySelectorAll('[data-photo], #a-accord').forEach((x) => { x.disabled = true; });
+        $('#form-ajout').classList.add('ferme');
         $('#a-envoyer').disabled = true;
         $('#a-envoyer').textContent = 'Bientôt disponible';
       });
@@ -76,7 +78,8 @@ export function pageAjout(code) {
           $('#ajout-zone').innerHTML = `<section class="carte vide-scans">${illustrationAccueil()}
             <p><strong>Merci, produit envoyé&nbsp;!</strong></p>
             <p class="sous">L'équipe GREENPATTES vérifie les informations avant de publier la fiche. Vous recevrez un e-mail dès qu'elle sera en ligne.</p>
-            <a class="bouton-principal bloc" href="#/scan">Scanner un autre produit</a></section>`;
+            <a class="bouton-principal bloc" href="#/scan">Scanner un autre produit</a>
+            <a class="lien-secondaire" href="#/compte">Voir mes contributions</a></section>`;
         } catch (err) {
           b.disabled = false; b.textContent = 'Envoyer le produit';
           erreur(err.message);

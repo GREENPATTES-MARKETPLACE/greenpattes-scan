@@ -31,6 +31,8 @@ function familleDepuis(fil) {
   if (/friandise/.test(t)) return 'friandises';
   if (/alimentation|croquette|pât[ée]e|nourriture|graines|foin|compl[ée]ment/.test(t)) return 'alimentation';
   if (/liti[èe]re/.test(t)) return 'litieres';
+  // Brosses, peignes, ciseaux : accessoires (critères matériaux), pas des produits de soin
+  if (/brosse|peigne|ciseau|coupe-griffe|gant/.test(t)) return 'jouets';
   if (/hygi[èe]ne|soin|toilettage|shampo|antiparasit/.test(t)) return 'soins';
   return 'jouets';
 }

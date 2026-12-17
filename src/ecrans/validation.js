@@ -16,9 +16,15 @@ const CHAMPS = [
 const RAISONS = ['Photos illisibles', 'Composition absente des photos', 'Ce n\'est pas un produit pour animal', 'Produit déjà présent', 'Photos sans rapport avec le produit'];
 
 async function appeler(corps) {
-  const r = await fetch(`${SUPABASE_URL}/functions/v1/contribution-validation`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...corps, cle: lire('gp-cle-validation', '') }) });
+  const cle = lire('gp-cle-essai', '') || lire('gp-cle-validation', '');
+  const r = await fetch(`${SUPABASE_URL}/functions/v1/contribution-validation`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...corps, cle }) });
   const d = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(d.erreur === 'cle' ? 'Clé de validation incorrecte.' : `Erreur : ${d.erreur || r.status}`);
+  ecrire('gp-cle-essai', '');
+  if (!r.ok) {
+    if (d.erreur === 'cle') ecrire('gp-cle-validation', ''); // une mauvaise clé n'est jamais gardée
+    throw new Error(d.erreur === 'cle' ? 'Clé de validation incorrecte.' : `Erreur : ${d.erreur || r.status}`);
+  }
+  ecrire('gp-cle-validation', cle);
   return d;
 }
 
@@ -74,7 +80,7 @@ export function pageValidation() {
         try {
           const d = await appeler({ action: 'liste' });
           liste.innerHTML = d.contributions.length
-            ? `<p class="sous">${d.contributions.length} produit${d.contributions.length > 1 ? 's' : ''} à valider${d.ia ? '' : ' · lecture par IA non configurée'}${d.brevo ? '' : ' · e-mails Brevo non configurés'}.</p>${d.contributions.map(carteContribution).join('')}`
+            ? `<p class="sous val-compteur">${d.contributions.length} produit${d.contributions.length > 1 ? 's' : ''} à valider${d.ia ? '' : ' · lecture par IA non configurée'}${d.brevo ? '' : ' · e-mails Brevo non configurés'}.</p>${d.contributions.map(carteContribution).join('')}`
             : '<section class="carte vide-scans"><p><strong>Rien à valider</strong></p><p class="sous">Aucun produit en attente.</p></section>';
           liste.querySelectorAll('form.validation').forEach(brancher);
         } catch (e) { liste.innerHTML = `<p class="erreur-form">${esc(e.message)}</p>`; }
@@ -87,7 +93,8 @@ export function pageValidation() {
           const v = valeurs(f);
           if (!v.species || !v.family) { score.textContent = 'Choisissez l\'espèce et la famille pour voir le score.'; return; }
           const r = analyze(produitDepuis(f.dataset.code, v), null);
-          score.textContent = r.status === 'scored' ? `Score avec les mêmes règles : ${r.score}/100 (${r.level.label})` : `Pas de score : ${r.missingText || 'informations insuffisantes'}`;
+          const faibles = r.status === 'scored' ? r.criteria.filter((c) => c.points < c.max).map((c) => `${c.label} ${c.points}/${c.max}`) : [];
+          score.textContent = r.status === 'scored' ? `Score avec les mêmes règles : ${r.score}/100 (${r.level.label})${faibles.length ? ` — ${faibles.join(' · ')}` : ''}${r.alerts?.length ? ` — ${r.alerts.length} alerte${r.alerts.length > 1 ? 's' : ''}` : ''}` : `Pas de score : ${r.missingText || 'informations insuffisantes'}`;
         };
         f.addEventListener('input', apercu);
         apercu();
@@ -95,17 +102,24 @@ export function pageValidation() {
           b.disabled = true; err.hidden = true;
           try {
             const d = await appeler({ ...corps, id: f.dataset.id });
+            const compteur = liste.querySelector('.val-compteur');
+            const reste = liste.querySelectorAll('form.validation').length - 1;
+            if (compteur) compteur.textContent = reste ? `${reste} produit${reste > 1 ? 's' : ''} encore à valider.` : 'Tout est validé.';
             f.outerHTML = `<section class="carte"><p><strong>${corps.action === 'publier' ? 'Publié' : 'Refusé'}</strong> · code ${esc(f.dataset.code)}${d.email ? ' · e-mail envoyé au contributeur' : ' · e-mail non envoyé (Brevo non configuré)'}</p></section>`;
           } catch (e) { err.textContent = e.message; err.hidden = false; b.disabled = false; }
         };
-        f.addEventListener('submit', (e) => { e.preventDefault(); agir({ action: 'publier', donnees: valeurs(f) }, f.querySelector('[type=submit]')); });
+        f.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const { raison, ...donnees } = valeurs(f);
+          for (const k of ['protein', 'fat', 'fiber', 'ash', 'moisture']) donnees[k] = donnees[k] === '' ? null : parseFloat(donnees[k].replace(',', '.'));
+          agir({ action: 'publier', donnees }, f.querySelector('[type=submit]'));
+        });
         f.querySelector('[data-refuser]').addEventListener('click', (e) => agir({ action: 'refuser', raison: valeurs(f).raison }, e.currentTarget));
       }
       racine.querySelector('#val-cle').addEventListener('submit', (e) => {
         e.preventDefault();
         const v = racine.querySelector('#cle').value.trim();
-        if (v) ecrire('gp-cle-validation', v);
-        charger();
+        if (v) { ecrire('gp-cle-essai', v); charger(); }
       });
       if (lire('gp-cle-validation', '')) charger();
     },
