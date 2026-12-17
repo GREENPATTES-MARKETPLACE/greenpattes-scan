@@ -9,23 +9,26 @@ const SORTIE = 'public/rappels.json';
 const JEU = 'https://www.data.gouv.fr/api/1/datasets/rappelconso-v2-produits-tries-par-gtin/';
 const DIAGNOSTIC = process.argv.includes('--diagnostic');
 const ANIMAUX = /animal|animaux|animalerie|chien|chat|pet ?food/i;
-const DEUX_ANS = 2 * 365 * 24 * 3600 * 1000;
+const DUREE = 3 * 365 * 24 * 3600 * 1000; // rappels publiés depuis moins de 3 ans
 
 const trouver = (cles, motif, sauf) => cles.find((k) => motif.test(k) && !(sauf && sauf.test(k)));
 
 /** Associe les colonnes du jeu de données (noms détectés, pour résister aux évolutions du format). */
 export function colonnes(exemple) {
   const cles = Object.keys(exemple);
+  // Noms du jeu « rappelconso-v2-gtin-trie » (vérifiés le 17/12/2026), avec repli par motif si le format évolue
+  const exact = (nom, motif, sauf) => (cles.includes(nom) ? nom : trouver(cles, motif, sauf));
   return {
-    gtin: trouver(cles, /gtin|code.?barre/i),
-    titre: trouver(cles, /^libelle$|titre|libelle|nom_.*produit|modeles/i, /categorie/i),
-    marque: trouver(cles, /marque/i),
-    categorie: trouver(cles, /^categorie/i, /sous/i),
-    sousCategorie: trouver(cles, /sous.?categorie/i),
-    motif: trouver(cles, /motif/i),
-    risques: trouver(cles, /risque/i, /conduite|description/i),
-    date: trouver(cles, /date.*publication|publication.*date|date_de_publication/i),
-    lien: trouver(cles, /lien.*fiche|fiche.*lien|lien_vers/i, /image|affichette/i),
+    gtin: exact('gtin', /gtin|code.?barre/i),
+    titre: exact('libelle', /libelle|titre/i, /categorie/i),
+    modeles: exact('modeles_ou_references', /modeles/i),
+    marque: exact('marque_produit', /marque/i, /salubrite/i),
+    categorie: exact('categorie_produit', /^categorie/i, /sous/i),
+    sousCategorie: exact('sous_categorie_produit', /sous.?categorie/i),
+    motif: exact('motif_rappel', /motif/i),
+    risques: exact('risques_encourus', /risque/i, /conduite|description/i),
+    date: exact('date_publication', /date.*publication/i),
+    lien: exact('lien_vers_la_fiche_rappel', /lien.*fiche/i, /image|affichette|liste/i),
   };
 }
 
@@ -41,9 +44,9 @@ export function indexer(lignes, maintenant = Date.now()) {
     const cat = `${l[c.categorie] ?? ''} ${l[c.sousCategorie] ?? ''}`;
     if (!ANIMAUX.test(cat)) continue;
     const date = l[c.date] ? new Date(l[c.date]) : null;
-    if (date && !Number.isNaN(date.getTime()) && maintenant - date.getTime() > DEUX_ANS) continue;
+    if (date && !Number.isNaN(date.getTime()) && maintenant - date.getTime() > DUREE) continue;
     const r = {
-      titre: String(l[c.titre] ?? '').slice(0, 160),
+      titre: String(l[c.titre] || l[c.modeles] || '').slice(0, 160),
       marque: String(l[c.marque] ?? '').slice(0, 80),
       motif: String(l[c.motif] ?? '').slice(0, 400),
       risques: String(l[c.risques] ?? '').slice(0, 200),
@@ -101,10 +104,12 @@ async function principal() {
     const c = colonnes(lignes[0]);
     const cats = {};
     for (const l of lignes) { const k = `${l[c.categorie]} > ${l[c.sousCategorie]}`; cats[k] = (cats[k] || 0) + 1; }
+    const anim = lignes.filter((l) => ANIMAUX.test(`${l[c.categorie]} ${l[c.sousCategorie]}`));
+    console.log(`Lignes pour animaux : ${anim.length} ; dates :`, JSON.stringify(anim.slice(0, 8).map((l) => [l[c.date], l[c.titre]])));
     console.log('Catégories :', JSON.stringify(Object.entries(cats).sort((a, b) => b[1] - a[1]).slice(0, 60)));
   }
   const index = indexer(lignes);
-  console.log(`Produits pour animaux rappelés (2 ans) : ${Object.keys(index).length} codes-barres`);
+  console.log(`Produits pour animaux rappelés (3 ans) : ${Object.keys(index).length} codes-barres`);
   mkdirSync('public', { recursive: true });
   writeFileSync(SORTIE, JSON.stringify({ maj: new Date().toISOString().slice(0, 10), source: 'RappelConso (DGCCRF), licence Ouverte Etalab', rappels: index }));
 }
