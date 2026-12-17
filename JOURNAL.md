@@ -558,3 +558,13 @@ Un sous-agent qui n'a pas écrit le code a testé les produits GREENPATTES, l'aj
 - Le catalogue en ligne contient pour l'instant les 276 produits lus.
 ### À faire par Chloé (facultatif)
 - [ ] Si l'hébergeur o2switch a un pare-feu ou une limite de requêtes, autoriser le robot « GREENPATTES-Scan-catalogue » la nuit, pour que les 462 produits soient lus.
+
+## 17 décembre 2026, 11 h 40 — Fin de la séance de 9 h 47
+- Fait : comptes (démonstration), Premium serveur et appli, CGV, comparateur, alertes de rappel, ajout de produits (photos, IA, validation, e-mail), base et catalogue GREENPATTES, encart « Disponible sur GREENPATTES », page « photo : bientôt ». Étapes 1, 1 bis et 2 terminées côté code, chacune relue par un testeur indépendant et corrigée.
+- Déploiement GitHub Pages vérifié (succès) ; déploiement Supabase sauté proprement tant que les secrets ne sont pas posés.
+- Prochaine tâche : étape 3 (29–31/12) ; d'ici là, corrections demandées par Chloé et améliorations (emballage déclaré en texte libre, noms de produits du catalogue).
+### À faire par Chloé (récapitulatif)
+- [ ] Stripe en mode test + secrets Supabase et GitHub : `docs/premium-stripe.md`.
+- [ ] Secrets de l'ajout de produits (`VALIDATION_CLE`, `BREVO_CLE`, `IA_CLE` facultative) : `docs/ajout-produits.md`.
+- [ ] Nom du médiateur de la consommation (CGU et CGV Premium).
+- [ ] Décider pour la note des produits de soin sans substance évaluable (voir l'entrée de 11 h 27).
