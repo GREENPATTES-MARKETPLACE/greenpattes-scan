@@ -24,6 +24,7 @@ import { introVue } from './app/etat.js';
 import { pageMentions, pageConfidentialite, pageCgu, pageCgv } from './ecrans/legal.js';
 import { compteBienvenue, compteInscription, compteConnexion, compteOubli, monCompte, compteSupprimer, compteSupprime } from './ecrans/compte.js';
 import { estConnecte } from './app/compte-api.js';
+import { actualiserStatut } from './app/premium-api.js';
 
 // Pages accessibles sans compte (le compte est obligatoire pour le reste, décision du 17/12)
 const SANS_COMPTE = /^\/(intro|compte\/(bienvenue|inscription|connexion|oubli|supprime)|legal\/.+|methode|classement-explique|fabricants|aide)$/;
@@ -54,7 +55,7 @@ function route() {
   if (chemin === '/comparer/favoris') return pageComparerFavoris();
   if (chemin === '/classements') return pageClassements(params);
   if (chemin === '/recherche') return pageRecherche(params);
-  if (chemin === '/premium') return pagePremium();
+  if (chemin === '/premium') return pagePremium(params);
   if (chemin === '/premium/souscrire') return pageSouscrire(params);
   if (chemin === '/premium/bienvenue') return pageBienvenuePremium();
   if (chemin === '/methode') return pageMethode();
@@ -112,6 +113,10 @@ function brancherMenu() {
 
 window.addEventListener('hashchange', afficher);
 afficher();
+// Statut Premium revérifié à chaque lancement (et au retour au premier plan)
+const verifierPremium = () => { if (estConnecte()) actualiserStatut().catch(() => {}); };
+verifierPremium();
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') verifierPremium(); });
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   // Nouvelle version publiée : le nouveau service worker prend la main, on recharge une fois pour l'afficher

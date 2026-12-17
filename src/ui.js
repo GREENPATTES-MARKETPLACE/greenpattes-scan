@@ -27,6 +27,8 @@ export const icones = {
   alerte: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></svg>',
   info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 11v6M12 7h.01"/></svg>',
   ok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>',
+  comparer: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/><path d="M5.5 9h2M16.5 9h2M5.5 13h2M16.5 13h2"/></svg>',
+  premium: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg>',
   plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
   moins: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>',
   feuille: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c0-8 5-13 15-14-1 10-6 15-14 15"/><path d="M5 19l7-7"/></svg>',
@@ -69,8 +71,9 @@ export function menuOptions() {
     <div class="feuille-tete"><h2>Options</h2><button class="bouton-rond clair" type="button" id="fermer-menu" aria-label="Fermer">${icones.fermer}</button></div>
     <ul class="feuille-liste">
       ${lien('#/compte', icones.personne, 'Mon compte')}
+      ${lien('#/premium', icones.premium, 'GREENPATTES Scan Premium')}
       ${lien('#/rappels', icones.alerte, 'Alertes de rappel de produits')}
-      ${lien('#/comparer', icones.podium, 'Comparateur de produits')}
+      ${lien('#/comparer', icones.comparer, 'Comparateur de produits')}
       ${lien('#/aide', icones.aide, 'Aide et questions fréquentes')}
       ${lien('#/methode', icones.livre, 'La méthode de notation')}
       ${lien('#/classement-explique', icones.podium, 'Comment nous classons')}

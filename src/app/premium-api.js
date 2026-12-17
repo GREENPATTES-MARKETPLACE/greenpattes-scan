@@ -51,7 +51,10 @@ async function appeler(fonction, corps) {
 const CLE = 'gp-premium';
 export const statutLocal = () => {
   const s = lire(CLE, null);
-  return s && s.email === sessionActuelle()?.client?.email ? s : null;
+  if (!s || s.email !== sessionActuelle()?.client?.email) return null;
+  // Période payée dépassée depuis plus de 2 jours sans nouvelle vérification : plus Premium
+  if (s.premium && s.finPeriode && Date.parse(s.finPeriode) + 2 * 86400000 < Date.now()) return { ...s, premium: false };
+  return s;
 };
 export const estPremium = () => !!statutLocal()?.premium;
 export function oublierStatut() { ecrire(CLE, null); }

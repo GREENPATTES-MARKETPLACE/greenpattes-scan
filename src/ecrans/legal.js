@@ -148,7 +148,7 @@ export function pageCgv() {
         <li>le comparateur de produits ;</li>
         <li>les alertes de rappel de produits, d'après les rappels officiels publiés sur RappelConso ;</li>
         <li>l'historique et les favoris illimités (30 derniers scans en version gratuite) ;</li>
-        <li>la recherche par nom ou marque.</li>
+        <li>la recherche par nom ou marque (offerte à tous pendant le lancement).</li>
       </ul>
       <p>L'analyse d'un produit par photo sera ajoutée plus tard. Premium ne change rien aux notes, alertes, alternatives et classements, qui sont les mêmes pour tous.</p>`],
     ['3. Prix', `<p>Formule mensuelle : <strong>1,99 € TTC par mois</strong>. Formule annuelle : <strong>14,99 € TTC par an</strong>. Les prix sont indiqués toutes taxes comprises avant la commande.</p>
@@ -161,6 +161,6 @@ export function pageCgv() {
     ['8. Résiliation', `<p>Vous pouvez résilier à tout moment, en ligne, depuis <strong>Mon compte → « Résilier votre contrat »</strong>, en trois clics au plus (article L215-1-1 du Code de la consommation), ou en écrivant à ${mail}. La résiliation prend effet à la fin de la période déjà payée : vous gardez Premium jusqu'à cette date, sans nouveau prélèvement. Une confirmation vous est envoyée par e-mail. La période commencée n'est pas remboursée.</p>`],
     ['9. Service et responsabilité', `<p>Premium donne accès à des fonctions de l'Application décrites dans les <a href="#/legal/cgu">conditions générales d'utilisation</a>, qui s'appliquent aussi. Les informations restent indicatives et ne remplacent pas l'avis d'un vétérinaire. En cas d'interruption prolongée de Premium du fait de GREENPATTES, la période concernée peut être prolongée ou remboursée au prorata sur demande.</p>`],
     ['10. Données personnelles', '<p>Les données nécessaires à l\'abonnement (e-mail, formule, dates, statut du paiement) sont traitées pour l\'exécution du contrat et conservées le temps requis par les obligations comptables. Voir la <a href="#/legal/confidentialite">politique de confidentialité</a>.</p>'],
-    ['11. Réclamations, médiation et droit applicable', `<p>Adressez d'abord votre réclamation à ${mail} ou par courrier à ${ADRESSE}. À défaut de solution amiable, vous pouvez recourir gratuitement au médiateur de la consommation désigné dans les conditions générales de vente de greenpattes.com (articles L611-1 et suivants du Code de la consommation), ainsi qu'à la plateforme européenne de règlement en ligne des litiges. Les présentes conditions sont soumises au droit français.</p>`],
+    ['11. Réclamations, médiation et droit applicable', `<p>Adressez d'abord votre réclamation à ${mail} ou par courrier à ${ADRESSE}. À défaut de solution amiable, vous pouvez recourir gratuitement au médiateur de la consommation désigné dans les conditions générales de vente de greenpattes.com (articles L611-1 et suivants du Code de la consommation). Les présentes conditions sont soumises au droit français.</p>`],
   ]);
 }

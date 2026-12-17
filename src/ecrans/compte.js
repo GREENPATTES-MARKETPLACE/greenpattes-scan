@@ -21,6 +21,7 @@ function formuleHtml(s) {
     <button class="bouton-contour-vert" type="button" id="m-portail">Gérer le paiement et les factures</button>
     ${s.resiliationFinPeriode ? '' : '<button class="bouton-texte danger" type="button" id="m-resilier">Résilier votre contrat</button>'}
     <p class="sous petit" id="m-portail-etat" role="alert"></p>
+    <p class="sous petit">Vous pouvez aussi résilier en écrivant à <a href="mailto:contact@greenpattes.com?subject=${encodeURIComponent('Résiliation de mon abonnement Premium')}">contact@greenpattes.com</a>.</p>
   </div>`;
 }
 
@@ -273,7 +274,7 @@ export function monCompte() {
       </section>
       <section class="carte">
         <h2>Vos données</h2>
-        <p class="sous">${nbProfils} animal${nbProfils > 1 ? 'aux' : ''} et ${nbFavoris} favori${nbFavoris > 1 ? 's' : ''} enregistrés avec votre compte.</p>
+        <p class="sous">${nbProfils} ${nbProfils > 1 ? 'animaux' : 'animal'} et ${nbFavoris} favori${nbFavoris > 1 ? 's' : ''} enregistrés avec votre compte.</p>
         <label class="interrupteur">
           <span><strong>Offres par e-mail</strong><small>${TEXTE_OFFRES}</small></span>
           <input type="checkbox" role="switch" id="m-offres"${c.offres ? ' checked' : ''}>
@@ -293,7 +294,10 @@ export function monCompte() {
         const etat = racine.querySelector('#m-portail-etat');
         const ouvrir = async (bouton, resilier) => {
           bouton.disabled = true;
-          try { location.href = await lienPortail(resilier); } catch (err) { etat.textContent = err.message; bouton.disabled = false; }
+          try { location.href = await lienPortail(resilier); } catch (err) {
+            etat.textContent = err.code === 'session' ? err.message : `${resilier ? 'La résiliation en ligne' : 'Le portail de paiement'} ne répond pas pour le moment. Réessayez dans un instant ou écrivez à contact@greenpattes.com : votre demande sera traitée.`;
+            bouton.disabled = false;
+          }
         };
         racine.querySelector('#m-portail')?.addEventListener('click', (e) => ouvrir(e.currentTarget, false));
         racine.querySelector('#m-resilier')?.addEventListener('click', (e) => ouvrir(e.currentTarget, true));
@@ -337,6 +341,7 @@ export function compteSupprimer() {
           <h2>Cette action est définitive</h2>
           <p class="sous">Sont supprimés : votre compte, les profils de vos animaux, vos favoris, votre historique de scans et votre accord pour les offres par e-mail.</p>
         </div>
+        ${statutLocal()?.premium && !statutLocal()?.resiliationFinPeriode ? `<p class="encart-veto">${icones.alerte}<span><strong>Votre abonnement Premium est en cours.</strong> Supprimer le compte n'arrête pas les prélèvements : résiliez d'abord votre contrat. <a href="#/compte">Résilier votre contrat</a></span></p>` : ''}
         <input type="email" name="email" autocomplete="username" value="${esc(sessionActuelle()?.client?.email || '')}" hidden>
         ${champMotDePasse('s-mdp', 'current-password', 'Confirmez avec votre mot de passe')}
         ${erreurZone}

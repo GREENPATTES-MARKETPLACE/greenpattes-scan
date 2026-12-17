@@ -6,8 +6,8 @@ import { estDemo } from '../app/compte-api.js';
 import { PRIX, economieAnnuel, parMoisAnnuel, statutLocal, actualiserStatut, payer } from '../app/premium-api.js';
 
 const atout = (titre, texte) => `<li>${icones.ok}<span><strong>${titre}</strong><small>${texte}</small></span></li>`;
-const bandeauTest = () => (estDemo() || statutLocal()?.mode === 'test' ? `<p class="bandeau-demo" role="note">${icones.info}<span>Version de démonstration : paiement en mode test, aucune somme n'est débitée.</span></p>` : '');
-export const dateLongue = (iso) => (iso ? new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : '');
+const bandeauTest = () => ((estDemo() || statutLocal()?.mode === 'test') && statutLocal()?.disponible !== false ? `<p class="bandeau-demo" role="note">${icones.info}<span>Version de démonstration : paiement en mode test, aucune somme n'est débitée.</span></p>` : '');
+export const dateLongue = (iso) => (iso ? new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }).replace(/^1 /, '1er ') : '');
 const nomFormule = (f) => (f === 'annuel' ? 'annuelle' : f === 'mensuel' ? 'mensuelle' : '');
 
 const ATOUTS = () => `<ul class="atouts">
@@ -15,11 +15,14 @@ const ATOUTS = () => `<ul class="atouts">
   ${atout('Comparateur', 'Deux ou trois produits côte à côte.')}
   ${atout('Alertes de rappel de produits', 'Prévenu si un produit de vos favoris ou de votre historique fait l\'objet d\'un rappel officiel.')}
   ${atout('Historique et favoris illimités', 'Gardez tous vos scans, pas seulement les 30 derniers.')}
-  ${atout('Recherche par nom', 'Retrouvez un produit sans le code-barres.')}
+  ${atout('Recherche par nom', 'Retrouvez un produit sans le code-barres (offerte à tous pendant le lancement).')}
 </ul>`;
 
-export function pagePremium() {
+const bandeauFerme = `<p class="bandeau-demo" role="note">${icones.info}<span>Le paiement n'est pas encore ouvert : vous pourrez vous abonner très bientôt. Les prix et conditions ci-dessous sont ceux qui s'appliqueront.</span></p>`;
+
+export function pagePremium(params = new URLSearchParams()) {
   const s = statutLocal();
+  const choix = params.get('f') === 'mensuel' ? 'mensuel' : 'annuel';
   if (s?.premium) {
     return {
       titre: 'GREENPATTES Scan Premium',
@@ -42,6 +45,7 @@ export function pagePremium() {
     onglet: null,
     html: `${barrePage('Premium')}
     <main class="contenu">
+      <div id="premium-ferme">${s?.disponible === false ? bandeauFerme : ''}</div>
       <section class="carte premium-carte">
         ${illustrationAccueil()}
         <h2>Tous vos animaux, un seul abonnement</h2>
@@ -50,7 +54,7 @@ export function pagePremium() {
       <form class="carte formules" id="form-formule">
         <h2>Choisissez votre formule</h2>
         <label class="formule">
-          <input type="radio" name="formule" value="annuel" checked>
+          <input type="radio" name="formule" value="annuel"${choix === 'annuel' ? ' checked' : ''}>
           <span class="formule-corps">
             <span class="formule-haut"><strong>Annuelle</strong><em class="badge-eco">${eco} % d'économie</em></span>
             <span class="formule-prix">${PRIX.annuel.texte} <small>TTC par an</small></span>
@@ -58,19 +62,29 @@ export function pagePremium() {
           </span>
         </label>
         <label class="formule">
-          <input type="radio" name="formule" value="mensuel">
+          <input type="radio" name="formule" value="mensuel"${choix === 'mensuel' ? ' checked' : ''}>
           <span class="formule-corps">
             <span class="formule-haut"><strong>Mensuelle</strong></span>
             <span class="formule-prix">${PRIX.mensuel.texte} <small>TTC par mois</small></span>
             <small>Sans engagement de durée</small>
           </span>
         </label>
-        <button class="bouton-principal bloc" type="submit">Continuer</button>
+        <button class="bouton-principal bloc" type="submit" id="continuer"${s?.disponible === false ? ' disabled' : ''}>${s?.disponible === false ? 'Bientôt disponible' : 'Continuer'}</button>
         <p class="sous centre petit">Renouvellement automatique, résiliable à tout moment en 3 clics depuis Mon compte. Paiement sécurisé par Stripe.</p>
       </form>
       <p class="note-locale">Les notes, alertes et classements sont exactement les mêmes pour tous, Premium ou non. <a href="#/legal/cgv">Conditions générales de vente Premium</a></p>
     </main>`,
     monter(racine, aller) {
+      // Le paiement est-il ouvert ? (fonctions déployées et clé Stripe posée)
+      actualiserStatut().then((st) => {
+        const ferme = st.disponible === false;
+        const b = racine.querySelector('#continuer');
+        if (!b?.isConnected) return;
+        if (st.premium) { aller('#/premium?ok=1'); return; }
+        racine.querySelector('#premium-ferme').innerHTML = ferme ? bandeauFerme : '';
+        b.disabled = ferme;
+        b.textContent = ferme ? 'Bientôt disponible' : 'Continuer';
+      });
       racine.querySelector('#form-formule').addEventListener('submit', (e) => {
         e.preventDefault();
         aller(`#/premium/souscrire?f=${new FormData(e.target).get('formule')}`);
@@ -96,7 +110,7 @@ export function pageSouscrire(params) {
           <div><dt>Durée</dt><dd>${esc(p.duree.charAt(0).toUpperCase() + p.duree.slice(1))}, renouvelé automatiquement jusqu'à résiliation${f === 'annuel' ? ' ; rappel par e-mail avant chaque renouvellement' : ''}</dd></div>
           <div><dt>Résiliation</dt><dd>À tout moment depuis Mon compte, effet à la fin de la période payée</dd></div>
         </dl>
-        <a class="lien-fort" href="#/premium">Changer de formule ${icones.chevron}</a>
+        <a class="lien-fort" href="#/premium?f=${f}">Changer de formule ${icones.chevron}</a>
       </section>
       <form class="carte formulaire" id="form-souscrire" novalidate>
         <label class="coche"><input type="checkbox" id="p-cgv"><span>J'ai lu et j'accepte les <a href="#/legal/cgv">conditions générales de vente Premium</a>.</span></label>

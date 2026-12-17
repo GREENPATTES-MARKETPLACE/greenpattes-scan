@@ -35,6 +35,7 @@ export function pageRappels() {
             <p class="rappel-titre">${icones.alerte}<strong>${esc(produit.name || rappel.titre)}</strong></p>
             <p>${esc(rappel.titre)}${rappel.marque ? ` (${esc(rappel.marque)})` : ''}${rappel.date ? `, rappel publié le ${dateFr(rappel.date)}` : ''}.</p>
             ${rappel.motif ? `<p><strong>Motif :</strong> ${esc(rappel.motif)}</p>` : ''}
+            ${rappel.risques ? `<p><strong>Risques :</strong> ${esc(rappel.risques)}</p>` : ''}
             <a class="bouton-principal bloc" href="${esc(rappel.lien)}" target="_blank" rel="noopener">Voir la fiche officielle de rappel</a>
             <a class="lien-secondaire" href="#/produit/${esc(produit.code)}">Voir la fiche du produit</a>
           </section>`).join('')

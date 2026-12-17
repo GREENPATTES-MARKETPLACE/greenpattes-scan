@@ -465,3 +465,21 @@ Un sous-agent qui n'a pas écrit le code a testé l'appli construite (même vers
 - Rappels récupérés par GitHub (et non par chaque téléphone) : plus rapide, rien n'est envoyé depuis le téléphone, et compatible avec l'application mobile.
 ### Prochaine tâche
 - Étape 2 : ajout d'un produit par les utilisateurs.
+
+## 17 décembre 2026, 11 h 15 — Relecture indépendante de l'étape 1 bis (Premium) et corrections
+Un sous-agent qui n'a pas écrit le code a testé Premium, le comparateur, les rappels et les CGV sur iPhone (fonctions de paiement simulées). Prix cohérents partout, cases non cochées, aucun débordement, aucune erreur JavaScript, aucun mot interdit.
+### Corrigé
+- **Résiliation toujours possible** : si le portail Stripe ne répond pas, message propre à la résiliation et adresse contact@greenpattes.com affichée en permanence dans Mon compte (article 8 des CGV).
+- **Statut Premium revérifié** à chaque lancement et au retour au premier plan ; une période payée dépassée de plus de 2 jours n'est plus considérée comme Premium.
+- **Suppression du compte avec Premium en cours** : avertissement « Supprimer le compte n'arrête pas les prélèvements : résiliez d'abord votre contrat ».
+- **Paiement pas encore ouvert** : la page Premium le dit dès l'arrivée et le bouton affiche « Bientôt disponible » (plus de cases à cocher pour rien).
+- **Comparateur** : badge « Premium » sur le bouton de la fiche et des favoris (masqué pour les abonnés), sans Premium le bouton mène à l'invitation ; avertissement si les produits sont d'espèces différentes ; « Meilleur score » seulement entre produits comparables et jamais pour un produit qui ne convient pas à l'animal ; comparateur plein : le nouveau produit prend la place de celui qu'on retire ; boutons de retrait de 44 px ; icône propre au comparateur.
+- **Rappels** : risques affichés ; précision « le rappel concerne certains lots, le score porte seulement sur la composition » ; « 1er décembre ».
+- Menu ⋯ : entrée « GREENPATTES Scan Premium ». « Changer de formule » garde la formule choisie. Recherche par nom : « offerte à tous pendant le lancement » (page Premium et CGV). « 2 animaux » (et non « animalaux »).
+- CGV : mention de la plateforme européenne de règlement en ligne des litiges retirée (fermée en 2025).
+### Vérifié
+- 73 tests, build sans avertissement, vocabulaire conforme ; parcours Playwright Premium, comparateur, rappels et compte rejoués en 390 et 1280 px sans erreur ; page Premium « paiement pas encore ouvert » regardée.
+### Noté pour Chloé
+- Le médiateur de la consommation n'est toujours pas nommé (CGU et CGV renvoient aux CGV de greenpattes.com) : son nom est nécessaire avant l'ouverture du paiement.
+### Prochaine tâche
+- Étape 2 : ajout d'un produit par les utilisateurs.

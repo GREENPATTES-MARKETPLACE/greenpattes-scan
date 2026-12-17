@@ -9,15 +9,17 @@ import { illusEspece } from '../animaux-illus.js';
 import { formatQuantite } from '../data/normalize.js';
 import { fill } from '../util.js';
 import { rappelPour, marquerRappelVu } from '../app/rappels.js';
+import { estPremium } from '../app/premium-api.js';
 
-export const dateFr = (iso) => (iso ? new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : '');
+export const dateFr = (iso) => (iso ? new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }).replace(/^1 /, '1er ') : '');
 /** Encadré factuel d'un rappel officiel (source RappelConso). */
 export function rappelHtml(rp) {
   return `<section class="carte rappel-officiel" role="alert">
     <p class="rappel-titre">${icones.alerte}<strong>Rappel officiel de ce produit</strong></p>
     <p>${esc(rp.titre)}${rp.marque ? ` (${esc(rp.marque)})` : ''}${rp.date ? `, rappel publié le ${dateFr(rp.date)}` : ''}.</p>
     ${rp.motif ? `<p><strong>Motif :</strong> ${esc(rp.motif)}</p>` : ''}
-    <p class="sous petit">Vérifiez les lots concernés sur la fiche officielle. Source : RappelConso (DGCCRF).</p>
+    ${rp.risques ? `<p><strong>Risques :</strong> ${esc(rp.risques)}</p>` : ''}
+    <p class="sous petit">Le rappel concerne certains lots : vérifiez les vôtres sur la fiche officielle. Le score Santé ci-dessous porte seulement sur la composition déclarée. Source : RappelConso (DGCCRF).</p>
     <a class="bouton-principal bloc" href="${esc(rp.lien)}" target="_blank" rel="noopener">Voir la fiche officielle de rappel</a>
   </section>`;
 }
@@ -255,9 +257,10 @@ export function fiche(params, code) {
           const n = comparaison().length;
           zc.innerHTML = dansComparaison(code)
             ? `<a class="bouton-comparer actif" href="#/comparer">${icones.ok}<span>Dans le comparateur (${n}/${MAX_COMPARAISON})</span>${n > 1 ? '<em>Comparer</em>' : ''}</a>`
-            : `<button class="bouton-comparer" type="button" id="comparer">${icones.plus}<span>Comparer avec d'autres produits</span></button>`;
+            : `<button class="bouton-comparer" type="button" id="comparer">${icones.comparer}<span>Comparer avec d'autres produits</span>${estPremium() ? '' : '<em class="badge-bientot">Premium</em>'}</button>`;
           zc.querySelector('#comparer')?.addEventListener('click', () => {
-            if (!ajouterComparaison(code)) { location.hash = '#/comparer?plein=1'; return; }
+            if (!estPremium()) { location.hash = '#/comparer'; return; }
+            if (!ajouterComparaison(code)) { location.hash = `#/comparer?plein=1&ajout=${code}`; return; }
             majComparer();
           });
         };
