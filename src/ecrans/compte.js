@@ -4,7 +4,7 @@ import { illustrationAccueil } from '../animaux-illus.js';
 import { barrePage } from './pages.js';
 import logoBlanc from '../logo-blanc.svg';
 import {
-  estDemo, sessionActuelle, inscrire, connecter, lienOubli, changerOffres, supprimerCompte, deconnecter,
+  estDemo, sessionActuelle, inscrire, connecter, lienOubli, reinitialiserDemo, changerOffres, supprimerCompte, deconnecter,
   emailValide, nomValide, motDePasseValide, message,
 } from '../app/compte-api.js';
 import { synchroniserApresConnexion, effacerDonneesLocales } from '../app/synchro.js';
@@ -114,7 +114,9 @@ export function compteInscription() {
         const d = { prenom: $('#c-prenom').value, nom: $('#c-nom').value, email: $('#c-email').value, motDePasse: $('#c-mdp').value, cgu: $('#c-cgu').checked, offres: $('#c-offres').checked };
         if (!nomValide(d.prenom)) return afficherErreur(racine, 'Indiquez votre prénom (sans chiffres).', $('#c-prenom'));
         if (!nomValide(d.nom)) return afficherErreur(racine, 'Indiquez votre nom (sans chiffres).', $('#c-nom'));
+        if (!d.email.trim()) return afficherErreur(racine, 'Indiquez votre adresse e-mail.', $('#c-email'));
         if (!emailValide(d.email)) return afficherErreur(racine, message('email'), $('#c-email'));
+        if (!d.motDePasse) return afficherErreur(racine, 'Choisissez un mot de passe.', $('#c-mdp'));
         if (!motDePasseValide(d.motDePasse)) return afficherErreur(racine, message('mot-de-passe-faible'), $('#c-mdp'));
         if (!d.cgu) return afficherErreur(racine, message('cgu'), $('#c-cgu'));
         afficherErreur(racine, '');
@@ -159,6 +161,7 @@ export function compteConnexion() {
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
         const d = { email: $('#l-email').value, motDePasse: $('#l-mdp').value };
+        if (!d.email.trim()) return afficherErreur(racine, 'Indiquez votre adresse e-mail.', $('#l-email'));
         if (!emailValide(d.email)) return afficherErreur(racine, message('email'), $('#l-email'));
         if (!d.motDePasse) return afficherErreur(racine, 'Saisissez votre mot de passe.', $('#l-mdp'));
         afficherErreur(racine, '');
@@ -199,11 +202,32 @@ export function compteOubli() {
             <a class="bouton-principal bloc" href="${esc(r.url)}" target="_blank" rel="noopener">Recevoir le lien par e-mail</a>
             <a class="lien-secondaire" href="#/compte/connexion">Retour à la connexion</a>`;
         } else {
-          corps.innerHTML = `<h2>Version de démonstration</h2>
-            <p>Dans la version définitive, vous recevrez par e-mail un lien de greenpattes.com pour choisir un nouveau mot de passe.</p>
-            <p class="sous">Pour l'instant, le compte est enregistré sur ce téléphone uniquement : aucun e-mail n'est envoyé. Vous pouvez créer un nouveau compte avec une autre adresse e-mail.</p>
-            <a class="bouton-principal bloc" href="#/compte/inscription">Créer un compte</a>
+          corps.innerHTML = `<h2>Choisir un nouveau mot de passe</h2>
+            <p class="sous">Version de démonstration : le compte est enregistré sur ce téléphone, vous choisissez donc directement un nouveau mot de passe. Dans la version définitive, greenpattes.com vous enverra un lien par e-mail.</p>
+            <form class="formulaire form-oubli" id="form-oubli" novalidate>
+              <div class="champ"><label for="o-email">E-mail du compte</label><input id="o-email" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="255" required></div>
+              ${champMotDePasse('o-mdp', 'new-password', 'Nouveau mot de passe', '8 caractères au moins, avec des lettres et des chiffres.')}
+              ${erreurZone}
+              <button class="bouton-principal bloc" type="submit" id="o-envoyer">Enregistrer le mot de passe</button>
+            </form>
             <a class="lien-secondaire" href="#/compte/connexion">Retour à la connexion</a>`;
+          brancherVoir(racine);
+          const $ = (x) => racine.querySelector(x);
+          $('#form-oubli').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = $('#o-email').value;
+            const mdp = $('#o-mdp').value;
+            if (!email.trim()) return afficherErreur(racine, 'Indiquez votre adresse e-mail.', $('#o-email'));
+            if (!emailValide(email)) return afficherErreur(racine, message('email'), $('#o-email'));
+            if (!motDePasseValide(mdp)) return afficherErreur(racine, message('mot-de-passe-faible'), $('#o-mdp'));
+            try {
+              await reinitialiserDemo(email, mdp);
+              memoriserIdentifiants($('#form-oubli'));
+              corps.innerHTML = `<h2>Mot de passe enregistré</h2><p class="sous">Vous pouvez vous connecter avec votre nouveau mot de passe.</p><a class="bouton-principal bloc" href="#/compte/connexion">Se connecter</a>`;
+            } catch (err) {
+              afficherErreur(racine, err.message, err.code === 'compte-inconnu' || err.code === 'email' ? $('#o-email') : $('#o-mdp'));
+            }
+          });
         }
       } catch (err) {
         corps.innerHTML = `<p class="erreur-form">${esc(err.message)}</p><a class="lien-secondaire" href="#/compte/connexion">Retour à la connexion</a>`;

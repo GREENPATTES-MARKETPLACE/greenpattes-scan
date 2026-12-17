@@ -18,14 +18,10 @@ export async function synchroniserApresConnexion() {
   return { profils, favoris };
 }
 
-let minuterie = null;
-/** Appelé à chaque modification locale : envoi groupé au compte, sans bloquer l'appli. */
+/** Appelé à chaque modification locale : envoi immédiat au compte, sans bloquer l'appli. */
 export function signalerChangement() {
   if (!estConnecte()) return;
-  clearTimeout(minuterie);
-  minuterie = setTimeout(() => {
-    envoyerDonnees({ profils: lire('gp-profils', []), favoris: lire('gp-favoris', []) }).catch(() => {});
-  }, 600);
+  envoyerDonnees({ profils: lire('gp-profils', []), favoris: lire('gp-favoris', []) }).catch(() => {});
 }
 
 /** Efface les données de l'appli gardées sur ce téléphone (après la suppression du compte). */

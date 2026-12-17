@@ -12,15 +12,16 @@ const CHAMPS = 'code,product_name,product_name_fr,generic_name,generic_name_fr,b
 
 /** Catégories proposées dans les classements (espèce, famille, base et étiquettes Open Food Facts). */
 export const CATEGORIES = [
-  { id: 'chat-alimentation', espece: 'chat', libelle: 'Aliments pour chat', base: 'opff', tags: ['en:cat-food'] },
-  { id: 'chien-alimentation', espece: 'chien', libelle: 'Aliments pour chien', base: 'opff', tags: ['en:dog-food'] },
-  { id: 'chat-friandises', espece: 'chat', libelle: 'Friandises pour chat', base: 'opff', tags: ['en:cat-treats'] },
-  { id: 'chat-litieres', espece: 'chat', libelle: 'Litières pour chat', base: 'opf', tags: ['en:cat-litter'] },
-  { id: 'lapin-alimentation', espece: 'lapin', libelle: 'Aliments pour lapin', base: 'opff', tags: ['en:rabbit-food'] },
-  { id: 'rongeur-alimentation', espece: 'rongeur', libelle: 'Aliments pour rongeurs', base: 'opff', tags: ['en:rodent-food'] },
-  { id: 'oiseau-alimentation', espece: 'oiseau', libelle: 'Aliments pour oiseaux', base: 'opff', tags: ['en:bird-food'] },
-  { id: 'poisson-alimentation', espece: 'poisson', libelle: 'Aliments pour poissons', base: 'opff', tags: ['en:fish-food'] },
-  { id: 'cheval-alimentation', espece: 'cheval', libelle: 'Aliments pour chevaux', base: 'opff', tags: ['en:horse-food'] },
+  { id: 'chat-alimentation', espece: 'chat', famille: 'alimentation', libelle: 'Aliments pour chat', base: 'opff', tags: ['en:cat-food'] },
+  { id: 'chien-alimentation', espece: 'chien', famille: 'alimentation', libelle: 'Aliments pour chien', base: 'opff', tags: ['en:dog-food'] },
+  { id: 'chat-friandises', espece: 'chat', famille: 'friandises', libelle: 'Friandises pour chat', base: 'opff', tags: ['en:cat-treats', 'en:cat-food'], taille: 250 },
+  { id: 'chien-friandises', espece: 'chien', famille: 'friandises', libelle: 'Friandises pour chien', base: 'opff', tags: ['en:dog-food'], taille: 250 },
+  { id: 'chat-litieres', espece: 'chat', famille: 'litieres', libelle: 'Litières pour chat', base: 'opf', tags: ['en:cat-litter'] },
+  { id: 'lapin-alimentation', espece: 'lapin', famille: 'alimentation', libelle: 'Aliments pour lapin', base: 'opff', tags: ['en:rabbit-food'] },
+  { id: 'rongeur-alimentation', espece: 'rongeur', famille: 'alimentation', libelle: 'Aliments pour rongeurs', base: 'opff', tags: ['en:rodent-food'] },
+  { id: 'oiseau-alimentation', espece: 'oiseau', famille: 'alimentation', libelle: 'Aliments pour oiseaux', base: 'opff', tags: ['en:bird-food'] },
+  { id: 'poisson-alimentation', espece: 'poisson', famille: 'alimentation', libelle: 'Aliments pour poissons', base: 'opff', tags: ['en:fish-food'] },
+  { id: 'cheval-alimentation', espece: 'cheval', famille: 'alimentation', libelle: 'Aliments pour chevaux', base: 'opff', tags: ['en:horse-food'] },
 ];
 
 async function lireJson(url, delai = 12000) {
@@ -61,14 +62,16 @@ export async function rechercher(texte) {
 /** Classement d'une catégorie : produits notés, du meilleur score au moins bon (cache d'une journée). */
 export async function classement(categorieId) {
   const cat = CATEGORIES.find((c) => c.id === categorieId) || CATEGORIES[0];
-  const cle = `gp-classement-${cat.id}`;
+  const cle = `gp-classement2-${cat.id}`;
   const cache = lire(cle, null);
   if (cache && Date.now() - cache.t < 24 * 3600 * 1000) return cache.liste;
-  const d = await lireJson(`${BASES[cat.base]}/api/v2/search?categories_tags=${cat.tags.join('|')}&countries_tags=en:france&sort_by=unique_scans_n&page_size=100&fields=${CHAMPS}`);
+  const d = await lireJson(`${BASES[cat.base]}/api/v2/search?categories_tags=${cat.tags.join('|')}&countries_tags=en:france&sort_by=unique_scans_n&page_size=${cat.taille || 100}&fields=${CHAMPS}`);
+  const vus = new Set();
   const liste = (d.products || [])
-    .filter((p) => p.code)
+    .filter((p) => p.code && (p.product_name || p.product_name_fr))
     .map((p) => noter(p, cat.base))
-    .filter((p) => Number.isFinite(p.score))
+    .filter((p) => Number.isFinite(p.score) && p.famille === cat.famille && (!p.species || p.species === cat.espece))
+    .filter((p) => { const k = `${p.brand || ''}|${p.name}`.toLowerCase(); return vus.has(k) ? false : vus.add(k); })
     .sort((a, b) => b.score - a.score)
     .slice(0, 30);
   ecrire(cle, { t: Date.now(), liste });
@@ -107,7 +110,7 @@ export async function produitsPourBesoin(profil, besoinId) {
   return produits
     .map((p) => {
       const r = analyze(p, profil);
-      const incompatible = (r.compatibility || []).some((c) => c.type === 'alerte');
+      const incompatible = (r.compatibility || []).some((c) => c.type === 'alerte' || c.type === 'verif');
       return { ...noterProduit(p, r), incompatible, mots: usageAnnonce(p, besoinId) };
     })
     .filter((p) => !p.incompatible && p.statut !== 'Médicament')
@@ -141,7 +144,9 @@ const TAGS_ALTERNATIVES = {
     const base = rules.species[sp]?.tags?.filter((t) => /food|feed/.test(t) && !/treat|litter/.test(t)).slice(0, 1) || [];
     return anglais && format ? [`en:${format === 'sec' ? 'dry' : 'wet'}-${anglais}-food`, ...base] : base;
   },
-  friandises: (sp) => ({ chien: ['en:dog-treats'], chat: ['en:cat-treats'] }[sp] || rules.species[sp]?.tags?.slice(0, 1) || []),
+  // Open Pet Food Facts n'a presque pas de catégorie « friandises pour chien » : on part des aliments pour chien,
+  // puis la famille reconnue par le moteur trie (friandises seulement).
+  friandises: (sp) => ({ chien: ['en:dog-food'], chat: ['en:cat-treats', 'en:cat-food'] }[sp] || rules.species[sp]?.tags?.slice(0, 1) || []),
   litieres: (sp) => (sp === 'chat' ? ['en:cat-litter'] : []),
 };
 
@@ -149,31 +154,37 @@ const TAGS_ALTERNATIVES = {
  * Alternatives mieux notées : même catégorie, même espèce, triées uniquement par score.
  * Les produits signalés comme ne convenant pas au profil sont écartés. Jamais de lien de vente ici.
  */
-export async function alternatives(produit, r, profil) {
+export async function alternatives(produit, r, profilActif) {
   if (!r || r.status === 'medicine' || !r.species || !TAGS_ALTERNATIVES[r.family]) return [];
+  // Le profil ne sert que s'il est de la même espèce que le produit
+  const profil = profilActif && profilActif.species === r.species ? profilActif : null;
+  // Produit qui ne convient pas à l'animal : les meilleurs produits qui lui conviennent, même moins bien notés
+  const incompatible = !!profil && (r.compatibility || []).some((c) => c.type === 'alerte' || c.type === 'verif');
   const format = r.family === 'alimentation' ? formatAliment(produit) : null;
   const tags = TAGS_ALTERNATIVES[r.family](r.species, format);
   if (!tags.length) return [];
   const base = r.family === 'litieres' ? 'opf' : 'opff';
-  const cle = `gp-alt-${base}-${tags[0]}`;
+  const cle = `gp-alt2-${base}-${tags[0]}`;
   const cache = lire(cle, null);
   let candidats = cache && Date.now() - cache.t < 24 * 3600 * 1000 ? cache.produits : null;
   if (!candidats) {
-    const d = await lireJson(`${BASES[base]}/api/v2/search?categories_tags=${tags.join('|')}&countries_tags=en:france&sort_by=unique_scans_n&page_size=100&fields=${CHAMPS}`);
+    const taille = r.family === 'friandises' ? 250 : 100;
+    const d = await lireJson(`${BASES[base]}/api/v2/search?categories_tags=${tags.join('|')}&countries_tags=en:france&sort_by=unique_scans_n&page_size=${taille}&fields=${CHAMPS}`);
     candidats = (d.products || []).filter((p) => p.code && (p.product_name || p.product_name_fr)).map((p) => normalizeOff(p, base))
       .filter((p) => Number.isFinite(analyze(p, null).score));
     ecrire(cle, { t: Date.now(), produits: candidats });
   }
-  const seuil = Number.isFinite(r.score) ? r.score : -1;
+  const seuil = Number.isFinite(r.score) && !incompatible ? r.score : -1;
   const vus = new Set([`${produit.brand || ''}|${produit.name}`.toLowerCase()]);
-  return candidats
+  const liste = candidats
     .filter((p) => p.code !== produit.code)
     .map((p) => ({ p, a: analyze(p, profil) }))
     .filter(({ p, a }) => a.species === r.species && a.family === r.family && a.score > seuil
       && (!format || formatAliment(p) === format)
-      && !(a.compatibility || []).some((c) => c.type === 'alerte'))
+      && !(a.compatibility || []).some((c) => c.type === 'alerte' || c.type === 'verif'))
     .map(({ p, a }) => noterProduit(p, a))
     .filter((e) => { const k = `${e.brand || ''}|${e.name}`.toLowerCase(); return vus.has(k) ? false : vus.add(k); })
     .sort((a, b) => b.score - a.score)
     .slice(0, 5);
+  return Object.assign(liste, { profil, incompatible });
 }

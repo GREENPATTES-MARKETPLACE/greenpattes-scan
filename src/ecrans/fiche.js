@@ -18,12 +18,18 @@ function verdictHtml(r, profil) {
   const alertes = r.compatibility.filter((c) => c.type === 'alerte');
   const infos = r.compatibility.filter((c) => c.type === 'info');
   const infosHtml = infos.length ? `<ul class="verdict-infos">${infos.map((c) => `<li>${icones.info}<span>${esc(c.text)}</span></li>`).join('')}</ul>` : '';
+  const verifs = r.compatibility.filter((c) => c.type === 'verif');
+  const verifsHtml = (titre) => `<div class="verdict verdict-verif"${titre ? ' id="t-compat"' : ''}>
+    ${titre ? `<p class="verdict-titre">${icones.info}<strong>À vérifier pour ${esc(profil.name)}</strong></p>` : ''}
+    <ul>${verifs.map((c) => `<li>${esc(c.text)}</li>`).join('')}</ul>
+  </div>`;
+  if (!alertes.length && verifs.length) return `${verifsHtml(true)}${infosHtml}`;
   if (!alertes.length) {
     return `<div class="verdict verdict-ok" id="t-compat">${icones.ok}<p><strong>Rien à signaler pour ${esc(profil.name)}</strong><span>Espèce, âge, santé et sensibilités vérifiés.</span></p></div>${infosHtml}`;
   }
   return `<div class="verdict verdict-alerte" id="t-compat">
     <p class="verdict-titre">${icones.alerte}<strong>Ne convient pas à ${esc(profil.name)}</strong></p>
-    <ul>${alertes.map((c) => `<li>${esc(c.text)} ${lienSource(c.source)}</li>`).join('')}</ul>
+    <ul>${alertes.map((c) => `<li>${esc(c.text)} ${lienSource(c.source)}</li>`).join('')}${verifs.map((c) => `<li>${esc(c.text)}</li>`).join('')}</ul>
   </div>${infosHtml}`;
 }
 
@@ -196,10 +202,13 @@ export function fiche(params, code) {
         const liste = await alternatives(produit, r, profil);
         if (!zone.isConnected) return;
         const note = Number.isFinite(r.score);
-        if (!liste.length && !note) return;
-        zone.innerHTML = `<h2>${note ? 'Alternatives mieux notées' : 'Produits notés de la même catégorie'}</h2>
-          <p class="sous">Même espèce, même catégorie, triés uniquement par score Santé${profil ? `, sans ce qui ne convient pas à ${esc(profil.name)}` : ''}. <a href="#/classement-explique">Comment nous classons</a></p>
-          ${liste.length ? `<ol class="liste-histo">${liste.map(ligneProduit).join('')}</ol>` : '<p class="alt-vide">Aucun produit mieux noté trouvé pour l\'instant dans cette catégorie.</p>'}`;
+        const animal = liste.profil;
+        if (!liste.length && !note && !liste.incompatible) return;
+        const titre = liste.incompatible ? `Produits qui conviennent à ${esc(animal.name)}` : note ? 'Alternatives mieux notées' : 'Produits notés de la même catégorie';
+        const vide = liste.incompatible ? `Aucun produit de cette catégorie convenant à ${esc(animal.name)} trouvé pour l'instant.` : 'Aucun produit mieux noté trouvé pour l\'instant dans cette catégorie.';
+        zone.innerHTML = `<h2>${titre}</h2>
+          <p class="sous">Même espèce, même catégorie, triés uniquement par score Santé${animal ? `, sans ce qui ne convient pas à ${esc(animal.name)}` : ''}. <a href="#/classement-explique">Comment nous classons</a></p>
+          ${liste.length ? `<ol class="liste-histo">${liste.map(ligneProduit).join('')}</ol>` : `<p class="alt-vide">${vide}</p>`}`;
         zone.hidden = false;
       } catch { /* hors ligne : pas d'alternatives */ }
     },

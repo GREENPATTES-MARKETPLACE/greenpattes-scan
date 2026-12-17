@@ -30,6 +30,7 @@ export const MESSAGES = {
   'mot-de-passe': 'Mot de passe incorrect.',
   'trop-de-tentatives': 'Trop de tentatives. Réessayez dans un quart d\'heure.',
   session: 'Votre session a expiré. Reconnectez-vous.',
+  'compte-inconnu': 'Aucun compte n\'est enregistré sur ce téléphone avec cette adresse e-mail.',
   reseau: 'Connexion impossible. Vérifiez votre accès à internet puis réessayez.',
 };
 export const message = (code) => MESSAGES[code] || 'Une erreur est survenue. Réessayez.';
@@ -152,12 +153,31 @@ async function simuler(action, methode, corps = {}, jeton = null) {
       if (!tenter(`suppression:${c.id}`)) return [429, { erreur: 'trop-de-tentatives' }];
       if (typeof corps.motDePasse !== 'string' || (await empreinte(corps.motDePasse, c.sel)) !== c.hash) return [403, { erreur: 'mot-de-passe' }];
       sauver(comptes().filter((x) => x.id !== c.id));
-      effacerTentatives(`suppression:${c.id}`);
+      for (const cle of [`suppression:${c.id}`, `email:${c.email}`, `inscription:${c.email}`]) effacerTentatives(cle);
       return [200, { ok: true }];
     }
     default:
       return [404, { erreur: 'action' }];
   }
+}
+
+/**
+ * Démonstration uniquement (n'existe pas dans le module : la boutique envoie un lien par e-mail) :
+ * choisir un nouveau mot de passe pour un compte enregistré sur ce téléphone.
+ */
+export async function reinitialiserDemo(emailSaisi, motDePasse) {
+  if (!estDemo()) throw new ErreurCompte('action', 404);
+  const email = String(emailSaisi || '').trim().toLowerCase();
+  if (!emailValide(email)) throw new ErreurCompte('email', 400);
+  if (!motDePasseValide(motDePasse)) throw new ErreurCompte('mot-de-passe-faible', 400);
+  const liste = comptes();
+  const i = liste.findIndex((x) => x.email === email);
+  if (i < 0) throw new ErreurCompte('compte-inconnu', 404);
+  const sel = aleatoire(16);
+  liste[i] = { ...liste[i], sel, hash: await empreinte(motDePasse, sel), jetons: [] };
+  sauver(liste);
+  effacerTentatives(`email:${email}`);
+  return { ok: true };
 }
 
 /** Appel brut à l'API (module réel ou simulation). Lève ErreurCompte en cas d'erreur. */

@@ -120,7 +120,7 @@ function etapeHtml(etape, rep) {
     return `${E.sante.length ? `<fieldset class="champ"><legend>Points de santé à surveiller</legend><div class="cases">${pastilles('sante', sante, rep.sante, 'checkbox')}</div></fieldset>` : ''}
       ${E.allergies ? `<fieldset class="champ"><legend>Allergies ou intolérances alimentaires</legend><div class="cases">${pastilles('allergies', allergies, rep.allergies, 'checkbox')}</div></fieldset>` : ''}
       ${E.sensibilites.length ? `<fieldset class="champ"><legend>${rep.species === 'oiseau' ? 'Sensibilités' : ['chien', 'cheval'].includes(rep.species) ? 'Tolère mal, dans les soins' : 'Tolère mal, dans les soins et litières'}</legend><div class="cases">${pastilles('sensibilites', sens, rep.sensibilites, 'checkbox')}</div></fieldset>` : ''}
-      <p class="note-sante">${icones.info}<span>Ces réponses servent uniquement aux alertes sur les fiches. Elles restent sur votre téléphone et ne remplacent pas l'avis de votre vétérinaire.</span></p>`;
+      <p class="note-sante">${icones.info}<span>Ces réponses servent uniquement aux alertes sur les fiches et aux suggestions adaptées à votre animal. Elles sont enregistrées avec votre compte et ne remplacent pas l'avis de votre vétérinaire.</span></p>`;
   }
   return E[etape.id].map((q) => questionHtml(q, rep)).join('');
 }

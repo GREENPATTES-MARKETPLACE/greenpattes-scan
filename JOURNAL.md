@@ -359,3 +359,39 @@
 - Règle du mot de passe de l'appli : 8 caractères, lettres et chiffres. En phase B, à aligner sur la règle de la boutique (PrestaShop peut exiger un mot de passe plus fort).
 ### Prochaine tâche
 - Relecture indépendante de l'étape 1, puis Étape 1 bis : Premium côté serveur (Edge Functions Supabase, Stripe en mode test).
+
+## 17 décembre 2026, 11 h 15 — Relecture indépendante de l'étape 1 et corrections
+Un sous-agent qui n'a pas écrit le code a testé l'appli construite (même version que celle déployée) comme un utilisateur sur iPhone : compte, 16 codes-barres de 6 espèces et 5 familles, classements, menu, pages légales, vocabulaire. Aucune erreur JavaScript, aucun débordement, aucun mot interdit, mentions obligatoires présentes partout.
+### Corrigé
+- **Allergies** (le plus important) :
+  - « viandes et sous-produits animaux », « protéines animales », « céréales »… ne permettent pas d'exclure un allergène : nouvel encadré orange **« À vérifier pour [animal] »** au lieu de « Rien à signaler » ;
+  - composition absente ou illisible : « impossible de vérifier s'il contient du poulet » ;
+  - allergène annoncé dans le nom (« Training Treats Chicken & Beef ») : « Ne convient pas » ;
+  - ces produits sont écartés des alternatives et des suggestions selon les besoins.
+- **Lecture automatique ratée de l'étiquette** (« rnaîs, bé, graiss hy&dygt… ») : la fiche n'est plus notée (« liste des ingrédients illisible »). Règle dans `rules.lisibilite`, essayée sur 118 fiches réelles d'Open Pet Food Facts : 2 détectées, toutes deux réellement illisibles.
+- **Alternatives** :
+  - le profil n'est utilisé que s'il est de la même espèce que le produit (une fiche chat avec un profil chien proposait toujours « aucune alternative ») ;
+  - produit qui ne convient pas à l'animal : « Produits qui conviennent à [animal] », les mieux notés parmi ceux qui lui conviennent ;
+  - friandises pour chien trouvées (Open Pet Food Facts ne les classe pas à part).
+- **Classements** : nouvel onglet « Friandises pour chien » ; friandises retirées des « Aliments » (et inversement) ; produits sans nom et doublons retirés.
+- **Comptes** :
+  - mot de passe oublié en démonstration : on choisit directement un nouveau mot de passe ;
+  - les traces de tentatives de connexion sont effacées avec le compte ;
+  - favoris et profils envoyés au compte immédiatement ;
+  - messages « Indiquez votre adresse e-mail » et « Choisissez un mot de passe » quand le champ est vide.
+- **Textes** :
+  - CGU et confidentialité : « ouverture des comptes prochainement » retiré ;
+  - questionnaire de l'animal : « enregistrées avec votre compte » ;
+  - Premium : « Historique et favoris illimités ».
+- **Contraste** : numéros des conseils de l'écran Scanner (4,3:1 → plus de 7:1).
+### Vérifié
+- 63 tests (dont 6 nouveaux sur les allergies et la lisibilité, 1 sur le nouveau mot de passe en démonstration), build sans avertissement, vocabulaire conforme.
+- Parcours complet du compte et fiches réelles (Dentalife, Edgard & Cooper, Whiskas, Royal Canin Medium, classements chien) en 390 et 1280 px, captures regardées.
+### Non corrigé (noté)
+- Après déconnexion, le testeur a vu l'intro rejouée : non reproduit (mes essais arrivent sur « Votre compte GREENPATTES »).
+- Notes surprenantes à revoir avec Chloé lors de la validation de la méthode : Dentalife 68 (1,1 % de viande), litière végétale 100/100, Royal Canin Kitten 98.
+- Gabarit (croquettes pour chiens de 11 à 25 kg pour un chien de 28 kg) : prévu dans les nouvelles alertes.
+- Race saisie librement, recherche d'une seule lettre sans message, mention « Ne convient pas » absente des résultats de recherche : petites améliorations à venir.
+- CGU : âge minimum 15 ans pour le compte (majorité numérique en France), 18 ans pour les offres par e-mail : cohérent, gardé.
+### Prochaine tâche
+- Étape 1 bis : Premium côté serveur (Edge Functions Supabase, Stripe en mode test).

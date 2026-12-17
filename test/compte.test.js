@@ -74,3 +74,13 @@ test('jeton invalide : session expirée et déconnexion', async () => {
   await erreur(api.moi(), 'session');
   assert.equal(api.estConnecte(), false);
 });
+
+test('démonstration : nouveau mot de passe pour un compte du téléphone', async () => {
+  await api.inscrire({ ...base, email: 'oubli@exemple.fr' });
+  api.deconnecter();
+  await erreur(api.reinitialiserDemo('personne@exemple.fr', 'nouveau2027'), 'compte-inconnu');
+  await erreur(api.reinitialiserDemo('oubli@exemple.fr', 'court'), 'mot-de-passe-faible');
+  await api.reinitialiserDemo('oubli@exemple.fr', 'nouveau2027');
+  await erreur(api.connecter({ email: 'oubli@exemple.fr', motDePasse: base.motDePasse }), 'identifiants');
+  assert.ok((await api.connecter({ email: 'oubli@exemple.fr', motDePasse: 'nouveau2027' })).jeton);
+});

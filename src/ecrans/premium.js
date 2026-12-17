@@ -15,7 +15,7 @@ export function pagePremium() {
         <ul class="atouts">
           ${atout('Profils illimités', 'Chaque animal a ses propres alertes et recommandations.')}
           ${atout('Recherche par nom', 'Retrouvez un produit sans le code-barres.')}
-          ${atout('Historique et favoris synchronisés', 'Sur tous vos appareils.')}
+          ${atout('Historique et favoris illimités', 'Gardez tous vos scans, pas seulement les 30 derniers.')}
           ${atout('Comparateur', 'Deux produits côte à côte.')}
           ${atout('Alertes de rappel de produits', 'Prévenu si un produit que vous avez scanné fait l\'objet d\'un rappel officiel.')}
         </ul>

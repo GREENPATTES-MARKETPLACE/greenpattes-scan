@@ -103,7 +103,9 @@ export default {
     lifeAdult: 'Formulé pour les adultes ; {name} a {age} et a encore des besoins de croissance.',
     capped: 'Score plafonné à {cap}/100 par une règle de sécurité (voir les alertes) ; la somme des critères serait de {sum}/100.',
     toxicProfile: 'Pour {name} : contient {substance}, substance signalée comme toxique pour {article} par {source}.',
-    missing: { ingredients: 'liste des ingrédients absente', analysis: 'analyse nutritionnelle (protéines, matières grasses) absente', species: 'espèce de destination non indiquée', material: 'matière ou matériaux non indiqués', implausible: 'analyse déclarée peu vraisemblable (erreur de saisie probable)' },
+    allergenVague: 'Origine non précisée (« {words} ») : impossible d\'exclure {allergen}, signalé comme allergie dans le profil de {name}. Vérifiez auprès du fabricant.',
+    allergenUnknown: 'Composition non disponible : impossible de vérifier s\'il contient {allergen}, signalé comme allergie dans le profil de {name}.',
+    missing: { unreadable: 'liste des ingrédients illisible (lecture automatique de l\'étiquette ratée)', ingredients: 'liste des ingrédients absente', analysis: 'analyse nutritionnelle (protéines, matières grasses) absente', species: 'espèce de destination non indiquée', material: 'matière ou matériaux non indiqués', implausible: 'analyse déclarée peu vraisemblable (erreur de saisie probable)' },
     insufficientDetail: 'À compléter : {list}.',
     toxicNote: 'Contient {substance} (voir l\'alerte)',
     speciesConcern: 'Pour {name} : {text}.',
@@ -115,6 +117,12 @@ export default {
   negations: { before: ['sans', 'ni', 'non', 'aucun', 'aucune', 'pas de', 'zéro', '0 %', '0%', 'without', 'no'], after: ['free'] },
 
   // Données minimales pour calculer un score, par famille
+  // Lecture automatique ratée de l'étiquette : liste d'ingrédients jugée illisible → pas de score (données insuffisantes)
+  lisibilite: {
+    partFragments: 0.35, // part maximale de fragments (mots de 1-2 lettres inconnus, mots sans voyelle)
+    motsMin: 4,          // en dessous, pas de jugement
+    motsCourts: ['de', 'du', 'la', 'le', 'et', 'en', 'au', 'un', 'à', 'of', 'in', 'd', 'l', 'mg', 'kg', 'ui', 'g', 'e', 'a', 'b', 'c', 'k', 'iu', 'ou', 'or', 'by', 'al', 'aux', 'des', 'les', 'sa', 'se', 'n', 'ml', 'mcg', 'µg', 'dl', 'cfu', 'ufc', 'ch', 'st', 'ph'],
+  },
   minimumData: {
     alimentation: { ingredients: true, analysis: ['protein', 'fat'] },
     friandises: { ingredients: true },
@@ -132,7 +140,7 @@ export default {
     rongeur: { label: 'Rongeur', article: 'le rongeur', dative: 'aux rongeurs', words: ['rongeur', 'rongeurs', 'hamster', 'hamsters', 'gerbille', 'gerbilles', 'rat', 'rats', 'souris', 'octodon', 'dègue', 'rodent', 'rodents'], diet: 'omnivore', tags: ['en:rodent-food', 'en:hamster-food', 'en:rodent-foods'] },
     furet: { label: 'Furet', article: 'le furet', dative: 'au furet', words: ['furet', 'furets', 'ferret', 'ferrets'], diet: 'carnivore', tags: ['en:ferret-food'] },
     oiseau: { label: 'Oiseau', article: 'l\'oiseau', dative: 'aux oiseaux', words: ['oiseau', 'oiseaux', 'perruche', 'perruches', 'perroquet', 'perroquets', 'canari', 'canaris', 'poule', 'poules', 'bird', 'birds', 'parrot', 'volière', 'basse-cour', 'mésange', 'mésanges'], diet: 'granivore', tags: ['en:bird-food', 'en:bird-foods', 'en:poultry-feed'] },
-    poisson: { label: 'Poisson', article: 'le poisson', dative: 'aux poissons', words: ['poisson rouge', 'poissons rouges', 'poissons', 'aquarium', 'bassin', 'koï', 'koi', 'fish', 'tropicaux'], diet: 'omnivore', tags: ['en:fish-food', 'en:fish-foods'] },
+    poisson: { label: 'Poisson', article: 'le poisson', dative: 'aux poissons', words: ['poisson rouge', 'poissons rouges', 'poissons', 'aquarium', 'bassin', 'koï', 'koi', 'fish', 'tropicaux'], diet: 'omnivore', tags: ['en:fish-food', 'en:fish-foods'], vague: 'poisson' },
     reptile: { label: 'Reptile', article: 'le reptile', dative: 'aux reptiles', words: ['reptile', 'reptiles', 'tortue', 'tortues', 'lézard', 'lézards', 'serpent', 'serpents', 'gecko', 'pogona', 'terrarium'], diet: 'variable', tags: ['en:reptile-food', 'en:turtle-food'] },
     cheval: { label: 'Cheval', article: 'le cheval', dative: 'au cheval', words: ['cheval', 'chevaux', 'poney', 'poneys', 'équin', 'équins', 'horse', 'horses', 'equine'], diet: 'herbivore', tags: ['en:horse-food', 'en:horse-feed'] },
   },
@@ -219,7 +227,7 @@ export default {
     litieres: ['litter', 'litiere'],
     soins: ['shampoo', 'grooming', 'hygiene', 'fragrance', 'deodoriz', 'spray', 'pet-care', 'flea', 'cleaning'],
     jouets: ['toy', 'collar', 'harness', 'leash', 'bowl', 'feeder', 'bed', 'carrier', 'scratch', 'cage', 'aquarium-equipment', 'accessor'],
-    friandises: ['treat', 'snack', 'chew'],
+    friandises: ['treat', 'snack', 'chew', 'biscuit'],
   },
   familyWords: {
     friandises: ['friandise', 'friandises', 'treat', 'treats', 'snack', 'snacks', 'bâtonnet', 'bâtonnets', 'biscuit', 'biscuits', 'os à mâcher', 'à mâcher', 'récompense', 'récompenses', 'stick', 'sticks', 'dental', 'dentastix'],
@@ -416,16 +424,24 @@ export default {
     rappelVeto: 'Ces suggestions reposent sur ce qu\'annonce l\'étiquette des produits. Elles ne remplacent pas l\'avis de votre vétérinaire, surtout en cas de maladie.',
   },
 
+  // Mentions d'origine non précisée : elles ne permettent pas d'exclure un allergène (règl. 767/2009, catégories d'ingrédients)
+  allergenVague: {
+    viande: ['viandes et sous-produits animaux', 'viande et sous-produits animaux', 'sous-produits animaux', 'protéines animales', 'proteines animales', 'protéines animales déshydratées', 'viandes', 'viande', 'graisses animales', 'graisse animale', 'meat and animal derivatives', 'animal derivatives', 'animal protein', 'meat', 'animal fat'],
+    poisson: ['poissons et sous-produits de poissons', 'fish and fish derivatives'],
+    lait: ['lait et sous-produits du lait', 'milk and milk derivatives'],
+    oeuf: ['œufs et sous-produits d\'œufs', 'oeufs et sous-produits d\'oeufs', 'egg and egg derivatives'],
+    cereale: ['céréales', 'cereales', 'cereals'],
+  },
   allergens: {
-    poulet: { label: 'du poulet', words: ['poulet', 'chicken', 'volaille', 'volailles', 'poultry'] },
-    boeuf: { label: 'du bœuf', words: ['bœuf', 'boeuf', 'beef'] },
-    porc: { label: 'du porc', words: ['porc', 'pork'] },
-    agneau: { label: 'de l\'agneau', words: ['agneau', 'lamb', 'mouton'] },
+    poulet: { label: 'du poulet', words: ['poulet', 'chicken', 'volaille', 'volailles', 'poultry'], vague: 'viande' },
+    boeuf: { label: 'du bœuf', words: ['bœuf', 'boeuf', 'beef'], vague: 'viande' },
+    porc: { label: 'du porc', words: ['porc', 'pork'], vague: 'viande' },
+    agneau: { label: 'de l\'agneau', words: ['agneau', 'lamb', 'mouton'], vague: 'viande' },
     poisson: { label: 'du poisson', words: ['poisson', 'poissons', 'saumon', 'thon', 'truite', 'hareng', 'sardine', 'cabillaud', 'fish', 'salmon', 'tuna'] },
-    oeuf: { label: 'de l\'œuf', words: ['œuf', 'oeuf', 'œufs', 'oeufs', 'egg', 'eggs'] },
-    lait: { label: 'du lait', words: ['lait', 'lactosérum', 'fromage', 'milk', 'whey', 'cheese', 'produits laitiers'] },
-    ble: { label: 'du blé', words: ['blé', 'ble', 'wheat', 'gluten de blé', 'farine de blé'] },
-    mais: { label: 'du maïs', words: ['maïs', 'mais', 'corn', 'maize'] },
+    oeuf: { label: 'de l\'œuf', words: ['œuf', 'oeuf', 'œufs', 'oeufs', 'egg', 'eggs'], vague: 'oeuf' },
+    lait: { label: 'du lait', words: ['lait', 'lactosérum', 'fromage', 'milk', 'whey', 'cheese', 'produits laitiers'], vague: 'lait' },
+    ble: { label: 'du blé', words: ['blé', 'ble', 'wheat', 'gluten de blé', 'farine de blé'], vague: 'cereale' },
+    mais: { label: 'du maïs', words: ['maïs', 'mais', 'corn', 'maize'], vague: 'cereale' },
     soja: { label: 'du soja', words: ['soja', 'soy', 'soya'] },
   },
 

@@ -409,6 +409,22 @@ export function environmentFacts(p, rules = defaultRules) {
   return facts;
 }
 
+/**
+ * Liste d'ingrédients issue d'une lecture automatique ratée (« rnaîs, bé, graiss hy&dygt gbh… ») :
+ * symboles parasites, ou trop de fragments de mots très courts ou sans voyelle.
+ */
+export function ingredientsIllisibles(p, rules = defaultRules) {
+  const brut = String(p.ingredientsText || (p.ingredients || []).map((i) => i.text).join(', '));
+  if (!brut.trim()) return false;
+  const R = rules.lisibilite;
+  if (/[#@{}|\\¤§]/.test(brut) || /[a-zà-ÿ]&[a-zà-ÿ]/i.test(brut)) return true;
+  const mots = brut.toLowerCase().split(/[^a-zà-ÿœæµ]+/i).filter(Boolean);
+  if (mots.length < R.motsMin) return false;
+  const courts = new Set(R.motsCourts);
+  const fragments = mots.filter((m) => !courts.has(m) && (m.length <= 2 || !/[aeiouyàâäéèêëîïôöùûüÿœæ]/.test(m)));
+  return fragments.length / mots.length > R.partFragments;
+}
+
 // ---------- Profil ----------
 function minAgeMonths(p, rules) {
   const text = `${p._name} ${p._cat} ${p._desc}`;
@@ -442,9 +458,21 @@ function compatibility(p, profile, targetSpecies, rules, sources, { verdict = tr
       lines.push({ type: 'alerte', text: fill(rules.texts.toxicProfile, { name, substance: t.label, article: rules.species[profile.species].article, source: t.source.court }), source: t.source });
     }
   }
+  // Allergies : présence nommée → alerte ; origine non précisée ou composition inconnue → à vérifier
+  const lisible = p._ingRaw && !ingredientsIllisibles(p);
+  const autreEspece = targetSpecies && profile.species && targetSpecies !== profile.species; // déjà « Non adapté » : pas de « à vérifier » en plus
   for (const a of profile.allergies || []) {
     const al = rules.allergens[norm(a)] || rules.allergens[a];
-    if (al && hasAny(p._ing, al.words)) lines.push({ type: 'alerte', text: fill(rules.texts.allergen, { allergen: al.label, name }) });
+    if (!al) continue;
+    // Le nom compte aussi (« Training Treats Chicken & Beef ») ; « sans poulet » est ignoré
+    if ((lisible && hasAny(p._ing, al.words)) || hasAny(p._nameS || '', al.words)) { lines.push({ type: 'alerte', text: fill(rules.texts.allergen, { allergen: al.label, name }) }); continue; }
+    if (autreEspece) continue;
+    if (!lisible) {
+      if (['alimentation', 'friandises'].includes(p.family)) lines.push({ type: 'verif', text: fill(rules.texts.allergenUnknown, { allergen: al.label, name }) });
+      continue;
+    }
+    const vagues = al.vague ? findWords(p._ing, rules.allergenVague?.[al.vague] || []) : [];
+    if (vagues.length) lines.push({ type: 'verif', text: fill(rules.texts.allergenVague, { words: vagues.join(', '), allergen: al.label, name }) });
   }
   const min = minAgeMonths(p, rules);
   if (min !== null && Number.isFinite(profile.ageMonths) && profile.ageMonths < min) {
@@ -540,6 +568,7 @@ export function analyze(product, profile = null, rules = defaultRules, sources =
   const need = rules.minimumData[family];
   const missing = [];
   if (need.ingredients && !p.ingredients.length) missing.push('ingredients');
+  else if (p.ingredients.length && ingredientsIllisibles(p)) missing.push('unreadable');
   if (need.analysis && !need.analysis.every((k) => Number.isFinite(p.analysis[k]))) missing.push('analysis');
   if (need.material) {
     const mats = family === 'litieres' ? rules.litter.materials : rules.toys.materials;

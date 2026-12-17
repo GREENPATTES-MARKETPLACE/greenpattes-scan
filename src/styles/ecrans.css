@@ -180,7 +180,7 @@ body.defile .barre { border-bottom-color: var(--bord); }
 
 .conseils { list-style: none; margin: 16px 16px 0; padding: 0; display: grid; gap: 10px; color: #E3F5EC; font-size: 14.5px; }
 .conseils li { display: flex; align-items: center; gap: 12px; }
-.conseils span { width: 26px; height: 26px; flex: none; border-radius: 50%; display: grid; place-items: center; background: rgba(164,230,195,.2); color: var(--accent); font-weight: 700; font-size: 13px; }
+.conseils span { width: 26px; height: 26px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--vert-fonce); font-weight: 700; font-size: 13px; }
 
 /* Illustrations d'espèces */
 .avatar { background: none; display: inline-grid; }
@@ -485,3 +485,5 @@ body.defile .barre { border-bottom-color: var(--bord); }
 .bouton-danger:disabled { background: #D9A3A3; }
 @media (prefers-reduced-motion: reduce) { .interrupteur i, .interrupteur i::after { transition: none; } }
 .compte-accueil .bouton-hero { margin-top: 0; }
+.verdict-verif { background: #FFF4E8; color: #5C3205; border: 1.5px solid #F5C99B; }
+.verdict-verif .verdict-titre svg { color: #B35A00; }
