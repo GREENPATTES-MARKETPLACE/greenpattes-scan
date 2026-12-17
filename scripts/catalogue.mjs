@@ -11,7 +11,7 @@ const RAYONS = [
   ['10-chien', 'chien'], ['11-chat', 'chat'], ['12-cheval', 'cheval'], ['13-rongeurs', 'rongeur'],
   ['14-oiseaux', 'oiseau'], ['15-aquatique', 'poisson'], ['16-reptiles', 'reptile'],
 ];
-const PAUSE = 300;
+const PAUSE = 1500; // la boutique est en production : on la ménage (environ 10 minutes pour tout le catalogue)
 const MAX_PRODUITS = 3000;
 const UA = 'GREENPATTES-Scan-catalogue/1.0 (+https://greenpattes-marketplace.github.io/greenpattes-scan/)';
 
@@ -83,10 +83,18 @@ export function lireProduit(html, url, especeRayon) {
 }
 
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+let echecsDeSuite = 0;
 async function page(url) {
-  const r = await fetch(url, { headers: { 'User-Agent': UA, Accept: 'text/html' } });
-  if (!r.ok) throw new Error(`${r.status} ${url}`);
-  return r.text();
+  for (let essai = 0; essai < 3; essai += 1) {
+    const r = await fetch(url, { headers: { 'User-Agent': UA, Accept: 'text/html' } });
+    if (r.ok) { echecsDeSuite = 0; return r.text(); }
+    // Serveur occupé (503, 429) : on attend longtemps avant de réessayer, et on abandonne s'il le reste
+    if (r.status !== 503 && r.status !== 429) throw new Error(`${r.status} ${url}`);
+    echecsDeSuite += 1;
+    if (echecsDeSuite >= 10) throw new Error(`Boutique occupée (${r.status}) : lecture arrêtée pour ne pas la surcharger`);
+    await pause(20000 * (essai + 1));
+  }
+  throw new Error(`503 ${url}`);
 }
 
 async function principal() {
@@ -107,7 +115,10 @@ async function principal() {
     try {
       const p = lireProduit(await page(url), url, espece);
       if (p) produits.push(p);
-    } catch (e) { console.log(`  ${e.message}`); }
+    } catch (e) {
+      console.log(`  ${e.message}`);
+      if (/arrêtée/.test(e.message)) throw e;
+    }
     await pause(PAUSE);
   }
   const avecCompo = produits.filter((p) => p.ingredientsText).length;

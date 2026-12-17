@@ -33,10 +33,17 @@ jobs:
       - name: Rappels de produits RappelConso (produits pour animaux)
         run: node scripts/rappels.mjs --diagnostic
         continue-on-error: true
-      - name: Catalogue public de greenpattes.com (lecture seule)
-        run: node scripts/catalogue.mjs
+      - name: Catalogue public de greenpattes.com (lecture seule, la nuit seulement)
+        # La boutique est en production : elle n'est parcourue que la nuit (ou à la demande) ;
+        # les autres déploiements reprennent le catalogue déjà publié.
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            node scripts/catalogue.mjs
+          else
+            curl -sf https://greenpattes-marketplace.github.io/greenpattes-scan/greenpattes.json -o public/greenpattes.json && echo "Catalogue repris du déploiement précédent" || echo "::warning::Catalogue précédent introuvable"
+          fi
         continue-on-error: true
-        timeout-minutes: 15
+        timeout-minutes: 30
       - name: Build
         run: npm run build
       - uses: actions/configure-pages@v5

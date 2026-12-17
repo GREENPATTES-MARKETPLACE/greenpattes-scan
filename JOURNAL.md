@@ -550,3 +550,11 @@ Un sous-agent qui n'a pas écrit le code a testé les produits GREENPATTES, l'aj
 - Une fiche vendeur qui ne déclare aucun additif obtient 20/20 en additifs (comme toute fiche sans additif déclaré).
 ### Prochaine tâche
 - Étape 3 (29–31/12) : relecture complète sur l'appli déployée, contrôle juridique, performance et accessibilité, rapport final. En attendant : corrections demandées par Chloé.
+
+## 17 décembre 2026, 11 h 35 — Catalogue : lecture ménagée de la boutique
+- Constat dans le journal GitHub Actions : la lecture du catalogue complet (462 pages) a reçu **186 réponses 503** (« serveur occupé ») de greenpattes.com ; 276 produits lus (tous avec composition, 7 avec code-barres). La boutique étant en production, j'ai aussitôt réduit la charge :
+  - une page toutes les 1,5 seconde (au lieu de 0,3), attente de 20 puis 40 secondes après un 503, **arrêt complet** après 10 refus de suite ;
+  - la boutique n'est plus parcourue qu'**une fois par nuit** (3 h 17, heure de Paris) ou à la demande ; les autres déploiements reprennent le catalogue déjà publié.
+- Le catalogue en ligne contient pour l'instant les 276 produits lus.
+### À faire par Chloé (facultatif)
+- [ ] Si l'hébergeur o2switch a un pare-feu ou une limite de requêtes, autoriser le robot « GREENPATTES-Scan-catalogue » la nuit, pour que les 462 produits soient lus.
