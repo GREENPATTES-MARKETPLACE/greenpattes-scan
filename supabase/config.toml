@@ -1,0 +1,16 @@
+# Supabase — projet greenpattes-scan (région Paris, formule gratuite)
+project_id = "lccrgjnncdzarxyfuxgi"
+
+# Les fonctions appelées par l'appli vérifient elles-mêmes le compte (jeton du module PrestaShop) ;
+# le webhook est authentifié par la signature Stripe. Pas de jeton Supabase exigé.
+[functions.premium-paiement]
+verify_jwt = false
+
+[functions.premium-statut]
+verify_jwt = false
+
+[functions.premium-portail]
+verify_jwt = false
+
+[functions.premium-webhook]
+verify_jwt = false

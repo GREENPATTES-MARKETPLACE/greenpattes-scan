@@ -342,7 +342,7 @@
 - [ ] Poser la clé Brevo dans les secrets Supabase (envoi des e-mails aux contributeurs).
 - [ ] Si possible : demander aux vendeurs de remplir le code EAN-13 de leurs produits dans PrestaShop.
 
-## 17 décembre 2026, 10 h 30 (séance programmée) — Comptes dans l'appli (version de démonstration)
+## 17 décembre 2026, 10 h 05 (séance programmée de 9 h 47) — Comptes dans l'appli (version de démonstration)
 ### Fait
 - **Compte obligatoire** : après l'intro (ou « Passer »), écran « Votre compte GREENPATTES » : « Créer mon compte », « J'ai déjà un compte », « Continuer avec Google » marqué « Bientôt ». Sans compte, seules l'intro, les pages légales, la méthode, « Comment nous classons », l'aide et la page fabricants restent accessibles.
 - **Inscription** : prénom, nom, e-mail, mot de passe (8 caractères au moins, lettres et chiffres, bouton « Afficher »), case CGU et confidentialité obligatoire, **case séparée et non précochée** « J'ai 18 ans ou plus et je souhaite recevoir par e-mail les offres GREENPATTES adaptées au profil de mon animal », messages d'erreur clairs sur le bon champ. Ensuite : création du profil de l'animal.
@@ -360,7 +360,7 @@
 ### Prochaine tâche
 - Relecture indépendante de l'étape 1, puis Étape 1 bis : Premium côté serveur (Edge Functions Supabase, Stripe en mode test).
 
-## 17 décembre 2026, 11 h 15 — Relecture indépendante de l'étape 1 et corrections
+## 17 décembre 2026, 10 h 25 — Relecture indépendante de l'étape 1 et corrections
 Un sous-agent qui n'a pas écrit le code a testé l'appli construite (même version que celle déployée) comme un utilisateur sur iPhone : compte, 16 codes-barres de 6 espèces et 5 familles, classements, menu, pages légales, vocabulaire. Aucune erreur JavaScript, aucun débordement, aucun mot interdit, mentions obligatoires présentes partout.
 ### Corrigé
 - **Allergies** (le plus important) :
@@ -395,3 +395,27 @@ Un sous-agent qui n'a pas écrit le code a testé l'appli construite (même vers
 - CGU : âge minimum 15 ans pour le compte (majorité numérique en France), 18 ans pour les offres par e-mail : cohérent, gardé.
 ### Prochaine tâche
 - Étape 1 bis : Premium côté serveur (Edge Functions Supabase, Stripe en mode test).
+
+## 17 décembre 2026, 10 h 35 — Premium côté serveur (Supabase + Stripe, mode test)
+### Fait
+- `supabase/migrations/` : table `abonnements` (compte, client et abonnement Stripe, formule, statut, fin de période, résiliation en cours, mode test/réel, date de la renonciation à la rétractation) et journal `evenements_stripe` ; RLS activée sans aucun accès public.
+- Edge Functions (`supabase/functions/`, sans dépendance, logique commune dans `_shared/`) :
+  - `premium-paiement` : Stripe Checkout en abonnement, 1,99 €/mois ou 14,99 €/an TTC, refusé sans CGV acceptées et sans demande d'accès immédiat (renonciation), refusé si déjà Premium ;
+  - `premium-webhook` : signature Stripe vérifiée (HMAC, 5 minutes), événements traités une seule fois, statut enregistré ;
+  - `premium-statut` : Premium oui/non, formule, date de fin de période, résiliation en cours ;
+  - `premium-portail` : portail client Stripe (résiliation, moyen de paiement, factures).
+- Sécurité : seules les adresses de l'appli peuvent appeler les fonctions ; le compte est vérifié auprès du module PrestaShop (action `moi`) dès que `GPSCAN_API_URL` est posé ; d'ici là, compte de démonstration accepté **uniquement avec une clé Stripe de test**.
+- `.github/workflows/supabase.yml` : tests puis migrations et déploiement des fonctions ; sauté proprement tant que les secrets ne sont pas posés.
+- `docs/premium-stripe.md` : marche à suivre pas à pas pour Chloé (Stripe en test, webhook, portail client, e-mail de rappel avant renouvellement, secrets Supabase et GitHub).
+### Vérifié
+- 71 tests (8 nouveaux avec une doublure de Stripe, de la base et du module : paramètres Checkout, CGV et renonciation obligatoires, démonstration refusée avec une clé réelle, jeton du module, origine, signature valide, falsifiée ou trop ancienne, doublon, cycle abonnement → résiliation en fin de période → fin du Premium, portail).
+- `deno check` des 4 fonctions et essai de `premium-statut` lancé avec Deno (réponse et CORS corrects).
+- Build et vocabulaire conformes.
+### Décisions
+- Prix créés directement dans la session Checkout (pas besoin que Chloé crée des produits dans Stripe).
+- La case « accès immédiat et renonciation au droit de rétractation » est obligatoire pour s'abonner (accès Premium immédiat), comme le prévoit le cadre juridique ; sa date est gardée.
+- Déploiement non vérifiable aujourd'hui : il attend les secrets de Chloé.
+### À faire par Chloé
+- [ ] Suivre `docs/premium-stripe.md` : compte Stripe en mode test, webhook, portail client, e-mail de rappel avant renouvellement ; secrets `STRIPE_SECRET_KEY` et `STRIPE_WEBHOOK_SECRET` dans Supabase ; secrets `SUPABASE_ACCESS_TOKEN` et `SUPABASE_DB_PASSWORD` dans GitHub.
+### Prochaine tâche
+- Premium côté appli (page Premium, CGV, case de renonciation, paiement, « Mon compte » avec résiliation en 3 clics).
