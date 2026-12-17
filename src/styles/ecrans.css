@@ -602,3 +602,5 @@ body.defile .barre { border-bottom-color: var(--bord); }
 .encart-gp small { color: var(--texte-doux); font-size: 13px; }
 .encart-gp em { font-style: normal; font-weight: 700; font-size: 14px; color: var(--vert); display: inline-flex; align-items: center; white-space: nowrap; }
 .encart-gp em svg { width: 18px; height: 18px; }
+.lien-recherche .badge-bientot { margin: 0; font-style: normal; flex: none; }
+.illus-centre { display: grid; place-items: center; margin-bottom: 10px; }

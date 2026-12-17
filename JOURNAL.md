@@ -527,3 +527,8 @@ Un sous-agent qui n'a pas écrit le code a testé Premium, le comparateur, les r
 - « Emballage et origine » ne reprend pas encore l'emballage décrit en texte libre par les vendeurs (« sac triple PE ») : amélioration prévue.
 ### Prochaine tâche
 - Écran « Reconnaissance par photo : bientôt ».
+
+## 17 décembre 2026, 11 h 18 — Écran « Reconnaissance par photo : bientôt »
+- Onglet Scanner : nouvelle ligne « Reconnaître par photo · Photographiez le paquet, sans code-barres » marquée « Bientôt », qui ouvre une page propre (`#/photo`) : ce que fera la fonction, et en attendant « Scanner le code-barres », « Rechercher par nom ou marque » et l'ajout d'un produit en 3 photos. Décision de Chloé du 16/12 respectée (V1 au code-barres ; IA de vision décidée le 4 janvier).
+- Vérifié : tests, build, vocabulaire ; captures 390 et 1280 px regardées.
+- **Étape 2 terminée côté code** : relecture indépendante de l'étape 2 à faire à la prochaine séance (avec l'appli déployée, catalogue réel publié par la nuit).

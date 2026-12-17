@@ -55,7 +55,7 @@ Prendre toujours la première tâche non cochée. Une tâche n'est cochée que l
 - [x] Base de produits GREENPATTES : à partir du catalogue public de greenpattes.com (lecture seule), les produits dont la page publie la composition et les constituants analytiques sont analysés avec exactement les mêmes règles et consultables dans l'appli (recherche, classements, fiche), avec le code-barres quand il est affiché ; sinon, fiche « En cours d'analyse »
 - [x] Catalogue GREENPATTES : récupération nocturne du catalogue public de greenpattes.com (nom, marque, lien, prix) par GitHub Actions → JSON publié avec l'appli ; correspondance marque + nom
 - [x] Encart « Disponible sur GREENPATTES · Voir le produit » sur la fiche du produit scanné uniquement
-- [ ] Écran « Reconnaissance par photo : bientôt » propre (décision de Chloé du 16/12 : V1 au code-barres seulement ; l'IA de vision sera décidée le 4 janvier)
+- [x] Écran « Reconnaissance par photo : bientôt » propre (décision de Chloé du 16/12 : V1 au code-barres seulement ; l'IA de vision sera décidée le 4 janvier)
 
 ## Étape 3 — Finition et vérification (29 – 31 décembre)
 - [ ] Relecture indépendante complète par un sous-agent (parcours réel sur mobile, 20 produits variés de toutes espèces et familles), corrections

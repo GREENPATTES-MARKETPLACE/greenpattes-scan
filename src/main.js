@@ -21,7 +21,7 @@ import { pageComparateur, pageComparerFavoris } from './ecrans/comparateur.js';
 import { pageRappels } from './ecrans/rappels.js';
 import { pageAjout } from './ecrans/ajout.js';
 import { pageValidation } from './ecrans/validation.js';
-import { pageMethode, pageClassement, pageFabricants, pageAide } from './ecrans/pages.js';
+import { pageMethode, pageClassement, pageFabricants, pageAide, pagePhoto } from './ecrans/pages.js';
 import { introVue } from './app/etat.js';
 import { pageMentions, pageConfidentialite, pageCgu, pageCgv } from './ecrans/legal.js';
 import { compteBienvenue, compteInscription, compteConnexion, compteOubli, monCompte, compteSupprimer, compteSupprime } from './ecrans/compte.js';
@@ -67,6 +67,7 @@ function route() {
   if (chemin === '/classement-explique') return pageClassement();
   if (chemin === '/fabricants') return pageFabricants();
   if (chemin === '/aide') return pageAide();
+  if (chemin === '/photo') return pagePhoto();
   if (chemin === '/compte') return monCompte();
   if (chemin === '/legal/mentions') return pageMentions();
   if (chemin === '/legal/confidentialite') return pageConfidentialite();

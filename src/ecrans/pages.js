@@ -94,6 +94,21 @@ export function pageAide() {
     </section>`);
 }
 
+export function pagePhoto() {
+  return page('Reconnaissance par photo', `
+    <section class="carte vide-scans">
+      <div class="illus-centre">${illusEspece('chien', 72)}</div>
+      <p><strong>Bientôt : reconnaître un produit en photographiant son paquet</strong></p>
+      <p class="sous">Utile quand le code-barres est abîmé ou absent. Cette fonction arrive dans une prochaine version de l'appli.</p>
+    </section>
+    <section class="carte">
+      <h2>En attendant</h2>
+      <a class="bouton-principal bloc" href="#/scan">Scanner le code-barres</a>
+      <a class="lien-secondaire" href="#/recherche">Rechercher par nom ou marque</a>
+      <p class="sous">Produit introuvable&nbsp;? Ajoutez-le en 3 photos depuis sa fiche : l'équipe GREENPATTES vérifie puis publie la fiche pour tous.</p>
+    </section>`);
+}
+
 export function pageBientot(titre) {
   return page(titre, `<section class="carte vide-scans">${illusEspece('chat', 72)}<p><strong>Bientôt disponible</strong></p><p class="sous">Cette page arrive dans une prochaine version de l'appli.</p></section>`);
 }
