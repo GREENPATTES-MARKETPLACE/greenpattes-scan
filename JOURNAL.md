@@ -396,7 +396,7 @@ Un sous-agent qui n'a pas écrit le code a testé l'appli construite (même vers
 ### Prochaine tâche
 - Étape 1 bis : Premium côté serveur (Edge Functions Supabase, Stripe en mode test).
 
-## 17 décembre 2026, 10 h 35 — Premium côté serveur (Supabase + Stripe, mode test)
+## 17 décembre 2026, 10 h 30 — Premium côté serveur (Supabase + Stripe, mode test)
 ### Fait
 - `supabase/migrations/` : table `abonnements` (compte, client et abonnement Stripe, formule, statut, fin de période, résiliation en cours, mode test/réel, date de la renonciation à la rétractation) et journal `evenements_stripe` ; RLS activée sans aucun accès public.
 - Edge Functions (`supabase/functions/`, sans dépendance, logique commune dans `_shared/`) :
@@ -420,7 +420,7 @@ Un sous-agent qui n'a pas écrit le code a testé l'appli construite (même vers
 ### Prochaine tâche
 - Premium côté appli (page Premium, CGV, case de renonciation, paiement, « Mon compte » avec résiliation en 3 clics).
 
-## 17 décembre 2026, 11 h 10 — Premium côté appli et conditions générales de vente Premium
+## 17 décembre 2026, 10 h 34 — Premium côté appli et conditions générales de vente Premium
 ### Fait
 - **Page Premium** : avantages, choix de la formule (annuelle 14,99 € TTC par an, « 37 % d'économie », soit 1,25 € par mois ; mensuelle 1,99 € TTC par mois), rappel que les notes et classements sont les mêmes pour tous.
 - **Souscription** (`#/premium/souscrire`) : récapitulatif (abonnement, prix TTC, durée et reconduction, rappel avant renouvellement annuel, résiliation), case CGV et case « accès immédiat et renonciation au droit de rétractation », toutes deux non cochées, bouton **« S'abonner et payer »**, puis page de paiement Stripe. Bandeau « Version de démonstration : paiement en mode test, aucune somme n'est débitée ».
@@ -438,7 +438,7 @@ Un sous-agent qui n'a pas écrit le code a testé l'appli construite (même vers
 ### Prochaine tâche
 - Comparateur de produits (Premium).
 
-## 17 décembre 2026, 10 h 50 — Comparateur de produits (Premium)
+## 17 décembre 2026, 10 h 37 — Comparateur de produits (Premium)
 ### Fait
 - Fiche d'un produit noté : bouton « Comparer avec d'autres produits » (puis « Dans le comparateur (n/3) · Comparer »).
 - Favoris : « Comparer des favoris » (marqué Premium) → choix de 2 à 3 produits (les autres cases se désactivent à 3).
