@@ -24,7 +24,8 @@ Prendre toujours la première tâche non cochée. Une tâche n'est cochée que l
 - [x] Mes animaux : recommandations = produits dont l'étiquette annonce l'usage correspondant aux besoins déclarés (stérilisé, surpoids, digestion, urinaire, peau…), triés par score, sans conseil médical, rappel vétérinaire
 - [x] Classements : produits par catégorie et espèce, triés par score
 - [ ] Module PrestaShop 9 `greenpattesscan` : comptes (email + mot de passe, clients greenpattes.com), profils d'animaux, favoris ; API pour l'appli (jeton signé, limitation des tentatives, CORS) ; testé sur un PrestaShop 9 local ; notice d'installation pour Chloé
-- [ ] Comptes dans l'appli : inscription, connexion (mot de passe enregistrable par le téléphone), mot de passe oublié, synchronisation des profils et favoris avec le module ; connexion Google « Bientôt » (identifiant Google Cloud à créer par Chloé)
+- [ ] Comptes dans l'appli — **compte obligatoire** (décision du 17/12) : après l'intro, écran « Créer mon compte / J'ai déjà un compte » ; inscription (prénom, nom, e-mail, mot de passe, case CGU, **case d'accord séparée et non précochée pour les offres par e-mail, réservée aux 18 ans et plus**), connexion (mot de passe enregistrable par le téléphone), mot de passe oublié, synchronisation des profils et favoris avec le module, **suppression du compte depuis l'appli** ; tant que le module n'est pas installé : écran de compte « Bientôt » et appli utilisable ; connexion Google « Bientôt » (si Google est proposé, « Se connecter avec Apple » sera exigé sur l'App Store)
+- [ ] E-mails Brevo via le module : contact créé ou mis à jour dans une liste Brevo « GREENPATTES Scan » à l'inscription (attributs : espèce, âge, besoins de l'animal, accord offres oui/non), e-mail de bienvenue ; désinscription respectée ; clé API Brevo posée par Chloé dans la configuration du module ; aucun envoi d'offre sans accord
 - [x] Alternatives mieux notées : même catégorie, même espèce, triées par note uniquement
 - [x] Fiche « médicament vétérinaire » sans note ; fiche « En cours d'analyse » avec invitation à ajouter le produit
 - [x] Pages : Méthode (publique, sourcée), Comment nous classons, Mentions légales, Confidentialité, CGU, Contact fabricants (droit de réponse sous 15 jours ouvrés)
@@ -41,7 +42,10 @@ Prendre toujours la première tâche non cochée. Une tâche n'est cochée que l
 - [ ] Performance (fiche en moins de 2 s), accessibilité (contrastes, libellés), installation PWA iPhone et Android
 - [ ] Rapport final pour Chloé : adresse de l'appli, ce qui marche, captures, ce qui reste « Bientôt »
 
-## Après le lancement (mi-janvier)
+## Après le lancement (mi-janvier) — Applications App Store et Google Play
+- [ ] Emballage natif avec Capacitor (iOS et Android) : scanner natif (ML Kit / AVFoundation), icônes et écrans de démarrage, liens profonds, build par GitHub Actions
+- [ ] Conformité stores : suppression du compte dans l'appli, fiche « Confidentialité » Apple et « Sécurité des données » Google, captures et textes des fiches, compte de démonstration pour la relecture Apple
+- [ ] À faire par Chloé : comptes Apple Developer (99 $/an) et Google Play Console (25 $), au nom de GREENPATTES
 - [ ] Reconnaissance par photo (Edge Function Supabase + IA de vision, clé posée par Chloé, quota 10/mois en gratuit) — si Chloé valide le 4 janvier
 - [ ] Ajout de produit par 4 photos + back-office de validation (agent du Bureau, validation en un clic par Chloé)
 - [ ] Comptes utilisateurs et Premium Stripe (1,99 €/mois ou 14,99 €/an), résiliation en 3 clics

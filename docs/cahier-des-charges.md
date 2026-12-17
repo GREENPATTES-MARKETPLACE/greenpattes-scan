@@ -66,9 +66,15 @@ Personnalisation : le score reste le même pour tous ; le profil ajoute une lign
 
 Informations environnementales (factuelles, sans note) : emballage déclaré (recyclable, recharge, vrac), pays de fabrication, labels officiels reconnus (AB, Ecocert, FSC…), matières renouvelables déclarées.
 
+## Décisions de Chloé du 17 décembre 2026 (priment sur les précédentes)
+- **Compte obligatoire, comme Yuka** : l'utilisateur crée son compte (compte client greenpattes.com, module PrestaShop 9.0.3) après l'intro, avant d'utiliser l'appli.
+- **Finalité des données** : faire fonctionner l'appli et proposer à l'utilisateur des **offres adaptées au profil de son animal** ; rien d'autre, aucune revente.
+- **E-mails avec Brevo** (compte GREENPATTES existant) : e-mails de compte (bienvenue) et e-mails d'offres. Les e-mails d'offres partent uniquement aux utilisateurs qui ont coché la case d'accord (non précochée, RGPD art. 7.4 et L34-5 du CPCE), avec désinscription en un clic.
+- **Objectif final : une vraie application sur l'App Store et Google Play.** La V1 du 4 janvier reste l'appli web installable ; la publication dans les stores suit (même code, emballé en application native avec Capacitor, scanner natif). Comptes développeur Apple (99 $/an) et Google Play (25 $ une fois) à créer par Chloé.
+
 ## Décisions de Chloé du 16 décembre 2026 (soir)
 - Intro en 3 écrans au premier lancement, puis profil de l'animal et compte.
-- **Comptes dès le 4 janvier** (email + mot de passe ; Google plus tard), **stockés dans PrestaShop 9 via un module dédié** (`greenpattesscan`), prêt pour le 4 janvier 2027. Le compte reste facultatif (RGPD, cadre juridique).
+- **Comptes dès le 4 janvier** (email + mot de passe ; Google plus tard), **stockés dans PrestaShop 9 via un module dédié** (`greenpattesscan`), prêt pour le 4 janvier 2027. ~~Le compte reste facultatif~~ → compte obligatoire depuis le 17/12 (voir plus haut).
 - Barre du haut : logo (accueil), favoris, classements, menu ⋯ (Compte, Aide, autres options).
 - Onglet Scanner : caméra, saisie du code, recherche par nom. **Recherche gratuite au lancement, puis Premium** quand le paiement sera en place.
 - Mes animaux : besoins déclarés et recommandations **sans conseil médical** (produits dont l'étiquette annonce l'usage, triés par score, renvoi au vétérinaire). Premium mis en avant pour plusieurs animaux.

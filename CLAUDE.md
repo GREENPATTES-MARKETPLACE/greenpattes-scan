@@ -43,4 +43,10 @@ Documents de référence (à relire au début de chaque séance) :
 - Tests : `node --test` pour le moteur ; Playwright pour les captures.
 
 ## Supabase
-Projet `greenpattes-scan` (organisation GREENPATTES, formule gratuite — ne jamais passer à une formule payante), région Paris, URL `https://lccrgjnncdzarxyfuxgi.supabase.co`. La V1 du 4 janvier n'en a pas besoin : tout fonctionne sans compte ni serveur (stockage local, données ouvertes, catalogue GREENPATTES en JSON). Supabase servira après le lancement (ajouts de produits, comptes, Premium, photo).
+Projet `greenpattes-scan` (organisation GREENPATTES, formule gratuite — ne jamais passer à une formule payante), région Paris, URL `https://lccrgjnncdzarxyfuxgi.supabase.co`. La V1 du 4 janvier n'en a pas besoin (stockage local, données ouvertes, catalogue GREENPATTES en JSON). Supabase servira après le lancement (ajouts de produits, Premium, photo).
+
+## Décisions du 17 décembre 2026 (Chloé)
+- **Compte obligatoire** (comme Yuka), via le module PrestaShop `greenpattesscan` (boutique PrestaShop 9.0.3 chez o2switch). Tant que le module n'est pas installé sur la boutique, l'appli reste utilisable et l'écran de compte affiche « Bientôt ».
+- Données utilisées pour faire fonctionner l'appli et proposer des offres adaptées au profil de l'animal, rien d'autre.
+- **E-mails via Brevo** : clé API posée par Chloé dans la configuration du module (jamais dans le dépôt). E-mails d'offres uniquement avec accord explicite (case non précochée).
+- **Objectif final : App Store et Google Play** (Capacitor). Garder le code compatible : pas de dépendance au navigateur qui ne marcherait pas dans une application native.

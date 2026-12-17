@@ -287,3 +287,23 @@
 ### À faire par Chloé
 - [ ] Me donner le **nom du médiateur de la consommation** de GREENPATTES (celui indiqué dans les CGV de greenpattes.com) : l'article 10 des CGU y renvoie pour l'instant.
 - [ ] Relecture des trois pages par un avocat avant le lancement (conseillé).
+
+## 17 décembre 2026 (matin) — Décisions de Chloé : compte obligatoire, offres, Brevo, App Store et Google Play
+### Décisions (notées dans `docs/cahier-des-charges.md`, `docs/cadre-juridique.md`, `CLAUDE.md`)
+- **Compte obligatoire**, comme Yuka (remplace « compte facultatif »).
+- Données utilisées **uniquement** pour faire fonctionner l'appli et proposer des **offres adaptées au profil de l'animal** ; jamais revendues.
+- **E-mails via Brevo** (bienvenue, offres). Cadre légal appliqué : offres par e-mail seulement avec une case d'accord non précochée, jamais obligatoire pour créer le compte (RGPD art. 7.4, CPCE L34-5), réservée aux 18 ans et plus, désinscription en un clic ; offres signalées comme commerciales, sans effet sur les notes et classements.
+- **Objectif final : vraie application App Store et Google Play** : même code emballé avec Capacitor après la V1 web du 4 janvier.
+### Fait
+- Politique de confidentialité et CGU mises à jour (compte nécessaire, finalités, offres, Brevo comme prestataire, durées, suppression du compte depuis l'appli, mineurs).
+- Textes de l'appli corrigés (« Aucun compte n'est nécessaire » retiré de « Mes animaux », question de l'Aide sur les données).
+- Backlog : tâche comptes réécrite (compte obligatoire, case offres, suppression du compte), nouvelle tâche e-mails Brevo, nouvelle partie « Applications App Store et Google Play ».
+- Vérifié : tests, build, vocabulaire, captures des pages légales.
+### Points d'attention
+- Avec le compte obligatoire, **l'appli dépend du module installé sur la boutique** : sans lui, personne ne pourra créer de compte. Tant qu'il n'est pas en production, l'appli reste utilisable sans compte (écran « Bientôt »), pour ne pas livrer une appli bloquée le 4 janvier.
+- App Store : si une connexion Google est proposée, Apple exige aussi « Se connecter avec Apple » ; la suppression du compte dans l'appli est obligatoire.
+### À faire par Chloé
+- [ ] Installer le module sur la préproduction puis la production avant le 4 janvier (le compte obligatoire en dépend).
+- [ ] Clé API Brevo : la poser elle-même dans la configuration du module le moment venu (jamais dans un message) ; créer la liste « GREENPATTES Scan » dans Brevo.
+- [ ] Comptes Apple Developer (99 $/an) et Google Play Console (25 $) au nom de GREENPATTES, pour la publication dans les stores.
+- [ ] Nom du médiateur de la consommation (toujours en attente).

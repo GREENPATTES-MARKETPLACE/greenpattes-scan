@@ -10,11 +10,11 @@ Une critique de produit échappe au dénigrement si elle remplit trois condition
 | Dénigrement | Chaque règle cite sa source ; faits mesurés ; aucune pétition ni appel au boycott sur une fiche ; droit de réponse des fabricants sous 15 jours ouvrés |
 | Pratique commerciale trompeuse (C. conso L121-1) | Pas de « validé par des vétérinaires » ; méthode publique et provisoire ; mêmes règles pour les produits GREENPATTES |
 | Labels environnementaux maison (directive UE 2024/825, applicable depuis le 27/09/2026) | Aucune note environnementale, aucune allégation générique (« écologique », « éco-responsable ») ; seulement des faits et des labels officiels |
-| Publicité (LCEN art. 20) et classement (C. conso L111-7) | Partenaires séparés, marqués « Partenaire » lisiblement, annonceur nommé ; page « Comment nous classons » accessible partout |
+| Publicité (LCEN art. 20) et classement (C. conso L111-7) | Partenaires séparés, marqués « Partenaire » lisiblement, annonceur nommé ; page « Comment nous classons » accessible partout ; les offres envoyées par e-mail sont identifiées comme publicité (« Offre GREENPATTES ») et n'ont aucun effet sur les notes, alertes, alternatives et classements |
 | Allégations de santé (règl. 767/2009, DGCCRF) | Jamais d'effet de traitement ou de guérison attribué ; médicaments vétérinaires non notés |
 | Abonnement (C. conso L215-1, L215-1-1) | Bouton « Résilier votre contrat » en 3 clics, rappel avant reconduction, rétractation 14 jours |
 | Données ouvertes (ODbL) | « (c) contributeurs Open Pet Food Facts » sur chaque écran concerné ; base dérivée repartagée sous ODbL ; photos CC-BY-SA |
-| RGPD | Compte facultatif, données minimales, consentement pour l'audience, hébergement UE, photos supprimées après traitement sauf accord |
+| RGPD | Compte obligatoire (décision de Chloé du 17/12, comme Yuka) avec données minimales ; offres adaptées au profil de l'animal : finalité annoncée ; **e-mails d'offres seulement avec une case d'accord non précochée**, jamais condition pour créer le compte (RGPD art. 7.4), désinscription en un clic (CPCE L34-5) ; suppression du compte depuis l'appli (exigée aussi par Apple) ; consentement pour l'audience ; hébergement UE ; photos supprimées après traitement sauf accord |
 | IA | Indiquer que les informations lues sur une photo viennent d'une IA et demander de les vérifier |
 
 ## Vocabulaire (contrôlé par `npm run lint:textes`)

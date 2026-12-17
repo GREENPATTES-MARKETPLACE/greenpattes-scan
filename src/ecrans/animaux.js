@@ -49,7 +49,7 @@ export function listeAnimaux({ limite = false } = {}) {
       ${plein
         ? `<a class="carte offre-premium" href="#/premium">${limite ? '<strong>Un animal en version gratuite</strong>' : '<strong>Plusieurs animaux ?</strong>'}<span>Ajoutez tous vos compagnons avec GREENPATTES Scan Premium.</span><em>Découvrir Premium ${icones.chevron}</em></a>`
         : '<a class="bouton-principal bloc" href="#/animaux/nouveau">Ajouter un animal</a>'}
-      <p class="note-locale">Ces informations restent sur votre téléphone. Aucun compte n'est nécessaire.</p>
+      <p class="note-locale">Ces informations sont enregistrées sur votre téléphone ; elles seront synchronisées avec votre compte à son ouverture.</p>
     </main>`,
   };
 }
