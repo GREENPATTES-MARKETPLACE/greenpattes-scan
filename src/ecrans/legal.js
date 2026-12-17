@@ -20,11 +20,11 @@ const typo = (html) => html
 const page = (titre, intro, sections) => ({
   titre,
   onglet: null,
-  html: `${barrePage(titre)}<main class="contenu page-texte page-legale">
+  html: `${barrePage(titre)}<div class="contenu page-texte page-legale">
     ${intro ? `<p class="legal-intro">${typo(intro)}</p>` : ''}
     ${sections.map(([h, corps]) => `<section class="carte"><h2>${typo(h)}</h2>${typo(corps)}</section>`).join('')}
     <p class="pied">Dernière mise à jour : ${MAJ}</p>
-  </main>`,
+  </div>`,
 });
 
 // ---------------------------------------------------------------- Mentions légales

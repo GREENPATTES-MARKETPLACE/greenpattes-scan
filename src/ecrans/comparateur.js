@@ -70,9 +70,9 @@ export function pageComparateur(params) {
     titre: 'Comparateur',
     onglet: null,
     html: `${barrePage('Comparateur')}
-    <main class="contenu" id="cmp-zone" aria-live="polite">
+    <div class="contenu" id="cmp-zone" aria-live="polite">
       <section class="carte chargement"><div class="squelette"></div><div class="squelette court"></div></section>
-    </main>`,
+    </div>`,
     async monter(racine) {
       const zone = racine.querySelector('#cmp-zone');
       if (!estPremium()) { zone.innerHTML = invitationPremium(); return; }
@@ -110,7 +110,7 @@ export function pageComparateur(params) {
 
 export function pageComparerFavoris() {
   if (!estPremium()) {
-    return { titre: 'Comparateur', onglet: null, html: `${barrePage('Comparateur')}<main class="contenu">${invitationPremium()}</main>` };
+    return { titre: 'Comparateur', onglet: null, html: `${barrePage('Comparateur')}<div class="contenu">${invitationPremium()}</div>` };
   }
   const f = favoris();
   const choisis = new Set(comparaison());
@@ -118,14 +118,14 @@ export function pageComparerFavoris() {
     titre: 'Choisir les produits',
     onglet: null,
     html: `${barrePage('Choisir les produits')}
-    <main class="contenu">
+    <div class="contenu">
       ${f.length ? `<form class="carte" id="form-cmp">
         <p class="sous">Choisissez de 2 à ${MAX_COMPARAISON} produits.</p>
         <ul class="cmp-choix">${f.map((e) => `<li><label class="coche"><input type="checkbox" name="code" value="${esc(e.code)}"${choisis.has(e.code) ? ' checked' : ''}><span><strong>${esc(e.name || `Produit ${e.code}`)}</strong><small>${esc(e.brand || '')}${Number.isFinite(e.score) ? ` · ${e.score}/100` : ' · non noté'}</small></span></label></li>`).join('')}</ul>
         <p class="erreur-form" id="erreur" role="alert" hidden></p>
         <button class="bouton-principal bloc" type="submit">Comparer</button>
       </form>` : `<div class="carte vide-scans"><span class="vide-icone">${icones.etoile}</span><p><strong>Aucun favori</strong></p><p class="sous">Sur la fiche d'un produit, touchez l'étoile pour le retrouver ici.</p></div>`}
-    </main>`,
+    </div>`,
     monter(racine, aller) {
       const form = racine.querySelector('#form-cmp');
       if (!form) return;

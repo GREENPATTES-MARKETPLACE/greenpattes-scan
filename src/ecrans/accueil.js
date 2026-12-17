@@ -92,7 +92,7 @@ export function accueil() {
       <a class="bouton-hero" href="#/scan">${icones.scan}Scanner un produit</a>
       ${h.length ? '' : '<a class="lien-hero" href="#/scan?saisie=1">Saisir le code à la main</a>'}
     </header>
-    <main class="contenu accueil-contenu">
+    <div class="contenu accueil-contenu">
       <div id="alerte-rappels" aria-live="polite"></div>
       ${h.length ? `<section aria-labelledby="t-histo">
         <div class="titre-ligne"><h2 class="titre-section" id="t-histo">Historique</h2><span class="compteur">${h.length} produit${h.length > 1 ? 's' : ''}</span></div>
@@ -100,7 +100,7 @@ export function accueil() {
         <div class="histo-pied"><small>${estPremium() ? 'Tous vos scans' : `Les ${MAX_HISTORIQUE_GRATUIT} derniers scans`}, gardés avec votre compte.</small><button class="bouton-texte" type="button" id="effacer-histo">Effacer l'historique</button></div>
         <p class="pied">${esc(rules.mentions.odbl)}</p>
       </section>${scoreHtml()}` : `${etapesHtml(p)}${scoreHtml()}${famillesHtml()}`}
-    </main>`,
+    </div>`,
     monter(racine) {
       if (estPremium()) {
         rappelsDesProduits([...favoris(), ...historique()]).then((liste) => {

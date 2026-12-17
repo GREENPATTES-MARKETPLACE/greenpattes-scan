@@ -104,7 +104,7 @@ export function compteInscription() {
     titre: 'Créer mon compte',
     onglet: 'cache',
     html: `${barrePage('Créer mon compte')}
-    <main class="contenu">
+    <div class="contenu">
       ${bandeauDemo()}
       <form class="carte formulaire" id="form-inscription" novalidate>
         <div class="champ-ligne egal">
@@ -120,7 +120,7 @@ export function compteInscription() {
       </form>
       <p class="centre lien-bas">Déjà un compte ? <a href="#/compte/connexion">Se connecter</a></p>
       <p class="note-locale">Vos données servent uniquement à faire fonctionner l'appli et à vous proposer des offres adaptées au profil de votre animal, si vous l'acceptez. Elles ne sont jamais revendues.</p>
-    </main>`,
+    </div>`,
     monter(racine, aller) {
       brancherVoir(racine);
       const form = racine.querySelector('#form-inscription');
@@ -158,7 +158,7 @@ export function compteConnexion() {
     titre: 'Se connecter',
     onglet: 'cache',
     html: `${barrePage('Se connecter')}
-    <main class="contenu">
+    <div class="contenu">
       ${bandeauDemo()}
       <form class="carte formulaire" id="form-connexion" novalidate>
         <div class="champ"><label for="l-email">E-mail</label><input id="l-email" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="255" required></div>
@@ -169,7 +169,7 @@ export function compteConnexion() {
       </form>
       <p class="centre lien-bas">Pas encore de compte ? <a href="#/compte/inscription">Créer mon compte</a></p>
       <p class="note-locale">Utilisez le même e-mail et le même mot de passe que sur greenpattes.com.</p>
-    </main>`,
+    </div>`,
     monter(racine, aller) {
       brancherVoir(racine);
       const form = racine.querySelector('#form-connexion');
@@ -202,12 +202,12 @@ export function compteOubli() {
     titre: 'Mot de passe oublié',
     onglet: 'cache',
     html: `${barrePage('Mot de passe oublié')}
-    <main class="contenu">
+    <div class="contenu">
       ${bandeauDemo()}
       <section class="carte" id="oubli-corps" aria-live="polite">
         <p class="sous">Chargement…</p>
       </section>
-    </main>`,
+    </div>`,
     async monter(racine) {
       const corps = racine.querySelector('#oubli-corps');
       try {
@@ -263,7 +263,7 @@ export function monCompte() {
     titre: 'Mon compte',
     onglet: null,
     html: `${barrePage('Mon compte')}
-    <main class="contenu">
+    <div class="contenu">
       ${bandeauDemo()}
       <section class="carte compte-identite">
         <span class="compte-initiale" aria-hidden="true">${initiale}</span>
@@ -289,7 +289,7 @@ export function monCompte() {
         <a class="bouton-texte danger" href="#/compte/supprimer">Supprimer mon compte</a>
       </section>
       <p class="note-locale">Vos données servent uniquement à faire fonctionner l'appli et à vous proposer des offres adaptées au profil de votre animal, si vous l'acceptez. <a href="#/legal/confidentialite">Confidentialité</a></p>
-    </main>`,
+    </div>`,
     monter(racine, aller) {
       const zoneFormule = racine.querySelector('#m-formule');
       const brancherFormule = () => {
@@ -343,7 +343,7 @@ export function compteSupprimer() {
     titre: 'Supprimer mon compte',
     onglet: null,
     html: `${barrePage('Supprimer mon compte')}
-    <main class="contenu">
+    <div class="contenu">
       ${bandeauDemo()}
       <form class="carte formulaire" id="form-suppression" novalidate>
         <div>
@@ -357,7 +357,7 @@ export function compteSupprimer() {
         <button class="bouton-danger bloc" type="submit" id="s-envoyer">Supprimer définitivement mon compte</button>
         <a class="lien-secondaire" href="#/compte">Annuler</a>
       </form>
-    </main>`,
+    </div>`,
     monter(racine, aller) {
       brancherVoir(racine);
       const $ = (s) => racine.querySelector(s);
@@ -387,13 +387,13 @@ export function compteSupprime() {
     titre: 'Compte supprimé',
     onglet: 'cache',
     html: `${barrePage('Compte supprimé')}
-    <main class="contenu">
+    <div class="contenu">
       <section class="carte vide-scans">
         ${illustrationAccueil()}
         <p><strong>Votre compte a été supprimé</strong></p>
         <p class="sous">Toutes vos données ont été effacées. Merci d'avoir utilisé GREENPATTES Scan.</p>
         <a class="bouton-principal bloc" href="#/compte/bienvenue">Terminer</a>
       </section>
-    </main>`,
+    </div>`,
   };
 }

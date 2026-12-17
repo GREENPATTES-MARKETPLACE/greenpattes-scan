@@ -638,3 +638,25 @@ Un sous-agent qui n'a pas écrit le code a testé l'appli comme un utilisateur s
 - [ ] Secrets de l'ajout de produits (`VALIDATION_CLE`, `BREVO_CLE`, `IA_CLE` facultative) : `docs/ajout-produits.md`.
 - [ ] Nom du médiateur de la consommation (CGU et CGV Premium) ; adresse postale de l'hébergeur Supabase pour les mentions légales.
 - [ ] Décider pour la note des produits de soin sans substance évaluable (entrée du 17/12, 11 h 27) et pour les références nutritionnelles des poissons et reptiles (entrée de 17 h 20).
+
+## 17 décembre 2026, 19 h 25 — Étape 3 : accessibilité et installation PWA
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`).
+### Fait
+- **Audit d'accessibilité automatique** : nouveau script `npm run a11y` (axe-core, règles WCAG 2.1 A et AA) sur 33 écrans en 390 px, avec et sans compte (accueil, scanner, recherche, classements, favoris, animaux, compte, Premium, pages légales, fiches notée / incomplète / introuvable, ajout de produit…), plus les états intermédiaires (intro 2 et 3, inscription avec erreurs, questionnaire de l'animal étapes 1 à 4, fiche avec un profil chat, menu ouvert).
+- Corrigé :
+  - contraste du message « Caméra introuvable » sur l'écran Scanner (4,4:1 → blanc, plus de 4,5:1) ; ce message est maintenant annoncé par les lecteurs d'écran (`aria-live`) ;
+  - **une seule zone principale par écran** (`<main>`), et plus deux bandeaux : le contenu de chaque écran est rangé dans des repères (bonnes pratiques axe : 0 remarque) ;
+  - **changement d'écran annoncé** : à chaque navigation, la lecture reprend au début du nouvel écran ; sur une fiche, au nom du produit (ou à « Produit introuvable », « Connexion impossible ») une fois chargée ; la fiche n'est plus lue en entier automatiquement ;
+  - menu ⋯ : le focus du clavier reste dans le menu tant qu'il est ouvert (Échap le ferme, comme avant) ;
+  - « Produit introuvable » est maintenant un titre de niveau 1.
+- **Installation PWA** : Chrome ne signale aucune erreur de manifeste ni d'installabilité (critères Android remplis : manifeste, icônes 192/512 et masquable, service worker) ; l'appli s'ouvre **hors ligne** après une première visite ; iPhone : icône `apple-touch-icon`, mode plein écran et titre « GP Scan » présents.
+- Aide : nouvelle question « Comment installer l'appli sur mon téléphone ? » (iPhone : Safari → Partager → Sur l'écran d'accueil ; Android : Chrome → ⋮ → Installer l'application) ; réponse « Le produit est introuvable » mise à jour (ajout en 3 photos dans l'appli).
+### Vérifié
+- `npm run a11y` : 0 problème (WCAG 2.1 A et AA, et bonnes pratiques) ; 99 tests ; build sans avertissement ; vocabulaire conforme ; captures 390 et 1280 px regardées (accueil, scanner, aide, fiche, produit introuvable) : aucun débordement, aucun cadre de focus parasite.
+- Performance déjà mesurée à 17 h 35 (fiche en 0,3 à 1,8 s à froid).
+### Décision
+- Installation sur un vrai iPhone et un vrai Android impossible depuis mon environnement : je coche la tâche (critères techniques vérifiés) et l'ajoute à la liste de validation de Chloé.
+### Prochaine tâche
+- Rapport final (31/12). D'ici là : relecture indépendante sur l'appli déployée le 30 et le 31/12, corrections demandées par Chloé, améliorations (noms de produits étrangers, illustration du cheval, historique d'alertes).
+### À faire par Chloé
+- [ ] Installer l'appli sur ton iPhone (Safari → Partager → « Sur l'écran d'accueil ») et sur un Android (Chrome → ⋮ → « Installer l'application ») et me dire si l'icône et l'ouverture en plein écran te conviennent (à faire au moment de la validation, rien d'urgent).

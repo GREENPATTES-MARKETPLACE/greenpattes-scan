@@ -12,9 +12,11 @@
     "lint:textes": "node scripts/lint-textes.mjs",
     "icons": "node scripts/icons.mjs",
     "shots": "node scripts/shots.mjs",
-    "test:module": "php prestashop/greenpattesscan/tests/run.php"
+    "test:module": "php prestashop/greenpattesscan/tests/run.php",
+    "a11y": "node scripts/a11y.mjs"
   },
   "devDependencies": {
+    "axe-core": "^4.10.2",
     "vite": "^6.4.6"
   },
   "dependencies": {

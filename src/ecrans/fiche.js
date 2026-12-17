@@ -209,13 +209,13 @@ function inconnuHtml(code) {
   const envoye = lire('gp-contributions', []).some((c) => c.code === code);
   if (envoye) {
     return `<section class="carte carte-score">
-    <div class="statut statut-analyse">${icones.info}<p><strong>Produit envoyé, en vérification</strong><br>Merci ! Vous avez envoyé les photos de ce produit (code ${esc(code)}). L'équipe GREENPATTES vérifie les informations ; vous recevrez un e-mail dès que la fiche sera publiée.</p></div>
+    <div class="statut statut-analyse">${icones.info}<p><strong role="heading" aria-level="1">Produit envoyé, en vérification</strong><br>Merci ! Vous avez envoyé les photos de ce produit (code ${esc(code)}). L'équipe GREENPATTES vérifie les informations ; vous recevrez un e-mail dès que la fiche sera publiée.</p></div>
     <a class="bouton-principal bloc" href="#/compte">Voir mes contributions</a>
     <a class="lien-secondaire" href="#/scan">Scanner un autre produit</a>
   </section>`;
   }
   return `<section class="carte carte-score">
-    <div class="statut statut-analyse">${icones.info}<p><strong>Produit introuvable</strong><br>Le code ${esc(code)} n'est ni dans Open Pet Food Facts ni dans Open Products Facts. Ce n'est peut-être pas un produit pour animal.</p></div>
+    <div class="statut statut-analyse">${icones.info}<p><strong role="heading" aria-level="1">Produit introuvable</strong><br>Le code ${esc(code)} n'est ni dans Open Pet Food Facts ni dans Open Products Facts. Ce n'est peut-être pas un produit pour animal.</p></div>
     <p class="sous">C'est un produit pour animal&nbsp;? Ajoutez-le en 3 photos : après vérification par l'équipe GREENPATTES, sa fiche sera disponible pour tous.</p>
     <a class="bouton-principal bloc" href="#/ajouter/${esc(code)}">${icones.plus} Ajouter ce produit</a>
     <a class="lien-secondaire" href="#/scan">Scanner un autre produit</a>
@@ -233,9 +233,9 @@ export function fiche(params, code) {
         <span class="barre-titre">Fiche produit</span>
         <button class="bouton-rond clair bouton-favori" type="button" id="favori" aria-pressed="${estFavori(code)}" aria-label="Ajouter aux favoris" hidden>${estFavori(code) ? icones.etoilePleine : icones.etoile}</button>
       </div>
-      <main class="contenu-fiche" id="fiche" aria-live="polite">
+      <div class="contenu-fiche" id="fiche" aria-busy="true">
         <section class="carte chargement" aria-label="Chargement"><div class="squelette"></div><div class="squelette court"></div><div class="squelette"></div></section>
-      </main>
+      </div>
     </div>`,
     async alternatives(racine, produit, r, profil) {
       const zone = racine.querySelector('#alternatives');
@@ -255,19 +255,28 @@ export function fiche(params, code) {
     },
     async monter(racine) {
       const zone = racine.querySelector('#fiche');
+      // Lecteurs d'écran : une fois la fiche affichée, la lecture reprend à son titre (nom du produit ou statut)
+      const titreAuFocus = () => {
+        zone.removeAttribute('aria-busy');
+        const t = zone.querySelector('h1, [role="heading"][aria-level="1"]');
+        const actif = document.activeElement;
+        if (t && (!actif || actif === document.body || actif.id === 'principal')) { t.tabIndex = -1; t.focus({ preventScroll: true }); }
+      };
       racine.querySelector('#retour').addEventListener('click', (e) => { e.preventDefault(); window.retourAppli(); });
       const profil = profilActif();
       try {
         const { produit } = await chercherProduit(code);
         if (!produit) {
           zone.innerHTML = inconnuHtml(code) + mentionsHtml(null);
+          titreAuFocus();
           return;
         }
         const r = analyze(produit, profil);
         const altPossible = r.status !== 'medicine' && r.species;
         zone.innerHTML = ficheHtml(produit, r, profil)
-          + (altPossible ? '<section class="carte alternatives" id="alternatives" aria-live="polite" hidden></section>' : '')
+          + (altPossible ? '<section class="carte alternatives" id="alternatives" hidden></section>' : '')
           + avertissementHtml(produit) + mentionsHtml(produit);
+        titreAuFocus();
         if (altPossible) this.alternatives(racine, produit, r, profil);
         const entree = { code, name: produit.name, brand: produit.brand, image: produit.image, score: r.score, color: r.level?.color, species: r.species, profil: profil?.name, attention: (r.compatibility || []).some((c) => c.type === 'alerte'), verif: (r.compatibility || []).some((c) => c.type === 'verif'), statut: r.status === 'medicine' ? (r.familyLabel === 'Antiparasitaire' ? 'Antiparasitaire' : 'Médicament') : r.status === 'insufficient' ? 'Infos manquantes' : '' };
         // « Disponible sur GREENPATTES » : seulement sur la fiche du produit scanné, s'il est vendu sur le site (jamais sur les alternatives)
@@ -308,8 +317,9 @@ export function fiche(params, code) {
           statut: r.status === 'medicine' ? (r.familyLabel === 'Antiparasitaire' ? 'Antiparasitaire' : 'Médicament') : r.status === 'insufficient' ? 'Infos manquantes' : '',
         });
       } catch {
-        zone.innerHTML = `<section class="carte"><div class="statut statut-analyse">${icones.info}<p><strong>Connexion impossible</strong><br>Vérifiez votre connexion internet puis réessayez.</p></div>
+        zone.innerHTML = `<section class="carte"><div class="statut statut-analyse">${icones.info}<p><strong role="heading" aria-level="1">Connexion impossible</strong><br>Vérifiez votre connexion internet puis réessayez.</p></div>
           <button class="bouton-principal bloc" type="button" id="reessayer">Réessayer</button></section>${mentionsHtml(null)}`;
+        titreAuFocus();
         racine.querySelector('#reessayer').addEventListener('click', () => this.monter(racine));
       }
     },

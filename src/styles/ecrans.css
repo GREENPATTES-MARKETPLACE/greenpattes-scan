@@ -41,7 +41,7 @@
 .consigne { position: absolute; left: 12px; right: 12px; bottom: 14px; margin: 0; text-align: center; font-weight: 600; font-size: 15px; background: rgba(0,58,58,.7); padding: 8px 12px; border-radius: 12px; }
 .viseur.sans-camera { aspect-ratio: auto; min-height: 0; display: grid; place-items: center; background: rgba(255,255,255,.1); }
 .viseur.sans-camera video, .viseur.sans-camera .cadre { display: none; }
-.viseur.sans-camera .consigne { position: static; background: none; padding: 18px 20px; font-weight: 500; color: #E3F5EC; }
+.viseur.sans-camera .consigne { position: static; background: none; padding: 18px 20px; font-weight: 500; color: #FFFFFF; }
 .saisie { margin: 16px 16px 0; color: var(--texte); }
 .saisie label { font-family: var(--titre); font-weight: 600; font-size: 17px; }
 .saisie-ligne { display: flex; gap: 8px; margin-top: 12px; }

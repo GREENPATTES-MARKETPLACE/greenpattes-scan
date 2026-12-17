@@ -17,7 +17,7 @@ export function pageAjout(code) {
     titre: 'Ajouter ce produit',
     onglet: 'cache',
     html: `${barrePage('Ajouter ce produit')}
-    <main class="contenu" id="ajout-zone">
+    <div class="contenu" id="ajout-zone">
       <section class="carte">
         <h2>Merci de compléter la base&nbsp;!</h2>
         <p class="sous">Code-barres ${esc(code)}. Prenez 3 photos : les informations de l'étiquette seront lues, vérifiées par l'équipe GREENPATTES, puis la fiche sera publiée pour tous. Vous serez prévenu par e-mail.</p>
@@ -40,7 +40,7 @@ export function pageAjout(code) {
         <button class="bouton-principal bloc" type="submit" id="a-envoyer">Envoyer le produit</button>
         ${estDemo() ? '<p class="sous centre petit">Version de démonstration : votre compte est enregistré sur ce téléphone.</p>' : ''}
       </form>
-    </main>`,
+    </div>`,
     monter(racine) {
       const $ = (x) => racine.querySelector(x);
       const erreur = (t) => { const z = $('#erreur'); z.textContent = t; z.hidden = !t; };

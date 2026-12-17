@@ -97,10 +97,12 @@ function afficher() {
   pagesVues += 1;
   document.title = ecranActuel.titre === 'GREENPATTES Scan' ? 'GREENPATTES Scan' : `${ecranActuel.titre} — GREENPATTES Scan`;
   const nav = ecranActuel.onglet === 'cache' ? '' : barreNavigation(ecranActuel.onglet);
-  racine.innerHTML = `<div class="app onglet-${ecranActuel.onglet || 'aucun'}">${ecranActuel.barreHaut ? barreHaut(logoBlanc) : ''}${ecranActuel.html}${nav}${menuOptions()}</div>`;
+  racine.innerHTML = `<div class="app onglet-${ecranActuel.onglet || 'aucun'}">${ecranActuel.barreHaut ? barreHaut(logoBlanc) : ''}<main class="principal" id="principal" tabindex="-1">${ecranActuel.html}</main>${nav}${menuOptions()}</div>`;
   brancherMenu();
   window.scrollTo(0, 0);
   ecranActuel.monter?.(racine, aller);
+  // Lecteurs d'écran : à chaque changement d'écran (pas au lancement), la lecture reprend au début du nouvel écran
+  if (pagesVues > 1) racine.querySelector('#principal')?.focus({ preventScroll: true });
 }
 
 function brancherMenu() {
@@ -112,7 +114,16 @@ function brancherMenu() {
   ouvrir.addEventListener('click', () => { menu.hidden = false; fond.hidden = false; racine.querySelector('#fermer-menu').focus(); });
   racine.querySelector('#fermer-menu').addEventListener('click', fermer);
   fond.addEventListener('click', fermer);
-  menu.addEventListener('keydown', (e) => { if (e.key === 'Escape') fermer(); });
+  menu.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') fermer();
+    // Le focus reste dans le menu tant qu'il est ouvert (fenêtre modale)
+    if (e.key === 'Tab') {
+      const f = [...menu.querySelectorAll('a[href], button:not([disabled])')];
+      if (!f.length) return;
+      if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+    }
+  });
   menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => { menu.hidden = true; fond.hidden = true; }));
 }
 

@@ -17,9 +17,9 @@ export function pageBesoins(id, params) {
   if (!profil) {
     return {
       titre: 'Selon ses besoins', onglet: 'animaux',
-      html: `${barrePage('Selon ses besoins')}<main class="contenu">
+      html: `${barrePage('Selon ses besoins')}<div class="contenu">
         <div class="carte vide-scans"><p><strong>Aucun animal enregistré</strong></p><p class="sous">Présentez votre animal pour voir les produits qui annoncent un usage adapté à ses besoins.</p>
-        <a class="bouton-principal bloc" href="#/animaux/nouveau">Ajouter un animal</a></div></main>`,
+        <a class="bouton-principal bloc" href="#/animaux/nouveau">Ajouter un animal</a></div></div>`,
     };
   }
   const ids = besoinsDuProfil(profil);
@@ -36,7 +36,7 @@ export function pageBesoins(id, params) {
     onglet: 'animaux',
     html: `${barrePage(`Besoins de ${esc(profil.name)}`)}
     ${ids.length ? `<div class="defile-puces" role="navigation" aria-label="Besoins déclarés">${puces}</div>` : ''}
-    <main class="contenu">
+    <div class="contenu">
       ${entete}
       ${ids.length ? `
         <h2 class="titre-section">Usage annoncé : ${esc(b.usage)}</h2>
@@ -49,7 +49,7 @@ export function pageBesoins(id, params) {
           <a class="bouton-principal bloc" href="#/animaux/${esc(profil.id)}">Compléter le profil</a>
         </div>`}
       ${mentions}
-    </main>`,
+    </div>`,
     async monter(racine) {
       const zone = racine.querySelector('#besoin-liste');
       if (!zone) return;

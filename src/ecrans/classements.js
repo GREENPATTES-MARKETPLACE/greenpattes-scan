@@ -16,11 +16,11 @@ export function pageClassements(params) {
     onglet: null,
     html: `${barrePage('Classements')}
     <div class="defile-puces" role="navigation" aria-label="Catégories">${puces}</div>
-    <main class="contenu">
+    <div class="contenu">
       <p class="sous intro-classement">Les produits les plus scannés de la catégorie et ceux du catalogue greenpattes.com, triés uniquement par score Santé. <a href="#/classement-explique">Comment nous classons</a></p>
       <div id="classement" aria-live="polite"><section class="carte chargement"><div class="squelette"></div><div class="squelette court"></div><div class="squelette"></div></section></div>
       <p class="pied">${esc(rules.mentions.odbl)}<br>Produits vendus sur greenpattes.com : fiche publiée par le vendeur.</p>
-    </main>`,
+    </div>`,
     async monter(racine) {
       const zone = racine.querySelector('#classement');
       racine.querySelector('.puce-cat.active')?.scrollIntoView({ inline: 'center', block: 'nearest' });

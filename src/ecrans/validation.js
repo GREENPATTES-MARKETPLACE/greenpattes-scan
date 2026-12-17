@@ -65,14 +65,14 @@ export function pageValidation() {
     titre: 'Validation des produits',
     onglet: null,
     html: `${barrePage('Validation des produits')}
-    <main class="contenu" id="val-zone">
+    <div class="contenu" id="val-zone">
       <form class="carte formulaire" id="val-cle">
         <div class="champ"><label for="cle">Clé de validation</label><input id="cle" type="password" autocomplete="current-password" value=""></div>
         <button class="bouton-principal bloc" type="submit">Afficher les produits à valider</button>
         <p class="sous petit">Réservé à l'équipe GREENPATTES. La clé est gardée sur cet appareil.</p>
       </form>
       <div id="val-liste" aria-live="polite"></div>
-    </main>`,
+    </div>`,
     monter(racine) {
       const liste = racine.querySelector('#val-liste');
       const charger = async () => {

@@ -28,7 +28,7 @@ export function pagePremium(params = new URLSearchParams()) {
       titre: 'GREENPATTES Scan Premium',
       onglet: null,
       html: `${barrePage('Premium')}
-      <main class="contenu">
+      <div class="contenu">
         <section class="carte premium-carte">
           ${illustrationAccueil()}
           <h2>Vous êtes Premium</h2>
@@ -36,7 +36,7 @@ export function pagePremium(params = new URLSearchParams()) {
           ${ATOUTS()}
           <a class="bouton-principal bloc" href="#/compte">Gérer mon abonnement</a>
         </section>
-      </main>`,
+      </div>`,
     };
   }
   const eco = economieAnnuel();
@@ -44,7 +44,7 @@ export function pagePremium(params = new URLSearchParams()) {
     titre: 'GREENPATTES Scan Premium',
     onglet: null,
     html: `${barrePage('Premium')}
-    <main class="contenu">
+    <div class="contenu">
       <div id="premium-ferme">${s?.disponible === false ? bandeauFerme : ''}</div>
       <section class="carte premium-carte">
         ${illustrationAccueil()}
@@ -73,7 +73,7 @@ export function pagePremium(params = new URLSearchParams()) {
         <p class="sous centre petit">Renouvellement automatique, résiliable à tout moment en 3 clics depuis Mon compte. Paiement sécurisé par Stripe.</p>
       </form>
       <p class="note-locale">Les notes, alertes et classements sont exactement les mêmes pour tous, Premium ou non. <a href="#/legal/cgv">Conditions générales de vente Premium</a></p>
-    </main>`,
+    </div>`,
     monter(racine, aller) {
       // Le paiement est-il ouvert ? (fonctions déployées et clé Stripe posée)
       actualiserStatut().then((st) => {
@@ -100,7 +100,7 @@ export function pageSouscrire(params) {
     titre: 'S\'abonner à Premium',
     onglet: 'cache',
     html: `${barrePage('S\'abonner')}
-    <main class="contenu">
+    <div class="contenu">
       <div id="souscrire-bandeau">${statutLocal()?.disponible === false ? bandeauFerme : bandeauTest()}</div>
       <section class="carte recap">
         <h2>Récapitulatif</h2>
@@ -119,7 +119,7 @@ export function pageSouscrire(params) {
         <button class="bouton-principal bloc" type="submit" id="p-payer"${statutLocal()?.disponible === false ? ' disabled' : ''}>${statutLocal()?.disponible === false ? 'Bientôt disponible' : 'S\'abonner et payer'}</button>
         <p class="sous centre petit" id="p-stripe">Vous allez être redirigé vers la page de paiement sécurisée de Stripe.</p>
       </form>
-    </main>`,
+    </div>`,
     monter(racine) {
       const $ = (x) => racine.querySelector(x);
       const erreur = (t, champ) => { const z = $('#erreur'); z.textContent = t; z.hidden = !t; if (champ) champ.focus(); };
@@ -157,13 +157,13 @@ export function pageBienvenuePremium() {
     titre: 'Bienvenue dans Premium',
     onglet: 'cache',
     html: `${barrePage('Premium')}
-    <main class="contenu">
+    <div class="contenu">
       <section class="carte vide-scans" id="bienvenue-corps" aria-live="polite">
         ${illustrationAccueil()}
         <p><strong>Confirmation du paiement…</strong></p>
         <p class="sous">Un instant, nous vérifions votre abonnement.</p>
       </section>
-    </main>`,
+    </div>`,
     async monter(racine) {
       const corps = racine.querySelector('#bienvenue-corps');
       let s = await actualiserStatut();

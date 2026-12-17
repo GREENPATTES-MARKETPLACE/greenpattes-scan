@@ -10,14 +10,14 @@ export function pageRecherche(params) {
     titre: 'Rechercher un produit',
     onglet: 'scan',
     html: `${barrePage('Rechercher un produit')}
-    <main class="contenu">
+    <div class="contenu">
       <form class="recherche" id="form-recherche" role="search">
         <span class="recherche-icone">${icones.loupe}</span>
         <input id="q" name="q" type="search" value="${esc(q)}" placeholder="Nom ou marque du produit" autocomplete="off" enterkeyhint="search" aria-label="Nom ou marque du produit">
       </form>
       <p class="offert"><span class="badge-bientot">Premium</span>Offert pendant le lancement.</p>
       <div id="resultats" aria-live="polite"></div>
-    </main>`,
+    </div>`,
     async monter(racine, aller) {
       const form = racine.querySelector('#form-recherche');
       const champ = racine.querySelector('#q');

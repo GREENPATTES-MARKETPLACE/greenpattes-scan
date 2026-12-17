@@ -9,7 +9,7 @@ export const barrePage = (titre) => `<div class="barre">
   <span class="bouton-rond-vide"></span>
 </div>`;
 
-const page = (titre, corps, onglet = null) => ({ titre, onglet, html: `${barrePage(titre)}<main class="contenu page-texte">${corps}</main>` });
+const page = (titre, corps, onglet = null) => ({ titre, onglet, html: `${barrePage(titre)}<div class="contenu page-texte">${corps}</div>` });
 
 const CONTACT = 'contact@greenpattes.com';
 
@@ -89,7 +89,8 @@ export function pageAide() {
       ${q('Comment scanner un produit ?', 'Touchez « Scanner », autorisez la caméra, puis placez le code-barres dans le cadre. Vous pouvez aussi saisir le code à la main ou chercher le produit par son nom.')}
       ${q('Que veut dire le score Santé ?', 'C\'est une note sur 100 calculée à partir de la composition, des additifs et de la qualité nutritionnelle, selon une méthode publique et sourcée. <a href="#/methode">Voir la méthode</a>.')}
       ${q('Pourquoi « Ne convient pas à mon animal » ?', 'L\'appli compare le produit au profil de votre animal : espèce, âge, allergies. Le score reste le même pour tous ; seule la compatibilité change.')}
-      ${q('Le produit est introuvable', 'Il n\'est pas encore dans les bases ouvertes. Vous pouvez l\'ajouter sur Open Pet Food Facts (aliments) ou Open Products Facts (litières, soins, jouets).')}
+      ${q('Le produit est introuvable', 'Il n\'est pas encore dans nos bases. Sur sa fiche, touchez « Ajouter ce produit » et prenez 3 photos (face avant, composition, code-barres) : l\'équipe GREENPATTES vérifie les informations, puis la fiche est disponible pour tous et vous recevez un e-mail.')}
+      ${q('Comment installer l\'appli sur mon téléphone ?', '<strong>iPhone</strong> : ouvrez l\'appli dans Safari, touchez le bouton Partager (carré avec une flèche), puis « Sur l\'écran d\'accueil ». <strong>Android</strong> : ouvrez l\'appli dans Chrome, touchez le menu ⋮, puis « Installer l\'application » ou « Ajouter à l\'écran d\'accueil ». L\'icône GREENPATTES Scan s\'ouvre ensuite en plein écran, comme une application.')}
       ${q('Mes données sont-elles partagées ?', 'Vos données servent uniquement à faire fonctionner l\'appli et à vous proposer des offres adaptées au profil de votre animal. Elles ne sont jamais revendues. <a href="#/legal/confidentialite">Lire la politique de confidentialité</a>.')}
       ${q('Une information est fausse', `Écrivez-nous à <a href="mailto:${CONTACT}">${CONTACT}</a>. Si vous êtes fabricant, <a href="#/fabricants">envoyez votre fiche technique</a>.`)}
     </section>`);

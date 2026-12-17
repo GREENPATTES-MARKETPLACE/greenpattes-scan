@@ -33,7 +33,7 @@ export function listeAnimaux({ limite = false } = {}) {
     onglet: 'animaux',
     barreHaut: true,
     html: `<h1 class="titre-page">Mes animaux</h1>
-    <main class="contenu">
+    <div class="contenu">
       ${liste.length ? `<ul class="carte liste-animaux">${liste.map((p) => `
         <li><a class="ligne-animal" href="#/animaux/${esc(p.id)}">
           ${avatar(p, 52)}
@@ -50,7 +50,7 @@ export function listeAnimaux({ limite = false } = {}) {
         ? `<a class="carte offre-premium" href="#/premium">${limite ? '<strong>Un animal en version gratuite</strong>' : '<strong>Plusieurs animaux ?</strong>'}<span>Ajoutez tous vos compagnons avec GREENPATTES Scan Premium.</span><em>Découvrir Premium ${icones.chevron}</em></a>`
         : '<a class="bouton-principal bloc" href="#/animaux/nouveau">Ajouter un animal</a>'}
       <p class="note-locale">Ces informations sont enregistrées avec votre compte et servent aux alertes de chaque fiche.</p>
-    </main>`,
+    </div>`,
   };
 }
 
@@ -137,7 +137,7 @@ export function formulaireAnimal(id, params = new URLSearchParams()) {
     titre: existant ? existant.name : 'Ajouter un animal',
     onglet: 'animaux',
     html: `${barre(existant ? `Profil de ${esc(existant.name)}` : 'Ajouter un animal', '#/animaux')}
-    <main class="contenu">
+    <div class="contenu">
       <div class="etapes-progression" id="progression" aria-hidden="true"></div>
       <form class="carte formulaire assistant" id="form-animal" novalidate>
         <p class="etape-compteur" id="etape-compteur"></p>
@@ -150,7 +150,7 @@ export function formulaireAnimal(id, params = new URLSearchParams()) {
         </div>
         ${existant ? '<button class="bouton-texte danger" type="button" id="supprimer">Supprimer ce profil</button>' : ''}
       </form>
-    </main>`,
+    </div>`,
     monter(racine, aller) {
       const P = rules.profil;
       const form = racine.querySelector('#form-animal');

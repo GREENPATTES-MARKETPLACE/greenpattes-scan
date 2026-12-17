@@ -12,9 +12,9 @@ export function pageRappels() {
     titre: 'Alertes de rappel',
     onglet: null,
     html: `${barrePage('Alertes de rappel')}
-    <main class="contenu" id="rappels-zone" aria-live="polite">
+    <div class="contenu" id="rappels-zone" aria-live="polite">
       <section class="carte chargement"><div class="squelette"></div><div class="squelette court"></div></section>
-    </main>`,
+    </div>`,
     async monter(racine) {
       const zone = racine.querySelector('#rappels-zone');
       if (!estPremium()) {

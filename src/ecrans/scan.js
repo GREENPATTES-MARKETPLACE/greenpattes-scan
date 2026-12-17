@@ -31,7 +31,7 @@ export function scan(params) {
       <div class="viseur" id="viseur" ${saisieSeule ? 'hidden' : ''}>
         <video id="video" playsinline muted autoplay></video>
         <div class="cadre" aria-hidden="true"><span></span></div>
-        <p class="consigne" id="consigne">Placez le code-barres dans le cadre</p>
+        <p class="consigne" id="consigne" aria-live="polite">Placez le code-barres dans le cadre</p>
       </div>
       <form class="saisie carte" id="saisie" novalidate>
         <label for="code">Saisir le code-barres</label>

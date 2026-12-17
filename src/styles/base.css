@@ -32,6 +32,8 @@ h1, h2, h3 { font-family: var(--titre); line-height: 1.25; margin: 0; }
 button { font: inherit; cursor: pointer; }
 a { color: var(--vert); }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.principal { display: block; }
+.principal:focus, [tabindex="-1"]:focus:not(:focus-visible), h1[tabindex="-1"]:focus, [role="heading"][tabindex="-1"]:focus { outline: none; }
 
 /* Colonne mobile, centrée sur grand écran */
 .app {
