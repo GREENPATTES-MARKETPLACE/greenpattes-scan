@@ -626,3 +626,15 @@ Un sous-agent qui n'a pas écrit le code a testé l'appli comme un utilisateur s
 - Trouver une référence publique pour la nutrition des poissons d'ornement (NRC 2011, *Nutrient Requirements of Fish and Shrimp*, par exemple) et des reptiles, si elle veut que ce critère compte à nouveau.
 ### Prochaine tâche
 - Étape 3 : performance (fiche en moins de 2 s), accessibilité, installation PWA iPhone et Android.
+
+## 17 décembre 2026, 17 h 35 — Étape 3 : performance (début) et fin de séance
+- Fiche produit : catalogue GREENPATTES, fiche publiée (Supabase, délai ramené à 1,5 s) et bases ouvertes sont maintenant interrogés **en même temps** (auparavant le catalogue était lu d'abord). Mesure Playwright à froid (390 px, sans cache) sur 5 produits : 0,3 à 1,8 s, toutes sous 2 s.
+- Tâche « Performance, accessibilité, installation PWA » **pas encore cochée** : restent l'audit d'accessibilité (libellés, ordre de lecture, contrastes de toutes les couleurs) et la vérification de l'installation PWA sur iPhone et Android.
+- Déploiement GitHub Pages vérifié après chaque envoi.
+### Prochaine tâche
+- Accessibilité et installation PWA, puis attente du 30/12 pour la relecture finale sur l'appli déployée.
+### À faire par Chloé (récapitulatif)
+- [ ] Stripe en mode test + secrets Supabase et GitHub : `docs/premium-stripe.md`.
+- [ ] Secrets de l'ajout de produits (`VALIDATION_CLE`, `BREVO_CLE`, `IA_CLE` facultative) : `docs/ajout-produits.md`.
+- [ ] Nom du médiateur de la consommation (CGU et CGV Premium) ; adresse postale de l'hébergeur Supabase pour les mentions légales.
+- [ ] Décider pour la note des produits de soin sans substance évaluable (entrée du 17/12, 11 h 27) et pour les références nutritionnelles des poissons et reptiles (entrée de 17 h 20).

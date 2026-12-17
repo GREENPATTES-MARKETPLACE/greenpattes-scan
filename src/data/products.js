@@ -8,7 +8,7 @@ import { produitGreenpattes } from './greenpattes.js';
 /** Fiche publiée après validation d'une contribution (base Supabase), ou null. Jamais bloquant. */
 async function fichePubliee(code) {
   const ctrl = new AbortController();
-  const minuteur = setTimeout(() => ctrl.abort(), 2500);
+  const minuteur = setTimeout(() => ctrl.abort(), 1500);
   try {
     const r = await fetch(`${SUPABASE_URL}/functions/v1/produit-publie`, { method: 'POST', signal: ctrl.signal, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code }) });
     if (!r.ok) return null;
@@ -66,11 +66,16 @@ async function lireJson(url, delai = 8000) {
 export async function chercherProduit(code) {
   const enCache = produitEnCache(code);
   if (enCache) return { produit: enCache, depuis: 'cache' };
-  // Produit vendu sur greenpattes.com dont la page publie la composition : données du vendeur
-  const gp = await produitGreenpattes(code);
-  if (gp && (gp.ingredientsText || /^gp/.test(code))) return { produit: gp, depuis: 'greenpattes' };
-  // Les deux recherches partent en même temps : la fiche publiée par GREENPATTES passe en premier
-  const [publie, ouvert] = await Promise.all([fichePubliee(code), chercherBasesOuvertes(code).catch((e) => e)]);
+  // Les trois lectures partent en même temps (fiche en moins de 2 s) ; ordre de priorité :
+  // 1. produit vendu sur greenpattes.com dont la page publie la composition (données du vendeur),
+  // 2. fiche publiée après validation d'une contribution, 3. bases ouvertes.
+  if (/^gp/.test(code)) { const gp = await produitGreenpattes(code); return gp ? { produit: gp, depuis: 'greenpattes' } : { produit: null }; }
+  const pGp = produitGreenpattes(code).catch(() => null);
+  const pPublie = fichePubliee(code);
+  const pOuvert = chercherBasesOuvertes(code).catch((e) => e);
+  const gp = await pGp;
+  if (gp && gp.ingredientsText) return { produit: gp, depuis: 'greenpattes' };
+  const [publie, ouvert] = await Promise.all([pPublie, pOuvert]);
   if (publie) { mettreEnCache(code, publie); return { produit: publie, depuis: 'greenpattes' }; }
   if (ouvert instanceof Error) throw ouvert;
   return ouvert;
