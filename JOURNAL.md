@@ -614,3 +614,15 @@ Un sous-agent qui n'a pas écrit le code a testé l'appli comme un utilisateur s
 - Étape 3 : contrôle juridique (`lint:textes`, mentions, page Méthode, ODbL), puis performance et accessibilité. Rapport final le 31/12.
 ### À faire par Chloé
 - [ ] Vérifier l'adresse postale de l'hébergeur Supabase, Inc. pour les mentions légales (je n'ai mis que le nom et le site, faute de source sûre).
+
+## 17 décembre 2026, 17 h 20 — Étape 3 : contrôle juridique
+### Fait
+- Nouveau contrôle automatique `test/juridique.test.js`, lancé par `npm test` : chaque source citée par une règle existe, avec titre et adresse publique ; sur des produits variés (aliments, friandises, soins, litière, jouet, oiseau, poisson, reptile), **chaque point qui baisse la note et chaque alerte cite sa source** ; mentions « Méthode publique et sourcée… Ne remplace pas l'avis d'un vétérinaire » et ODbL présentes ; aucune note environnementale.
+- **Écart trouvé et corrigé** : pour les poissons et les reptiles, les repères nutritionnels n'avaient pas de source publique (choix de la méthode) mais pouvaient baisser la note. Ils sont maintenant affichés « à titre indicatif, sans effet sur la note » (cadre juridique : chaque règle qui baisse une note cite une source publique). La page Méthode l'explique. Effet : la qualité nutritionnelle des aliments pour poissons et reptiles n'est plus pénalisée.
+- Mention ODbL vérifiée sur tous les écrans qui affichent des données ouvertes (fiche, recherche, classements, besoins, comparateur, accueil, mentions légales) ; `lint:textes` conforme (43 fichiers).
+### Vérifié
+- 99 tests, build sans avertissement, vocabulaire conforme ; page Méthode et fiche poisson regardées en 390 et 1280 px.
+### À trancher avec Chloé (méthode)
+- Trouver une référence publique pour la nutrition des poissons d'ornement (NRC 2011, *Nutrient Requirements of Fish and Shrimp*, par exemple) et des reptiles, si elle veut que ce critère compte à nouveau.
+### Prochaine tâche
+- Étape 3 : performance (fiche en moins de 2 s), accessibilité, installation PWA iPhone et Android.

@@ -264,7 +264,14 @@ function scoreNutrition(p, speciesId, max, rules, sources, ctx) {
   if (!keys.length) return null;
   let sum = 0, belowMin = false;
   const fr = (n) => String(n).replace('.', ',');
+  // Repères sans source publique (choix de la méthode) : donnés à titre indicatif, sans pénalité (cadre juridique : base factuelle)
+  const indicatif = !sources[ref.source]?.url;
   for (const k of keys) {
+    if (indicatif) {
+      sum += 1;
+      notes.push({ type: 'info', text: `${rules.nutrition.nutrientLabels[k]} : ${values[k].toFixed(1).replace('.', ',')} % de la matière sèche (repère indicatif ${fr(ref[k][1])}–${fr(ref[k][2])} %, sans effet sur la note)` });
+      continue;
+    }
     const s = nutrientScore(values[k], ref[k], rules.nutrition.curve);
     if (values[k] < ref[k][0]) belowMin = true;
     sum += s;

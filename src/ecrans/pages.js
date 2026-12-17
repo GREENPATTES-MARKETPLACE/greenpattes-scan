@@ -35,6 +35,7 @@ export function pageMethode() {
     <section class="carte">
       <h2>Les critères, par famille</h2>
       <ul class="liste-familles">${familles}</ul>
+      <p class="sous">Qualité nutritionnelle : les valeurs déclarées sont ramenées à la matière sèche et comparées aux références publiées pour l'espèce (FEDIAF pour le chien et le chat, NRC et publications citées pour les autres). Pour les poissons et les reptiles, faute de référence publique reconnue, les repères sont affichés à titre indicatif, sans effet sur la note.</p>
     </section>
     <section class="carte">
       <h2>Les règles de sécurité</h2>
