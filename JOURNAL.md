@@ -310,3 +310,11 @@
 
 ## 17 décembre 2026 — Priorité donnée par Chloé
 - Chloé demande que Fred **termine le module PrestaShop** en priorité : tâche réécrite en tête des tâches restantes de l'étape 1 (suppression du compte, Brevo, consentement aux offres, tests de bout en bout avec doublures PrestaShop, zip installable, notice finale). Le test sur un vrai PrestaShop sera fait par Chloé sur sa préproduction, avec le zip fourni.
+
+## 17 décembre 2026 — Nouvel ordre des travaux (Chloé)
+- Chloé veut d'abord une **application terminée et validée par elle**, puis seulement le module PrestaShop. Backlog réorganisé :
+  - **Phase A** : terminer l'appli (comptes avec une API simulée et un bandeau « Version de démonstration », catalogue GREENPATTES, finition), objectif 4 janvier, puis validation de Chloé ;
+  - **Phase B** (seulement après sa validation écrite) : finir le module, l'adapter à sa boutique, préproduction puis production, bascule sur les vrais comptes ;
+  - **Phase C** : comptes Apple et Google créés par Chloé, transformation en vraie application.
+- Noté pour plus tard : un abonnement Premium vendu dans une application iPhone ou Android doit passer par l'achat intégré d'Apple ou de Google (commission des stores).
+- Question posée à Chloé : veut-elle une rubrique « Offres GREENPATTES » dans l'appli, ou les offres seulement par e-mail ?

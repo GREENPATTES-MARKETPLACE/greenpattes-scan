@@ -1,4 +1,9 @@
-# Backlog GREENPATTES Scan — V1 du 4 janvier 2027
+# Backlog GREENPATTES Scan
+
+Ordre décidé par Chloé le 17/12/2026 :
+1. **Phase A — Terminer l'application** (étapes 1 à 3 ci-dessous, objectif 4 janvier 2027), puis **validation par Chloé**.
+2. **Phase B — Après la validation** : Fred finalise le module PrestaShop et l'adapte à la boutique ; Chloé l'installe sur la préproduction, vérifie, puis la production ; l'appli bascule sur les vrais comptes.
+3. **Phase C — Applications** : Chloé crée et paie les comptes Apple et Google ; Fred transforme l'appli en vraie application App Store et Google Play.
 
 Prendre toujours la première tâche non cochée. Une tâche n'est cochée que lorsqu'elle respecte la « Définition de fini » de `CLAUDE.md`.
 
@@ -23,16 +28,7 @@ Prendre toujours la première tâche non cochée. Une tâche n'est cochée que l
 - [x] Mes animaux : questionnaire complet en 4 étapes (identité, âge et silhouette, mode de vie, santé et sensibilités) et alertes de compatibilité pour aliments, soins, litières et jouets ; Premium mis en avant pour plusieurs animaux
 - [x] Mes animaux : recommandations = produits dont l'étiquette annonce l'usage correspondant aux besoins déclarés (stérilisé, surpoids, digestion, urinaire, peau…), triés par score, sans conseil médical, rappel vétérinaire
 - [x] Classements : produits par catégorie et espèce, triés par score
-- [ ] **PRIORITÉ (demande de Chloé du 17/12) — Terminer le module PrestaShop 9.0.3 `greenpattesscan`** (premier jet déjà dans `prestashop/greenpattesscan`) :
-  - suppression du compte depuis l'appli (action API `suppression`, mot de passe redemandé, efface compte client, profils, favoris et contact Brevo) ;
-  - Brevo : clé API saisie par Chloé dans la page de configuration du module (jamais dans le dépôt), identifiant de liste « GREENPATTES Scan » ; à l'inscription et à chaque mise à jour des profils, contact créé ou mis à jour (attributs : prénom, espèce, âge, besoins de l'animal, accord offres oui/non) ; ajout à la liste seulement si l'accord offres est donné (18 ans et plus) ; e-mail de bienvenue (modèle Brevo choisi par Chloé dans la configuration) ; retrait de l'accord et suppression répercutés ; si la clé est absente, le module fonctionne sans Brevo ;
-  - action API `consentement` (changer son accord offres depuis l'appli) ;
-  - tests : `npm run test:module` étendu avec des doublures des classes PrestaShop (Customer, Db, Configuration, Validate) pour tester chaque action de l'API de bout en bout (inscription, connexion, mauvais mot de passe, limitation, jeton, données, suppression, Brevo appelé ou non selon l'accord) ; `php -l` sur tous les fichiers ;
-  - `npm run module:zip` produit `greenpattesscan.zip` installable (dossier `greenpattesscan` à la racine du zip) ; le zip est publié comme artefact du workflow GitHub Actions ;
-  - notice `docs/notice-module-prestashop.md` finalisée pas à pas (installation préproduction, réglages, Brevo, vérifications) ;
-  - le test sur un vrai PrestaShop est fait par Chloé sur sa préproduction : une fois tout le reste fini et vérifié, cocher la tâche et noter sous « À faire par Chloé » : installer le zip sur la préproduction et envoyer l'adresse de l'API.
-- [ ] Comptes dans l'appli — **compte obligatoire** (décision du 17/12) : après l'intro, écran « Créer mon compte / J'ai déjà un compte » ; inscription (prénom, nom, e-mail, mot de passe, case CGU, **case d'accord séparée et non précochée pour les offres par e-mail, réservée aux 18 ans et plus**), connexion (mot de passe enregistrable par le téléphone), mot de passe oublié, synchronisation des profils et favoris avec le module, **suppression du compte depuis l'appli** ; tant que le module n'est pas installé : écran de compte « Bientôt » et appli utilisable ; connexion Google « Bientôt » (si Google est proposé, « Se connecter avec Apple » sera exigé sur l'App Store)
-- [ ] E-mails Brevo côté appli : case d'accord offres à l'inscription et dans « Mon compte » (branchée sur l'action `consentement` du module) — la partie module est dans la tâche PRIORITÉ ci-dessus
+- [ ] Comptes dans l'appli — **compte obligatoire** (décision du 17/12) : après l'intro, écran « Créer mon compte / J'ai déjà un compte » ; inscription (prénom, nom, e-mail, mot de passe, case CGU, **case d'accord séparée et non précochée pour les offres par e-mail, réservée aux 18 ans et plus**), connexion (mot de passe enregistrable par le téléphone), mot de passe oublié, « Mon compte » (prénom, e-mail, accord offres modifiable, déconnexion, **suppression du compte**). **Avant le module (phase B)** : tout le parcours fonctionne avec une API simulée dans l'appli (`src/app/compte-api.js`, même contrat que l'action API du module), bandeau discret « Version de démonstration : compte enregistré sur ce téléphone uniquement » ; la bascule vers le vrai module se fera par un seul réglage (adresse de l'API). Connexion Google « Bientôt » (si Google est proposé, « Se connecter avec Apple » sera exigé sur l'App Store)
 - [x] Alternatives mieux notées : même catégorie, même espèce, triées par note uniquement
 - [x] Fiche « médicament vétérinaire » sans note ; fiche « En cours d'analyse » avec invitation à ajouter le produit
 - [x] Pages : Méthode (publique, sourcée), Comment nous classons, Mentions légales, Confidentialité, CGU, Contact fabricants (droit de réponse sous 15 jours ouvrés)
@@ -47,13 +43,29 @@ Prendre toujours la première tâche non cochée. Une tâche n'est cochée que l
 - [ ] Relecture indépendante complète par un sous-agent (parcours réel sur mobile, 20 produits variés de toutes espèces et familles), corrections
 - [ ] Contrôle juridique : `lint:textes`, mentions, page Méthode, ODbL, aucune note environnementale
 - [ ] Performance (fiche en moins de 2 s), accessibilité (contrastes, libellés), installation PWA iPhone et Android
-- [ ] Rapport final pour Chloé : adresse de l'appli, ce qui marche, captures, ce qui reste « Bientôt »
+- [ ] Rapport final pour Chloé : adresse de l'appli, ce qui marche, captures, ce qui reste « Bientôt », **liste de ce qu'elle doit vérifier pour valider l'application**
 
-## Après le lancement (mi-janvier) — Applications App Store et Google Play
+## Phase B — Après la validation de Chloé : module PrestaShop et vrais comptes
+**Ne commencer cette phase qu'après la validation écrite de Chloé, notée dans `JOURNAL.md`.** Tant qu'elle n'a pas validé, une fois la phase A finie : corriger ce qu'elle signale, puis améliorer l'appli (finition visuelle, textes, performance, accessibilité, couverture des produits), une amélioration vérifiée à la fois, notée dans le journal.
+
+- [ ] Terminer le module PrestaShop 9.0.3 `greenpattesscan` et l'adapter à la boutique de Chloé (premier jet déjà dans `prestashop/greenpattesscan`) :
+  - suppression du compte depuis l'appli (action API `suppression`, mot de passe redemandé, efface compte client, profils, favoris et contact Brevo) ;
+  - Brevo : clé API saisie par Chloé dans la page de configuration du module (jamais dans le dépôt), identifiant de liste « GREENPATTES Scan » ; à l'inscription et à chaque mise à jour des profils, contact créé ou mis à jour (attributs : prénom, espèce, âge, besoins de l'animal, accord offres oui/non) ; ajout à la liste seulement si l'accord offres est donné (18 ans et plus) ; e-mail de bienvenue (modèle Brevo choisi par Chloé dans la configuration) ; retrait de l'accord et suppression répercutés ; si la clé est absente, le module fonctionne sans Brevo ;
+  - action API `consentement` (changer son accord offres depuis l'appli) ;
+  - tests : `npm run test:module` étendu avec des doublures des classes PrestaShop (Customer, Db, Configuration, Validate) pour tester chaque action de l'API de bout en bout (inscription, connexion, mauvais mot de passe, limitation, jeton, données, suppression, Brevo appelé ou non selon l'accord) ; `php -l` sur tous les fichiers ;
+  - `npm run module:zip` produit `greenpattesscan.zip` installable (dossier `greenpattesscan` à la racine du zip) ; le zip est publié comme artefact du workflow GitHub Actions ;
+  - notice `docs/notice-module-prestashop.md` finalisée pas à pas (installation préproduction, réglages, Brevo, vérifications) ;
+  - le test sur un vrai PrestaShop est fait par Chloé sur sa préproduction : une fois tout le reste fini et vérifié, cocher la tâche et noter sous « À faire par Chloé » : installer le zip sur la préproduction et envoyer l'adresse de l'API.
+- [ ] À faire par Chloé : installer le zip sur la préproduction, vérifier, puis sur la production ; envoyer l'adresse de l'API
+- [ ] Bascule de l'appli sur l'API du module (retrait du bandeau « démonstration »), test de bout en bout sur la préproduction puis la production
+
+## Phase C — Applications App Store et Google Play
+- [ ] À faire par Chloé : comptes Apple Developer (99 $/an) et Google Play Console (25 $), au nom de GREENPATTES
 - [ ] Emballage natif avec Capacitor (iOS et Android) : scanner natif (ML Kit / AVFoundation), icônes et écrans de démarrage, liens profonds, build par GitHub Actions
 - [ ] Conformité stores : suppression du compte dans l'appli, fiche « Confidentialité » Apple et « Sécurité des données » Google, captures et textes des fiches, compte de démonstration pour la relecture Apple
-- [ ] À faire par Chloé : comptes Apple Developer (99 $/an) et Google Play Console (25 $), au nom de GREENPATTES
+
+## Plus tard
 - [ ] Reconnaissance par photo (Edge Function Supabase + IA de vision, clé posée par Chloé, quota 10/mois en gratuit) — si Chloé valide le 4 janvier
 - [ ] Ajout de produit par 4 photos + back-office de validation (agent du Bureau, validation en un clic par Chloé)
-- [ ] Comptes utilisateurs et Premium Stripe (1,99 €/mois ou 14,99 €/an), résiliation en 3 clics
+- [ ] Premium (1,99 €/mois ou 14,99 €/an), résiliation en 3 clics : dans les applications, achat intégré Apple / Google obligatoire pour un abonnement numérique (commission des stores) ; Stripe possible pour la version web
 - [ ] Espace « Marques partenaires » (mention « Partenaire », note minimale 50/100, aucun effet sur les notes)
