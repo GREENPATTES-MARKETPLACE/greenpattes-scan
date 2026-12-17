@@ -6,6 +6,7 @@ import { levelFor } from '../scoring/engine.js';
 import { profilActif, historique, favoris, ageTexte, effacerHistorique, MAX_HISTORIQUE_GRATUIT } from '../app/etat.js';
 import { estPremium } from '../app/premium-api.js';
 import { rappelsDesProduits, rappelVu } from '../app/rappels.js';
+import { compatLigne } from '../app/compat-liste.js';
 
 function puceAnimal(p) {
   if (!p) return `<a class="puce-animal vide" href="#/animaux/nouveau">${icones.plus}<span>Mon animal</span></a>`;
@@ -69,7 +70,7 @@ function ligneHistorique(e) {
       ${niveau
         ? `<span class="histo-score"><i style="background:${niveau.color}"></i>${e.score}/100<em style="color:${niveau.ink}">${esc(niveau.label)}</em></span>`
         : `<span class="histo-score neutre"><i></i>${esc(['Médicament', 'Antiparasitaire'].includes(e.statut) ? `${e.statut}, non noté` : 'Informations manquantes')}</span>`}
-      ${e.attention ? `<span class="histo-alerte">${icones.alerte}Ne convient pas à ${esc(e.profil || 'votre animal')}</span>` : e.verif ? `<span class="histo-alerte histo-verif">${icones.info}À vérifier pour ${esc(e.profil || 'votre animal')}</span>` : ''}
+      ${(({ attention, verif, profil }) => (attention ? `<span class="histo-alerte">${icones.alerte}Ne convient pas à ${esc(profil || 'votre animal')}</span>` : verif ? `<span class="histo-alerte histo-verif">${icones.info}À vérifier pour ${esc(profil || 'votre animal')}</span>` : ''))(compatLigne(e))}
     </span>
     <span class="chevron">${icones.chevron}</span>
   </a></li>`;

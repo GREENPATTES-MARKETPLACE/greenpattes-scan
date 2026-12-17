@@ -669,3 +669,12 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`).
 - 101 tests (2 nouveaux), build sans avertissement, vocabulaire conforme, `npm run a11y` sur la fiche : 0 problème ; captures 390 et 1280 px du collier 5400585130409 regardées.
 ### Prochaine tâche
 - Améliorations en attendant le 30/12 : illustration du cheval, alertes de l'historique recalculées avec le profil actuel, alternatives parfois absentes sur les friandises pour chat.
+
+## 17 décembre 2026, 19 h 35 — Amélioration : alertes de l'historique et des favoris à jour
+### Fait
+- Dans l'historique (accueil) et les favoris, la mention « Ne convient pas à … » / « À vérifier pour … » est **recalculée avec l'animal actif et ses réglages actuels** quand la fiche est encore sur le téléphone (cache d'une semaine), avec exactement les mêmes règles que la fiche. Sinon, l'alerte enregistrée n'est montrée que si elle concerne l'animal actif (plus de mention périmée d'un ancien profil). Nouveau module `src/app/compat-liste.js`.
+### Vérifié
+- Parcours Playwright : compte créé, Rex (chien), terrine pour chat scannée → « Ne convient pas à Rex » ; le profil devient Mina (chat) → plus d'alerte, et l'ancienne ligne « Rex » sans fiche en cache n'affiche plus rien. Capture 390 px regardée.
+- 101 tests, build sans avertissement, vocabulaire conforme, `npm run a11y` (accueil, favoris) : 0 problème ; captures 390 et 1280 px.
+### Prochaine tâche
+- Améliorations en attendant le 30/12 : illustration du cheval, alternatives parfois absentes sur les friandises pour chat.
