@@ -57,7 +57,8 @@ jobs:
           supabase db push --password "$SUPABASE_DB_PASSWORD"
       - name: Base non mise à jour
         if: steps.secrets.outputs.ok == 'true' && steps.secrets.outputs.base != 'true'
-        run: echo "::warning::SUPABASE_DB_PASSWORD absent : migrations non appliquées."
+        run: |
+          echo "::warning::SUPABASE_DB_PASSWORD absent, migrations non appliquées."
       - name: Edge Functions
         if: steps.secrets.outputs.ok == 'true'
         env:
