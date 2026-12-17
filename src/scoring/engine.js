@@ -448,13 +448,19 @@ function scoreToy(p, family, rules, sources) {
 }
 
 // ---------- Informations environnementales (faits uniquement) ----------
+// Allégation environnementale générique (directive UE 2024/825) : un texte du vendeur qui en contient n'est jamais repris
+export function hasGenericClaim(text, rules = defaultRules) {
+  const E = rules.environment;
+  const t = norm(String(text || ''));
+  return (E.packagingClaimStems || []).some((r) => t.includes(r)) || hasAny(t, E.packagingClaimWords || []);
+}
 export function environmentFacts(p, rules = defaultRules) {
   const E = rules.environment;
   const facts = [];
   const pack = norm([p.packaging, (p.packagingTags || []).join(' ')].join(' ').replace(/en:|fr:|-/g, ' '));
   for (const f of E.packaging) if (hasAny(pack, f.words) && !facts.includes(f.fact)) facts.push(f.fact);
   const libre = String(p.packaging || '').replace(/\s*,\s*/g, ', ').replace(/\s+/g, ' ').trim();
-  const allegation = (E.packagingClaimStems || []).some((r) => norm(libre).includes(r)) || hasAny(norm(libre), E.packagingClaimWords || []);
+  const allegation = hasGenericClaim(libre, rules);
   if (!facts.length && libre && !allegation && !/(^|,)\s*(en|fr):/.test(libre) && E.texts.packagingDeclared) {
     const max = E.packagingDeclaredMax || 80;
     facts.push(fill(E.texts.packagingDeclared, { text: libre.length > max ? `${libre.slice(0, max - 1).trim()}…` : libre }));

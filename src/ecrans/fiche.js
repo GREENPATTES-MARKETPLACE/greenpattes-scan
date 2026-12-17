@@ -1,5 +1,5 @@
 import rules from '../scoring/rules.js';
-import { analyze, levelFor } from '../scoring/engine.js';
+import { analyze, levelFor, hasGenericClaim } from '../scoring/engine.js';
 import { chercherProduit } from '../data/products.js';
 import { alternatives } from '../data/recherche.js';
 import { ligneProduit } from './favoris.js';
@@ -145,6 +145,19 @@ function mentionsHtml(produit) {
   </footer>`;
 }
 
+
+// Dénomination déclarée (« Aliment complet pour chien… ») affichée sous le titre quand le nom
+// n'est que la marque ; jamais reprise si elle contient une allégation environnementale générique.
+export function descriptionUtile(produit) {
+  const d = String(produit.description || '').replace(/\s+/g, ' ').trim();
+  const nom = String(produit.name || '').trim().toLowerCase();
+  if (!d || !nom || d.toLowerCase() === nom) return '';
+  if (!produit.brand || String(produit.brand).trim().toLowerCase() !== nom) return '';
+  if (hasGenericClaim(d, rules)) return '';
+  const max = rules.environment.packagingDeclaredMax || 80;
+  return majuscule(d.length > max ? `${d.slice(0, max - 1).trimEnd()}…` : d);
+}
+
 function tete(produit, r) {
   const espece = r.speciesLabel ? ` · ${esc(r.speciesLabel)}` : '';
   return `<div class="produit-tete">
@@ -153,6 +166,7 @@ function tete(produit, r) {
       <p class="produit-famille">${esc(r.familyLabel)}${espece}</p>
       <h1${produit.nameLang ? ` lang="${esc(produit.nameLang)}"` : ''}>${esc(majuscule(produit.name) || 'Produit sans nom')}</h1>
       ${LANGUES[produit.nameLang] ? `<p class="produit-langue">Nom d\'origine, en ${LANGUES[produit.nameLang]}</p>` : ''}
+      ${descriptionUtile(produit) ? `<p class="produit-description">${esc(descriptionUtile(produit))}</p>` : ''}
       <p class="produit-marque">${esc([produit.brand && produit.brand.toLowerCase() !== String(produit.name).toLowerCase() ? produit.brand : '', formatQuantite(produit.quantity)].filter(Boolean).join(' · '))}</p>
     </div>
   </div>`;
@@ -247,7 +261,7 @@ export function fiche(params, code) {
         const animal = liste.profil;
         if (!liste.length && !note && !liste.incompatible) return;
         const titre = liste.incompatible ? `Produits qui conviennent à ${esc(animal.name)}` : note ? 'Alternatives mieux notées' : 'Produits notés de la même catégorie';
-        const vide = liste.incompatible ? `Aucun produit de cette catégorie convenant à ${esc(animal.name)} trouvé pour l'instant.` : 'Aucun produit mieux noté trouvé pour l\'instant dans cette catégorie.';
+        const vide = liste.incompatible ? `Aucun produit de cette catégorie convenant à ${esc(animal.name)} trouvé pour l'instant.` : note && r.score >= 100 ? 'Ce produit a déjà la note maximale (100/100) : aucune alternative ne peut être mieux notée.' : 'Aucun produit mieux noté trouvé pour l\'instant dans cette catégorie.';
         zone.innerHTML = `<h2>${titre}</h2>
           <p class="sous">Même espèce, même catégorie, triés uniquement par score Santé${animal ? `, sans ce qui ne convient pas à ${esc(animal.name)}` : ''}. <a href="#/classement-explique">Comment nous classons</a></p>
           ${liste.length ? `<ol class="liste-histo">${liste.map(ligneProduit).join('')}</ol>` : `<p class="alt-vide">${vide}</p>`}`;

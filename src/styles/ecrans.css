@@ -611,3 +611,4 @@ body.defile .barre { border-bottom-color: var(--bord); }
 .illus-centre { display: grid; place-items: center; margin-bottom: 10px; }
 #form-ajout.ferme .photo-bouton, #form-ajout.ferme .coche { opacity: .5; }
 .barre-haut-logo { display: flex; align-items: center; min-height: 44px; }
+.produit-description { margin: 2px 0 0; color: var(--texte); font-size: 14px; line-height: 1.35; }

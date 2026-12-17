@@ -695,3 +695,15 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`).
 - Nouvelle tête de cheval dans le style des autres espèces (face vert clair, crinière et oreilles vert foncé, liste blanche, chanfrein allongé, naseaux) : l'ancienne, très sombre, se lisait mal. Visible sur l'accueil, le choix de l'espèce et les vignettes.
 - Vérifié : planche des 11 espèces regardée, captures 390 et 1280 px (accueil, « Ajouter un animal »), 103 tests, build sans avertissement, vocabulaire conforme.
 - Prochaine tâche : en attendant le 30/12, corrections demandées par Chloé puis améliorations (finition visuelle, couverture des produits).
+
+## 17 décembre 2026, 22 h 05 — Amélioration : titre de fiche plus parlant
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, dépôt). Phase A : il ne reste que le rapport final du 31/12 ; séance consacrée à la finition.
+### Fait
+- Quand le nom d'un produit n'est que sa marque (« Wolf of Wilderness »), la fiche affiche sous le titre la dénomination déclarée sur l'étiquette (« Nourriture complète pour chien »), raccourcie à 80 caractères. **Garde-fou** : une dénomination contenant une allégation environnementale générique (écologique, durable, green…) n'est jamais reprise — même liste que pour l'emballage, dans `src/scoring/rules.js` (nouvelle fonction partagée `hasGenericClaim` du moteur).
+- Produit déjà noté 100/100 : « Ce produit a déjà la note maximale (100/100) : aucune alternative ne peut être mieux notée » au lieu de « Aucun produit mieux noté trouvé pour l'instant ».
+### Vérifié
+- 105 tests (2 nouveaux, `test/fiche-titre.test.js`), build sans avertissement, vocabulaire conforme, `npm run a11y` ; captures 390 et 1280 px de la fiche 4260358511474 regardées.
+### Prochaine tâche
+- En attendant le 30/12 (relecture finale sur l'appli déployée) : corrections demandées par Chloé, puis finition visuelle et couverture des produits.
+### À faire par Chloé
+- Rien de nouveau (récapitulatif dans l'entrée du 17/12, 17 h 35).
