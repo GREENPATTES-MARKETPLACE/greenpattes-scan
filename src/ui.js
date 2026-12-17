@@ -76,9 +76,9 @@ export function menuOptions() {
       ${lien('#/intro', icones.replay, 'Revoir la présentation')}
     </ul>
     <ul class="feuille-liste discret">
-      ${lien('#/legal/mentions', icones.document, 'Mentions légales', true)}
-      ${lien('#/legal/confidentialite', icones.document, 'Confidentialité', true)}
-      ${lien('#/legal/cgu', icones.document, 'Conditions d\'utilisation', true)}
+      ${lien('#/legal/mentions', icones.document, 'Mentions légales')}
+      ${lien('#/legal/confidentialite', icones.document, 'Confidentialité')}
+      ${lien('#/legal/cgu', icones.document, 'Conditions d\'utilisation')}
     </ul>
   </div>`;
 }

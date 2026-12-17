@@ -258,5 +258,19 @@
 ### Prochaine tâche
 - Comptes dans l'appli (écrans inscription, connexion, synchronisation) branchés sur l'API du module, avec repli propre « Bientôt » tant que le module n'est pas installé ; puis pages légales.
 ### À faire par Chloé
-- [ ] Toujours en attente : informations des mentions légales (raison sociale, SIRET, adresse, directeur de publication, hébergeur) et version exacte de PrestaShop 9 + hébergeur.
+- [x] ~~Informations des mentions légales et version de PrestaShop~~ : reçues le 17/12 (voir ci-dessous).
 - [ ] Si possible, une **copie de test (préproduction) de la boutique** pour installer le module avant la production (voir la notice).
+
+## 17 décembre 2026 — Pages légales (informations reçues de Chloé)
+- Chloé a transmis l'éditeur (GREENPATTES, Erstein, SIRET 988 643 490 00010, directrice de la publication Chloé Vincent), l'hébergeur de greenpattes.com (o2switch) et la version de la boutique (**PrestaShop 9.0.3**). Elle testera elle-même le module sur la préproduction. Tout est noté dans `docs/informations-legales.md`.
+- **Mentions légales, Confidentialité, Conditions d'utilisation** rédigées (`src/ecrans/legal.js`) et actives dans le menu ⋯ (plus de « Bientôt »).
+  - Mentions : éditeur, deux hébergeurs (GitHub Pages pour l'appli, o2switch pour greenpattes.com et les futurs comptes), données ODbL, droit de réponse des fabricants.
+  - Confidentialité : données gardées sur le téléphone sans compte, caméra non transmise, services appelés (Open Food Facts, GitHub), compte facultatif chez o2switch, droits RGPD et CNIL, aucun traceur.
+  - CGU : nature provisoire de la méthode, « ne remplace pas l'avis d'un vétérinaire », classements sans paiement, responsabilité, droit français.
+- Intro : ligne « En continuant, vous acceptez les conditions d'utilisation · Confidentialité » ; l'Aide renvoie vers la confidentialité.
+- Notice du module mise à jour (PrestaShop 9.0.3, test sur préproduction par Chloé).
+- Vérifié : tests, build, vocabulaire ; captures 390 et 1280 px des trois pages et de l'intro, liens du menu testés ; espaces insécables avant « : ; ? » et dans les guillemets.
+- Décision : hébergeur de l'appli = GitHub, Inc. (l'appli n'est pas chez o2switch) ; il est cité en plus d'o2switch.
+### À faire par Chloé
+- [ ] Faire relire les trois pages par un avocat en droit de la consommation avant le lancement (conseillé par le cadre juridique).
+- [ ] Le moment venu : installer le module sur la préproduction en suivant `docs/notice-module-prestashop.md` et m'envoyer l'adresse de l'API affichée.

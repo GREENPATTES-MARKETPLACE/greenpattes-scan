@@ -25,6 +25,7 @@ export function intro() {
       <div class="intro-bas">
         <div class="intro-points" aria-hidden="true">${SLIDES.map((_, n) => `<span${n === 0 ? ' class="actif"' : ''}></span>`).join('')}</div>
         <button class="bouton-hero" type="button" id="suivant">Suivant</button>
+        <p class="intro-legal">En continuant, vous acceptez les <a href="#/legal/cgu">conditions d'utilisation</a>. <a href="#/legal/confidentialite">Confidentialité</a></p>
       </div>
     </div>`,
     monter(racine, aller) {

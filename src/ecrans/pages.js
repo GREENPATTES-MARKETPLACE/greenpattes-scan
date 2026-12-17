@@ -89,7 +89,7 @@ export function pageAide() {
       ${q('Que veut dire le score Santé ?', 'C\'est une note sur 100 calculée à partir de la composition, des additifs et de la qualité nutritionnelle, selon une méthode publique et sourcée. <a href="#/methode">Voir la méthode</a>.')}
       ${q('Pourquoi « Ne convient pas à mon animal » ?', 'L\'appli compare le produit au profil de votre animal : espèce, âge, allergies. Le score reste le même pour tous ; seule la compatibilité change.')}
       ${q('Le produit est introuvable', 'Il n\'est pas encore dans les bases ouvertes. Vous pouvez l\'ajouter sur Open Pet Food Facts (aliments) ou Open Products Facts (litières, soins, jouets).')}
-      ${q('Mes données sont-elles partagées ?', 'Sans compte, vos animaux, votre historique et vos favoris restent sur votre téléphone.')}
+      ${q('Mes données sont-elles partagées ?', 'Sans compte, vos animaux, votre historique et vos favoris restent sur votre téléphone. <a href="#/legal/confidentialite">Lire la politique de confidentialité</a>.')}
       ${q('Une information est fausse', `Écrivez-nous à <a href="mailto:${CONTACT}">${CONTACT}</a>. Si vous êtes fabricant, <a href="#/fabricants">envoyez votre fiche technique</a>.`)}
     </section>`);
 }

@@ -19,6 +19,7 @@ import { pagePremium } from './ecrans/premium.js';
 import { pageBesoins } from './ecrans/besoins.js';
 import { pageMethode, pageClassement, pageFabricants, pageAide, pageBientot } from './ecrans/pages.js';
 import { introVue } from './app/etat.js';
+import { pageMentions, pageConfidentialite, pageCgu } from './ecrans/legal.js';
 
 const racine = document.getElementById('app');
 let ecranActuel = null;
@@ -37,7 +38,9 @@ function route() {
   if (chemin === '/fabricants') return pageFabricants();
   if (chemin === '/aide') return pageAide();
   if (chemin === '/compte') return pageBientot('Mon compte');
-  if (chemin.startsWith('/legal/')) return pageBientot({ mentions: 'Mentions légales', confidentialite: 'Confidentialité', cgu: 'Conditions d\'utilisation' }[chemin.slice(7)] || 'Informations légales');
+  if (chemin === '/legal/mentions') return pageMentions();
+  if (chemin === '/legal/confidentialite') return pageConfidentialite();
+  if (chemin === '/legal/cgu') return pageCgu();
   if (chemin === '/scan') return scan(params);
   const bs = chemin.match(/^\/besoins(?:\/([a-z0-9]+))?$/);
   if (bs) return pageBesoins(bs[1], params);

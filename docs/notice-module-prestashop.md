@@ -1,6 +1,6 @@
 # Module PrestaShop 9 « greenpattesscan » — notice d'installation (brouillon)
 
-État au 16 décembre 2026 : **code écrit, non encore testé sur un PrestaShop 9 réel**. Ne pas installer sur la boutique en production avant le test sur une copie (voir « Avant l'installation »).
+État au 17 décembre 2026 : **code écrit, non encore testé sur un PrestaShop 9 réel**. Ne pas installer sur la boutique en production avant le test sur une copie (voir « Avant l'installation »).
 
 ## Ce que fait le module
 - Les comptes de l'appli sont les **comptes clients de greenpattes.com** (même e-mail, même mot de passe).
@@ -10,9 +10,9 @@
 - RGPD : les données de l'appli sont supprimées avec le compte client et incluses dans l'export du module RGPD officiel de PrestaShop. Aucune inscription à la newsletter.
 - Aucune clé dans le code : la clé de signature est créée à l'installation, dans la base de la boutique.
 
-## Avant l'installation (à faire par Chloé)
-1. Indiquer à Fred la version exacte de PrestaShop 9 et l'hébergeur (pour tester dans les mêmes conditions).
-2. Idéalement, une copie de test de la boutique (préproduction) chez l'hébergeur.
+## Avant l'installation
+- Boutique : PrestaShop 9.0.3 chez o2switch (indiqué par Chloé le 17/12/2026).
+- Chloé installe et teste le module elle-même sur la **préproduction**, jamais directement en production.
 
 ## Installation (sur la copie de test d'abord)
 1. Télécharger le dossier `prestashop/greenpattesscan` du dépôt et le compresser en `greenpattesscan.zip` (le zip doit contenir le dossier `greenpattesscan`).

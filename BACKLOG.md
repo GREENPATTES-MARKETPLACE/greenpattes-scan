@@ -27,7 +27,7 @@ Prendre toujours la première tâche non cochée. Une tâche n'est cochée que l
 - [ ] Comptes dans l'appli : inscription, connexion (mot de passe enregistrable par le téléphone), mot de passe oublié, synchronisation des profils et favoris avec le module ; connexion Google « Bientôt » (identifiant Google Cloud à créer par Chloé)
 - [x] Alternatives mieux notées : même catégorie, même espèce, triées par note uniquement
 - [x] Fiche « médicament vétérinaire » sans note ; fiche « En cours d'analyse » avec invitation à ajouter le produit
-- [ ] Pages : Méthode (publique, sourcée), Comment nous classons, Mentions légales, Confidentialité, CGU, Contact fabricants (droit de réponse sous 15 jours ouvrés)
+- [x] Pages : Méthode (publique, sourcée), Comment nous classons, Mentions légales, Confidentialité, CGU, Contact fabricants (droit de réponse sous 15 jours ouvrés)
 - [x] Historique (30 derniers scans) et favoris
 
 ## Étape 2 — Lien GREENPATTES (28 décembre – 1er janvier)
