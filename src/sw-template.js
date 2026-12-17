@@ -25,6 +25,14 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(fetch(req).catch(() => caches.match('./', { ignoreVary: true })));
     return;
   }
+  if (url.pathname.endsWith('/rappels.json')) {
+    // Rappels officiels : réseau d'abord (mis à jour chaque nuit), cache si hors ligne
+    event.respondWith(fetch(req).then((res) => {
+      if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
+      return res;
+    }).catch(() => caches.match(req, { ignoreVary: true })));
+    return;
+  }
   // Fichiers de l'appli : cache d'abord
   event.respondWith(caches.match(req, { ignoreVary: true }).then((hit) => hit || fetch(req).then((res) => {
     if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }

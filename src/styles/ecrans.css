@@ -549,3 +549,17 @@ body.defile .barre { border-bottom-color: var(--bord); }
 .cmp-choix { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 12px; }
 .cmp-choix .coche span { display: flex; flex-direction: column; }
 .cmp-choix small { color: var(--texte-doux); font-size: 13px; }
+/* Rappels officiels */
+.rappel-officiel { background: #FDECEC; border: 1.5px solid #F3B6B6; color: #5E1212; display: grid; gap: 8px; }
+.rappel-officiel p { margin: 0; font-size: 14.5px; line-height: 1.45; }
+.rappel-officiel .sous { color: #7A2A2A; }
+.rappel-titre { display: flex; align-items: center; gap: 8px; font-family: var(--titre); font-size: 16px; }
+.rappel-titre svg { width: 22px; height: 22px; flex: none; color: var(--mauvais); }
+.rappel-officiel .bouton-principal.bloc { margin-top: 6px; background: #B42323; }
+.rappel-officiel .lien-secondaire { color: #8A1C1C; margin-top: 0; }
+.alerte-rappel { display: flex; align-items: center; gap: 12px; text-decoration: none; color: #5E1212; background: #FDECEC; border: 1.5px solid #F3B6B6; }
+.alerte-rappel > svg:first-child { width: 24px; height: 24px; flex: none; color: var(--mauvais); }
+.alerte-rappel span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.alerte-rappel small { color: #7A2A2A; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.alerte-rappel .chevron, .alerte-rappel > svg:last-child { width: 20px; height: 20px; flex: none; }
+#alerte-rappels:empty { display: none; }

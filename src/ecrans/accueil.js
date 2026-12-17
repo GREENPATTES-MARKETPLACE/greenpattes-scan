@@ -3,8 +3,9 @@ import { esc, icones, avatar } from '../ui.js';
 import { iconesFamilles } from '../illustrations.js';
 import { illustrationAccueil, illusEspece } from '../animaux-illus.js';
 import { levelFor } from '../scoring/engine.js';
-import { profilActif, historique, ageTexte, effacerHistorique, MAX_HISTORIQUE_GRATUIT } from '../app/etat.js';
+import { profilActif, historique, favoris, ageTexte, effacerHistorique, MAX_HISTORIQUE_GRATUIT } from '../app/etat.js';
 import { estPremium } from '../app/premium-api.js';
+import { rappelsDesProduits, rappelVu } from '../app/rappels.js';
 
 function puceAnimal(p) {
   if (!p) return `<a class="puce-animal vide" href="#/animaux/nouveau">${icones.plus}<span>Mon animal</span></a>`;
@@ -92,6 +93,7 @@ export function accueil() {
       ${h.length ? '' : '<a class="lien-hero" href="#/scan?saisie=1">Saisir le code à la main</a>'}
     </header>
     <main class="contenu accueil-contenu">
+      <div id="alerte-rappels" aria-live="polite"></div>
       ${h.length ? `<section aria-labelledby="t-histo">
         <div class="titre-ligne"><h2 class="titre-section" id="t-histo">Historique</h2><span class="compteur">${h.length} produit${h.length > 1 ? 's' : ''}</span></div>
         <ul class="carte liste-histo">${h.slice(0, 30).map(ligneHistorique).join('')}</ul>
@@ -100,6 +102,14 @@ export function accueil() {
       </section>${scoreHtml()}` : `${etapesHtml(p)}${scoreHtml()}${famillesHtml()}`}
     </main>`,
     monter(racine) {
+      if (estPremium()) {
+        rappelsDesProduits([...favoris(), ...historique()]).then((liste) => {
+          const zone = racine.querySelector('#alerte-rappels');
+          const nouveaux = liste.filter((x) => !rappelVu(x.produit.code));
+          if (!zone?.isConnected || !nouveaux.length) return;
+          zone.innerHTML = `<a class="carte alerte-rappel" href="#/rappels">${icones.alerte}<span><strong>Rappel officiel : ${nouveaux.length} produit${nouveaux.length > 1 ? 's' : ''} de vos favoris ou de votre historique</strong><small>${esc(nouveaux.map((x) => x.produit.name || x.rappel.titre).slice(0, 2).join(' · '))}</small></span>${icones.chevron}</a>`;
+        });
+      }
       racine.querySelector('#effacer-histo')?.addEventListener('click', () => {
         if (window.confirm('Effacer tout l\'historique des scans ?')) { effacerHistorique(); window.dispatchEvent(new HashChangeEvent('hashchange')); }
       });

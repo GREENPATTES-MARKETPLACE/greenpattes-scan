@@ -35,6 +35,7 @@ export function pageMentions() {
     ['Hébergeurs', `<p><strong>Application GREENPATTES Scan</strong> : GitHub, Inc. (service GitHub Pages), 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis — ${lien('https://github.com', 'github.com')}.</p>
       <p><strong>Site greenpattes.com et comptes clients</strong> : o2switch, SAS au capital de 100 000 €, SIRET 510 909 807 00032, RCS Clermont-Ferrand, Chemin des Pardiaux, 63000 Clermont-Ferrand, France — téléphone : 04 44 44 60 40 — ${lien('https://www.o2switch.fr', 'o2switch.fr')}.</p>`],
     ['Données des fiches produits', `<p>Les fiches utilisent les bases ouvertes Open Pet Food Facts et Open Products Facts. ${rules.mentions.odbl}. Les photos des produits sont publiées sous licence CC-BY-SA par leurs auteurs.</p>`],
+    ['Rappels de produits', '<p>Les rappels officiels signalés dans l\'application proviennent de RappelConso (DGCCRF, ministère de l\'Économie), données publiques sous licence Ouverte Etalab, mises à jour chaque nuit. La fiche officielle de rappel fait foi.</p>'],
     ['Données personnelles', '<p>Le traitement de vos données est décrit dans la <a href="#/legal/confidentialite">politique de confidentialité</a>. Pour toute question : ' + mail + '.</p>'],
     ['Conditions générales', '<p>L\'utilisation de l\'application est régie par les <a href="#/legal/cgu">conditions générales d\'utilisation</a>.</p>'],
   ]);

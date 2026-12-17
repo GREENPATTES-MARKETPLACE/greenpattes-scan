@@ -449,3 +449,19 @@ Un sous-agent qui n'a pas écrit le code a testé l'appli construite (même vers
 - Playwright 390 et 1280 px avec de vraies fiches (Edgard & Cooper Gibier & Canard 86, Dentalife 68, Edgard & Cooper dinde & poulet 97, profil chien allergique au poulet) : invitation sans Premium, ajout depuis la fiche, choix dans les favoris (limite à 3), tableau à 3 puis à 2 produits avec critères. Captures regardées : rien de coupé, pas de débordement.
 ### Prochaine tâche
 - Alertes de rappel de produits (RappelConso).
+
+## 17 décembre 2026, 10 h 50 — Alertes de rappel de produits (RappelConso)
+### Fait
+- `scripts/rappels.mjs`, lancé par GitHub Actions avant chaque build **et chaque nuit** (2 h 17, nouveau déclenchement programmé du déploiement) : télécharge le jeu officiel « RappelConso V2 (produits triés par GTIN) » (data.gouv.fr, licence Ouverte), garde les **produits pour animaux** rappelés depuis moins de 3 ans et publie `rappels.json` avec l'appli (code-barres → libellé, marque, motif, date, lien vers la fiche officielle). En cas d'échec, le build continue sans rappels.
+- Colonnes vérifiées sur le vrai fichier dans le journal GitHub Actions (19 243 lignes ; 119 lignes « aliments pour animaux domestiques » ; **92 codes-barres** de moins de 3 ans).
+- **Fiche produit** : un produit rappelé affiche en tête un encadré rouge factuel « Rappel officiel de ce produit » (libellé, marque, date, motif, « vérifiez les lots », source) et le bouton « Voir la fiche officielle de rappel ». Visible par tous (information de sécurité publique).
+- **Premium** : sur l'accueil, alerte « Rappel officiel : n produits de vos favoris ou de votre historique » (disparaît une fois vue) et page `#/rappels` (menu ⋯ « Alertes de rappel de produits ») ; sans Premium, invitation. La comparaison se fait sur le téléphone : aucun code-barres n'est envoyé.
+- Menu ⋯ : « Comparateur de produits » ajouté. Mentions légales : source RappelConso.
+- Service worker : `rappels.json` toujours lu sur le réseau d'abord (cache si hors ligne).
+### Vérifié
+- 73 tests (2 nouveaux : lecture du CSV officiel avec son vrai en-tête, index des produits pour animaux récents), build sans avertissement, vocabulaire conforme.
+- Playwright 390 et 1280 px avec un rappel d'essai : fiche avec l'encadré, alerte d'accueil en Premium seulement, page des rappels, alerte qui disparaît après lecture, invitation sans Premium. Captures regardées.
+### Décision
+- Rappels récupérés par GitHub (et non par chaque téléphone) : plus rapide, rien n'est envoyé depuis le téléphone, et compatible avec l'application mobile.
+### Prochaine tâche
+- Étape 2 : ajout d'un produit par les utilisateurs.

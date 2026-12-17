@@ -8,6 +8,19 @@ import { esc, icones } from '../ui.js';
 import { illusEspece } from '../animaux-illus.js';
 import { formatQuantite } from '../data/normalize.js';
 import { fill } from '../util.js';
+import { rappelPour, marquerRappelVu } from '../app/rappels.js';
+
+export const dateFr = (iso) => (iso ? new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : '');
+/** Encadré factuel d'un rappel officiel (source RappelConso). */
+export function rappelHtml(rp) {
+  return `<section class="carte rappel-officiel" role="alert">
+    <p class="rappel-titre">${icones.alerte}<strong>Rappel officiel de ce produit</strong></p>
+    <p>${esc(rp.titre)}${rp.marque ? ` (${esc(rp.marque)})` : ''}${rp.date ? `, rappel publié le ${dateFr(rp.date)}` : ''}.</p>
+    ${rp.motif ? `<p><strong>Motif :</strong> ${esc(rp.motif)}</p>` : ''}
+    <p class="sous petit">Vérifiez les lots concernés sur la fiche officielle. Source : RappelConso (DGCCRF).</p>
+    <a class="bouton-principal bloc" href="${esc(rp.lien)}" target="_blank" rel="noopener">Voir la fiche officielle de rappel</a>
+  </section>`;
+}
 
 const vignette = (espece) => (espece ? illusEspece(espece, 64, '#F2FAF6') : icones.patte);
 const majuscule = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
@@ -230,6 +243,12 @@ export function fiche(params, code) {
           + avertissementHtml() + mentionsHtml(produit);
         if (altPossible) this.alternatives(racine, produit, r, profil);
         const entree = { code, name: produit.name, brand: produit.brand, image: produit.image, score: r.score, color: r.level?.color, species: r.species, statut: r.status === 'medicine' ? 'Médicament' : r.status === 'insufficient' ? 'Infos manquantes' : '' };
+        // Rappel officiel (RappelConso) : signalé à tous, en tête de fiche
+        rappelPour(code).then((rp) => {
+          if (!rp || !zone.isConnected) return;
+          marquerRappelVu(code);
+          zone.insertAdjacentHTML('afterbegin', rappelHtml(rp));
+        });
         const zc = racine.querySelector('#zone-comparer');
         const majComparer = () => {
           if (!zc) return;
