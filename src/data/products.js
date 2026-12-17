@@ -22,12 +22,12 @@ const API = [
   { source: 'opf', base: 'https://world.openproductsfacts.org' },
 ];
 const CHAMPS = [
-  'code', 'product_name', 'product_name_fr', 'generic_name', 'generic_name_fr', 'abbreviated_product_name_fr', 'brands', 'quantity',
+  'code', 'lang', 'product_name', 'product_name_fr', 'product_name_en', 'generic_name', 'generic_name_fr', 'abbreviated_product_name_fr', 'brands', 'quantity',
   'image_front_small_url', 'image_front_url', 'categories', 'categories_tags', 'ingredients_text', 'ingredients_text_fr', 'ingredients_text_en',
   'additives_tags', 'nutriments', 'labels', 'labels_tags', 'packaging', 'packaging_text_fr', 'packaging_tags', 'manufacturing_places',
   'manufacturing_places_tags', 'nutrition',
 ].join(',');
-const CLE_CACHE = 'gp-cache-produits-3'; // -3 : nouvelle normalisation (17/12)
+const CLE_CACHE = 'gp-cache-produits-4'; // -4 : nom en anglais si pas de nom français, langue du nom (17/12)
 const DUREE_CACHE = 7 * 24 * 3600 * 1000; // une semaine
 const MAX_CACHE = 80;
 

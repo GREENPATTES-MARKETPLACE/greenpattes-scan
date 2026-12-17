@@ -38,13 +38,23 @@ export function cleanName(n) {
   return t;
 }
 
+// Langues des noms de produits les plus fréquentes dans les bases ouvertes (affichage seulement)
+export const LANGUES = { en: 'anglais', nl: 'néerlandais', de: 'allemand', es: 'espagnol', it: 'italien', pt: 'portugais', pl: 'polonais', cs: 'tchèque', sv: 'suédois', da: 'danois', fi: 'finnois', hu: 'hongrois', ro: 'roumain', el: 'grec', bg: 'bulgare', hr: 'croate', sk: 'slovaque', sl: 'slovène', lt: 'lituanien', lv: 'letton', et: 'estonien', ja: 'japonais', zh: 'chinois', ru: 'russe', tr: 'turc' };
+
 export function normalizeOff(raw, source = 'opff') {
   if (!raw) return null;
   const n = raw.nutriments || {};
   const agg = raw.nutrition?.aggregated_set;
   const aggNutrients = agg && agg.per === '100g' ? agg.nutrients || {} : {};
   const pick = (...keys) => first(...keys.map((k) => num(n[`${k}_100g`])), ...keys.map((k) => num(aggNutrients[k]?.value)));
-  const name = first(raw.product_name_fr, raw.product_name, raw.generic_name_fr, raw.generic_name, raw.abbreviated_product_name_fr);
+  // Nom : français d'abord ; sinon anglais (plus lisible qu'un nom néerlandais ou allemand) ; sinon le nom d'origine
+  const langue = String(raw.lang || '').toLowerCase();
+  const nomFr = first(raw.product_name_fr, langue === 'fr' ? raw.product_name : undefined);
+  // (langue inconnue : on garde le nom principal, qui peut être français)
+  const nomEn = nomFr || !langue ? undefined : first(raw.product_name_en, langue === 'en' ? raw.product_name : undefined);
+  const name = first(nomFr, nomEn, raw.product_name, raw.generic_name_fr, raw.generic_name, raw.abbreviated_product_name_fr);
+  // Langue du nom affiché quand elle n'est pas le français (la fiche le signale : « Nom en néerlandais »)
+  const nameLang = nomFr || !name || name === raw.generic_name_fr || name === raw.abbreviated_product_name_fr ? '' : nomEn ? 'en' : (/^[a-z]{2}$/.test(langue) && langue !== 'fr' ? langue : '');
   const ingredientsText = first(raw.ingredients_text_fr, raw.ingredients_text, raw.ingredients_text_en);
   const analysis = {
     protein: positive(pick('crude-protein', 'proteins')),
@@ -61,6 +71,7 @@ export function normalizeOff(raw, source = 'opff') {
     code: String(raw.code || raw._id || ''),
     source,
     name: name ? cleanName(name) : '',
+    nameLang,
     brand: raw.brands ? cleanBrand(raw.brands) : '',
     quantity: raw.quantity || '',
     image: first(raw.image_front_small_url, raw.image_front_url, raw.image_small_url) || '',

@@ -61,3 +61,20 @@ test('nom de produit nettoyé', async () => {
   assert.equal(cleanName('Litière pour animaux familiers (étiquetage conforme à la norme AFNOR V 19-001)Composant : Bentonite 100%'), 'Litière pour animaux familiers');
   assert.equal(cleanName('Six Fish (chat)'), 'Six Fish (chat)');
 });
+
+test('nom : français, sinon anglais, sinon nom d\'origine avec sa langue', () => {
+  assert.equal(normalizeOff({ code: '1', lang: 'nl', product_name: 'Kattenhalsband', product_name_fr: 'Collier pour chat' }).name, 'Collier pour chat');
+  assert.equal(normalizeOff({ code: '1', lang: 'nl', product_name: 'Kattenhalsband', product_name_fr: 'Collier pour chat' }).nameLang, '');
+  const en = normalizeOff({ code: '1', lang: 'nl', product_name: 'Kattenhalsband', product_name_en: 'Cat collar' });
+  assert.equal(en.name, 'Cat collar'); assert.equal(en.nameLang, 'en');
+  const nl = normalizeOff({ code: '1', lang: 'nl', product_name: 'Kattenhalsband' });
+  assert.equal(nl.name, 'Kattenhalsband'); assert.equal(nl.nameLang, 'nl');
+  const fr = normalizeOff({ code: '1', lang: 'fr', product_name: 'Croquettes chat' });
+  assert.equal(fr.nameLang, '');
+  // Langue inconnue : on ne signale rien
+  assert.equal(normalizeOff({ code: '1', product_name: 'Hundefutter' }).nameLang, '');
+});
+
+test('nom : langue inconnue, le nom principal reste prioritaire', () => {
+  assert.equal(normalizeOff({ code: '1', product_name: 'Croquettes', product_name_en: 'Dry food' }).name, 'Croquettes');
+});

@@ -639,7 +639,7 @@ Un sous-agent qui n'a pas écrit le code a testé l'appli comme un utilisateur s
 - [ ] Nom du médiateur de la consommation (CGU et CGV Premium) ; adresse postale de l'hébergeur Supabase pour les mentions légales.
 - [ ] Décider pour la note des produits de soin sans substance évaluable (entrée du 17/12, 11 h 27) et pour les références nutritionnelles des poissons et reptiles (entrée de 17 h 20).
 
-## 17 décembre 2026, 19 h 25 — Étape 3 : accessibilité et installation PWA
+## 17 décembre 2026, 19 h 00 — Étape 3 : accessibilité et installation PWA
 Aucune nouvelle demande de Chloé (journal, backlog, `docs/`).
 ### Fait
 - **Audit d'accessibilité automatique** : nouveau script `npm run a11y` (axe-core, règles WCAG 2.1 A et AA) sur 33 écrans en 390 px, avec et sans compte (accueil, scanner, recherche, classements, favoris, animaux, compte, Premium, pages légales, fiches notée / incomplète / introuvable, ajout de produit…), plus les états intermédiaires (intro 2 et 3, inscription avec erreurs, questionnaire de l'animal étapes 1 à 4, fiche avec un profil chat, menu ouvert).
@@ -660,3 +660,12 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`).
 - Rapport final (31/12). D'ici là : relecture indépendante sur l'appli déployée le 30 et le 31/12, corrections demandées par Chloé, améliorations (noms de produits étrangers, illustration du cheval, historique d'alertes).
 ### À faire par Chloé
 - [ ] Installer l'appli sur ton iPhone (Safari → Partager → « Sur l'écran d'accueil ») et sur un Android (Chrome → ⋮ → « Installer l'application ») et me dire si l'icône et l'ouverture en plein écran te conviennent (à faire au moment de la validation, rien d'urgent).
+
+## 17 décembre 2026, 19 h 20 — Amélioration : noms de produits en langue étrangère
+### Fait
+- Quand une fiche des bases ouvertes n'a pas de nom français, l'appli prend le nom anglais s'il existe (plus lisible que « Kattenhalsband ») ; sinon elle garde le nom d'origine et l'indique sous le titre : « Nom d'origine, en néerlandais » (25 langues courantes). Le titre porte la langue (`lang`) pour que les lecteurs d'écran le prononcent correctement. Langue inconnue : le nom principal reste prioritaire et rien n'est signalé.
+- Cache local des produits renouvelé (`gp-cache-produits-4`) pour que les fiches déjà vues prennent le nouveau nom.
+### Vérifié
+- 101 tests (2 nouveaux), build sans avertissement, vocabulaire conforme, `npm run a11y` sur la fiche : 0 problème ; captures 390 et 1280 px du collier 5400585130409 regardées.
+### Prochaine tâche
+- Améliorations en attendant le 30/12 : illustration du cheval, alertes de l'historique recalculées avec le profil actuel, alternatives parfois absentes sur les friandises pour chat.

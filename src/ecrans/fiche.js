@@ -6,7 +6,7 @@ import { ligneProduit } from './favoris.js';
 import { profilActif, ajouterHistorique, estFavori, basculerFavori, comparaison, dansComparaison, ajouterComparaison, MAX_COMPARAISON } from '../app/etat.js';
 import { esc, icones } from '../ui.js';
 import { illusEspece } from '../animaux-illus.js';
-import { formatQuantite } from '../data/normalize.js';
+import { formatQuantite, LANGUES } from '../data/normalize.js';
 import { fill } from '../util.js';
 import { rappelPour, marquerRappelVu } from '../app/rappels.js';
 import { estPremium } from '../app/premium-api.js';
@@ -151,7 +151,8 @@ function tete(produit, r) {
     ${produit.image ? `<img class="produit-image" src="${esc(produit.image)}" alt="" width="88" height="88" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="produit-image vignette-vide" hidden>${vignette(r.species)}</span>` : `<span class="produit-image vignette-vide">${vignette(r.species)}</span>`}
     <div class="produit-titre">
       <p class="produit-famille">${esc(r.familyLabel)}${espece}</p>
-      <h1>${esc(majuscule(produit.name) || 'Produit sans nom')}</h1>
+      <h1${produit.nameLang ? ` lang="${esc(produit.nameLang)}"` : ''}>${esc(majuscule(produit.name) || 'Produit sans nom')}</h1>
+      ${LANGUES[produit.nameLang] ? `<p class="produit-langue">Nom d\'origine, en ${LANGUES[produit.nameLang]}</p>` : ''}
       <p class="produit-marque">${esc([produit.brand && produit.brand.toLowerCase() !== String(produit.name).toLowerCase() ? produit.brand : '', formatQuantite(produit.quantity)].filter(Boolean).join(' · '))}</p>
     </div>
   </div>`;

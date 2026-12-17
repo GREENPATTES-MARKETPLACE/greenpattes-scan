@@ -64,6 +64,7 @@ body.defile .barre { border-bottom-color: var(--bord); }
 .produit-titre h1 { font-size: 19px; font-weight: 600; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
 .produit-famille { margin: 0 0 4px; font-size: 13px; font-weight: 700; color: var(--vert); text-transform: uppercase; letter-spacing: .04em; }
 .produit-marque { margin: 4px 0 0; color: var(--texte-doux); font-size: 14px; }
+.produit-langue { margin: 2px 0 0; color: var(--texte-doux); font-size: 12.5px; font-style: italic; }
 .score-ligne { display: flex; align-items: center; gap: 18px; margin-top: 18px; }
 .anneau { position: relative; width: 124px; height: 124px; flex: none; }
 .anneau svg { width: 100%; height: 100%; }
