@@ -93,8 +93,10 @@ function ligneCritere(c) {
 }
 
 function criteresHtml(r) {
-  const attention = r.criteria.filter((c) => c.points / c.max < 0.75);
-  const forts = r.criteria.filter((c) => c.points / c.max >= 0.75);
+  // Un critère qui a au moins un point faible n'est jamais présenté comme un point fort
+  const fort = (c) => c.points / c.max >= 0.75 && !c.notes.some((n) => n.type === 'moins');
+  const attention = r.criteria.filter((c) => !fort(c));
+  const forts = r.criteria.filter(fort);
   const infos = (r.infos || []).filter((n) => !r.criteria.some((c) => c.notes.includes(n)));
   const bloc = (id, titre, liste) => (liste.length ? `<section aria-labelledby="${id}">
       <h2 class="titre-section" id="${id}">${titre}</h2>
@@ -176,7 +178,7 @@ function ficheHtml(produit, r, profil) {
     ${sourcesHtml(r)}`;
   } else if (r.status === 'medicine') {
     bloc = `<section class="carte carte-score">${tete(produit, r)}
-      <div class="statut statut-medicament">${icones.info}<p><strong>Médicament vétérinaire : non noté</strong></p></div>
+      <div class="statut statut-medicament">${icones.info}<p><strong>${esc(r.familyLabel)} : non noté</strong></p></div>
     </section>
     ${alertesHtml(r.alerts)}
     ${r.status === 'scored' ? '' : verdictHtml(r, profil)}
@@ -261,7 +263,7 @@ export function fiche(params, code) {
           + (altPossible ? '<section class="carte alternatives" id="alternatives" aria-live="polite" hidden></section>' : '')
           + avertissementHtml(produit) + mentionsHtml(produit);
         if (altPossible) this.alternatives(racine, produit, r, profil);
-        const entree = { code, name: produit.name, brand: produit.brand, image: produit.image, score: r.score, color: r.level?.color, species: r.species, statut: r.status === 'medicine' ? 'Médicament' : r.status === 'insufficient' ? 'Infos manquantes' : '' };
+        const entree = { code, name: produit.name, brand: produit.brand, image: produit.image, score: r.score, color: r.level?.color, species: r.species, statut: r.status === 'medicine' ? (r.familyLabel === 'Antiparasitaire' ? 'Antiparasitaire' : 'Médicament') : r.status === 'insufficient' ? 'Infos manquantes' : '' };
         // « Disponible sur GREENPATTES » : seulement sur la fiche du produit scanné, s'il est vendu sur le site (jamais sur les alternatives)
         venduSurGreenpattes(produit).then((gp) => {
           if (!gp?.url || !zone.isConnected) return;
@@ -297,7 +299,7 @@ export function fiche(params, code) {
         ajouterHistorique({
           code, name: produit.name, brand: produit.brand, image: produit.image,
           score: r.score, color: r.level?.color, species: r.species, profil: profil?.name, attention: (r.compatibility || []).some((c) => c.type === 'alerte'),
-          statut: r.status === 'medicine' ? 'Médicament' : r.status === 'insufficient' ? 'Infos manquantes' : '',
+          statut: r.status === 'medicine' ? (r.familyLabel === 'Antiparasitaire' ? 'Antiparasitaire' : 'Médicament') : r.status === 'insufficient' ? 'Infos manquantes' : '',
         });
       } catch {
         zone.innerHTML = `<section class="carte"><div class="statut statut-analyse">${icones.info}<p><strong>Connexion impossible</strong><br>Vérifiez votre connexion internet puis réessayez.</p></div>

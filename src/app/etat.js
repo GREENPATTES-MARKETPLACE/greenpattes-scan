@@ -45,12 +45,13 @@ export function supprimerProfil(id) {
 
 export function historique() { return lire('gp-historique', []); }
 
-export function effacerHistorique() { ecrire('gp-historique', []); }
+export function effacerHistorique() { ecrire('gp-historique', []); signalerChangement(); }
 
 export function ajouterHistorique(entree) {
   const h = historique().filter((e) => e.code !== entree.code);
   h.unshift({ ...entree, t: Date.now() });
   ecrire('gp-historique', h.slice(0, maxHistorique()));
+  signalerChangement();
 }
 
 /** « 4 ans », « 7 mois », « 1 an » */

@@ -17,7 +17,7 @@ export const sources = {
     url: 'https://europeanpetfood.org/self-regulation/nutritional-guidelines/',
   },
   nrc2006: { court: 'NRC (2006)', titre: 'National Research Council, Nutrient Requirements of Dogs and Cats (National Academies Press, 2006)', url: 'https://nap.nationalacademies.org/catalog/10668' },
-  nrc1995: { court: 'NRC (1995)', titre: 'National Research Council, Nutrient Requirements of Laboratory Animals, 4e éd. (1995) — besoins du cobaye en vitamine C', url: 'https://nap.nationalacademies.org/catalog/4758' },
+  nrc1995: { court: 'NRC (1995)', titre: 'National Research Council, Nutrient Requirements of Laboratory Animals, 4e éd. (1995) — besoins nutritionnels des rongeurs et du cobaye', url: 'https://nap.nationalacademies.org/catalog/4758' },
   nrc2007: { court: 'NRC (2007)', titre: 'National Research Council, Nutrient Requirements of Horses, 6e éd. (2007)', url: 'https://nap.nationalacademies.org/catalog/11653' },
   lapinNutrition: { court: 'De Blas et Wiseman, Nutrition of the Rabbit (2010)', titre: 'De Blas C., Wiseman J. (dir.), Nutrition of the Rabbit, 2e éd. (CABI, 2010)', url: 'https://www.cabidigitallibrary.org/doi/book/10.1079/9781845936693.0000' },
   prebble2014: { court: 'Prebble et Meredith (2014)', titre: 'Prebble J.L., Meredith A.L., « Food and water intake and selective feeding in rabbits on four feeding regimes », J. Anim. Physiol. Anim. Nutr. 98 (2014) 991-1000', url: 'https://doi.org/10.1111/jpn.12163' },
@@ -98,6 +98,7 @@ export default {
     insufficient: 'En cours d\'analyse : les informations disponibles ne suffisent pas pour calculer un score.',
     medicine: 'Médicament vétérinaire : il n\'est pas noté. Suivez la prescription et demandez conseil à votre vétérinaire ou pharmacien.',
     biocide: 'Produit biocide : efficacité non évaluée par GREENPATTES Scan.',
+    antiparasite: 'Produit antiparasitaire (médicament vétérinaire ou biocide) : il n\'est pas noté. Respectez la notice et demandez conseil à votre vétérinaire ou pharmacien.',
     allergen: 'Contient {allergen}, signalé comme allergie dans le profil de {name}.',
     tooYoung: 'Indiqué à partir de {min} ; {name} a {age}.',
     lifeYoung: 'Formulé pour les jeunes animaux en croissance ; {name} a {age}.',
@@ -120,6 +121,8 @@ export default {
 
   // Données minimales pour calculer un score, par famille
   // Lecture automatique ratée de l'étiquette : liste d'ingrédients jugée illisible → pas de score (données insuffisantes)
+  // Texte saisi à la place de la composition (« Glucides 17,25 % - Sucres totaux… ») : premier élément lu comme une analyse
+  analyseAuLieuIngredients: ['glucides', 'sucres totaux', 'proteines brutes', 'proteine brute', 'matieres grasses', 'matiere grasse', 'lipides', 'energie', 'valeur energetique', 'kcal', 'cendres brutes', 'humidite', 'constituants analytiques', 'composants analytiques', 'carbohydrates', 'crude protein', 'crude fat'],
   lisibilite: {
     partFragments: 0.35, // part maximale de fragments (mots de 1-2 lettres inconnus, mots sans voyelle)
     motsMin: 4,          // en dessous, pas de jugement
@@ -147,6 +150,12 @@ export default {
     cheval: { label: 'Cheval', article: 'le cheval', dative: 'au cheval', words: ['cheval', 'chevaux', 'poney', 'poneys', 'équin', 'équins', 'horse', 'horses', 'equine'], diet: 'herbivore', tags: ['en:horse-food', 'en:horse-feed'] },
   },
 
+  // Produits annoncés pour deux espèces (« Aliment complet pour chien et chat ») : pas d'alerte « non adapté » pour la seconde.
+  // Reconnus par le nom ou quand les étiquettes de catégorie des deux espèces sont présentes. La note suit la première espèce.
+  multiSpecies: [
+    { species: ['chien', 'chat'], words: ['chien et chat', 'chiens et chats', 'chat et chien', 'chats et chiens', 'chien & chat', 'chat & chien', 'dog & cat', 'dog and cat', 'cat & dog', 'cat and dog', 'dogs & cats', 'cats & dogs', 'dogs and cats', 'cats and dogs'], tagsAll: ['en:dog-food', 'en:cat-food'] },
+  ],
+
   // Référentiels nutritionnels en % de matière sèche (MS) : [minimum, idéal bas, idéal haut, maximum]
   // Les minimums chien et chat sont ceux de la FEDIAF (adulte, besoins énergétiques de référence) ;
   // les plages « idéales » et maximums sont des choix publiés de la méthode, fondés sur les ouvrages cités.
@@ -158,6 +167,11 @@ export default {
     belowMinCap: 0.4,
     // Protéines (matière sèche) sous cette fraction du minimum de l'espèce : analyse jugée peu vraisemblable, pas de note
     implausibleFactor: 0.4,
+    // Analyse déclarée impossible (erreur d'unité ou de saisie) : pas de note
+    // - une valeur au-dessus de 100 g pour 100 g, ou une somme protéines + graisses + fibres + cendres + humidité au-dessus de sumMax ;
+    // - énergie déclarée trop faible pour les protéines et graisses annoncées (coefficients d'Atwater modifiés NRC 2006 : 3,5 et 8,5 kcal/g),
+    //   au-delà de la tolérance energyTolerance.
+    implausible: { sumMax: 102, atwater: { protein: 3.5, fat: 8.5 }, energyTolerance: 1.25 },
     nutrientLabels: { protein: 'Protéines', fat: 'Matières grasses', fiber: 'Fibres', ash: 'Cendres', carbs: 'Glucides estimés' },
     bySpecies: {
       chien: { source: 'fediaf', protein: [18, 24, 100, 100], fat: [5.5, 10, 20, 30], fiber: [0, 1.5, 5, 10], ash: [0, 4, 9, 12] },
@@ -243,6 +257,12 @@ export default {
   medicineLabel: 'Médicament vétérinaire',
   medicineWords: ['médicament vétérinaire', 'amm n°', 'amm no', 'autorisation de mise sur le marché', 'veterinary medicine', 'sur ordonnance', 'fr/v/'],
   medicineTags: ['en:veterinary-drugs', 'en:veterinary-medicines'],
+  // Antiparasitaires (médicaments vétérinaires avec AMM ou biocides) : jamais notés, quelle que soit la famille reconnue
+  antiparasiteLabel: 'Antiparasitaire',
+  antiparasiteWords: ['antiparasitaire', 'antiparasitaires', 'anti-parasites', 'anti parasites', 'antiparasites', 'anti-puces', 'antipuces', 'anti puces', 'anti-tiques', 'antitiques', 'anti-poux', 'poux rouges', 'vermifuge', 'vermifuges', 'insecticide', 'insecticides', 'acaricide', 'spot-on', 'pipette antiparasitaire', 'collier antiparasitaire', 'flea', 'tick', 'dewormer', 'wormer'],
+  antiparasiteTags: ['en:disease-control', 'en:pest-control', 'en:insecticides', 'en:pet-flea-tick-control', 'en:flea-and-tick-control'],
+  // Noms de médicaments vétérinaires antiparasitaires autorisés en France (Index ANSES-ANMV)
+  medicineBrands: ['seresto', 'frontline', 'advantix', 'advantage', 'advocate', 'bravecto', 'nexgard', 'simparica', 'credelio', 'stronghold', 'scalibor', 'effipro', 'fiprokil', 'milbemax', 'milpro', 'drontal', 'dolpac', 'broadline', 'profender', 'vectra', 'certifect', 'fipromedic', 'tri-act'],
 
   // Âge minimum lu sur l'étiquette (en mois)
   ageRules: {
@@ -252,6 +272,9 @@ export default {
   // Stades de vie annoncés sur l'étiquette (chien, chat, furet) — repères FEDIAF : croissance jusqu'à 12 mois
   lifeStages: {
     species: ['chien', 'chat', 'furet'],
+    families: ['alimentation', 'friandises'], // un collier « Junior » désigne une taille, pas un stade de vie
+    // Produits annoncés pour tous les âges : aucune alerte de stade de vie
+    allAges: ['cat & kitten', 'cat and kitten', 'kitten & cat', 'chat et chaton', 'chats et chatons', 'chat & chaton', 'dog & puppy', 'puppy & dog', 'dog and puppy', 'puppy & adult', 'chiot et adulte', 'chien et chiot', 'chiens et chiots', 'tous ages', 'tous les ages', 'all ages', 'all life stages', 'toutes les etapes de vie', 'tous stades de vie'],
     young: { words: ['chaton', 'chatons', 'chiot', 'chiots', 'junior', 'kitten', 'puppy', 'croissance', 'growth'], maxMonths: 12 },
     senior: { words: ['senior', 'seniors', 'mature', '7+', '8+', '11+'], minMonths: 84 },
     adult: { words: ['adulte', 'adultes', 'adult'], minMonths: 12 },
@@ -429,13 +452,15 @@ export default {
   // Mentions d'origine non précisée : elles ne permettent pas d'exclure un allergène (règl. 767/2009, catégories d'ingrédients)
   allergenVague: {
     viande: ['viandes et sous-produits animaux', 'viande et sous-produits animaux', 'sous-produits animaux', 'protéines animales', 'proteines animales', 'protéines animales déshydratées', 'viandes', 'viande', 'graisses animales', 'graisse animale', 'meat and animal derivatives', 'animal derivatives', 'animal protein', 'meat', 'animal fat'],
+    volaille: ['volaille', 'volailles', 'poultry', 'viandes et sous-produits animaux', 'viande et sous-produits animaux', 'sous-produits animaux', 'protéines animales', 'proteines animales', 'protéines animales déshydratées', 'viandes', 'viande', 'graisses animales', 'graisse animale', 'meat and animal derivatives', 'animal derivatives', 'animal protein', 'meat', 'animal fat'],
     poisson: ['poissons et sous-produits de poissons', 'fish and fish derivatives'],
     lait: ['lait et sous-produits du lait', 'milk and milk derivatives'],
     oeuf: ['œufs et sous-produits d\'œufs', 'oeufs et sous-produits d\'oeufs', 'egg and egg derivatives'],
     cereale: ['céréales', 'cereales', 'cereals'],
   },
   allergens: {
-    poulet: { label: 'du poulet', words: ['poulet', 'chicken', 'volaille', 'volailles', 'poultry'], vague: 'viande' },
+    // « Volaille » peut désigner du poulet, de la dinde ou du canard : à vérifier (pas d'affirmation)
+    poulet: { label: 'du poulet', words: ['poulet', 'poulets', 'chicken'], vague: 'volaille' },
     boeuf: { label: 'du bœuf', words: ['bœuf', 'boeuf', 'beef'], vague: 'viande' },
     porc: { label: 'du porc', words: ['porc', 'pork'], vague: 'viande' },
     agneau: { label: 'de l\'agneau', words: ['agneau', 'lamb', 'mouton'], vague: 'viande' },
@@ -469,7 +494,7 @@ export default {
   },
   vagueIngredients: ['viandes et sous-produits animaux', 'sous-produits animaux', 'sous-produits d\'origine animale', 'sous-produits d\'origine végétale', 'céréales', 'extraits de protéines végétales', 'substances minérales', 'légumes', 'poissons et sous-produits de poissons', 'huiles et graisses', 'produits de boulangerie', 'sucres', 'meat and animal derivatives', 'animal derivatives', 'cereals', 'vegetable protein extracts', 'derivatives of vegetable origin'],
 
-  addedSugars: ['sucre', 'sucres', 'socker', 'zucker', 'azúcar', 'zucchero', 'glucose', 'sirop', 'caramel', 'mélasse', 'dextrose', 'fructose', 'saccharose', 'miel', 'sorbitol', 'sugar', 'molasses', 'honey', 'syrup'],
+  addedSugars: ['sucre', 'sucres', 'socker', 'zucker', 'azúcar', 'zucchero', 'glucose', 'sirop', 'caramel', 'mélasse', 'dextrose', 'fructose', 'saccharose', 'miel', 'sugar', 'molasses', 'honey', 'syrup'],
   // Traduction à l'affichage des mots anglais reconnus
   displayFr: { sugar: 'sucre', molasses: 'mélasse', honey: 'miel', syrup: 'sirop', salt: 'sel', 'sodium chloride': 'chlorure de sodium', clay: 'argile', wood: 'bois', paper: 'papier', corn: 'maïs', silica: 'silice', hemp: 'chanvre', rubber: 'caoutchouc', cotton: 'coton', 'stainless steel': 'acier inoxydable', cereals: 'céréales', 'meat and animal derivatives': 'viandes et sous-produits animaux', 'animal derivatives': 'sous-produits animaux', 'vegetable protein extracts': 'extraits de protéines végétales', 'derivatives of vegetable origin': 'sous-produits d\'origine végétale', fragrance: 'parfum', scented: 'parfumée', pine: 'pin', cedar: 'cèdre' },
   saltWords: ['sel', 'chlorure de sodium', 'salt', 'sodium chloride'],

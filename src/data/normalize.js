@@ -42,6 +42,7 @@ export function normalizeOff(raw, source = 'opff') {
     fiber: nonNegative(pick('crude-fibre', 'crude-fiber', 'fiber')),
     ash: nonNegative(pick('crude-ash', 'ash')),
     moisture: nonNegative(pick('moisture', 'water')),
+    energyKcal: positive(pick('energy-kcal')),
   };
   for (const k of Object.keys(analysis)) if (analysis[k] === undefined) delete analysis[k];
   const manufacturingCountriesTags = (raw.manufacturing_places_tags || [])

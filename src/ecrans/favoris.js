@@ -18,7 +18,7 @@ export function ligneProduit(e) {
       <small>${esc(e.brand && e.brand.toLowerCase() !== String(e.name).toLowerCase() ? e.brand : '')}</small>
       ${niveau
         ? `<span class="histo-score"><i style="background:${niveau.color}"></i>${e.score}/100<em style="color:${niveau.ink}">${esc(niveau.label)}</em></span>`
-        : `<span class="histo-score neutre"><i></i>${esc(e.statut === 'Médicament' ? 'Médicament, non noté' : 'Informations manquantes')}</span>`}
+        : `<span class="histo-score neutre"><i></i>${esc(['Médicament', 'Antiparasitaire'].includes(e.statut) ? `${e.statut}, non noté` : 'Informations manquantes')}</span>`}
       ${e.attention ? `<span class="histo-alerte">${icones.alerte}Ne convient pas à ${esc(e.profil || 'votre animal')}</span>` : ''}
     </span>
     <span class="chevron">${icones.chevron}</span>

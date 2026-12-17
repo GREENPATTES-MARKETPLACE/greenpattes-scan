@@ -62,6 +62,7 @@ class Greenpattesscan extends Module
                 `id_customer` INT UNSIGNED NOT NULL PRIMARY KEY,
                 `profils` MEDIUMTEXT NULL,
                 `favoris` MEDIUMTEXT NULL,
+                `historique` MEDIUMTEXT NULL,
                 `cgu_acceptees` DATETIME NULL,
                 `date_upd` DATETIME NOT NULL
             ) ENGINE={$moteur} DEFAULT CHARSET=utf8mb4")

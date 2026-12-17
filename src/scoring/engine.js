@@ -136,6 +136,49 @@ export function detectSpecies(p, rules = defaultRules) {
   return best;
 }
 
+/** Espèces supplémentaires annoncées par le produit (« pour chien et chat »), hors espèce principale. */
+export function detectAlsoSpecies(p, target, rules = defaultRules) {
+  if (!target) return [];
+  const tags = new Set(p.categoriesTags || []);
+  const text = `${norm(p.name)} ${p._cat} ${p._desc}`;
+  const also = new Set();
+  for (const m of rules.multiSpecies || []) {
+    if (!m.species.includes(target)) continue;
+    if (hasAny(text, m.words) || (m.tagsAll && m.tagsAll.every((t) => tags.has(t)))) m.species.filter((s) => s !== target).forEach((s) => also.add(s));
+  }
+  return [...also];
+}
+
+/** Antiparasitaire (médicament vétérinaire ou biocide) : jamais noté. */
+export function isAntiparasite(p, rules = defaultRules) {
+  const tags = new Set(p.categoriesTags || []);
+  if ((rules.antiparasiteTags || []).some((t) => tags.has(t))) return true;
+  const text = `${p._name} ${p._cat} ${p._desc}`;
+  return hasAny(text, rules.antiparasiteWords || []) || hasAny(p._name, rules.medicineBrands || []);
+}
+
+/** Analyse nutritionnelle impossible (erreur d'unité ou de saisie). */
+export function analysisImplausible(analysis = {}, rules = defaultRules) {
+  const I = rules.nutrition.implausible;
+  if (!I) return false;
+  const keys = ['protein', 'fat', 'fiber', 'ash', 'moisture'];
+  const vals = keys.map((k) => analysis[k]).filter(Number.isFinite);
+  if (vals.some((v) => v > 100)) return true;
+  if (vals.reduce((s, v) => s + v, 0) > I.sumMax) return true;
+  const e = analysis.energyKcal;
+  if (Number.isFinite(e) && e > 0) {
+    const mini = (analysis.protein || 0) * I.atwater.protein + (analysis.fat || 0) * I.atwater.fat;
+    if (mini > e * I.energyTolerance) return true;
+  }
+  return false;
+}
+
+/** Le premier élément de la « composition » est en fait une analyse (« Glucides 17,25 % ») : composition inutilisable. */
+export function compositionEstUneAnalyse(p, rules = defaultRules) {
+  const premier = norm(p.ingredients?.[0]?.text || '');
+  return Boolean(premier) && hasAny(premier, rules.analyseAuLieuIngredients || []);
+}
+
 export function detectFamily(p, rules = defaultRules) {
   if (p.family && rules.families[p.family]) return p.family;
   const tags = new Set(p.categoriesTags || []);
@@ -433,6 +476,7 @@ export function ingredientsIllisibles(p, rules = defaultRules) {
 
 // ---------- Profil ----------
 function minAgeMonths(p, rules) {
+  if (rules.lifeStages?.families && !rules.lifeStages.families.includes(p.family)) return null;
   const text = `${p._name} ${p._cat} ${p._desc}`;
   for (const pat of rules.ageRules.patterns) {
     const re = new RegExp(escapeRe(norm(pat)).replace('\\{n\\}', '(\\d{1,2})'));
@@ -451,6 +495,8 @@ function compatibility(p, profile, targetSpecies, rules, sources, { verdict = tr
   if (!profile) return [];
   const lines = [];
   const name = profile.name || rules.species[profile.species]?.label || 'votre animal';
+  // Produit annoncé aussi pour l'espèce du profil (« chien et chat ») : traité comme destiné à cette espèce
+  if (targetSpecies && profile.species && (p._also || []).includes(profile.species)) targetSpecies = profile.species;
   if (targetSpecies && profile.species && targetSpecies !== profile.species) {
     lines.push({ type: 'alerte', text: fill(rules.texts.notForSpecies, { name, target: rules.species[targetSpecies].dative }) });
   }
@@ -509,8 +555,10 @@ function compatibility(p, profile, targetSpecies, rules, sources, { verdict = tr
     }
   }
   const L = rules.lifeStages;
-  if (L && Number.isFinite(profile.ageMonths) && L.species.includes(profile.species) && (!targetSpecies || targetSpecies === profile.species)) {
-    const t = `${p._name} ${p._cat} ${p._desc}`;
+  const tStade = `${p._name} ${p._cat} ${p._desc}`;
+  if (L && Number.isFinite(profile.ageMonths) && L.species.includes(profile.species) && (!targetSpecies || targetSpecies === profile.species)
+    && (!L.families || L.families.includes(p.family)) && !hasAny(tStade, L.allAges || [])) {
+    const t = tStade;
     const age = duree(profile.ageMonths);
     if (hasAny(t, L.young.words) && profile.ageMonths > L.young.maxMonths) lines.push({ type: 'alerte', text: fill(rules.texts.lifeYoung, { name, age }) });
     else if (hasAny(t, L.senior.words) && profile.ageMonths < L.senior.minMonths) lines.push({ type: 'alerte', text: fill(rules.texts.lifeSenior, { name, age }) });
@@ -532,6 +580,7 @@ export function analyze(product, profile = null, rules = defaultRules, sources =
   const family = detectFamily(p, rules);
   p.family = family;
   const target = detectSpecies(p, rules);
+  p._also = detectAlsoSpecies(p, target, rules);
   const speciesForRules = target || null; // le score ne dépend jamais du profil
   const base = {
     code: p.code,
@@ -540,7 +589,8 @@ export function analyze(product, profile = null, rules = defaultRules, sources =
     family,
     familyLabel: rules.families[family].label,
     species: target,
-    speciesLabel: target ? rules.species[target].label : null,
+    speciesLabel: target ? [target, ...p._also].map((s) => rules.species[s].label).join(' et ') : null,
+    alsoSpecies: p._also,
     methodVersion: rules.version,
     mentions: { methode: fill(rules.mentions.methode, { version: rules.version }), odbl: rules.mentions.odbl },
     environment: environmentFacts(p, rules),
@@ -548,6 +598,9 @@ export function analyze(product, profile = null, rules = defaultRules, sources =
 
   if (isMedicine(p, rules)) {
     return { ...base, family: 'medicament', familyLabel: rules.medicineLabel, status: 'medicine', score: null, level: null, criteria: [], alerts: [{ type: 'info', text: rules.texts.medicine, source: src(rules, sources, 'anmv') }], compatibility: compatibility(p, profile, target, rules, sources, { verdict: false }) };
+  }
+  if (isAntiparasite(p, rules)) {
+    return { ...base, family: 'medicament', familyLabel: rules.antiparasiteLabel, status: 'medicine', score: null, level: null, criteria: [], alerts: [{ type: 'info', text: rules.texts.antiparasite, source: src(rules, sources, 'anmv') }], compatibility: compatibility(p, profile, target, rules, sources, { verdict: false }) };
   }
 
   // Alertes de sécurité (calculées même si les données sont insuffisantes)
@@ -574,6 +627,7 @@ export function analyze(product, profile = null, rules = defaultRules, sources =
   const need = rules.minimumData[family];
   const missing = [];
   if (need.ingredients && !p.ingredients.length) missing.push('ingredients');
+  else if (p.ingredients.length && compositionEstUneAnalyse(p, rules)) missing.push('ingredients');
   else if (p.ingredients.length && ingredientsIllisibles(p)) missing.push('unreadable');
   if (need.analysis && !need.analysis.every((k) => Number.isFinite(p.analysis[k]))) missing.push('analysis');
   if (need.material) {
@@ -581,7 +635,8 @@ export function analyze(product, profile = null, rules = defaultRules, sources =
     if (!hasAny(p._prodRaw, mats)) missing.push('material');
   }
   if (!speciesForRules && (family === 'alimentation' || family === 'friandises')) missing.push('species');
-  if (family === 'alimentation' && speciesForRules && Number.isFinite(p.analysis.protein)) {
+  if (['alimentation', 'friandises'].includes(family) && analysisImplausible(p.analysis, rules)) missing.push('implausible');
+  else if (family === 'alimentation' && speciesForRules && Number.isFinite(p.analysis.protein)) {
     const ref = rules.nutrition.bySpecies[speciesForRules];
     const moist = moistureOf(p, rules).value;
     if (ref?.protein && (p.analysis.protein / (100 - moist)) * 100 < ref.protein[0] * rules.nutrition.implausibleFactor) missing.push('implausible');

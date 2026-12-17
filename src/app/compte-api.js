@@ -4,8 +4,8 @@
 //   action=inscription  POST {email, motDePasse, prenom, nom, cgu: true, offres: bool} → 201 {jeton, client}
 //   action=connexion    POST {email, motDePasse}                                     → 200 {jeton, client}
 //   action=oubli        GET                                                          → 200 {url}
-//   action=moi          GET  (Authorization: Bearer …)                               → 200 {client, profils, favoris}
-//   action=donnees      PUT  (Bearer) {profils?, favoris?}                           → 200 {ok}
+//   action=moi          GET  (Authorization: Bearer …)                               → 200 {client, profils, favoris, historique}
+//   action=donnees      PUT  (Bearer) {profils?, favoris?, historique?}               → 200 {ok}
 //   action=consentement PUT  (Bearer) {offres: bool}                                 → 200 {client}
 //   action=suppression  POST (Bearer) {motDePasse}                                   → 200 {ok}
 //   client = {prenom, nom, email, offres}
@@ -104,7 +104,7 @@ async function simuler(action, methode, corps = {}, jeton = null) {
         id: `c${aleatoire(6)}`, email, prenom: String(corps.prenom).trim(), nom: String(corps.nom).trim(),
         sel, hash: await empreinte(corps.motDePasse, sel), cgu: maintenant,
         offres: corps.offres === true, offresDate: corps.offres === true ? maintenant : null,
-        profils: [], favoris: [], jetons: [],
+        profils: [], favoris: [], historique: [], jetons: [],
       };
       sauver([...comptes(), c]);
       return [201, await session(c)];
@@ -121,14 +121,14 @@ async function simuler(action, methode, corps = {}, jeton = null) {
     case 'moi:GET': {
       const c = parJeton(jeton);
       if (!c) return [401, { erreur: 'session' }];
-      return [200, { client: clientPublic(c), profils: c.profils || [], favoris: c.favoris || [] }];
+      return [200, { client: clientPublic(c), profils: c.profils || [], favoris: c.favoris || [], historique: c.historique || [] }];
     }
     case 'donnees:PUT': {
       const c = parJeton(jeton);
       if (!c) return [401, { erreur: 'session' }];
       const liste = comptes();
       const i = liste.findIndex((x) => x.id === c.id);
-      for (const cle of ['profils', 'favoris']) {
+      for (const cle of ['profils', 'favoris', 'historique']) {
         if (cle in corps) {
           if (!Array.isArray(corps[cle])) return [400, { erreur: cle }];
           liste[i][cle] = corps[cle];

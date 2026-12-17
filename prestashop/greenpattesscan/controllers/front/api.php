@@ -5,8 +5,8 @@
  * action=inscription  POST {email, motDePasse, prenom, nom, cgu: true}  → {jeton, client}
  * action=connexion    POST {email, motDePasse}                          → {jeton, client}
  * action=oubli        GET                                               → {url} (page « mot de passe oublié » de la boutique)
- * action=moi          GET  (Authorization: Bearer …)                    → {client, profils, favoris}
- * action=donnees      PUT  (Authorization: Bearer …) {profils?, favoris?} → {ok}
+ * action=moi          GET  (Authorization: Bearer …)                    → {client, profils, favoris, historique}
+ * action=donnees      PUT  (Authorization: Bearer …) {profils?, favoris?, historique?} → {ok}
  *
  * Sécurité : origines autorisées (CORS), jeton signé, tentatives limitées, réponses identiques pour un e-mail
  * inconnu ou un mauvais mot de passe, aucune donnée sensible renvoyée.
@@ -168,11 +168,12 @@ class GreenpattesscanApiModuleFrontController extends ModuleFrontController
         if (!$client) {
             return [401, ['erreur' => 'session']];
         }
-        $ligne = Db::getInstance()->getRow('SELECT profils, favoris FROM `' . _DB_PREFIX_ . 'gpscan_donnees` WHERE id_customer = ' . (int) $client->id) ?: [];
+        $ligne = Db::getInstance()->getRow('SELECT profils, favoris, historique FROM `' . _DB_PREFIX_ . 'gpscan_donnees` WHERE id_customer = ' . (int) $client->id) ?: [];
         return [200, [
             'client' => ['prenom' => $client->firstname, 'email' => $client->email],
             'profils' => json_decode((string) ($ligne['profils'] ?? '[]'), true) ?: [],
             'favoris' => json_decode((string) ($ligne['favoris'] ?? '[]'), true) ?: [],
+            'historique' => json_decode((string) ($ligne['historique'] ?? '[]'), true) ?: [],
         ]];
     }
 
@@ -183,7 +184,7 @@ class GreenpattesscanApiModuleFrontController extends ModuleFrontController
             return [401, ['erreur' => 'session']];
         }
         $valeurs = ['id_customer' => (int) $client->id, 'date_upd' => date('Y-m-d H:i:s')];
-        foreach (['profils', 'favoris'] as $cle) {
+        foreach (['profils', 'favoris', 'historique'] as $cle) {
             if (array_key_exists($cle, $c)) {
                 if (!is_array($c[$cle])) {
                     return [400, ['erreur' => $cle]];
