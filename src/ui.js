@@ -79,6 +79,7 @@ export function menuOptions() {
       ${lien('#/legal/mentions', icones.document, 'Mentions légales')}
       ${lien('#/legal/confidentialite', icones.document, 'Confidentialité')}
       ${lien('#/legal/cgu', icones.document, 'Conditions d\'utilisation')}
+      ${lien('#/legal/cgv', icones.document, 'Conditions de vente Premium')}
     </ul>
   </div>`;
 }

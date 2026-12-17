@@ -22,7 +22,7 @@ Tant que le module PrestaShop n'est pas installé, seul un compte de **démonstr
    - événements : `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`
    - copier le **secret de signature** (`whsec_…`).
 4. Paramètres → Facturation → Portail client : activer, autoriser la **résiliation** (à la fin de la période), la mise à jour du moyen de paiement et l'historique des factures, puis enregistrer.
-5. Paramètres → Facturation → Abonnements et e-mails : activer l'**e-mail de rappel avant le renouvellement** (exigé pour l'abonnement annuel), les **reçus** et les e-mails de paiement échoué.
+5. Paramètres → Facturation → Abonnements et e-mails : activer l'**e-mail de rappel avant le renouvellement**, envoyé **30 jours** avant (exigé pour l'abonnement annuel : entre 3 mois et 1 mois avant, article L215-1), les **reçus** et les e-mails de paiement échoué.
 
 ## 2. Supabase (secrets des fonctions)
 Tableau de bord Supabase → projet `greenpattes-scan` → Edge Functions → Secrets :

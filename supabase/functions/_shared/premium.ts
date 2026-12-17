@@ -90,7 +90,11 @@ export const portail = pourAppli(async (c, d) => {
   const compte = await identifierCompte(c.compte, d.env, d.fetch);
   const a = await lireAbonnement(d.env, d.fetch, compte.ref);
   if (!a?.stripe_client) return [404, { erreur: 'aucun-abonnement' }];
-  const s = await stripe(cle, d.fetch, 'POST', '/billing_portal/sessions', { customer: a.stripe_client, return_url: `${appUrl(d.env)}#/compte`, locale: 'fr' });
+  // « Résilier votre contrat » : le portail s'ouvre directement sur la confirmation de résiliation (2 clics au total)
+  const resilier = c.action === 'resilier' && a.stripe_abonnement && STATUTS_PREMIUM.includes(a.statut)
+    ? { flow_data: { type: 'subscription_cancel', subscription_cancel: { subscription: a.stripe_abonnement }, after_completion: { type: 'redirect', redirect: { return_url: `${appUrl(d.env)}#/compte?resiliation=1` } } } }
+    : {};
+  const s = await stripe(cle, d.fetch, 'POST', '/billing_portal/sessions', { customer: a.stripe_client, return_url: `${appUrl(d.env)}#/compte`, locale: 'fr', ...resilier });
   return [200, { url: s.url }];
 });
 

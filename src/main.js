@@ -15,11 +15,11 @@ import { intro } from './ecrans/intro.js';
 import { pageFavoris } from './ecrans/favoris.js';
 import { pageClassements } from './ecrans/classements.js';
 import { pageRecherche } from './ecrans/recherche.js';
-import { pagePremium } from './ecrans/premium.js';
+import { pagePremium, pageSouscrire, pageBienvenuePremium } from './ecrans/premium.js';
 import { pageBesoins } from './ecrans/besoins.js';
 import { pageMethode, pageClassement, pageFabricants, pageAide } from './ecrans/pages.js';
 import { introVue } from './app/etat.js';
-import { pageMentions, pageConfidentialite, pageCgu } from './ecrans/legal.js';
+import { pageMentions, pageConfidentialite, pageCgu, pageCgv } from './ecrans/legal.js';
 import { compteBienvenue, compteInscription, compteConnexion, compteOubli, monCompte, compteSupprimer, compteSupprime } from './ecrans/compte.js';
 import { estConnecte } from './app/compte-api.js';
 
@@ -50,6 +50,8 @@ function route() {
   if (chemin === '/classements') return pageClassements(params);
   if (chemin === '/recherche') return pageRecherche(params);
   if (chemin === '/premium') return pagePremium();
+  if (chemin === '/premium/souscrire') return pageSouscrire(params);
+  if (chemin === '/premium/bienvenue') return pageBienvenuePremium();
   if (chemin === '/methode') return pageMethode();
   if (chemin === '/classement-explique') return pageClassement();
   if (chemin === '/fabricants') return pageFabricants();
@@ -58,6 +60,7 @@ function route() {
   if (chemin === '/legal/mentions') return pageMentions();
   if (chemin === '/legal/confidentialite') return pageConfidentialite();
   if (chemin === '/legal/cgu') return pageCgu();
+  if (chemin === '/legal/cgv') return pageCgv();
   if (chemin === '/scan') return scan(params);
   const bs = chemin.match(/^\/besoins(?:\/([a-z0-9]+))?$/);
   if (bs) return pageBesoins(bs[1], params);

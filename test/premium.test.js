@@ -140,10 +140,15 @@ test('webhook : abonnement payé → Premium ; résiliation → fin de période 
 
 test('déjà Premium : pas de second abonnement ; sans clé Stripe : paiement indisponible', async () => {
   const m = monde();
-  m.tables.abonnements.push({ compte_ref: 'demo:camille@exemple.fr', email: 'camille@exemple.fr', statut: 'active', mode: 'test', stripe_client: 'cus_1' });
+  m.tables.abonnements.push({ compte_ref: 'demo:camille@exemple.fr', email: 'camille@exemple.fr', statut: 'active', mode: 'test', stripe_client: 'cus_1', stripe_abonnement: 'sub_9' });
   assert.deepEqual(await lire(await paiement(requete({ formule: 'mensuel', compte: demo, cgv: true, renonciation: true }), m.deps)), [409, { erreur: 'deja-premium' }]);
   const sans = monde({ cle: '' });
   assert.deepEqual(await lire(await paiement(requete({ formule: 'mensuel', compte: demo, cgv: true, renonciation: true }), sans.deps)), [503, { erreur: 'paiement-indisponible' }]);
   assert.deepEqual(await lire(await statut(requete({ compte: demo }), sans.deps)), [200, { premium: false, disponible: false }]);
   assert.deepEqual(await lire(await portail(requete({ compte: demo }), m.deps)), [200, { url: 'https://billing.stripe.com/p/session/1' }]);
+  // « Résilier votre contrat » : portail ouvert directement sur la résiliation de l'abonnement
+  await portail(requete({ compte: demo, action: 'resilier' }), m.deps);
+  const corps = decodeURIComponent(m.appels.filter((a) => a.url.includes('billing_portal')).pop().init.body);
+  assert.ok(corps.includes('flow_data[type]=subscription_cancel'));
+  assert.ok(corps.includes('flow_data[subscription_cancel][subscription]=sub_9'));
 });

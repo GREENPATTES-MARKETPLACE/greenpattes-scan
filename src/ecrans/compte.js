@@ -9,6 +9,20 @@ import {
 } from '../app/compte-api.js';
 import { synchroniserApresConnexion, effacerDonneesLocales } from '../app/synchro.js';
 import { profilActif, profils, favoris } from '../app/etat.js';
+import { statutLocal, actualiserStatut, lienPortail, oublierStatut } from '../app/premium-api.js';
+import { dateLongue } from './premium.js';
+
+function formuleHtml(s) {
+  if (!s?.premium) return `<div class="compte-ligne"><span>Gratuite</span><a class="lien-fort" href="#/premium">Découvrir Premium ${icones.chevron}</a></div>`;
+  const f = s.formule === 'annuel' ? 'annuelle (14,99 € TTC par an)' : 'mensuelle (1,99 € TTC par mois)';
+  return `<div class="compte-premium">
+    <p><strong>Premium</strong> · formule ${f}</p>
+    <p class="sous">${s.finPeriode ? (s.resiliationFinPeriode ? `Résiliation enregistrée : Premium jusqu'au ${dateLongue(s.finPeriode)}.` : `Prochain renouvellement le ${dateLongue(s.finPeriode)}.`) : ''}</p>
+    <button class="bouton-contour-vert" type="button" id="m-portail">Gérer le paiement et les factures</button>
+    ${s.resiliationFinPeriode ? '' : '<button class="bouton-texte danger" type="button" id="m-resilier">Résilier votre contrat</button>'}
+    <p class="sous petit" id="m-portail-etat" role="alert"></p>
+  </div>`;
+}
 
 const bandeauDemo = () => (estDemo() ? `<p class="bandeau-demo" role="note">${icones.info}<span>Version de démonstration : compte enregistré sur ce téléphone uniquement</span></p>` : '');
 
@@ -255,7 +269,7 @@ export function monCompte() {
       </section>
       <section class="carte">
         <h2>Formule</h2>
-        <div class="compte-ligne"><span>Gratuite</span><a class="lien-fort" href="#/premium">Découvrir Premium ${icones.chevron}</a></div>
+        <div id="m-formule">${formuleHtml(statutLocal())}</div>
       </section>
       <section class="carte">
         <h2>Vos données</h2>
@@ -274,6 +288,18 @@ export function monCompte() {
       <p class="note-locale">Vos données servent uniquement à faire fonctionner l'appli et à vous proposer des offres adaptées au profil de votre animal, si vous l'acceptez. <a href="#/legal/confidentialite">Confidentialité</a></p>
     </main>`,
     monter(racine, aller) {
+      const zoneFormule = racine.querySelector('#m-formule');
+      const brancherFormule = () => {
+        const etat = racine.querySelector('#m-portail-etat');
+        const ouvrir = async (bouton, resilier) => {
+          bouton.disabled = true;
+          try { location.href = await lienPortail(resilier); } catch (err) { etat.textContent = err.message; bouton.disabled = false; }
+        };
+        racine.querySelector('#m-portail')?.addEventListener('click', (e) => ouvrir(e.currentTarget, false));
+        racine.querySelector('#m-resilier')?.addEventListener('click', (e) => ouvrir(e.currentTarget, true));
+      };
+      brancherFormule();
+      actualiserStatut().then((s) => { if (zoneFormule.isConnected) { zoneFormule.innerHTML = formuleHtml(s); brancherFormule(); } });
       const offres = racine.querySelector('#m-offres');
       const etat = racine.querySelector('#m-offres-etat');
       offres.addEventListener('change', async () => {
@@ -289,6 +315,7 @@ export function monCompte() {
         } finally { offres.disabled = false; }
       });
       racine.querySelector('#m-deconnexion').addEventListener('click', () => {
+        oublierStatut();
         deconnecter();
         effacerDonneesLocales();
         aller('#/compte/bienvenue');
@@ -328,6 +355,7 @@ export function compteSupprimer() {
         occupe(bouton, true, 'Suppression…');
         try {
           await supprimerCompte(mdp);
+          oublierStatut();
           effacerDonneesLocales();
           aller('#/compte/supprime');
         } catch (err) {

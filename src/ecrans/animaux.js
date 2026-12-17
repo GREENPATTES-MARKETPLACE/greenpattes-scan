@@ -2,7 +2,7 @@ import rules from '../scoring/rules.js';
 import { besoinsDuProfil } from '../scoring/engine.js';
 import { esc, icones, avatar } from '../ui.js';
 import { illusEspece, illustrationAccueil } from '../animaux-illus.js';
-import { profils, profilParId, enregistrerProfil, supprimerProfil, ageTexte, MAX_PROFILS_GRATUIT } from '../app/etat.js';
+import { profils, profilParId, enregistrerProfil, supprimerProfil, ageTexte, maxProfils } from '../app/etat.js';
 
 const barre = (titre, retour) => `<div class="barre">
   ${retour ? `<a class="bouton-rond clair" href="${retour}" aria-label="Retour">${icones.retour}</a>` : '<span class="bouton-rond-vide"></span>'}
@@ -27,7 +27,7 @@ function resumeSante(p) {
 
 export function listeAnimaux({ limite = false } = {}) {
   const liste = profils();
-  const plein = liste.length >= MAX_PROFILS_GRATUIT;
+  const plein = liste.length >= maxProfils();
   return {
     titre: 'Mes animaux',
     onglet: 'animaux',
@@ -129,7 +129,7 @@ export function formulaireAnimal(id, params = new URLSearchParams()) {
   const depuisIntro = params.get('intro') === '1';
   const existant = id ? profilParId(id) : null;
   if (id && !existant) return listeAnimaux();
-  if (!existant && profils().length >= MAX_PROFILS_GRATUIT) return listeAnimaux({ limite: true });
+  if (!existant && profils().length >= maxProfils()) return listeAnimaux({ limite: true });
   const rep = JSON.parse(JSON.stringify(existant || { name: '', species: 'chien', sante: [], allergies: [], sensibilites: [] }));
   if (rep.neutered !== undefined && rep.sterilise === undefined && rep.neutered !== null) rep.sterilise = String(rep.neutered);
   return {

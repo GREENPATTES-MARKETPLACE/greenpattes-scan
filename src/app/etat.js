@@ -2,8 +2,14 @@
 import { lire, ecrire } from './stockage.js';
 import { signalerChangement } from './synchro.js';
 
-const MAX_HISTORIQUE = 30;
+import { estPremium } from './premium-api.js';
+
+export const MAX_HISTORIQUE_GRATUIT = 30;
+const MAX_HISTORIQUE_PREMIUM = 1000;
 export const MAX_PROFILS_GRATUIT = 1;
+/** Nombre d'animaux possible : 1 en gratuit, illimité en Premium. */
+export const maxProfils = () => (estPremium() ? Infinity : MAX_PROFILS_GRATUIT);
+export const maxHistorique = () => (estPremium() ? MAX_HISTORIQUE_PREMIUM : MAX_HISTORIQUE_GRATUIT);
 
 export function profils() { return lire('gp-profils', []); }
 
@@ -22,7 +28,7 @@ export function enregistrerProfil(profil) {
   const i = liste.findIndex((p) => p.id === profil.id);
   if (i >= 0) liste[i] = profil;
   else {
-    if (liste.length >= MAX_PROFILS_GRATUIT) throw new Error('limite');
+    if (liste.length >= maxProfils()) throw new Error('limite');
     profil.id = profil.id || `a${Date.now().toString(36)}`;
     liste.push(profil);
   }
@@ -44,7 +50,7 @@ export function effacerHistorique() { ecrire('gp-historique', []); }
 export function ajouterHistorique(entree) {
   const h = historique().filter((e) => e.code !== entree.code);
   h.unshift({ ...entree, t: Date.now() });
-  ecrire('gp-historique', h.slice(0, MAX_HISTORIQUE));
+  ecrire('gp-historique', h.slice(0, maxHistorique()));
 }
 
 /** « 4 ans », « 7 mois », « 1 an » */

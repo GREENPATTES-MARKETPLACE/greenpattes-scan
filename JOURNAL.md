@@ -419,3 +419,21 @@ Un sous-agent qui n'a pas écrit le code a testé l'appli construite (même vers
 - [ ] Suivre `docs/premium-stripe.md` : compte Stripe en mode test, webhook, portail client, e-mail de rappel avant renouvellement ; secrets `STRIPE_SECRET_KEY` et `STRIPE_WEBHOOK_SECRET` dans Supabase ; secrets `SUPABASE_ACCESS_TOKEN` et `SUPABASE_DB_PASSWORD` dans GitHub.
 ### Prochaine tâche
 - Premium côté appli (page Premium, CGV, case de renonciation, paiement, « Mon compte » avec résiliation en 3 clics).
+
+## 17 décembre 2026, 11 h 10 — Premium côté appli et conditions générales de vente Premium
+### Fait
+- **Page Premium** : avantages, choix de la formule (annuelle 14,99 € TTC par an, « 37 % d'économie », soit 1,25 € par mois ; mensuelle 1,99 € TTC par mois), rappel que les notes et classements sont les mêmes pour tous.
+- **Souscription** (`#/premium/souscrire`) : récapitulatif (abonnement, prix TTC, durée et reconduction, rappel avant renouvellement annuel, résiliation), case CGV et case « accès immédiat et renonciation au droit de rétractation », toutes deux non cochées, bouton **« S'abonner et payer »**, puis page de paiement Stripe. Bandeau « Version de démonstration : paiement en mode test, aucune somme n'est débitée ».
+- **Retour** (`#/premium/bienvenue`) : vérification du statut (plusieurs essais, le webhook peut arriver après), « Bienvenue dans Premium ».
+- **Mon compte** : formule et date du prochain renouvellement (ou de fin après résiliation), « Gérer le paiement et les factures » (portail Stripe), **« Résilier votre contrat »** qui ouvre directement la confirmation de résiliation dans le portail Stripe (menu ⋯ → Mon compte → Résilier → confirmer).
+- **Avantages débloqués** : animaux illimités, historique jusqu'à 1 000 scans ; recherche toujours offerte pendant le lancement.
+- **CGV Premium** (`#/legal/cgv`, menu ⋯) : vendeur, contenu, prix TTC, commande, paiement Stripe, durée et reconduction (rappel L215-1), rétractation et renonciation (L221-18, L221-28), résiliation en 3 clics (L215-1-1), responsabilité, données, médiation. CGU (articles 3.7 et 8) et confidentialité (Stripe, Supabase, durée de conservation des pièces comptables) mises à jour.
+- Fonction `premium-portail` : option « résilier » (portail ouvert sur la résiliation de l'abonnement), testée.
+### Vérifié
+- 71 tests, build sans avertissement, vocabulaire conforme.
+- Parcours Playwright en 390 et 1280 px avec des fonctions Supabase simulées : paiement indisponible (message clair), choix de formule, cases non cochées (erreur), paiement → retour → Premium, Mon compte Premium, « Résilier votre contrat » (demande de résiliation envoyée), ajout d'un deuxième animal possible, page CGV. Captures regardées, aucun débordement ni erreur.
+### Limite
+- Tant que Chloé n'a pas posé les secrets (voir `docs/premium-stripe.md`), les fonctions ne sont pas déployées : « S'abonner et payer » affiche « Le paiement n'est pas encore ouvert ». Le vrai paiement de test de bout en bout sera vérifié dès que les secrets seront posés.
+- L'e-mail de confirmation et le rappel avant renouvellement sont envoyés par Stripe : réglages à activer par Chloé (étape 5 de `docs/premium-stripe.md`, rappel 30 jours avant).
+### Prochaine tâche
+- Comparateur de produits (Premium).
