@@ -307,3 +307,6 @@
 - [ ] Clé API Brevo : la poser elle-même dans la configuration du module le moment venu (jamais dans un message) ; créer la liste « GREENPATTES Scan » dans Brevo.
 - [ ] Comptes Apple Developer (99 $/an) et Google Play Console (25 $) au nom de GREENPATTES, pour la publication dans les stores.
 - [ ] Nom du médiateur de la consommation (toujours en attente).
+
+## 17 décembre 2026 — Priorité donnée par Chloé
+- Chloé demande que Fred **termine le module PrestaShop** en priorité : tâche réécrite en tête des tâches restantes de l'étape 1 (suppression du compte, Brevo, consentement aux offres, tests de bout en bout avec doublures PrestaShop, zip installable, notice finale). Le test sur un vrai PrestaShop sera fait par Chloé sur sa préproduction, avec le zip fourni.
