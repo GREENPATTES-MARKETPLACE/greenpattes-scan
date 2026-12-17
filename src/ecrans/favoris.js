@@ -19,7 +19,7 @@ export function ligneProduit(e) {
       ${niveau
         ? `<span class="histo-score"><i style="background:${niveau.color}"></i>${e.score}/100<em style="color:${niveau.ink}">${esc(niveau.label)}</em></span>`
         : `<span class="histo-score neutre"><i></i>${esc(['Médicament', 'Antiparasitaire'].includes(e.statut) ? `${e.statut}, non noté` : 'Informations manquantes')}</span>`}
-      ${e.attention ? `<span class="histo-alerte">${icones.alerte}Ne convient pas à ${esc(e.profil || 'votre animal')}</span>` : ''}
+      ${e.attention ? `<span class="histo-alerte">${icones.alerte}Ne convient pas à ${esc(e.profil || 'votre animal')}</span>` : e.verif ? `<span class="histo-alerte histo-verif">${icones.info}À vérifier pour ${esc(e.profil || 'votre animal')}</span>` : ''}
     </span>
     <span class="chevron">${icones.chevron}</span>
   </a></li>`;

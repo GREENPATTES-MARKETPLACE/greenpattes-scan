@@ -585,3 +585,32 @@ Aucune nouvelle demande de Chloé dans le journal, le backlog ou `docs/` : les �
 - Étape 3 (29–31/12). D'ici là : corrections demandées par Chloé, puis améliorations (noms de produits du catalogue, accessibilité).
 ### À faire par Chloé
 - Rien de nouveau (récapitulatif dans l'entrée de 11 h 40).
+
+## 17 décembre 2026, 16 h 40 — Étape 3 : relecture indépendante complète, corrections, contre-vérification
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`). Les étapes 1, 1 bis et 2 étant finies, j'ai avancé la première tâche de l'étape 3 : elle sera refaite le 30 et le 31/12 sur l'appli déployée, comme prévu.
+Un sous-agent qui n'a pas écrit le code a testé l'appli comme un utilisateur sur iPhone (390 px) et en 1280 px : création de compte, 35 produits de toutes espèces et familles avec un profil chien puis chat allergique au poulet, toutes les pages. Puis un second sous-agent a contre-vérifié les corrections. (Le site déployé, Supabase et les images produits ne sont pas joignables depuis l'environnement de test : la version testée est la même, servie localement.)
+### Corrigé (méthode : mêmes règles pour tous, valeurs dans `rules.js`, page Méthode complétée)
+- **Analyses impossibles non notées** : valeur au-dessus de 100 g pour 100 g, total au-dessus de 100 %, ou énergie trop faible pour les protéines et graisses annoncées (coefficients NRC 2006). Ex. Orijen Cat & Kitten lu à « 444 % de protéines » (erreur d'unité de la base ouverte) : « En cours d'analyse » au lieu d'une note fausse (risque de dénigrement).
+- **Composition qui est en fait une analyse** (« Glucides 17,25 % ») : pas de note.
+- **Antiparasitaires** (médicaments ou biocides : Seresto, poudres anti-poux…) : « Antiparasitaire : non noté », source ANSES-ANMV.
+- **Produits sans rapport avec les animaux** (fiche Open Products Facts d'un savon) : « Pas un produit pour animal ? », écartés de la recherche et de l'historique.
+- **Alertes justes** : « Cat & Kitten » convient à tous les âges ; un collier « Junior » n'est pas un aliment ; « Aliment complet pour chien et chat » n'est plus « Non adapté » au chat (et ses alternatives sont celles de l'espèce de l'animal) ; « volaille » → « À vérifier » pour une allergie au poulet (au lieu d'affirmer « contient du poulet ») ; le sorbitol n'est plus compté comme sucre.
+- Fiche : un critère avec un point faible n'est plus rangé dans « Points forts ».
+- **Recherche tolérante aux fautes** (« wiskas » → Whiskas, « shampoing » → shampooing ; le backlog l'annonçait, ce n'était pas fait) et limitée à l'espèce demandée (« croquettes chien ») ; doublons retirés.
+- **Historique gardé avec le compte** (comme promis par la politique de confidentialité) : synchronisé avec l'API simulée et ajouté au module PrestaShop (colonne `historique`, actions `moi` et `donnees`).
+- Premium : la page d'abonnement et le retour de paiement disent « Le paiement n'est pas encore ouvert » de façon cohérente ; le comparateur affiche l'invitation Premium dès le choix des favoris.
+- Ajout d'un produit : une panne réseau n'est plus présentée comme « ouvre très bientôt ».
+- Interface : cibles tactiles de 44 px, contraste du bouton désactivé (6:1), étoile masquée sur « Produit introuvable », « Ne convient pas » / « À vérifier » dans les favoris, raccord de l'en-tête d'accueil, « Lieu de vie », question gestation masquée pour un animal stérilisé, « stérilisée » au féminin, phrase d'intro sur les conditions corrigée (acceptation seulement à la création du compte).
+- Textes : « 1 kg e », quantités sans unité, « sachet, sac », lieu avec majuscule, « UE », marques en casse correcte, CGU sans « provisoire » en double ; Supabase ajouté aux hébergeurs (mentions légales).
+### Vérifié
+- 96 tests (12 nouveaux), `npm run test:module`, build sans avertissement, vocabulaire conforme ; captures 390 et 1280 px regardées (fiches, recherche, abonnement, accueil, produit introuvable, savon) ; contre-vérification : points 1 à 12 corrigés, nouveaux points corrigés ensuite.
+### Décisions
+- Les produits aux données incohérentes passent en « En cours d'analyse » plutôt que d'être notés : mieux vaut pas de note qu'une note fausse.
+- Pas de nouvelle version de méthode : ce sont des corrections de lecture des données, pas de nouvelles pénalités (seul effet sur les notes : le sorbitol n'est plus un sucre).
+### Reste (améliorations, non bloquant)
+- Noms de produits en langue étrangère dans les bases ouvertes (« Kattenhalsband ») ; l'illustration du cheval ; anciennes lignes d'historique qui gardent l'alerte du profil précédent tant que la fiche n'est pas rouverte ; alternatives absentes une fois sur une fiche de friandises pour chat (délai de la base ouverte, à revoir).
+- L'écran `#/validation` est ouvert à tous mais ne montre rien sans la clé `VALIDATION_CLE` (contrôlée par le serveur).
+### Prochaine tâche
+- Étape 3 : contrôle juridique (`lint:textes`, mentions, page Méthode, ODbL), puis performance et accessibilité. Rapport final le 31/12.
+### À faire par Chloé
+- [ ] Vérifier l'adresse postale de l'hébergeur Supabase, Inc. pour les mentions légales (je n'ai mis que le nom et le site, faute de source sûre).

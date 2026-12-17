@@ -58,7 +58,7 @@ Prendre toujours la première tâche non cochée. Une tâche n'est cochée que l
 - [x] Écran « Reconnaissance par photo : bientôt » propre (décision de Chloé du 16/12 : V1 au code-barres seulement ; l'IA de vision sera décidée le 4 janvier)
 
 ## Étape 3 — Finition et vérification (29 – 31 décembre)
-- [ ] Relecture indépendante complète par un sous-agent (parcours réel sur mobile, 20 produits variés de toutes espèces et familles), corrections
+- [x] Relecture indépendante complète par un sous-agent (parcours réel sur mobile, 20 produits variés de toutes espèces et familles), corrections — faite le 17/12 (35 produits) puis contre-vérifiée ; à refaire le 30 et le 31/12 sur l'appli déployée
 - [ ] Contrôle juridique : `lint:textes`, mentions, page Méthode, ODbL, aucune note environnementale
 - [ ] Performance (fiche en moins de 2 s), accessibilité (contrastes, libellés), installation PWA iPhone et Android
 - [ ] Rapport final pour Chloé : adresse de l'appli, ce qui marche, captures, ce qui reste « Bientôt », **liste de ce qu'elle doit vérifier pour valider l'application**

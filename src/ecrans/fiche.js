@@ -269,7 +269,7 @@ export function fiche(params, code) {
           + (altPossible ? '<section class="carte alternatives" id="alternatives" aria-live="polite" hidden></section>' : '')
           + avertissementHtml(produit) + mentionsHtml(produit);
         if (altPossible) this.alternatives(racine, produit, r, profil);
-        const entree = { code, name: produit.name, brand: produit.brand, image: produit.image, score: r.score, color: r.level?.color, species: r.species, profil: profil?.name, attention: (r.compatibility || []).some((c) => c.type === 'alerte'), statut: r.status === 'medicine' ? (r.familyLabel === 'Antiparasitaire' ? 'Antiparasitaire' : 'Médicament') : r.status === 'insufficient' ? 'Infos manquantes' : '' };
+        const entree = { code, name: produit.name, brand: produit.brand, image: produit.image, score: r.score, color: r.level?.color, species: r.species, profil: profil?.name, attention: (r.compatibility || []).some((c) => c.type === 'alerte'), verif: (r.compatibility || []).some((c) => c.type === 'verif'), statut: r.status === 'medicine' ? (r.familyLabel === 'Antiparasitaire' ? 'Antiparasitaire' : 'Médicament') : r.status === 'insufficient' ? 'Infos manquantes' : '' };
         // « Disponible sur GREENPATTES » : seulement sur la fiche du produit scanné, s'il est vendu sur le site (jamais sur les alternatives)
         venduSurGreenpattes(produit).then((gp) => {
           if (!gp?.url || !zone.isConnected) return;
@@ -304,7 +304,7 @@ export function fiche(params, code) {
         document.title = `${produit.name || 'Produit'} — GREENPATTES Scan`;
         if (!r.missing?.includes('notPet')) ajouterHistorique({
           code, name: produit.name, brand: produit.brand, image: produit.image,
-          score: r.score, color: r.level?.color, species: r.species, profil: profil?.name, attention: (r.compatibility || []).some((c) => c.type === 'alerte'),
+          score: r.score, color: r.level?.color, species: r.species, profil: profil?.name, attention: (r.compatibility || []).some((c) => c.type === 'alerte'), verif: (r.compatibility || []).some((c) => c.type === 'verif'),
           statut: r.status === 'medicine' ? (r.familyLabel === 'Antiparasitaire' ? 'Antiparasitaire' : 'Médicament') : r.status === 'insufficient' ? 'Infos manquantes' : '',
         });
       } catch {

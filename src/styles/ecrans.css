@@ -253,6 +253,7 @@ body.defile .barre { border-bottom-color: var(--bord); }
 .note-moins.grave .puce-note { background: #F8D7D7; color: #B42323; }
 .histo-alerte { display: flex; align-items: center; gap: 5px; margin-top: 3px; font-size: 13px; font-weight: 600; color: #B42323; }
 .histo-alerte svg { width: 15px; height: 15px; flex: none; }
+.histo-alerte.histo-verif { color: #8A4B08; }
 .allergies-ligne { color: #8A4200 !important; }
 .vide-scans .rang-animaux > span { box-shadow: 0 0 0 4px #fff; }
 .vide-scans .rang-animaux { margin: 4px 0 14px; }
