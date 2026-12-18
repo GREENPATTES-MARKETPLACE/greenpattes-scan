@@ -823,3 +823,20 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - En attendant le 30/12 (relecture finale sur l'appli déployée) : corrections demandées par Chloé, puis finition et couverture des produits. Rapport final le 31/12.
 ### À faire par Chloé
 - Rien de nouveau (récapitulatif dans l'entrée du 17/12, 17 h 35).
+
+## 18 décembre 2026, 19 h 25 (séance programmée de 18 h 49) — Lecture des étiquettes : friandises pour rongeurs, lapins et oiseaux
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Phase A : il ne reste que le rapport final du 31/12 ; séance consacrée à la couverture des espèces autres que chien et chat.
+### Constat
+- Sondage des bases ouvertes (lapins, rongeurs, oiseaux, poissons, chevaux) : la plupart des fiches n'ont ni composition ni analyse (« En cours d'analyse », normal). Mais les bâtonnets et bonbons (« Original Kräcker », « Baguettes pour oiseaux », « Drops + Carotte », « Baguettes pour rongeurs… chocolatées ») étaient rangés en aliments complets : faute d'analyse nutritionnelle, ils restaient sans note alors que leur composition suffit pour la grille Friandises.
+### Fait
+- Mots « baguette(s) », « Kräcker », « cracker(s) », « Knabberstange(n) », « drops » ajoutés aux mots des friandises (`src/scoring/rules.js`, `familyWords.friandises`). 7 produits concernés dans les 300 plus scannés de chaque espèce, tous des aliments complémentaires ; aucun aliment pour chien ou chat touché.
+- Exemples : Kräcker lapin → 56/100 Bon ; Drops + Carotte → 74/100 Bon ; bâtonnets au chocolat pour rongeurs → alerte théobromine (EFSA 2008) et score plafonné à 10/100.
+- Clés des copies locales des classements, besoins et alternatives changées (`-6`, `-3`, `-5`) pour que les anciennes familles ne restent pas affichées.
+### Vérifié
+- 139 tests (3 nouveaux, `test/friandises-nac.test.js`), build sans avertissement, vocabulaire conforme, `npm run a11y` : 0 problème. Captures 390 et 1280 px regardées (classement rongeurs, fiches 3257980617897 et 4008239250049) : aucun débordement, aucune erreur JavaScript.
+### Décision
+- Pas de nouvelle version de méthode : correction de la famille lue sur l'étiquette, grilles et seuils inchangés (comme le 18/12 pour les trachées). Pas de classement « Friandises pour rongeurs / lapins / oiseaux » : 1 à 3 produits notés seulement, l'écran serait presque vide.
+### Prochaine tâche
+- En attendant le 30/12 (relecture finale sur l'appli déployée) : corrections demandées par Chloé, puis finition et couverture des produits. Rapport final le 31/12.
+### À faire par Chloé
+- Rien de nouveau (récapitulatif dans l'entrée du 17/12, 17 h 35).

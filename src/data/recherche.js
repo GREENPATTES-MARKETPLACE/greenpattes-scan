@@ -116,7 +116,7 @@ export async function rechercher(texte, profil = null) {
  */
 export async function classement(categorieId, profil = null) {
   const cat = CATEGORIES.find((c) => c.id === categorieId) || CATEGORIES[0];
-  const cle = `gp-classement5-${cat.id}`; // -5 : produits gardés pour la compatibilité avec l'animal actif (18/12)
+  const cle = `gp-classement6-${cat.id}`; // -6 : bâtonnets, Kräcker et drops rangés en friandises (18/12 soir)
   const cache = lire(cle, null);
   const lignes = (items) => items.map(({ l, p }) => avecCompat(l, p, profil));
   if (cache?.items && Date.now() - cache.t < 24 * 3600 * 1000) return lignes(cache.items);
@@ -151,7 +151,7 @@ export async function produitsPourBesoin(profil, besoinId) {
   const B = rules.besoins;
   const b = B.liste[besoinId];
   if (!b || !profil) return [];
-  const cle = `gp-besoin2-${profil.species}-${besoinId}`;
+  const cle = `gp-besoin3-${profil.species}-${besoinId}`;
   const cache = lire(cle, null);
   const brut = cache && Date.now() - cache.t < 24 * 3600 * 1000 ? cache.produits : null;
   let produits = brut;
@@ -234,7 +234,7 @@ export async function alternatives(produit, r, profilActif) {
   const tags = TAGS_ALTERNATIVES[r.family](r.species, format);
   if (!tags.length) return [];
   const base = r.family === 'litieres' ? 'opf' : 'opff';
-  const cle = `gp-alt4-${base}-${tags[0]}`;
+  const cle = `gp-alt5-${base}-${tags[0]}`;
   const cache = lire(cle, null);
   let candidats = cache && Date.now() - cache.t < 24 * 3600 * 1000 ? cache.produits : null;
   let panne = null;
