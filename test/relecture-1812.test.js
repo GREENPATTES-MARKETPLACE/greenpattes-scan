@@ -55,3 +55,15 @@ test('classements : alerte de compatibilité avec l\'animal actif, rang et score
   assert.equal(sans[0].gp, undefined);
   delete globalThis.localStorage;
 });
+
+test('trachées de bœuf rangées dans les friandises, pas dans les aliments', () => {
+  const r = analyze({ code: '1', categoriesTags: ['en:dog-food'], categories: '', additivesTags: [], name: 'Trachées de boeuf', ingredientsText: 'Trachée de bœuf 100 %', analysis: { protein: 60, fat: 10 } }, null);
+  assert.equal(r.family, 'friandises');
+});
+
+test('poids maximal plausible défini pour chaque espèce qui a un champ Poids', async () => {
+  const { default: rules } = await import('../src/scoring/rules.js');
+  for (const [esp, E] of Object.entries(rules.profil.especes)) {
+    if (E.gabarit.includes('poids')) assert.ok(rules.profil.poidsMaxKg[esp] > 0, esp);
+  }
+});

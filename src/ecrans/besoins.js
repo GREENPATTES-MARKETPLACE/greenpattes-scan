@@ -59,7 +59,7 @@ export function pageBesoins(id, params) {
         const notes = liste.filter((p) => Number.isFinite(p.score));
         const autres = liste.filter((p) => !Number.isFinite(p.score)).slice(0, 10);
         zone.innerHTML = liste.length
-          ? `${notes.length ? `<ol class="carte liste-histo">${notes.map(ligneProduit).join('')}</ol>` : ''}
+          ? `${notes.length ? `<ol class="carte liste-histo">${notes.map(ligneProduit).join('')}</ol>` : `<div class="carte vide-scans"><p><strong>Aucun produit noté pour l'instant</strong></p><p class="sous">Les produits trouvés pour cet usage n'ont pas encore assez d'informations pour être notés. Scannez ceux que vous utilisez : vous pourrez compléter leur fiche.</p></div>`}
              ${autres.length ? `<h3 class="titre-section petit">Non notés : informations manquantes</h3><ul class="carte liste-histo">${autres.map(ligneProduit).join('')}</ul>` : ''}`
           : `<div class="carte vide-scans"><p><strong>Aucun produit trouvé pour l'instant</strong></p><p class="sous">Les bases ouvertes ne contiennent pas encore de produit pour ${esc(rules.species[profil.species]?.label.toLowerCase())} qui annonce cet usage. Scannez les produits que vous utilisez : chaque fiche signale ce qui ne convient pas à ${esc(profil.name)}.</p></div>`;
       } catch {

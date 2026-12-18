@@ -249,7 +249,7 @@ export default {
     friandises: ['treat', 'snack', 'chew', 'biscuit'],
   },
   familyWords: {
-    friandises: ['friandise', 'friandises', 'treat', 'treats', 'snack', 'snacks', 'bâtonnet', 'bâtonnets', 'biscuit', 'biscuits', 'os à mâcher', 'à mâcher', 'récompense', 'récompenses', 'stick', 'sticks', 'dental', 'dentastix'],
+    friandises: ['friandise', 'friandises', 'treat', 'treats', 'snack', 'snacks', 'bâtonnet', 'bâtonnets', 'biscuit', 'biscuits', 'os à mâcher', 'à mâcher', 'récompense', 'récompenses', 'stick', 'sticks', 'dental', 'dentastix', 'trachée', 'trachées', 'oreille de porc', 'oreilles de porc', 'oreilles de lapin', 'nerf de bœuf', 'nerfs de bœuf', 'nerf de boeuf', 'tendon', 'tendons', 'sabot', 'sabots', 'peau de buffle', 'museau de bœuf', 'chew', 'chews', 'kauknochen', 'kausnack', 'staafjes', 'runderstaafjes'],
     soins: ['shampoing', 'shampooing', 'shampoo', 'lotion', 'spray', 'dentifrice', 'nettoyant auriculaire', 'pelage', 'répulsif', 'anti-puces', 'antiparasitaire', 'pipette', 'pipettes', 'baume', 'nettoyant', 'lingettes', 'soin des coussinets'],
     litieres: ['litière', 'litter', 'substrat', 'copeaux', 'paillage', 'granulés de bois', 'sable pour chinchilla'],
     jouets: ['jouet', 'jouets', 'toy', 'toys', 'balle', 'peluche', 'griffoir', 'corde à mâcher', 'canne à pêche', 'plumeau', 'canne à chat', 'tunnel', 'grattoir', 'arbre à chat', 'gamelle', 'laisse', 'harnais', 'panier', 'coussin', 'accessoire', 'accessoires'],
@@ -380,6 +380,8 @@ export default {
       eau: { label: 'Type d\'eau', options: { froide: 'Eau douce froide', tropicale: 'Eau douce tropicale', mer: 'Eau de mer' } },
       regime: { label: 'Régime alimentaire', options: { herbivore: 'Herbivore', insectivore: 'Insectivore', carnivore: 'Carnivore', omnivore: 'Omnivore' } },
     },
+    // Poids maximal plausible par espèce (kg) : au-delà, saisie refusée (erreur de frappe probable) ; aucun effet sur les notes
+    poidsMaxKg: { chien: 120, chat: 15, lapin: 12, cobaye: 2.5, chinchilla: 1.5, rongeur: 1.5, furet: 3, oiseau: 2, reptile: 150, cheval: 1300 },
     // Questions et listes proposées pour chaque espèce, étape par étape
     especes: {
       chien: { race: 'Race', identite: ['sexe'], gabarit: ['age', 'poids', 'taille', 'silhouette', 'sterilise', 'poil', 'museauCourt'], vie: ['activiteChien', 'machonneur', 'gestation'], sante: ['peau', 'oreilles', 'digestion', 'articulations', 'dents', 'urinaire', 'reins', 'coeur', 'diabete'], allergies: true, sensibilites: ['parfums', 'huilesEssentielles'] },

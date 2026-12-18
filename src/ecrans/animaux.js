@@ -87,7 +87,7 @@ function questionHtml(id, rep) {
       <select name="ageUnite" aria-label="Unité de l'âge"><option value="ans"${enAns || !Number.isFinite(rep.ageMonths) ? ' selected' : ''}>ans</option><option value="mois"${Number.isFinite(rep.ageMonths) && !enAns ? ' selected' : ''}>mois</option></select>
     </div></div>`;
   }
-  if (id === 'poids') return `<div class="champ"><label for="f-poids">Poids <span class="facultatif">kg</span></label><input id="f-poids" name="weight" inputmode="decimal" value="${rep.weightKg ? String(rep.weightKg).replace('.', ',') : ''}" placeholder="—"></div>`;
+  if (id === 'poids') return `<div class="champ"><label for="f-poids">Poids <span class="facultatif">kg</span></label><input id="f-poids" name="weight" inputmode="decimal" value="${rep.weightKg ? String(rep.weightKg).replace('.', ',') : ''}" placeholder="—" aria-describedby="e-poids"><p class="erreur" id="e-poids" role="alert"></p></div>`;
   const q = P.questions[id];
   if (!q) return '';
   if (q.femelleSeulement && rep.sexe === 'male') return '';
@@ -206,7 +206,14 @@ export function formulaireAnimal(id, params = new URLSearchParams()) {
       const brancherEtape = () => {
         const nom = form.querySelector('#f-nom');
         nom?.addEventListener('input', () => { racine.querySelector('#e-nom').textContent = ''; nom.removeAttribute('aria-invalid'); });
-        form.querySelectorAll('input[name=species]').forEach((r) => r.addEventListener('change', () => { lire(); rep.race = null; afficherEtape(); }));
+        form.querySelectorAll('input[name=species]').forEach((r) => r.addEventListener('change', () => {
+          lire(); rep.race = null;
+          // Poids saisi pour une autre espèce (32 kg pour un chat) : effacé s'il n'est pas plausible
+          if (rep.weightKg > (P.poidsMaxKg?.[rep.species] ?? Infinity)) rep.weightKg = null;
+          afficherEtape();
+        }));
+        const champPoids = form.querySelector('#f-poids');
+        champPoids?.addEventListener('input', () => { racine.querySelector('#e-poids').textContent = ''; champPoids.removeAttribute('aria-invalid'); });
         form.querySelectorAll('input[name=sexe]').forEach((r) => r.addEventListener('change', () => { lire(); }));
         const race = form.querySelector('#f-race');
         race?.addEventListener('change', () => {
@@ -231,16 +238,29 @@ export function formulaireAnimal(id, params = new URLSearchParams()) {
         return false;
       };
 
+      // Poids au-delà du maximum plausible de l'espèce : erreur de frappe probable, on le signale sur le champ
+      const poidsValide = () => {
+        const max = P.poidsMaxKg?.[rep.species];
+        if (!max || !(rep.weightKg > max)) return true;
+        i = etapesPour(rep.species).findIndex((e) => e.id === 'gabarit'); afficherEtape();
+        const champ = form.querySelector('#f-poids');
+        racine.querySelector('#e-poids').textContent = `Poids peu vraisemblable pour ${rules.species[rep.species].article || 'cet animal'} : vérifiez la saisie (${String(max).replace('.', ',')} kg au plus).`;
+        champ.setAttribute('aria-invalid', 'true');
+        champ.focus();
+        return false;
+      };
+
       form.querySelector('#suivant').addEventListener('click', () => {
         lire();
         if (i === 0 && !nomValide()) return;
+        if (form.querySelector('#f-poids') && !poidsValide()) return;
         i += 1; afficherEtape(); window.scrollTo(0, 0);
       });
       form.querySelector('#precedent').addEventListener('click', () => { lire(); i -= 1; afficherEtape(); window.scrollTo(0, 0); });
       form.addEventListener('submit', (e) => {
         e.preventDefault();
         lire();
-        if (!nomValide()) return;
+        if (!nomValide() || !poidsValide()) return;
         const E = P.especes[rep.species];
         const autorisees = new Set(['name', 'species', 'race', 'id', 'sante', 'allergies', 'sensibilites', ...E.identite, ...E.gabarit, ...E.vie].map((k) => ({ age: 'ageMonths', poids: 'weightKg' }[k] || k)));
         const profil = Object.fromEntries(Object.entries(rep).filter(([k]) => autorisees.has(k)));

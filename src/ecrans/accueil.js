@@ -88,7 +88,7 @@ export function accueil() {
     <header class="hero${h.length ? ' compact' : ''}">
       <div class="hero-haut">${puceAnimal(p)}</div>
       ${h.length ? '' : illustrationAccueil(p?.species)}
-      <h1>Ce produit convient-il à ${pour}&nbsp;?</h1>
+      <h1>Ce produit convient-il à&nbsp;${pour}&nbsp;?</h1>
       <p>Scannez le code-barres d'un produit : score Santé sur 100 et alertes adaptées à ${pour}.</p>
       <a class="bouton-hero" href="#/scan">${icones.scan}Scanner un produit</a>
       ${h.length ? '' : '<a class="lien-hero" href="#/scan?saisie=1">Saisir le code à la main</a>'}

@@ -86,15 +86,15 @@ export function scan(params) {
         consigne.textContent = texte;
       };
       if (!navigator.mediaDevices?.getUserMedia) {
-        sansCamera('La caméra n\'est pas disponible sur cet appareil : saisissez le code ci-dessous.');
+        sansCamera('La caméra n\'est pas disponible sur cet appareil : saisissez le code dans le champ en dessous.');
         return;
       }
       try {
         flux = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
       } catch (e) {
         sansCamera(e && e.name === 'NotAllowedError'
-          ? 'Accès à la caméra refusé. Autorisez-le dans les réglages du navigateur, ou saisissez le code ci-dessous.'
-          : 'Caméra introuvable : saisissez le code ci-dessous.');
+          ? 'Accès à la caméra refusé. Autorisez-le dans les réglages du navigateur, ou saisissez le code dans le champ en dessous.'
+          : 'Caméra introuvable : saisissez le code dans le champ en dessous.');
         return;
       }
       if (arret) { arreter(); return; }
@@ -150,7 +150,7 @@ export function scan(params) {
           if (texte && isValidBarcode(texte)) trouve(texte);
         });
       } catch {
-        consigne.textContent = 'La lecture automatique n\'est pas disponible : saisissez le code ci-dessous.';
+        consigne.textContent = 'La lecture automatique n\'est pas disponible : saisissez le code dans le champ en dessous.';
       }
     },
     demonter: arreter,
