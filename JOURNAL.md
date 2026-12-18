@@ -764,3 +764,9 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - En attendant le 30/12 : corrections demandées par Chloé, puis finition et couverture des produits.
 ### À faire par Chloé
 - Rien de nouveau.
+
+## 18 décembre 2026, 07 h 15 — Finition : écran « Produit introuvable » et fin de séance
+- Espace ajouté entre l'encadré « Produit introuvable » et l'invitation « C'est un produit pour animal ? Ajoutez-le en 3 photos » (le texte collait à l'encadré).
+- Vérifié : 120 tests, build sans avertissement, vocabulaire conforme, captures 390 et 1280 px regardées (accueil, classements chat, Premium, Mon compte, produit introuvable) : aucun débordement.
+- Prochaine tâche : en attendant le 30/12 (relecture finale sur l'appli déployée), corrections demandées par Chloé, puis finition et couverture des produits. Rapport final le 31/12.
+- À faire par Chloé : rien de nouveau (récapitulatif dans l'entrée du 17/12, 17 h 35).

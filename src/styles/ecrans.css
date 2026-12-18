@@ -119,6 +119,7 @@ body.defile .barre { border-bottom-color: var(--bord); }
 .statut svg { width: 24px; height: 24px; flex: none; }
 .statut p { margin: 0; }
 .statut-medicament { background: #EEF0FB; color: #1E2A63; }
+.statut + .sous { margin-top: 12px; }
 
 .chargement { display: grid; gap: 12px; }
 .squelette { height: 18px; border-radius: 8px; background: linear-gradient(90deg, #E7F2EC, #F5FBF8, #E7F2EC); background-size: 200% 100%; animation: luire 1.2s infinite linear; }
