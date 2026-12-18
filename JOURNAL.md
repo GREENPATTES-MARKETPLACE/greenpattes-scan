@@ -770,3 +770,25 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Vérifié : 120 tests, build sans avertissement, vocabulaire conforme, captures 390 et 1280 px regardées (accueil, classements chat, Premium, Mon compte, produit introuvable) : aucun débordement.
 - Prochaine tâche : en attendant le 30/12 (relecture finale sur l'appli déployée), corrections demandées par Chloé, puis finition et couverture des produits. Rapport final le 31/12.
 - À faire par Chloé : rien de nouveau (récapitulatif dans l'entrée du 17/12, 17 h 35).
+
+## 18 décembre 2026, 10 h 25 (séance programmée de 9 h 47) — Relecture indépendante et corrections
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Phase A : il ne reste que le rapport final du 31/12 ; séance de finition à partir d'une nouvelle relecture indépendante (sous-agent testeur, parcours complet sur mobile : compte, profils chien et chat, 8 codes-barres, recherche, classements, fiche, favoris, pages légales, Premium, ajout de produit). Le site déployé et les images des bases ouvertes ne sont pas joignables depuis l'environnement de Fred : test sur le même build en local.
+### Corrigé
+- **Allergènes en langue étrangère** : « Huhn », « Kip », « Pollo », « Rind », « Lamm », « Lachs », « Milch »… reconnus (allemand, néerlandais, italien, espagnol) ; une pâtée allemande au poulet affichait « Rien à signaler » pour un chat allergique au poulet. Les viandes nommées dans ces langues comptent aussi comme premier ingrédient adapté (« 30 % Rind » n'est plus jugé « peu adapté »). Espèce reconnue dans « für Katzen », « Hundefutter », « per gatti », « para perros ».
+- **Liste d'ingrédients illisible courte** (« éQuilibre BIO ainstinct ») : plus de note ni de « Rien à signaler » ; fiche « En cours d'analyse », et le produit ne figure plus dans les alternatives « qui conviennent ».
+- **Aliments humides** : « Tin », « pouch », conserve, canette, effilés, « en sauce » reconnus pour l'humidité par défaut (78 % au lieu de 10 %). Whiskas Lamb Tin passait à tort à 8/50 en qualité nutritionnelle (risque de dénigrement).
+- **Friandises** : trachées, oreilles, tendons, sabots, nerfs de bœuf… rangés en friandises, plus dans « Aliments pour chien » ni dans les alternatives de croquettes.
+- **Fiche quittée pendant le chargement** : plus d'erreur JavaScript, et le produit est bien ajouté à l'historique.
+- **Classements** : « Ne convient pas à Rex » / « À vérifier pour Rex » pour l'animal actif, comme dans la recherche (rang et score inchangés). La mention « Produits vendus sur greenpattes.com… » n'apparaît que si la liste en contient.
+- **Poids** : un poids peu vraisemblable pour l'espèce (300 kg pour un chien) est refusé avec un message ; le poids est effacé si l'on change l'espèce et qu'il ne convient plus (32,5 kg gardés pour un chat). Maximums dans `src/scoring/rules.js` (`profil.poidsMaxKg`), sans effet sur les notes.
+- **Confirmation** « Profil de Rex enregistré » après l'enregistrement d'un profil ; page Besoins : message « Aucun produit noté pour l'instant » au lieu d'un titre suivi de rien ; coupures de mots évitées (« ci- / dessous » sur le scanner, « à / Minou ? » sur l'accueil).
+### Vérifié
+- 128 tests (8 nouveaux, `test/relecture-1812.test.js`), build sans avertissement, vocabulaire conforme, `npm run a11y` : 0 problème.
+- Parcours Playwright 390 et 1280 px regardés : classement chien avec badges, fiche de la pâtée illisible (« En cours d'analyse »), fiche quittée au bout de 0,25 s (aucune erreur, historique à jour), saisie de 300 kg refusée, changement d'espèce, message de confirmation.
+### Décisions
+- Pas de nouvelle version de méthode : ce sont des corrections de lecture des étiquettes (langue, format, famille), les grilles et seuils sont inchangés. Clés des copies locales des classements, alternatives et besoins changées pour que les anciennes notes ne restent pas affichées.
+- Points du testeur laissés tels quels : « version 1.0-provisoire » (exigé par le cahier des charges : méthode marquée provisoire) ; score répété dans « Score Santé : 50/100 selon la méthode… » (formulation du cadre juridique) ; pastille de couleur d'un critère sous « Points d'attention » (elle indique le niveau du critère).
+### Prochaine tâche
+- En attendant le 30/12 : vignettes de produit (illustration de l'espèce visible pendant le chargement de la photo), puis finition et couverture des produits.
+### À faire par Chloé
+- Rien de nouveau (récapitulatif dans l'entrée du 17/12, 17 h 35).

@@ -89,3 +89,16 @@ export function menuOptions() {
     </ul>
   </div>`;
 }
+
+/** Message bref de confirmation (« Profil de Rex enregistré »), lu par les lecteurs d'écran, qui disparaît seul. */
+export function confirmer(texte) {
+  if (typeof document === 'undefined') return;
+  document.querySelector('.toast')?.remove();
+  const t = document.createElement('p');
+  t.className = 'toast';
+  t.setAttribute('role', 'status');
+  t.innerHTML = `${icones.ok}<span>${esc(texte)}</span>`;
+  document.body.appendChild(t);
+  setTimeout(() => t.classList.add('sortie'), 2600);
+  setTimeout(() => t.remove(), 3000);
+}

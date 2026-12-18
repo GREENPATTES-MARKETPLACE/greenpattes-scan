@@ -140,8 +140,8 @@ export default {
   },
 
   species: {
-    chien: { label: 'Chien', article: 'le chien', dative: 'au chien', words: ['chien', 'chiens', 'chiot', 'chiots', 'dog', 'dogs', 'puppy', 'canin', 'canine'], diet: 'carnivore-omnivore', tags: ['en:dog-food', 'en:dog-treats', 'en:dogs', 'en:dog-foods'] },
-    chat: { label: 'Chat', article: 'le chat', dative: 'au chat', words: ['chat', 'chats', 'chaton', 'chatons', 'cat', 'cats', 'kitten', 'félin', 'felin', 'feline'], diet: 'carnivore', tags: ['en:cat-food', 'en:cat-treats', 'en:cats', 'en:cat-foods', 'en:cat-litter'] },
+    chien: { label: 'Chien', article: 'le chien', dative: 'au chien', words: ['chien', 'chiens', 'chiot', 'chiots', 'dog', 'dogs', 'puppy', 'canin', 'canine', 'hund', 'hunde', 'hundefutter', 'hundesnack', 'welpe', 'hond', 'honden', 'perro', 'perros'], diet: 'carnivore-omnivore', tags: ['en:dog-food', 'en:dog-treats', 'en:dogs', 'en:dog-foods'] },
+    chat: { label: 'Chat', article: 'le chat', dative: 'au chat', words: ['chat', 'chats', 'chaton', 'chatons', 'cat', 'cats', 'kitten', 'félin', 'felin', 'feline', 'katze', 'katzen', 'katzenfutter', 'kätzchen', 'kat', 'katten', 'gatto', 'gatti', 'gato', 'gatos'], diet: 'carnivore', tags: ['en:cat-food', 'en:cat-treats', 'en:cats', 'en:cat-foods', 'en:cat-litter'] },
     lapin: { label: 'Lapin', article: 'le lapin', dative: 'au lapin', words: ['lapin', 'lapins', 'rabbit', 'rabbits', 'lapereau'], diet: 'herbivore', tags: ['en:rabbit-food', 'en:rabbit-foods'] },
     cobaye: { label: 'Cobaye', article: 'le cobaye', dative: 'au cobaye', words: ['cobaye', 'cobayes', 'cochon d\'inde', 'cochons d\'inde', 'guinea pig', 'guinea pigs'], diet: 'herbivore', tags: ['en:guinea-pig-food', 'en:guinea-pig-foods'] },
     chinchilla: { label: 'Chinchilla', article: 'le chinchilla', dative: 'au chinchilla', words: ['chinchilla', 'chinchillas'], diet: 'herbivore', tags: ['en:chinchilla-food'] },

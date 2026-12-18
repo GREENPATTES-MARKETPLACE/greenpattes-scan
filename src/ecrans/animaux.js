@@ -1,6 +1,6 @@
 import rules from '../scoring/rules.js';
 import { besoinsDuProfil } from '../scoring/engine.js';
-import { esc, icones, avatar } from '../ui.js';
+import { esc, icones, avatar, confirmer } from '../ui.js';
 import { illusEspece, illustrationAccueil } from '../animaux-illus.js';
 import { trouverRace } from '../app/races.js';
 import { profils, profilParId, enregistrerProfil, supprimerProfil, ageTexte, maxProfils } from '../app/etat.js';
@@ -270,6 +270,7 @@ export function formulaireAnimal(id, params = new URLSearchParams()) {
         if (profil.sexe === 'male') delete profil.gestation;
         profil.neutered = profil.sterilise === 'true' ? true : profil.sterilise === 'false' ? false : null;
         enregistrerProfil(profil);
+        confirmer(`Profil de ${profil.name} enregistré`);
         aller(depuisIntro ? '#/scan' : '#/animaux');
       });
       racine.querySelector('#supprimer')?.addEventListener('click', () => {

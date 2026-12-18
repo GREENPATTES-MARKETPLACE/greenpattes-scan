@@ -67,3 +67,10 @@ test('poids maximal plausible défini pour chaque espèce qui a un champ Poids',
     if (E.gabarit.includes('poids')) assert.ok(rules.profil.poidsMaxKg[esp] > 0, esp);
   }
 });
+
+test('espèce reconnue dans un nom allemand, néerlandais, italien ou espagnol', () => {
+  for (const [nom, esp] of [['Trockenfutter 1+ Huhn für Katzen', 'chat'], ['Katzenfutter Rind', 'chat'], ['Crocchette per gatti', 'chat'], ['Hundefutter Lamm', 'chien'], ['Pienso para perros', 'chien']]) {
+    const r = analyze({ code: '1', categoriesTags: [], categories: '', additivesTags: [], name: nom, ingredientsText: 'Viande 40 %, riz', analysis: { protein: 30, fat: 12 } }, null);
+    assert.equal(r.species, esp, nom);
+  }
+});

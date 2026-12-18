@@ -177,3 +177,11 @@ a { color: var(--vert); }
 .hero.compact h1 { margin-top: 22px; font-size: 22px; }
 .hero.compact p { display: none; }
 .hero.compact .bouton-hero { margin-top: 16px; }
+
+/* Message bref de confirmation, au-dessus de la barre d'onglets */
+.toast { position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 60; margin: 0;
+  display: flex; align-items: center; gap: 8px; width: max-content; max-width: min(92vw, 420px); box-sizing: border-box; padding: 12px 16px; border-radius: 14px;
+  background: #0B3D3D; color: #fff; font: 500 15px/1.35 Inter, system-ui, sans-serif; box-shadow: 0 8px 24px rgba(0, 0, 0, .18);
+  transition: opacity .35s ease; }
+.toast svg { width: 20px; height: 20px; flex: none; color: #A4E6C3; }
+.toast.sortie { opacity: 0; }
