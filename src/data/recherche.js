@@ -1,6 +1,6 @@
 // Recherche par nom et classements par catégorie, à partir des bases ouvertes.
 import { normalizeOff } from './normalize.js';
-import { analyze, usageAnnonce } from '../scoring/engine.js';
+import { analyze, usageAnnonce, findWords, norm } from '../scoring/engine.js';
 import rules from '../scoring/rules.js';
 import { lire, ecrire } from '../app/stockage.js';
 import { rechercherGreenpattes, produitsGreenpattes } from './greenpattes.js';
@@ -18,7 +18,7 @@ export const CATEGORIES = [
   { id: 'chien-alimentation', espece: 'chien', famille: 'alimentation', libelle: 'Aliments pour chien', base: 'opff', tags: ['en:dog-food'] },
   { id: 'chat-friandises', espece: 'chat', famille: 'friandises', libelle: 'Friandises pour chat', base: 'opff', tags: ['en:cat-treats', 'en:cat-food'] },
   { id: 'chien-friandises', espece: 'chien', famille: 'friandises', libelle: 'Friandises pour chien', base: 'opff', tags: ['en:dog-food'] },
-  { id: 'chat-litieres', espece: 'chat', famille: 'litieres', libelle: 'Litières pour chat', base: 'opf', tags: ['en:cat-litter'] },
+  { id: 'chat-litieres', espece: 'chat', famille: 'litieres', libelle: 'Litières pour chat', base: 'opf', tags: ['en:cat-litter', 'en:pet-litter'], note: 'Comprend les litières « pour animaux familiers » dont l\'étiquette ne précise pas l\'espèce ; celles annoncées pour une autre espèce sont exclues.' },
   { id: 'lapin-alimentation', espece: 'lapin', famille: 'alimentation', libelle: 'Aliments pour lapin', base: 'opff', tags: ['en:rabbit-food'] },
   { id: 'rongeur-alimentation', espece: 'rongeur', famille: 'alimentation', libelle: 'Aliments pour rongeurs', base: 'opff', tags: ['en:rodent-food'] },
   { id: 'oiseau-alimentation', espece: 'oiseau', famille: 'alimentation', libelle: 'Aliments pour oiseaux', base: 'opff', tags: ['en:bird-food'] },
@@ -62,9 +62,28 @@ export function avecCompat(ligne, produit, profil) {
   try { comp = analyze(produit, profil).compatibility || []; } catch { return ligne; }
   return { ...ligne, attention: comp.some((c) => c.type === 'alerte'), verif: comp.some((c) => c.type === 'verif'), profil: profil.name };
 }
+/**
+ * Clé de doublon : même marque et même nom (accents et majuscules ignorés). Pour les litières, la composition compte
+ * aussi : deux « Litière pour animaux familiers » de la même marque mais de matières différentes (argile, silice,
+ * bentonite) restent deux produits distincts, et la matière est affichée dans la liste pour les distinguer.
+ */
+export function cleDoublon(p, famille = null) {
+  if (famille !== 'litieres') return `${sansAccent(p.brand || '')}|${sansAccent(p.name || '')}`;
+  const compo = sansAccent(p.ingredientsText || '').replace(/^(composants?|composition|ingredients?)\s*:?/, '').replace(/[^a-z0-9]/g, '').slice(0, 60);
+  return `${sansAccent(p.brand || '')}|${sansAccent(p.name || '')}|${compo}`;
+}
+const cleDe = (x) => x.cle ?? cleDoublon(x);
+
+/** Matières d'une litière lues dans sa composition, dans l'ordre (« argile », « silice »…), pour distinguer des noms identiques. */
+export function matieresLitiere(p) {
+  const t = norm(p.ingredientsText || '');
+  return findWords(t, rules.litter.materials).sort((a, b) => t.search(norm(a)) - t.search(norm(b))).slice(0, 2).join(', ');
+}
+
 function noterProduit(produit, r = analyze(produit, null)) {
   return {
-    code: produit.code, name: produit.name, brand: produit.brand, image: produit.image, species: r.species,
+    detail: r.family === 'litieres' ? matieresLitiere(produit) : '',
+    cle: cleDoublon(produit, r.family), code: produit.code, name: produit.name, brand: produit.brand, image: produit.image, species: r.species,
     score: r.score, color: r.level?.color, statut: r.status === 'medicine' ? 'Médicament' : r.status === 'insufficient' ? 'Infos manquantes' : '',
     famille: r.family, horsAnimal: !!r.missing?.includes('notPet'),
   };
@@ -102,7 +121,7 @@ export async function rechercher(texte, profil = null) {
   // Ordre neutre : tous les résultats ensemble, par score (les non notés à la fin), sans priorité pour le catalogue GREENPATTES
   const liste = [...ok.flatMap((r) => r.value), ...gp]
     .filter((p) => (vusCode.has(p.code) ? false : vusCode.add(p.code)))
-    .filter((p) => { const k = `${p.brand || ''}|${p.name}`.toLowerCase(); return vusNom.has(k) ? false : vusNom.add(k); })
+    .filter((p) => { const k = cleDe(p); return vusNom.has(k) ? false : vusNom.add(k); })
     .filter((p) => !p.horsAnimal) // savon, livre… : pas un produit pour animal
     .filter((p) => !espece || !p.species || p.species === espece)
     .sort((a, b) => (Number.isFinite(b.score) ? b.score : -1) - (Number.isFinite(a.score) ? a.score : -1));
@@ -116,7 +135,7 @@ export async function rechercher(texte, profil = null) {
  */
 export async function classement(categorieId, profil = null) {
   const cat = CATEGORIES.find((c) => c.id === categorieId) || CATEGORIES[0];
-  const cle = `gp-classement7-${cat.id}`; // -7 : énergie mal saisie ignorée quand le format est connu (18/12, 22 h)
+  const cle = `gp-classement8-${cat.id}`; // -8 : litières « pour animaux familiers » et attapulgite reconnues (19/12)
   const cache = lire(cle, null);
   const lignes = (items) => items.map(({ l, p }) => avecCompat(l, p, profil));
   if (cache?.items && Date.now() - cache.t < 24 * 3600 * 1000) return lignes(cache.items);
@@ -135,7 +154,7 @@ export async function classement(categorieId, profil = null) {
     .filter(({ l }) => Number.isFinite(l.score) && l.famille === cat.famille && (!l.species || l.species === cat.espece))
     .concat((await produitsGreenpattes((p) => p.species === cat.espece && p.family === cat.famille && p.ingredientsText).catch(() => []))
       .map((p) => ({ l: { ...noterProduit(p), gp: true }, p })).filter(({ l }) => Number.isFinite(l.score)))
-    .filter(({ l }) => { const k = `${l.brand || ''}|${l.name}`.toLowerCase(); return vus.has(k) ? false : vus.add(k); })
+    .filter(({ l }) => { const k = cleDe(l); return vus.has(k) ? false : vus.add(k); })
     // Score seulement ; à égalité, ordre alphabétique (aucune préférence pour les produits vendus sur GREENPATTES)
     .sort((a, b) => b.l.score - a.l.score || String(a.l.name).localeCompare(String(b.l.name), 'fr'))
     .slice(0, 30);
@@ -179,7 +198,7 @@ export async function produitsPourBesoin(profil, besoinId) {
       return { ...noterProduit(p, r), incompatible, mots: usageAnnonce(p, besoinId) };
     })
     .filter((p) => !p.incompatible && p.statut !== 'Médicament')
-    .filter((p) => { const k = `${p.brand || ''}|${p.name}`.toLowerCase(); return vusNoms.has(k) ? false : vusNoms.add(k); })
+    .filter((p) => { const k = cleDe(p); return vusNoms.has(k) ? false : vusNoms.add(k); })
     // Notés d'abord, du meilleur score au moins bon ; puis les produits aux informations manquantes (non notés)
     .sort((a, b2) => (Number.isFinite(b2.score) ? b2.score : -1) - (Number.isFinite(a.score) ? a.score : -1))
     .slice(0, 30);
@@ -215,7 +234,7 @@ const TAGS_ALTERNATIVES = {
   // Open Pet Food Facts n'a presque pas de catégorie « friandises pour chien » : on part des aliments pour chien,
   // puis la famille reconnue par le moteur trie (friandises seulement).
   friandises: (sp) => ({ chien: ['en:dog-food'], chat: ['en:cat-treats', 'en:cat-food'] }[sp] || rules.species[sp]?.tags?.slice(0, 1) || []),
-  litieres: (sp) => (sp === 'chat' ? ['en:cat-litter'] : []),
+  litieres: (sp) => (sp === 'chat' ? ['en:cat-litter', 'en:pet-litter'] : []),
 };
 
 /**
@@ -234,7 +253,7 @@ export async function alternatives(produit, r, profilActif) {
   const tags = TAGS_ALTERNATIVES[r.family](r.species, format);
   if (!tags.length) return [];
   const base = r.family === 'litieres' ? 'opf' : 'opff';
-  const cle = `gp-alt6-${base}-${tags[0]}`;
+  const cle = `gp-alt7-${base}-${tags[0]}`; // -7 : litières « pour animaux familiers » lues (19/12)
   const cache = lire(cle, null);
   let candidats = cache && Date.now() - cache.t < 24 * 3600 * 1000 ? cache.produits : null;
   let panne = null;
@@ -257,7 +276,7 @@ export async function alternatives(produit, r, profilActif) {
   if (panne && !catalogue.length) throw panne;
   candidats = (candidats || []).concat(catalogue);
   const seuil = Number.isFinite(r.score) && !incompatible ? r.score : -1;
-  const vus = new Set([`${produit.brand || ''}|${produit.name}`.toLowerCase()]);
+  const vus = new Set([cleDoublon(produit, r.family)]);
   const liste = candidats
     .filter((p) => p.code !== produit.code)
     .map((p) => ({ p, a: analyze(p, profil) }))
@@ -265,7 +284,7 @@ export async function alternatives(produit, r, profilActif) {
       && (!format || formatAliment(p) === format)
       && !(a.compatibility || []).some((c) => c.type === 'alerte' || c.type === 'verif'))
     .map(({ p, a }) => noterProduit(p, a))
-    .filter((e) => { const k = `${e.brand || ''}|${e.name}`.toLowerCase(); return vus.has(k) ? false : vus.add(k); })
+    .filter((e) => { const k = cleDe(e); return vus.has(k) ? false : vus.add(k); })
     .sort((a, b) => b.score - a.score)
     .slice(0, 5);
   return Object.assign(liste, { profil, incompatible });

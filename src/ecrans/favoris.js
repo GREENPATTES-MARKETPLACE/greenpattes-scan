@@ -12,7 +12,7 @@ export function ligneProduit(e) {
     ${image}
     <span class="histo-texte">
       <strong>${esc(e.name || 'Produit ' + e.code)}</strong>
-      <small>${esc(e.brand && e.brand.toLowerCase() !== String(e.name).toLowerCase() ? e.brand : '')}</small>
+      <small>${esc([e.brand && e.brand.toLowerCase() !== String(e.name).toLowerCase() ? e.brand : '', e.detail].filter(Boolean).join(' · '))}</small>
       ${niveau
         ? `<span class="histo-score"><i style="background:${niveau.color}"></i>${e.score}/100<em style="color:${niveau.ink}">${esc(niveau.label)}</em></span>`
         : `<span class="histo-score neutre"><i></i>${esc(['Médicament', 'Antiparasitaire'].includes(e.statut) ? `${e.statut}, non noté` : 'Informations manquantes')}</span>`}

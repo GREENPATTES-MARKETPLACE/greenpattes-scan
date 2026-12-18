@@ -859,3 +859,25 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - En attendant le 30/12 (relecture finale sur l'appli déployée) : corrections demandées par Chloé, puis finition et couverture des produits. Rapport final le 31/12.
 ### À faire par Chloé
 - Rien de nouveau (récapitulatif dans l'entrée du 17/12, 17 h 35).
+
+## 19 décembre 2026, 01 h 25 (séance programmée de 0 h 49) — Couverture : classement « Litières pour chat »
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Phase A : il ne reste que le rapport final du 31/12 ; séance consacrée à la couverture des produits non alimentaires.
+### Constat
+- Le classement « Litières pour chat » ne montrait qu'**un seul produit** : il ne lisait que l'étiquette `en:cat-litter` (2 fiches en France), alors que la plupart des litières vendues en France sont étiquetées « Litière pour animaux familiers (norme NF V 19-001) » (`en:pet-litter`, 42 fiches).
+- Les litières en **attapulgite** (« hormite », palygorskite : une argile minérale) restaient « En cours d'analyse » : la matière n'était pas reconnue.
+### Fait
+- Classement et alternatives des litières pour chat : lecture de `en:cat-litter` **et** `en:pet-litter`. Les litières annoncées pour une autre espèce (rongeurs, lapins) restent exclues ; une phrase l'explique sous l'intro du classement. Les alternatives restent limitées aux litières annoncées pour le chat.
+- Attapulgite, palygorskite et hormite ajoutées aux matières de litière et aux matières minérales (même règle que l'argile et la sépiolite, source Padrid 2000) dans `src/scoring/rules.js`.
+- Listes (classements, recherche, favoris…) : la **matière lue dans la composition** s'affiche après la marque pour les litières (« Auchan · silice ») ; deux litières de même marque et même nom mais de matières différentes ne sont plus fusionnées. Doublons repérés sans tenir compte des accents ni des majuscules (« Hygiene » / « Hygiène »). Hors litières, le regroupement par marque et nom ne change pas.
+- Clés des copies locales changées (`gp-classement8-`, `gp-alt7-`) et purge au démarrage mise à jour.
+- Effet : 13 litières notées dans le classement au lieu d'une.
+### Vérifié
+- 149 tests (6 nouveaux, `test/litieres.test.js`), build sans avertissement, vocabulaire conforme, `npm run a11y` : 0 problème.
+- Captures 390 et 1280 px regardées (classement litières, fiche 3270190696650, recherche « whiskas », classements chat et chien, favoris) : aucun débordement, aucune erreur JavaScript ; la recherche « whiskas » garde le même regroupement qu'avant.
+### Décisions
+- Pas de nouvelle version de méthode : l'attapulgite est une argile, la règle « matière minérale sans mention sans poussière » existante s'applique ; aucune grille ni aucun seuil ne change. Le biocide déclaré sur une litière (ammonium quaternaire) n'est pas pénalisé : aucune règle sourcée ne le prévoit.
+- Pas de classement « Litières pour rongeurs » : 3 produits notés seulement.
+### Prochaine tâche
+- En attendant le 30/12 (relecture finale sur l'appli déployée) : corrections demandées par Chloé, puis finition et couverture des produits. Rapport final le 31/12.
+### À faire par Chloé
+- Rien de nouveau (récapitulatif dans l'entrée du 17/12, 17 h 35).

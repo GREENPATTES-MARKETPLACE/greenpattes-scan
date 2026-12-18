@@ -685,7 +685,7 @@ export default {
     perfume: ['parfum', 'parfumée', 'lavande', 'senteur', 'odeur fraîche', 'fragrance', 'scented'],
     perfumePenalty: 20, perfumeSource: 'sccsParfums',
     dustFree: ['sans poussière', 'dépoussiéré', '99 % sans poussière', '99% sans poussière', 'dust free', 'faible teneur en poussière', 'low dust'],
-    dusty: ['bentonite', 'argile', 'silice', 'sépiolite', 'clay', 'agglomérante'],
+    dusty: ['bentonite', 'argile', 'silice', 'sépiolite', 'attapulgite', 'palygorskite', 'hormite', 'clay', 'agglomérante'], // attapulgite (palygorskite, « hormite ») : argile minérale, comme la sépiolite
     dustPenalty: 15, dustSource: 'asthmeFelin',
     clumping: ['agglomérante', 'agglomérant', 'clumping', 'bentonite'],
     clumpingSmallPenalty: 30, clumpingSource: 'litiereLapin',
@@ -694,7 +694,7 @@ export default {
     softwoodPenalty: 20, softwoodSource: 'resineux',
     smallAnimals: ['lapin', 'cobaye', 'chinchilla', 'rongeur', 'furet'],
     rodents: ['lapin', 'cobaye', 'chinchilla', 'rongeur'],
-    materials: ['bentonite', 'silice', 'chanvre', 'lin', 'maïs', 'bois', 'papier', 'paille', 'tofu', 'blé', 'coco', 'argile', 'sépiolite', 'cellulose', 'pin', 'hemp', 'wood', 'paper', 'corn', 'silica', 'clay'],
+    materials: ['bentonite', 'silice', 'chanvre', 'lin', 'maïs', 'bois', 'papier', 'paille', 'tofu', 'blé', 'coco', 'argile', 'sépiolite', 'attapulgite', 'palygorskite', 'hormite', 'cellulose', 'pin', 'hemp', 'wood', 'paper', 'corn', 'silica', 'clay'],
     transparence: { declared: 20, missing: 5 },
   },
 
