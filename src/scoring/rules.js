@@ -115,6 +115,7 @@ export default {
     toxicNote: 'Contient {substance} (voir l\'alerte)',
     speciesConcern: 'Pour {name} : {text}.',
     complementary: 'Aliment complémentaire : référentiel nutritionnel donné à titre indicatif.',
+    energyIgnored: 'Énergie déclarée ({kcal} kcal pour 100 g) incohérente avec les protéines et matières grasses annoncées : erreur de saisie probable, valeur non utilisée (l\'énergie ne compte pas dans le score).',
     additive: 'additif classé {classe} par la méthode GREENPATTES Scan, d\'après {source}.',
   },
 
@@ -174,7 +175,12 @@ export default {
     // - une valeur au-dessus de 100 g pour 100 g, ou une somme protéines + graisses + fibres + cendres + humidité au-dessus de sumMax ;
     // - énergie déclarée trop faible pour les protéines et graisses annoncées (coefficients d'Atwater modifiés NRC 2006 : 3,5 et 8,5 kcal/g),
     //   au-delà de la tolérance energyTolerance.
+    //   Exception : quand le format est connu (humidité déclarée, ou aliment sec annoncé par son nom : dryWords) et que
+    //   protéines + graisses + fibres + cendres, ramenées à la matière sèche, restent sous sumMax, c'est l'énergie qui est
+    //   fausse (ex. « 50 kcal » pour des croquettes à 37 % de protéines) : elle est ignorée (elle ne compte jamais dans le score).
     implausible: { sumMax: 102, atwater: { protein: 3.5, fat: 8.5 }, energyTolerance: 1.25 },
+    // Mots qui annoncent un aliment sec (humidité de 6 à 12 % environ) : format connu même sans humidité déclarée
+    dryWords: ['croquettes', 'croquette', 'aliment sec', 'nourriture sèche', 'nourriture seche', 'kibble', 'kibbles', 'dry food', 'trockenfutter', 'crocchette', 'pienso', 'brokjes'],
     nutrientLabels: { protein: 'Protéines', fat: 'Matières grasses', fiber: 'Fibres', ash: 'Cendres', carbs: 'Glucides estimés' },
     bySpecies: {
       chien: { source: 'fediaf', protein: [18, 24, 100, 100], fat: [5.5, 10, 20, 30], fiber: [0, 1.5, 5, 10], ash: [0, 4, 9, 12] },

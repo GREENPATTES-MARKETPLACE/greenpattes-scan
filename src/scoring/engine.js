@@ -168,20 +168,47 @@ export function isAntiparasite(p, rules = defaultRules) {
   return hasAny(text, rules.antiparasiteWords || []) || hasAny(p._name, rules.medicineBrands || []);
 }
 
-/** Analyse nutritionnelle impossible (erreur d'unité ou de saisie). */
-export function analysisImplausible(analysis = {}, rules = defaultRules) {
+/** Énergie déclarée trop faible pour les protéines et graisses annoncées (coefficients d'Atwater modifiés). */
+export function energyIncoherent(analysis = {}, rules = defaultRules) {
+  const I = rules.nutrition.implausible;
+  const e = analysis.energyKcal;
+  if (!I || !Number.isFinite(e) || e <= 0) return false;
+  const mini = (analysis.protein || 0) * I.atwater.protein + (analysis.fat || 0) * I.atwater.fat;
+  return mini > e * I.energyTolerance;
+}
+
+/**
+ * Humidité connue avec assez de certitude pour juger l'analyse : déclarée, ou aliment sec annoncé par son nom
+ * (et pas aussi un mot d'aliment humide). Sinon null.
+ */
+export function knownMoisture(p, rules = defaultRules) {
+  if (Number.isFinite(p.analysis?.moisture)) return p.analysis.moisture;
+  const text = `${p._name || ''} ${p._cat || ''}`;
+  if (hasAny(text, rules.nutrition.dryWords || []) && !hasAny(text, rules.nutrition.wetWords)) return rules.nutrition.defaultMoisture.sec;
+  return null;
+}
+
+/**
+ * Analyse nutritionnelle impossible (erreur d'unité ou de saisie).
+ * `moisture` (facultatif) : humidité connue (voir knownMoisture) ; avec elle, une énergie incohérente est ignorée
+ * si l'analyse ramenée à la matière sèche reste possible.
+ */
+export function analysisImplausible(analysis = {}, rules = defaultRules, moisture = null) {
   const I = rules.nutrition.implausible;
   if (!I) return false;
   const keys = ['protein', 'fat', 'fiber', 'ash', 'moisture'];
   const vals = keys.map((k) => analysis[k]).filter(Number.isFinite);
   if (vals.some((v) => v > 100)) return true;
   if (vals.reduce((s, v) => s + v, 0) > I.sumMax) return true;
-  const e = analysis.energyKcal;
-  if (Number.isFinite(e) && e > 0) {
-    const mini = (analysis.protein || 0) * I.atwater.protein + (analysis.fat || 0) * I.atwater.fat;
-    if (mini > e * I.energyTolerance) return true;
-  }
+  if (energyIncoherent(analysis, rules)) return !energyIgnorable(analysis, rules, moisture);
   return false;
+}
+
+/** Énergie incohérente mais analyse possible en matière sèche, format connu : c'est l'énergie qui est fausse. */
+function energyIgnorable(analysis, rules, moisture) {
+  if (!Number.isFinite(moisture) || moisture >= 100) return false;
+  const dry = ['protein', 'fat', 'fiber', 'ash'].reduce((s, k) => s + (Number.isFinite(analysis[k]) ? analysis[k] : 0), 0);
+  return (dry / (100 - moisture)) * 100 <= rules.nutrition.implausible.sumMax;
 }
 
 /** Le premier élément de la « composition » est en fait une analyse (« Glucides 17,25 % ») : composition inutilisable. */
@@ -249,6 +276,8 @@ function moistureOf(p, rules) {
   return { value: wet ? rules.nutrition.defaultMoisture.humide : rules.nutrition.defaultMoisture.sec, assumed: true };
 }
 
+const fmtKcal = (e) => String(e >= 10 ? Math.round(e) : Math.round(e * 10) / 10).replace('.', ',');
+
 function scoreNutrition(p, speciesId, max, rules, sources, ctx) {
   const ref = rules.nutrition.bySpecies[speciesId];
   const notes = [];
@@ -282,6 +311,7 @@ function scoreNutrition(p, speciesId, max, rules, sources, ctx) {
   }
   if (moist.assumed) notes.push({ type: 'info', text: `Humidité non déclarée : ${moist.value} % retenus par défaut.` });
   if (ctx.complementary) notes.push({ type: 'info', text: rules.texts.complementary });
+  if (energyIncoherent(p.analysis, rules)) notes.push({ type: 'info', text: fill(rules.texts.energyIgnored, { kcal: fmtKcal(p.analysis.energyKcal) }) });
   let points = (sum / keys.length) * max;
   const capFactor = Math.min(belowMin ? rules.nutrition.belowMinCap : 1, ctx.nutritionCap ?? 1);
   points = Math.min(points, capFactor * max);
@@ -376,6 +406,7 @@ function scoreTreatNutrients(p, max, rules, sources) {
     if (fatDM > T.fatMaxDM) { pts -= T.fatPenalty; notes.push({ type: 'moins', text: `Matières grasses élevées : ${fatDM.toFixed(1).replace('.', ',')} % de la matière sèche`, source: src(rules, sources, T.source.fat) }); }
   }
   if (!notes.length) notes.push({ type: 'plus', text: 'Ni sucre ni sel ajoutés' });
+  if (energyIncoherent(p.analysis, rules)) notes.push({ type: 'info', text: fill(rules.texts.energyIgnored, { kcal: fmtKcal(p.analysis.energyKcal) }) });
   return { points: clamp(round(pts), 0, max), notes };
 }
 
@@ -703,7 +734,7 @@ export function analyze(product, profile = null, rules = defaultRules, sources =
   }
   if (!speciesForRules && (family === 'alimentation' || family === 'friandises')) missing.push('species');
   if (missing.includes('analysis')) { /* analyse incomplète : pas de jugement de vraisemblance */ }
-  else if (['alimentation', 'friandises'].includes(family) && analysisImplausible(p.analysis, rules)) missing.push('implausible');
+  else if (['alimentation', 'friandises'].includes(family) && analysisImplausible(p.analysis, rules, knownMoisture(p, rules))) missing.push('implausible');
   else if (family === 'alimentation' && speciesForRules && Number.isFinite(p.analysis.protein)) {
     const ref = rules.nutrition.bySpecies[speciesForRules];
     const moist = moistureOf(p, rules).value;

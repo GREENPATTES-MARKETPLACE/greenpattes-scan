@@ -840,3 +840,22 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - En attendant le 30/12 (relecture finale sur l'appli déployée) : corrections demandées par Chloé, puis finition et couverture des produits. Rapport final le 31/12.
 ### À faire par Chloé
 - Rien de nouveau (récapitulatif dans l'entrée du 17/12, 17 h 35).
+
+## 18 décembre 2026, 22 h 25 (séance programmée de 21 h 47) — Lecture des étiquettes : énergie mal saisie
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Phase A : il ne reste que le rapport final du 31/12 ; séance consacrée à la couverture des produits.
+### Constat
+- Sondage des 300 aliments pour chat et pour chien les plus scannés en France : plusieurs fiches complètes (composition et analyse) restaient « En cours d'analyse » uniquement parce que l'**énergie** saisie dans la base ouverte était absurde (« 50 kcal » ou « 0,4 kcal » pour 100 g de croquettes à 34–37 % de protéines). L'énergie ne compte pas dans le score : c'était un contrôle de cohérence, mais ici c'est l'énergie qui est fausse, pas l'analyse.
+### Fait
+- **Énergie incohérente ignorée** quand le format est connu (humidité déclarée, ou nom qui annonce des croquettes / un aliment sec, sans mot d'aliment humide) **et** que protéines + graisses + fibres + cendres, ramenées à la matière sèche, restent possibles (≤ 102 %). La fiche l'indique dans le détail du critère : « Énergie déclarée (50 kcal pour 100 g) incohérente avec les protéines et matières grasses annoncées : erreur de saisie probable, valeur non utilisée (l'énergie ne compte pas dans le score). »
+- Format seulement supposé (terrine sans humidité déclarée, nom sans indication) ou analyse impossible en matière sèche : toujours « En cours d'analyse », comme avant.
+- Valeurs dans `src/scoring/rules.js` (`nutrition.dryWords`, `texts.energyIgnored`, commentaire de `nutrition.implausible`) ; moteur : `energyIncoherent`, `knownMoisture`, `analysisImplausible(…, humidité)`. Page Méthode complétée. Clés des copies locales des classements, besoins et alternatives changées (`-7`, `-4`, `-6`).
+- Effet mesuré : 5 produits de plus notés parmi les 600 sondés (3 pour chat, 2 pour chien), aucune note existante modifiée.
+### Vérifié
+- 143 tests (4 nouveaux, `test/energie.test.js` : énergie ignorée, score identique à celui sans énergie, note affichée ; terrine sans humidité, format inconnu, matière sèche impossible et « croquettes en sauce » toujours refusés), build sans avertissement, vocabulaire conforme, `npm run a11y` : 0 problème.
+- Captures 390 et 1280 px regardées (fiches 3222270494083 et 5425039486406, détail « Qualité nutritionnelle » ouvert, page Méthode) : texte lisible, aucun débordement, aucune erreur JavaScript.
+### Décision
+- Pas de nouvelle version de méthode : c'est une correction de lecture des données (comme le 17/12 pour les analyses impossibles), aucune grille ni aucun seuil ne change.
+### Prochaine tâche
+- En attendant le 30/12 (relecture finale sur l'appli déployée) : corrections demandées par Chloé, puis finition et couverture des produits. Rapport final le 31/12.
+### À faire par Chloé
+- Rien de nouveau (récapitulatif dans l'entrée du 17/12, 17 h 35).
