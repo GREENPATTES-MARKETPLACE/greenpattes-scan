@@ -30,18 +30,22 @@ jobs:
         run: npm test
       - name: Contrôle du vocabulaire
         run: npm run lint:textes
+      - name: Reprise des données déjà publiées (rappels et catalogue)
+        # Gardées si la lecture du jour échoue ou est incomplète : jamais de liste vide publiée par erreur.
+        run: |
+          base=https://greenpattes-marketplace.github.io/greenpattes-scan
+          for f in rappels.json greenpattes.json; do
+            curl -sf --retry 3 --retry-delay 10 "$base/$f" -o "public/$f" && echo "$f repris du déploiement précédent" || echo "::warning::$f précédent introuvable"
+          done
+        continue-on-error: true
       - name: Rappels de produits RappelConso (produits pour animaux)
         run: node scripts/rappels.mjs --diagnostic
         continue-on-error: true
       - name: Catalogue public de greenpattes.com (lecture seule, la nuit seulement)
         # La boutique est en production : elle n'est parcourue que la nuit (ou à la demande) ;
         # les autres déploiements reprennent le catalogue déjà publié.
-        run: |
-          if [ "${{ github.event_name }}" = "schedule" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            node scripts/catalogue.mjs
-          else
-            curl -sf https://greenpattes-marketplace.github.io/greenpattes-scan/greenpattes.json -o public/greenpattes.json && echo "Catalogue repris du déploiement précédent" || echo "::warning::Catalogue précédent introuvable"
-          fi
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: node scripts/catalogue.mjs
         continue-on-error: true
         timeout-minutes: 30
       - name: Build

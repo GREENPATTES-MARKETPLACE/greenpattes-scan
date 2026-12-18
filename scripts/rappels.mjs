@@ -2,8 +2,10 @@
 // Lancé par GitHub Actions avant chaque build (et chaque nuit) : écrit public/rappels.json
 // { maj, source, rappels: { "<code-barres>": { titre, marque, motif, risques, date, lien } } }.
 // L'appli compare ensuite les favoris et l'historique à ce fichier, sur le téléphone : aucun code n'est envoyé.
-// En cas d'échec (site injoignable, format changé), le fichier précédent ou un fichier vide est gardé : le build continue.
-import { writeFileSync, existsSync, readFileSync, mkdirSync } from 'node:fs';
+// En cas d'échec (site injoignable après 3 essais, format changé, liste anormalement courte), le fichier
+// précédent (repris du dernier déploiement par le workflow) est gardé ; à défaut un fichier vide : le build continue.
+import { writeFileSync, mkdirSync } from 'node:fs';
+import { lireAvecReessais, lirePrecedent, nouvelleListeAcceptable } from './donnees-publiees.mjs';
 
 const SORTIE = 'public/rappels.json';
 const JEU = 'https://www.data.gouv.fr/api/1/datasets/rappelconso-v2-produits-tries-par-gtin/';
@@ -89,12 +91,12 @@ export function lireCsv(texte) {
 }
 
 async function principal() {
-  const jeu = await (await fetch(JEU, { headers: { Accept: 'application/json' } })).json();
+  const jeu = await (await lireAvecReessais(JEU, { headers: { Accept: 'application/json' } })).json();
   const ressources = jeu.resources || [];
   if (DIAGNOSTIC) console.log('Ressources :', ressources.map((r) => `${r.format} ${r.title} ${r.url}`).join('\n  '));
   const res = ressources.find((r) => /csv/i.test(r.format)) || ressources.find((r) => /json/i.test(r.format));
   if (!res) throw new Error('Aucune ressource CSV ou JSON');
-  const texte = await (await fetch(res.url)).text();
+  const texte = await (await lireAvecReessais(res.url, {}, { delaiMs: 180000 })).text();
   const lignes = /json/i.test(res.format) ? JSON.parse(texte) : lireCsv(texte);
   console.log(`RappelConso : ${lignes.length} lignes (${res.format}, ${res.url})`);
   console.log('Colonnes :', Object.keys(lignes[0] || {}).join(' | '));
@@ -109,7 +111,10 @@ async function principal() {
     console.log('Catégories :', JSON.stringify(Object.entries(cats).sort((a, b) => b[1] - a[1]).slice(0, 60)));
   }
   const index = indexer(lignes);
-  console.log(`Produits pour animaux rappelés (3 ans) : ${Object.keys(index).length} codes-barres`);
+  const nb = Object.keys(index).length;
+  console.log(`Produits pour animaux rappelés (3 ans) : ${nb} codes-barres`);
+  const nbAncien = Object.keys(lirePrecedent(SORTIE)?.rappels || {}).length;
+  if (!nouvelleListeAcceptable(nbAncien, nb)) throw new Error(`liste anormalement courte (${nb} codes contre ${nbAncien} publiés) : liste précédente gardée`);
   mkdirSync('public', { recursive: true });
   writeFileSync(SORTIE, JSON.stringify({ maj: new Date().toISOString().slice(0, 10), source: 'RappelConso (DGCCRF), licence Ouverte Etalab', rappels: index }));
 }
@@ -117,6 +122,6 @@ async function principal() {
 if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop())) {
   principal().catch((e) => {
     console.log(`::warning::Rappels RappelConso non mis à jour : ${e.message}`);
-    if (!existsSync(SORTIE)) { mkdirSync('public', { recursive: true }); writeFileSync(SORTIE, JSON.stringify({ maj: null, source: 'RappelConso (DGCCRF), licence Ouverte Etalab', rappels: {} })); } else readFileSync(SORTIE);
+    if (!lirePrecedent(SORTIE)) { mkdirSync('public', { recursive: true }); writeFileSync(SORTIE, JSON.stringify({ maj: null, source: 'RappelConso (DGCCRF), licence Ouverte Etalab', rappels: {} })); } else console.log(`Liste précédente gardée (${SORTIE}).`);
   });
 }

@@ -3,7 +3,8 @@
 // code-barres s'il est affiché, et, quand la page les publie, composition et constituants analytiques :
 // l'appli les note alors avec exactement les mêmes règles que tous les autres produits.
 // Politesse : une requête à la fois, pause entre deux pages, identifiant clair. Aucune commande, aucun compte.
-import { writeFileSync, existsSync, mkdirSync } from 'node:fs';
+import { writeFileSync, mkdirSync } from 'node:fs';
+import { lirePrecedent, nouvelleListeAcceptable } from './donnees-publiees.mjs';
 
 const SITE = 'https://greenpattes.com';
 const SORTIE = 'public/greenpattes.json';
@@ -124,6 +125,8 @@ async function principal() {
   const avecCompo = produits.filter((p) => p.ingredientsText).length;
   const avecCode = produits.filter((p) => p.code).length;
   console.log(`${produits.length} produits lus ; ${avecCompo} avec composition ; ${avecCode} avec code-barres`);
+  const nbAncien = (lirePrecedent(SORTIE)?.produits || []).length;
+  if (!nouvelleListeAcceptable(nbAncien, produits.length)) throw new Error(`lecture incomplète (${produits.length} produits contre ${nbAncien} publiés) : catalogue précédent gardé`);
   mkdirSync('public', { recursive: true });
   writeFileSync(SORTIE, JSON.stringify({ maj: new Date().toISOString().slice(0, 10), produits }));
 }
@@ -131,6 +134,6 @@ async function principal() {
 if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop())) {
   principal().catch((e) => {
     console.log(`::warning::Catalogue GREENPATTES non mis à jour : ${e.message}`);
-    if (!existsSync(SORTIE)) { mkdirSync('public', { recursive: true }); writeFileSync(SORTIE, JSON.stringify({ maj: null, produits: [] })); }
+    if (!lirePrecedent(SORTIE)) { mkdirSync('public', { recursive: true }); writeFileSync(SORTIE, JSON.stringify({ maj: null, produits: [] })); } else console.log(`Catalogue précédent gardé (${SORTIE}).`);
   });
 }
