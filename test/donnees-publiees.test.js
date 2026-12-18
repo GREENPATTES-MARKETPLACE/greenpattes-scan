@@ -50,3 +50,13 @@ test('fichier précédent : lu s’il est valide, ignoré s’il est absent ou t
   assert.equal(lirePrecedent(tronque), null);
   assert.equal(lirePrecedent(join(dossier, 'absent.json')), null);
 });
+
+test('appli : une liste de rappels vide faute de mise à jour ne remplace pas la liste datée du téléphone', async () => {
+  const { choisirListe } = await import('../src/app/rappels.js');
+  const locale = { maj: '2026-12-17', rappels: { 3000000000017: { titre: 'Croquettes' } } };
+  assert.equal(choisirListe({ maj: null, rappels: {} }, locale), locale);
+  assert.equal(choisirListe(null, locale), locale);
+  const neuve = { maj: '2026-12-18', rappels: {} };
+  assert.equal(choisirListe(neuve, locale), neuve); // liste à jour, même vide : elle fait foi
+  assert.deepEqual(choisirListe({ maj: null, rappels: {} }, { rappels: {} }), { maj: null, rappels: {} });
+});

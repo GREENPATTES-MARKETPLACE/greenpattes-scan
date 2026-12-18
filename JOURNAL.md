@@ -805,3 +805,21 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - En attendant le 30/12 (relecture finale sur l'appli déployée) : corrections demandées par Chloé, puis finition et couverture des produits. Rapport final le 31/12.
 ### À faire par Chloé
 - Rien de nouveau (récapitulatif dans l'entrée du 17/12, 17 h 35).
+
+## 18 décembre 2026, 16 h 20 (séance programmée de 15 h 47) — Fiabilité : rappels et catalogue jamais publiés vides
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Phase A : il ne reste que le rapport final du 31/12 ; séance consacrée à la fiabilité.
+### Constat
+- Déploiement de la nuit (18/12, 4 h) : RappelConso n'a pas répondu (« fetch failed »). Le script a alors publié une **liste de rappels vide** jusqu'au déploiement suivant (6 h 53) : pendant ces 3 heures, les alertes de rappel Premium ne pouvaient rien signaler. Le catalogue GREENPATTES avait le même défaut (boutique injoignable la nuit → catalogue vide, plus d'encart « Disponible sur GREENPATTES »).
+### Fait
+- **Workflow** : nouvelle étape qui reprend d'abord `rappels.json` et `greenpattes.json` du dernier déploiement ; ils ne sont remplacés que par une lecture réussie.
+- **Rappels** : jusqu'à 3 essais espacés (erreur réseau, 429, 5xx ; délai maximal par essai) ; une liste qui compte moins de la moitié des rappels déjà publiés est refusée (lecture probablement incomplète) et la précédente est gardée. Même garde-fou pour le catalogue (moins de la moitié des produits publiés → catalogue précédent gardé). Fichier précédent tronqué : ignoré. Fonctions communes dans `scripts/donnees-publiees.mjs`.
+- **Appli** : une liste de rappels vide faute de mise à jour ne remplace plus la liste datée déjà enregistrée sur le téléphone (`choisirListe` dans `src/app/rappels.js`).
+### Vérifié
+- 136 tests (6 nouveaux, `test/donnees-publiees.test.js`), build sans avertissement, vocabulaire conforme ; essai réel du script hors réseau : 3 essais puis « Liste précédente gardée » ; sans fichier précédent, liste vide datée `null` comme avant. Captures 390 et 1280 px (Mon compte, Alertes de rappel) regardées : inchangées, aucun débordement.
+- Déploiement GitHub Pages : la nouvelle étape a bien repris les deux fichiers publiés, puis 92 codes-barres de rappels relus.
+### Décision
+- Seuil de 50 % : une baisse de moitié en une nuit n'est pas vraisemblable (fenêtre de 3 ans pour les rappels, 462 produits au catalogue). Aucune règle de notation modifiée.
+### Prochaine tâche
+- En attendant le 30/12 (relecture finale sur l'appli déployée) : corrections demandées par Chloé, puis finition et couverture des produits. Rapport final le 31/12.
+### À faire par Chloé
+- Rien de nouveau (récapitulatif dans l'entrée du 17/12, 17 h 35).

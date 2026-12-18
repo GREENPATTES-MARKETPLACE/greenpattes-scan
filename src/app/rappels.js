@@ -4,12 +4,23 @@ import { lire, ecrire } from './stockage.js';
 
 let charge = null;
 
+/**
+ * Liste à utiliser : celle du serveur, sauf si elle est vide faute de mise à jour (maj absente)
+ * alors que le téléphone garde une liste datée : on ne perd pas les alertes déjà connues.
+ */
+export function choisirListe(serveur, locale) {
+  if (!serveur?.rappels) return locale;
+  if (!serveur.maj && locale?.maj) return locale;
+  return serveur;
+}
+
 /** { maj, source, rappels: { code: {titre, marque, motif, risques, date, lien} } } ; vide si indisponible. */
 export function chargerRappels() {
   if (!charge) {
     charge = fetch('./rappels.json', { cache: 'no-cache' })
       .then((r) => (r.ok ? r.json() : null))
-      .then((d) => { if (d?.rappels) ecrire('gp-rappels', d); return d?.rappels ? d : lire('gp-rappels', { rappels: {} }); })
+      .then((d) => choisirListe(d, lire('gp-rappels', { rappels: {} })))
+      .then((d) => { ecrire('gp-rappels', d); return d; })
       .catch(() => lire('gp-rappels', { rappels: {} }));
   }
   return charge;
