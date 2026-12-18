@@ -2,6 +2,7 @@ import rules from '../scoring/rules.js';
 import { besoinsDuProfil } from '../scoring/engine.js';
 import { esc, icones, avatar } from '../ui.js';
 import { illusEspece, illustrationAccueil } from '../animaux-illus.js';
+import { trouverRace } from '../app/races.js';
 import { profils, profilParId, enregistrerProfil, supprimerProfil, ageTexte, maxProfils } from '../app/etat.js';
 
 const barre = (titre, retour) => `<div class="barre">
@@ -165,7 +166,10 @@ export function formulaireAnimal(id, params = new URLSearchParams()) {
         if (etape.id === 'identite') {
           if (form.querySelector('#f-nom')) rep.name = String(d.get('name') || '').trim();
           if (d.get('species')) rep.species = d.get('species');
-          if (form.querySelector('#f-race')) rep.race = String(d.get('race') || '').trim() || null;
+          if (form.querySelector('#f-race')) {
+            const saisie = String(d.get('race') || '').trim();
+            rep.race = trouverRace(rep.species, saisie) || saisie || null;
+          }
         }
         if (form.querySelector('#f-age')) {
           const age = parseFloat(String(d.get('age') || '').replace(',', '.').replace(/[^\d.]/g, ''));
@@ -206,7 +210,9 @@ export function formulaireAnimal(id, params = new URLSearchParams()) {
         form.querySelectorAll('input[name=sexe]').forEach((r) => r.addEventListener('change', () => { lire(); }));
         const race = form.querySelector('#f-race');
         race?.addEventListener('change', () => {
-          const attributs = P.races[rep.species]?.[race.value.trim()];
+          const reconnue = trouverRace(rep.species, race.value);
+          if (reconnue && reconnue !== race.value.trim()) race.value = reconnue;
+          const attributs = P.races[rep.species]?.[reconnue];
           const aide = racine.querySelector('#aide-race');
           if (attributs && Object.keys(attributs).length) {
             Object.assign(rep, attributs);

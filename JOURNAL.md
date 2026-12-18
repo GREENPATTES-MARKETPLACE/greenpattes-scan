@@ -750,3 +750,17 @@ Suite d'un point noté par le testeur le 17/12 (entrée de 9 h 45 : « croquette
 - En attendant le 30/12 : corrections demandées par Chloé, puis finition et couverture des produits.
 ### À faire par Chloé
 - Rien de nouveau.
+
+## 18 décembre 2026, 07 h 05 — Amélioration : race reconnue même mal tapée
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Phase A : il ne reste que le rapport final du 31/12 ; séance de finition (point « race saisie librement » noté à 05 h 10).
+### Fait
+- Questionnaire de l'animal, champ Race : la saisie est reconnue sans tenir compte des majuscules, accents et tirets (« saint bernard »), par son nom courant (« labrador », « golden », « york », « birman », « malinois »…), par le début du nom (« golden ret ») ou malgré une faute de frappe (« labradro », « berger allemend »). Le champ prend alors le nom de la liste et les caractéristiques sont préremplies (gabarit, poil, museau court…), toujours modifiables.
+- Saisie ambiguë (« caniche », « berger ») ou race absente de la liste (« Akita inu ») : gardée telle quelle, rien n'est prérempli.
+- Noms courants rangés dans `src/scoring/rules.js` (`profil.racesNomsCourants`) ; reconnaissance dans `src/app/races.js`. Aucun effet sur les notes.
+### Vérifié
+- 120 tests (5 nouveaux, `test/races.test.js`, dont un qui contrôle chaque nom courant), build sans avertissement, vocabulaire conforme, `npm run a11y` : 0 problème.
+- Parcours Playwright 390 et 1280 px : « labradro » → « Labrador retriever », aide affichée, étape 2 avec « Grand (25 à 45 kg) » présélectionné ; captures regardées, aucun débordement, aucune erreur JavaScript.
+### Prochaine tâche
+- En attendant le 30/12 : corrections demandées par Chloé, puis finition et couverture des produits.
+### À faire par Chloé
+- Rien de nouveau.

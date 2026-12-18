@@ -428,6 +428,36 @@ export default {
       reptile: { 'Tortue terrestre': { regime: 'herbivore' }, 'Tortue aquatique': { regime: 'omnivore' }, 'Pogona': { regime: 'omnivore' }, 'Iguane vert': { regime: 'herbivore' }, 'Gecko léopard': { regime: 'insectivore' }, 'Caméléon': { regime: 'insectivore' }, 'Serpent des blés': { regime: 'carnivore' }, 'Python royal': { regime: 'carnivore' } },
       cheval: { 'Poney': {}, 'Cheval de selle': {}, 'Pur-sang ou trotteur': {}, 'Cheval de trait': {}, 'Âne': {} },
     },
+    // Noms courants d'une race (sans accents ni majuscules) → nom de la liste ci-dessus :
+    // « labrador » ou « golden » suffisent pour préremplir les caractéristiques.
+    racesNomsCourants: {
+      chien: {
+        'croise': 'Croisé ou sans race', 'sans race': 'Croisé ou sans race', 'batard': 'Croisé ou sans race', 'corniaud': 'Croisé ou sans race',
+        'chihuahua': 'Chihuahua', 'york': 'Yorkshire terrier', 'yorkshire': 'Yorkshire terrier', 'bichon': 'Bichon maltais', 'maltais': 'Bichon maltais',
+        'spitz': 'Spitz nain (Loulou de Poméranie)', 'loulou': 'Spitz nain (Loulou de Poméranie)', 'loulou de pomeranie': 'Spitz nain (Loulou de Poméranie)', 'pomeranian': 'Spitz nain (Loulou de Poméranie)',
+        'shihtzu': 'Shih tzu', 'pug': 'Carlin', 'bouledogue': 'Bouledogue français', 'frenchie': 'Bouledogue français', 'french bulldog': 'Bouledogue français',
+        'jack russell': 'Jack russell terrier', 'jack russel': 'Jack russell terrier', 'jack': 'Jack russell terrier', 'teckel': 'Teckel', 'dachshund': 'Teckel',
+        'cavalier': 'Cavalier king charles', 'king charles': 'Cavalier king charles', 'westie': 'West highland white terrier', 'west highland': 'West highland white terrier',
+        'cocker': 'Cocker anglais', 'border': 'Border collie', 'aussie': 'Berger australien', 'bulldog': 'Bulldog anglais', 'english bulldog': 'Bulldog anglais',
+        'staff': 'Staffordshire bull terrier', 'staffie': 'Staffordshire bull terrier', 'amstaff': 'American staffordshire terrier', 'shiba': 'Shiba inu',
+        'epagneul breton': 'Épagneul breton', 'labrador': 'Labrador retriever', 'golden': 'Golden retriever', 'malinois': 'Berger belge malinois',
+        'berger belge': 'Berger belge malinois', 'husky': 'Husky sibérien', 'doberman': 'Dobermann', 'rottweiller': 'Rottweiler', 'bouvier': 'Bouvier bernois',
+        'bernois': 'Bouvier bernois', 'cane corso': 'Cane corso', 'dogue allemand': 'Dogue allemand', 'great dane': 'Dogue allemand',
+        'st bernard': 'Saint-bernard', 'patou': 'Montagne des Pyrénées', 'terre neuve': 'Terre-neuve', 'terreneuve': 'Terre-neuve',
+      },
+      chat: {
+        'europeen': 'Européen ou croisé', 'croise': 'Européen ou croisé', 'gouttiere': 'Européen ou croisé', 'chat de gouttiere': 'Européen ou croisé',
+        'mainecoon': 'Maine coon', 'exotic': 'Exotic shorthair', 'british': 'British shorthair', 'birman': 'Sacré de Birmanie', 'sacre de birmanie': 'Sacré de Birmanie',
+        'norvegien': 'Norvégien', 'chat des forets norvegiennes': 'Norvégien', 'siberien': 'Sibérien', 'bengale': 'Bengal', 'scottish': 'Scottish fold', 'sphinx': 'Sphynx',
+      },
+      lapin: { 'belier': 'Bélier nain', 'lapin nain': 'Nain', 'lapin belier': 'Bélier nain' },
+      cobaye: { 'teddy': 'Teddy', 'peruvien': 'Péruvien' },
+      rongeur: { 'syrien': 'Hamster doré (syrien)', 'hamster russe': 'Hamster russe ou nain', 'hamster nain': 'Hamster russe ou nain', 'degue': 'Octodon (dègue)', 'octodon': 'Octodon (dègue)' },
+      oiseau: { 'calopsitte': 'Perruche calopsitte', 'cockatiel': 'Perruche calopsitte', 'gris du gabon': 'Gris du Gabon', 'perroquet gris': 'Gris du Gabon', 'mandarin': 'Diamant mandarin', 'poules': 'Poule' },
+      poisson: { 'betta': 'Combattant (Betta)', 'combattant': 'Combattant (Betta)', 'koi': 'Carpe koï', 'cichlides': 'Cichlidés africains' },
+      reptile: { 'iguane': 'Iguane vert', 'gecko': 'Gecko léopard' },
+      cheval: { 'ane': 'Âne', 'trotteur': 'Pur-sang ou trotteur', 'pur sang': 'Pur-sang ou trotteur', 'trait': 'Cheval de trait', 'selle': 'Cheval de selle' },
+    },
     // Alertes de compatibilité : « si » = point de santé, sensibilité ou réponse « question:valeur »
     regles: [
       { si: 'peau', familles: ['soins'], mots: ['parfum', 'fragrance', 'parfumé', 'linalool', 'limonene', 'sodium lauryl sulfate', 'laurylsulfate', 'huile essentielle', 'huiles essentielles', 'essential oil', 'alcohol denat', 'alcool dénaturé'], texte: 'Contient {trouve} ; {name} a la peau sensible : demandez conseil à votre vétérinaire.', source: 'sccsParfums' },
