@@ -128,6 +128,7 @@ export default {
   lisibilite: {
     partFragments: 0.35, // part maximale de fragments (mots de 1-2 lettres inconnus, mots sans voyelle)
     motsMin: 4,          // en dessous, pas de jugement
+    casseMelee: true,    // texte court avec un mot à casse mêlée (« éQuilibre BIO ainstinct ») : lecture ratée
     motsCourts: ['de', 'du', 'la', 'le', 'et', 'en', 'au', 'un', 'à', 'of', 'in', 'd', 'l', 'mg', 'kg', 'ui', 'g', 'e', 'a', 'b', 'c', 'k', 'iu', 'ou', 'or', 'by', 'al', 'aux', 'des', 'les', 'sa', 'se', 'n', 'ml', 'mcg', 'µg', 'dl', 'cfu', 'ufc', 'ch', 'st', 'ph'],
   },
   minimumData: {
@@ -163,7 +164,7 @@ export default {
   // les plages « idéales » et maximums sont des choix publiés de la méthode, fondés sur les ouvrages cités.
   nutrition: {
     defaultMoisture: { sec: 10, humide: 78 },
-    wetWords: ['pâtée', 'patee', 'terrine', 'mousse', 'bouchées en sauce', 'émincés', 'en gelée', 'humide', 'wet', 'boîte', 'sachet fraîcheur'],
+    wetWords: ['pâtée', 'patee', 'terrine', 'mousse', 'bouchées en sauce', 'émincés', 'en gelée', 'humide', 'wet', 'boîte', 'sachet fraîcheur', 'effilés', 'en sauce', 'tin', 'pouch', 'conserve', 'canette', 'nassfutter', 'umido'],
     curve: { belowMin: 0, atMin: 0.5, aboveMax: 0.25 },
     // Un nutriment sous le minimum de référence plafonne la qualité nutritionnelle à cette fraction du maximum
     belowMinCap: 0.4,
@@ -499,8 +500,8 @@ export default {
 
   // Mentions d'origine non précisée : elles ne permettent pas d'exclure un allergène (règl. 767/2009, catégories d'ingrédients)
   allergenVague: {
-    viande: ['viandes et sous-produits animaux', 'viande et sous-produits animaux', 'sous-produits animaux', 'protéines animales', 'proteines animales', 'protéines animales déshydratées', 'viandes', 'viande', 'graisses animales', 'graisse animale', 'meat and animal derivatives', 'animal derivatives', 'animal protein', 'meat', 'animal fat'],
-    volaille: ['volaille', 'volailles', 'poultry', 'viandes et sous-produits animaux', 'viande et sous-produits animaux', 'sous-produits animaux', 'protéines animales', 'proteines animales', 'protéines animales déshydratées', 'viandes', 'viande', 'graisses animales', 'graisse animale', 'meat and animal derivatives', 'animal derivatives', 'animal protein', 'meat', 'animal fat'],
+    viande: ['viandes et sous-produits animaux', 'viande et sous-produits animaux', 'sous-produits animaux', 'protéines animales', 'proteines animales', 'protéines animales déshydratées', 'viandes', 'viande', 'graisses animales', 'graisse animale', 'meat and animal derivatives', 'animal derivatives', 'animal protein', 'meat', 'animal fat', 'fleisch und tierische nebenerzeugnisse', 'tierische nebenerzeugnisse', 'fleisch', 'carni e derivati', 'carne', 'vlees'],
+    volaille: ['volaille', 'volailles', 'poultry', 'geflügel', 'pollame', 'aves', 'gevogelte', 'fleisch und tierische nebenerzeugnisse', 'tierische nebenerzeugnisse', 'fleisch', 'carni e derivati', 'carne', 'vlees', 'viandes et sous-produits animaux', 'viande et sous-produits animaux', 'sous-produits animaux', 'protéines animales', 'proteines animales', 'protéines animales déshydratées', 'viandes', 'viande', 'graisses animales', 'graisse animale', 'meat and animal derivatives', 'animal derivatives', 'animal protein', 'meat', 'animal fat'],
     poisson: ['poissons et sous-produits de poissons', 'fish and fish derivatives'],
     lait: ['lait et sous-produits du lait', 'milk and milk derivatives'],
     oeuf: ['œufs et sous-produits d\'œufs', 'oeufs et sous-produits d\'oeufs', 'egg and egg derivatives'],
@@ -508,16 +509,16 @@ export default {
   },
   allergens: {
     // « Volaille » peut désigner du poulet, de la dinde ou du canard : à vérifier (pas d'affirmation)
-    poulet: { label: 'du poulet', words: ['poulet', 'poulets', 'chicken'], vague: 'volaille' },
-    boeuf: { label: 'du bœuf', words: ['bœuf', 'boeuf', 'beef'], vague: 'viande' },
-    porc: { label: 'du porc', words: ['porc', 'pork'], vague: 'viande' },
-    agneau: { label: 'de l\'agneau', words: ['agneau', 'lamb', 'mouton'], vague: 'viande' },
-    poisson: { label: 'du poisson', words: ['poisson', 'poissons', 'saumon', 'thon', 'truite', 'hareng', 'sardine', 'cabillaud', 'fish', 'salmon', 'tuna'] },
-    oeuf: { label: 'de l\'œuf', words: ['œuf', 'oeuf', 'œufs', 'oeufs', 'egg', 'eggs'], vague: 'oeuf' },
-    lait: { label: 'du lait', words: ['lait', 'lactosérum', 'fromage', 'milk', 'whey', 'cheese', 'produits laitiers'], vague: 'lait' },
-    ble: { label: 'du blé', words: ['blé', 'ble', 'wheat', 'gluten de blé', 'farine de blé'], vague: 'cereale' },
+    poulet: { label: 'du poulet', words: ['poulet', 'poulets', 'chicken', 'huhn', 'hühner', 'hühnchen', 'hähnchen', 'hühnerfleisch', 'hühnerherzen', 'hühnerleber', 'hühnermagen', 'hühnerhälse', 'pollo', 'frango', 'kip', 'kippenvlees'], vague: 'volaille' },
+    boeuf: { label: 'du bœuf', words: ['bœuf', 'boeuf', 'beef', 'rind', 'rindfleisch', 'rinderherz', 'rinderleber', 'manzo', 'vacuno', 'ternera', 'rund', 'rundvlees'], vague: 'viande' },
+    porc: { label: 'du porc', words: ['porc', 'pork', 'schwein', 'schweinefleisch', 'maiale', 'suino', 'cerdo', 'varken', 'varkensvlees'], vague: 'viande' },
+    agneau: { label: 'de l\'agneau', words: ['agneau', 'lamb', 'mouton', 'lamm', 'lammfleisch', 'agnello', 'cordero', 'lamsvlees'], vague: 'viande' },
+    poisson: { label: 'du poisson', words: ['poisson', 'poissons', 'saumon', 'thon', 'truite', 'hareng', 'sardine', 'cabillaud', 'fish', 'salmon', 'tuna', 'fisch', 'lachs', 'thunfisch', 'hering', 'forelle', 'pesce', 'salmone', 'tonno', 'pescado', 'salmón', 'atún', 'zalm', 'tonijn'] },
+    oeuf: { label: 'de l\'œuf', words: ['œuf', 'oeuf', 'œufs', 'oeufs', 'egg', 'eggs', 'eier', 'vollei', 'eipulver', 'uovo', 'uova', 'huevo', 'eieren'], vague: 'oeuf' },
+    lait: { label: 'du lait', words: ['lait', 'lactosérum', 'fromage', 'milk', 'whey', 'cheese', 'produits laitiers', 'milch', 'käse', 'molke', 'latte', 'formaggio', 'leche', 'queso', 'melk', 'kaas'], vague: 'lait' },
+    ble: { label: 'du blé', words: ['blé', 'ble', 'wheat', 'gluten de blé', 'farine de blé', 'weizen', 'frumento', 'trigo', 'tarwe'], vague: 'cereale' },
     mais: { label: 'du maïs', words: ['maïs', 'mais', 'corn', 'maize'], vague: 'cereale' },
-    soja: { label: 'du soja', words: ['soja', 'soy', 'soya'] },
+    soja: { label: 'du soja', words: ['soja', 'soy', 'soya', 'soia'] },
   },
 
   // Composition
@@ -530,8 +531,8 @@ export default {
     noSugarByDiet: { herbivore: 'lapinNutrition', granivore: 'koutsos2001' },
   },
   firstIngredientGood: {
-    carnivore: ['viande', 'poulet', 'boeuf', 'bœuf', 'dinde', 'canard', 'agneau', 'porc', 'lapin', 'saumon', 'poisson', 'thon', 'truite', 'hareng', 'sardine', 'maquereau', 'anchois', 'cabillaud', 'colin', 'merlan', 'lieu', 'crevette', 'cerf', 'gibier', 'sanglier', 'caille', 'oie', 'veau', 'cheval', 'kangourou', 'autruche', 'foie', 'coeur', 'cœur', 'abats', 'insecte', 'volaille', 'chair', 'poulets', 'chicken', 'beef', 'turkey', 'duck', 'lamb', 'pork', 'salmon', 'fish', 'meat', 'tuna', 'sardine', 'mackerel', 'herring', 'venison', 'liver', 'rabbit', 'whitefish', 'trout', 'cod'],
-    'carnivore-omnivore': ['viande', 'poulet', 'boeuf', 'bœuf', 'dinde', 'canard', 'agneau', 'porc', 'lapin', 'saumon', 'poisson', 'thon', 'truite', 'hareng', 'sardine', 'maquereau', 'anchois', 'cabillaud', 'colin', 'merlan', 'lieu', 'crevette', 'cerf', 'gibier', 'sanglier', 'caille', 'oie', 'veau', 'cheval', 'kangourou', 'autruche', 'foie', 'coeur', 'cœur', 'abats', 'insecte', 'volaille', 'chair', 'poulets', 'chicken', 'beef', 'turkey', 'duck', 'lamb', 'pork', 'salmon', 'fish', 'meat', 'tuna', 'sardine', 'mackerel', 'herring', 'venison', 'liver', 'rabbit', 'whitefish', 'trout', 'cod'],
+    carnivore: ['viande', 'poulet', 'boeuf', 'bœuf', 'dinde', 'canard', 'agneau', 'porc', 'lapin', 'saumon', 'poisson', 'thon', 'truite', 'hareng', 'sardine', 'maquereau', 'anchois', 'cabillaud', 'colin', 'merlan', 'lieu', 'crevette', 'cerf', 'gibier', 'sanglier', 'caille', 'oie', 'veau', 'cheval', 'kangourou', 'autruche', 'foie', 'coeur', 'cœur', 'abats', 'insecte', 'volaille', 'chair', 'poulets', 'chicken', 'beef', 'turkey', 'duck', 'lamb', 'pork', 'salmon', 'fish', 'meat', 'tuna', 'sardine', 'mackerel', 'herring', 'venison', 'liver', 'rabbit', 'whitefish', 'trout', 'cod', 'rind', 'huhn', 'hühner', 'hähnchen', 'lamm', 'lachs', 'fleisch', 'geflügel', 'pute', 'ente', 'wildfleisch', 'pollo', 'manzo', 'agnello', 'tacchino', 'anatra', 'salmone', 'carne', 'kip', 'rund', 'eend', 'kalkoen'],
+    'carnivore-omnivore': ['viande', 'poulet', 'boeuf', 'bœuf', 'dinde', 'canard', 'agneau', 'porc', 'lapin', 'saumon', 'poisson', 'thon', 'truite', 'hareng', 'sardine', 'maquereau', 'anchois', 'cabillaud', 'colin', 'merlan', 'lieu', 'crevette', 'cerf', 'gibier', 'sanglier', 'caille', 'oie', 'veau', 'cheval', 'kangourou', 'autruche', 'foie', 'coeur', 'cœur', 'abats', 'insecte', 'volaille', 'chair', 'poulets', 'chicken', 'beef', 'turkey', 'duck', 'lamb', 'pork', 'salmon', 'fish', 'meat', 'tuna', 'sardine', 'mackerel', 'herring', 'venison', 'liver', 'rabbit', 'whitefish', 'trout', 'cod', 'rind', 'huhn', 'hühner', 'hähnchen', 'lamm', 'lachs', 'fleisch', 'geflügel', 'pute', 'ente', 'wildfleisch', 'pollo', 'manzo', 'agnello', 'tacchino', 'anatra', 'salmone', 'carne', 'kip', 'rund', 'eend', 'kalkoen'],
     herbivore: ['foin', 'fléole', 'luzerne', 'herbe', 'herbes', 'graminées', 'fibres de fléole', 'prairie', 'hay', 'timothy', 'alfalfa'],
     omnivore: [],
     granivore: [],

@@ -52,10 +52,6 @@ export async function plusScannes(base, tags, pages = PAGES_CATEGORIE, lecteur =
   return ok.flatMap((r) => r.value?.products || []);
 }
 
-/** Produit normalisé + analyse (sans profil : le score est le même pour tous). */
-function noter(raw, base) {
-  return noterProduit(normalizeOff(raw, base));
-}
 /**
  * Ajoute à une ligne la compatibilité avec l'animal actif (« Ne convient pas à … » / « À vérifier pour … »),
  * calculée avec exactement les mêmes règles que la fiche. Le score reste celui calculé sans profil.
@@ -114,31 +110,37 @@ export async function rechercher(texte, profil = null) {
 }
 
 /** Classement d'une catégorie : produits notés, du meilleur score au moins bon (cache d'une journée). */
-export async function classement(categorieId) {
+/**
+ * Classement d'une catégorie (score seul). Avec un profil, chaque ligne indique aussi « Ne convient pas à … » /
+ * « À vérifier pour … » (mêmes règles que la fiche) ; le rang et le score ne changent pas.
+ */
+export async function classement(categorieId, profil = null) {
   const cat = CATEGORIES.find((c) => c.id === categorieId) || CATEGORIES[0];
-  const cle = `gp-classement4-${cat.id}`;
+  const cle = `gp-classement5-${cat.id}`; // -5 : produits gardés pour la compatibilité avec l'animal actif (18/12)
   const cache = lire(cle, null);
-  if (cache && Date.now() - cache.t < 24 * 3600 * 1000) return cache.liste;
+  const lignes = (items) => items.map(({ l, p }) => avecCompat(l, p, profil));
+  if (cache?.items && Date.now() - cache.t < 24 * 3600 * 1000) return lignes(cache.items);
   let produits;
   try {
     produits = await plusScannes(cat.base, cat.tags);
   } catch (e) {
     // Base ouverte lente ou injoignable : dernier classement connu, même ancien, plutôt qu'un écran d'erreur
-    if (cache?.liste?.length) return cache.liste;
+    if (cache?.items?.length) return lignes(cache.items);
     throw e;
   }
   const vus = new Set();
-  const liste = produits
+  const items = produits
     .filter((p) => p.code && (p.product_name || p.product_name_fr))
-    .map((p) => noter(p, cat.base))
-    .filter((p) => Number.isFinite(p.score) && p.famille === cat.famille && (!p.species || p.species === cat.espece))
-    .concat((await produitsGreenpattes((p) => p.species === cat.espece && p.family === cat.famille && p.ingredientsText).catch(() => [])).map((p) => noterProduit(p)).filter((p) => Number.isFinite(p.score)))
-    .filter((p) => { const k = `${p.brand || ''}|${p.name}`.toLowerCase(); return vus.has(k) ? false : vus.add(k); })
+    .map((raw) => { const p = normalizeOff(raw, cat.base); return { l: noterProduit(p), p }; })
+    .filter(({ l }) => Number.isFinite(l.score) && l.famille === cat.famille && (!l.species || l.species === cat.espece))
+    .concat((await produitsGreenpattes((p) => p.species === cat.espece && p.family === cat.famille && p.ingredientsText).catch(() => []))
+      .map((p) => ({ l: { ...noterProduit(p), gp: true }, p })).filter(({ l }) => Number.isFinite(l.score)))
+    .filter(({ l }) => { const k = `${l.brand || ''}|${l.name}`.toLowerCase(); return vus.has(k) ? false : vus.add(k); })
     // Score seulement ; à égalité, ordre alphabétique (aucune préférence pour les produits vendus sur GREENPATTES)
-    .sort((a, b) => b.score - a.score || String(a.name).localeCompare(String(b.name), 'fr'))
+    .sort((a, b) => b.l.score - a.l.score || String(a.l.name).localeCompare(String(b.l.name), 'fr'))
     .slice(0, 30);
-  ecrire(cle, { t: Date.now(), liste });
-  return liste;
+  ecrire(cle, { t: Date.now(), items });
+  return lignes(items);
 }
 
 /**
@@ -149,7 +151,7 @@ export async function produitsPourBesoin(profil, besoinId) {
   const B = rules.besoins;
   const b = B.liste[besoinId];
   if (!b || !profil) return [];
-  const cle = `gp-besoin-${profil.species}-${besoinId}`;
+  const cle = `gp-besoin2-${profil.species}-${besoinId}`;
   const cache = lire(cle, null);
   const brut = cache && Date.now() - cache.t < 24 * 3600 * 1000 ? cache.produits : null;
   let produits = brut;
@@ -232,7 +234,7 @@ export async function alternatives(produit, r, profilActif) {
   const tags = TAGS_ALTERNATIVES[r.family](r.species, format);
   if (!tags.length) return [];
   const base = r.family === 'litieres' ? 'opf' : 'opff';
-  const cle = `gp-alt3-${base}-${tags[0]}`;
+  const cle = `gp-alt4-${base}-${tags[0]}`;
   const cache = lire(cle, null);
   let candidats = cache && Date.now() - cache.t < 24 * 3600 * 1000 ? cache.produits : null;
   let panne = null;

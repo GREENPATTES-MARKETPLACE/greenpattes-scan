@@ -13,7 +13,7 @@ export function lire(cle, defaut) {
 
 // Copies locales des bases ouvertes, reconstruites au besoin : on peut les effacer pour faire de la place
 // (le compte, les animaux, l'historique et les favoris passent toujours avant).
-const CACHES = /^gp-(alt\d*|classement\d*|besoin|cache-produits(-\d+)?|catalogue)(-|$)/;
+const CACHES = /^gp-(alt\d*|classement\d*|besoin\d*|cache-produits(-\d+)?|catalogue)(-|$)/;
 
 /** Efface les copies locales reconstructibles (toutes, ou seulement les anciennes versions si `garder` est donné). */
 export function purgerCaches(garder = null) {

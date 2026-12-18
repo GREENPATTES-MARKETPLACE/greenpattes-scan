@@ -33,7 +33,7 @@ import { actualiserStatut } from './app/premium-api.js';
 const SANS_COMPTE = /^\/(intro|compte\/(bienvenue|inscription|connexion|oubli|supprime)|legal\/.+|methode|classement-explique|fabricants|aide)$/;
 
 // Anciennes versions des copies locales (remplacées par une nouvelle clé) : effacées pour ne pas remplir le téléphone
-purgerCaches(/^gp-(alt3-|classement4-|besoin-|cache-produits-4$|catalogue$)/);
+purgerCaches(/^gp-(alt4-|classement5-|besoin2-|cache-produits-4$|catalogue$)/);
 
 const racine = document.getElementById('app');
 let ecranActuel = null;

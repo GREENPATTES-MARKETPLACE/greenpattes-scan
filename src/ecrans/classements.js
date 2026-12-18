@@ -19,13 +19,15 @@ export function pageClassements(params) {
     <div class="contenu">
       <p class="sous intro-classement">Les produits les plus scannés de la catégorie et ceux du catalogue greenpattes.com, triés uniquement par score Santé. <a href="#/classement-explique">Comment nous classons</a></p>
       <div id="classement" aria-live="polite"><section class="carte chargement"><div class="squelette"></div><div class="squelette court"></div><div class="squelette"></div></section></div>
-      <p class="pied">${esc(rules.mentions.odbl)}<br>Produits vendus sur greenpattes.com : fiche publiée par le vendeur.</p>
+      <p class="pied">${esc(rules.mentions.odbl)}<span id="mention-gp" hidden><br>Produits vendus sur greenpattes.com : fiche publiée par le vendeur.</span></p>
     </div>`,
     async monter(racine) {
       const zone = racine.querySelector('#classement');
       racine.querySelector('.puce-cat.active')?.scrollIntoView({ inline: 'center', block: 'nearest' });
       try {
-        const liste = await classement(choisie.id);
+        const liste = await classement(choisie.id, profil);
+        // Mention du catalogue greenpattes.com seulement si la liste contient un de ses produits
+        racine.querySelector('#mention-gp').hidden = !liste.some((p) => p.gp);
         zone.innerHTML = liste.length
           ? `<ol class="carte liste-histo classement">${liste.map((p, i) => ligneProduit(p).replace('<li>', `<li><span class="rang">${i + 1}</span>`)).join('')}</ol>`
           : '<div class="carte vide-scans"><p><strong>Pas encore assez de produits notés</strong></p><p class="sous">Les bases ouvertes contiennent encore peu de fiches complètes dans cette catégorie.</p></div>';

@@ -495,7 +495,11 @@ export function ingredientsIllisibles(p, rules = defaultRules) {
   const R = rules.lisibilite;
   if (/[#@{}|\\¤§]/.test(brut) || /[a-zà-ÿ]&[a-zà-ÿ]/i.test(brut)) return true;
   const mots = brut.toLowerCase().split(/[^a-zà-ÿœæµ]+/i).filter(Boolean);
-  if (mots.length < R.motsMin) return false;
+  // Texte court sans vraie liste (un seul élément) avec un mot à casse mêlée (« éQuilibre BIO ainstinct ») : lecture ratée
+  if (mots.length < R.motsMin) {
+    const unSeulElement = !/[,;(%:]/.test(brut);
+    return Boolean(R.casseMelee && unSeulElement && /(^|[^a-zà-ÿ])[a-zà-ÿ]+[A-ZÀ-Ý][a-zà-ÿ]/.test(brut));
+  }
   const courts = new Set(R.motsCourts);
   const fragments = mots.filter((m) => !courts.has(m) && (m.length <= 2 || !/[aeiouyàâäéèêëîïôöùûüÿœæ]/.test(m)));
   return fragments.length / mots.length > R.partFragments;

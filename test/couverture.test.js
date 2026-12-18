@@ -59,18 +59,18 @@ test('démarrage : seules les anciennes versions des copies locales sont effacé
   const ls = fauxStockage(1e6);
   globalThis.localStorage = ls;
   const { purgerCaches } = await import('../src/app/stockage.js');
-  for (const k of ['gp-alt2-opff-x', 'gp-alt3-opff-x', 'gp-classement3-chat', 'gp-classement4-chat', 'gp-cache-produits-3', 'gp-cache-produits-4', 'gp-besoin-chat-urinaire', 'gp-catalogue', 'gp-favoris', 'gp-historique']) ls.setItem(k, '1');
+  for (const k of ['gp-alt3-opff-x', 'gp-alt4-opff-x', 'gp-classement4-chat', 'gp-classement5-chat', 'gp-cache-produits-3', 'gp-cache-produits-4', 'gp-besoin-chat-urinaire', 'gp-besoin2-chat-urinaire', 'gp-catalogue', 'gp-favoris', 'gp-historique']) ls.setItem(k, '1');
   // Même expression que dans src/main.js
   const garder = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8').match(/purgerCaches\((\/.+\/)\);/)[1];
   purgerCaches(eval(garder)); // eslint-disable-line no-eval
-  assert.deepEqual([...ls.m.keys()].sort(), ['gp-alt3-opff-x', 'gp-besoin-chat-urinaire', 'gp-cache-produits-4', 'gp-catalogue', 'gp-classement4-chat', 'gp-favoris', 'gp-historique']);
+  assert.deepEqual([...ls.m.keys()].sort(), ['gp-alt4-opff-x', 'gp-besoin2-chat-urinaire', 'gp-cache-produits-4', 'gp-catalogue', 'gp-classement5-chat', 'gp-favoris', 'gp-historique']);
   delete globalThis.localStorage;
 });
 
 test('les clés des copies locales utilisées par le code sont bien gardées au démarrage', () => {
   const src = ['src/data/recherche.js', 'src/data/products.js'].map((f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8')).join('\n');
   const garder = new RegExp(readFileSync(new URL('../src/main.js', import.meta.url), 'utf8').match(/purgerCaches\(\/(.+)\/\);/)[1]);
-  for (const cle of src.match(/gp-(alt\d+|classement\d+|besoin|cache-produits-\d+)/g)) {
+  for (const cle of src.match(/gp-(alt\d+|classement\d+|besoin\d*|cache-produits-\d+)/g)) {
     assert.ok(garder.test(cle) || garder.test(`${cle}-x`), `clé ${cle} effacée à chaque démarrage`);
   }
 });

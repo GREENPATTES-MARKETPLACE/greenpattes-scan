@@ -277,16 +277,26 @@ export function fiche(params, code) {
         const actif = document.activeElement;
         if (t && (!actif || actif === document.body || actif.id === 'principal')) { t.tabIndex = -1; t.focus({ preventScroll: true }); }
       };
-      racine.querySelector('#retour').addEventListener('click', (e) => { e.preventDefault(); window.retourAppli(); });
+      racine.querySelector('#retour').onclick = (e) => { e.preventDefault(); window.retourAppli(); }; // « Réessayer » remonte l'écran : pas de double écouteur
       const profil = profilActif();
+      // Éléments lus avant l'attente : si l'utilisateur quitte la fiche pendant le chargement, l'écran a changé
+      const etoile = racine.querySelector('#favori');
       try {
         const { produit } = await chercherProduit(code);
         if (!produit) {
+          if (!zone.isConnected) return;
           zone.innerHTML = inconnuHtml(code) + mentionsHtml(null);
           titreAuFocus();
           return;
         }
         const r = analyze(produit, profil);
+        // Historique enregistré même si l'utilisateur a déjà quitté la fiche
+        if (!r.missing?.includes('notPet')) ajouterHistorique({
+          code, name: produit.name, brand: produit.brand, image: produit.image,
+          score: r.score, color: r.level?.color, species: r.species, profil: profil?.name, attention: (r.compatibility || []).some((c) => c.type === 'alerte'), verif: (r.compatibility || []).some((c) => c.type === 'verif'),
+          statut: r.status === 'medicine' ? (r.familyLabel === 'Antiparasitaire' ? 'Antiparasitaire' : 'Médicament') : r.status === 'insufficient' ? 'Infos manquantes' : '',
+        });
+        if (!zone.isConnected) return;
         const altPossible = r.status !== 'medicine' && r.species;
         zone.innerHTML = ficheHtml(produit, r, profil)
           + (altPossible ? '<section class="carte alternatives" id="alternatives" hidden></section>' : '')
@@ -306,7 +316,7 @@ export function fiche(params, code) {
           marquerRappelVu(code);
           zone.insertAdjacentHTML('afterbegin', rappelHtml(rp));
         });
-        const zc = racine.querySelector('#zone-comparer');
+        const zc = zone.querySelector('#zone-comparer');
         const majComparer = () => {
           if (!zc) return;
           const n = comparaison().length;
@@ -320,22 +330,17 @@ export function fiche(params, code) {
           });
         };
         majComparer();
-        const etoile = racine.querySelector('#favori');
         etoile.hidden = false;
         const majEtoile = (on) => { etoile.setAttribute('aria-pressed', String(on)); etoile.setAttribute('aria-label', on ? 'Retirer des favoris' : 'Ajouter aux favoris'); etoile.innerHTML = on ? icones.etoilePleine : icones.etoile; };
         majEtoile(estFavori(code));
         etoile.addEventListener('click', () => majEtoile(basculerFavori(entree)));
         document.title = `${produit.name || 'Produit'} — GREENPATTES Scan`;
-        if (!r.missing?.includes('notPet')) ajouterHistorique({
-          code, name: produit.name, brand: produit.brand, image: produit.image,
-          score: r.score, color: r.level?.color, species: r.species, profil: profil?.name, attention: (r.compatibility || []).some((c) => c.type === 'alerte'), verif: (r.compatibility || []).some((c) => c.type === 'verif'),
-          statut: r.status === 'medicine' ? (r.familyLabel === 'Antiparasitaire' ? 'Antiparasitaire' : 'Médicament') : r.status === 'insufficient' ? 'Infos manquantes' : '',
-        });
       } catch {
+        if (!zone.isConnected) return;
         zone.innerHTML = `<section class="carte"><div class="statut statut-analyse">${icones.info}<p><strong role="heading" aria-level="1">Connexion impossible</strong><br>Vérifiez votre connexion internet puis réessayez.</p></div>
           <button class="bouton-principal bloc" type="button" id="reessayer">Réessayer</button></section>${mentionsHtml(null)}`;
         titreAuFocus();
-        racine.querySelector('#reessayer').addEventListener('click', () => this.monter(racine));
+        zone.querySelector('#reessayer').addEventListener('click', () => this.monter(racine));
       }
     },
   };
