@@ -206,7 +206,6 @@ body.defile .barre { border-bottom-color: var(--bord); }
 .liste-histo { list-style: none; margin: 0; padding: 2px 14px; }
 .liste-histo li + li { border-top: 1px solid #EAF3EE; }
 .ligne-histo { display: flex; align-items: center; gap: 12px; padding: 12px 0; color: var(--texte); text-decoration: none; min-width: 0; }
-.ligne-histo img, .ligne-histo .vignette-vide { width: 56px; height: 56px; border-radius: 12px; object-fit: contain; background: #fff; border: 1px solid var(--bord); flex: none; }
 .histo-texte { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .histo-texte strong { font-weight: 600; font-size: 15px; line-height: 1.3; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
 .histo-texte small { color: var(--texte-doux); font-size: 13px; min-height: 2px; }
@@ -613,3 +612,11 @@ body.defile .barre { border-bottom-color: var(--bord); }
 #form-ajout.ferme .photo-bouton, #form-ajout.ferme .coche { opacity: .5; }
 .barre-haut-logo { display: flex; align-items: center; min-height: 44px; }
 .produit-description { margin: 2px 0 0; color: var(--texte); font-size: 14px; line-height: 1.35; }
+
+/* Vignette de produit : illustration de l'espèce tout de suite, photo en fondu une fois chargée */
+.vignette { position: relative; display: grid; width: var(--vignette, 56px); height: var(--vignette, 56px); flex: none; border-radius: 12px; overflow: hidden; border: 1px solid var(--bord); background: var(--fond); }
+.vignette > img, .vignette > .vignette-vide { grid-area: 1 / 1; width: 100%; height: 100%; border: 0; border-radius: 0; }
+.vignette > img { object-fit: contain; background: #fff; opacity: 0; transition: opacity .25s ease-out; }
+.vignette.chargee > img { opacity: 1; }
+.vignette.produit-image { border-radius: 14px; }
+@media (prefers-reduced-motion: reduce) { .vignette > img { transition: none; } }

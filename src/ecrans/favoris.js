@@ -1,17 +1,13 @@
-import { esc, icones } from '../ui.js';
+import { esc, icones, vignetteProduit } from '../ui.js';
 import { favoris } from '../app/etat.js';
 import { levelFor } from '../scoring/engine.js';
-import { illusEspece } from '../animaux-illus.js';
 import { barrePage } from './pages.js';
 import { estPremium } from '../app/premium-api.js';
 import { compatLigne } from '../app/compat-liste.js';
 
 export function ligneProduit(e) {
   const niveau = Number.isFinite(e.score) ? levelFor(e.score) : null;
-  const repli = `<span class="vignette-vide">${e.species ? illusEspece(e.species, 52, '#F2FAF6') : icones.patte}</span>`;
-  const image = e.image
-    ? `<img src="${esc(e.image)}" alt="" loading="lazy" width="56" height="56" onerror="this.hidden=true;this.nextElementSibling.hidden=false">${repli.replace('class="vignette-vide"', 'class="vignette-vide" hidden')}`
-    : repli;
+  const image = vignetteProduit(e.image, e.species);
   return `<li><a class="ligne-histo" href="#/produit/${esc(e.code)}">
     ${image}
     <span class="histo-texte">

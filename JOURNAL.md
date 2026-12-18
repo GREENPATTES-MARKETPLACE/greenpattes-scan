@@ -792,3 +792,16 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - En attendant le 30/12 : vignettes de produit (illustration de l'espèce visible pendant le chargement de la photo), puis finition et couverture des produits.
 ### À faire par Chloé
 - Rien de nouveau (récapitulatif dans l'entrée du 17/12, 17 h 35).
+
+## 18 décembre 2026, 13 h 20 (séance programmée de 12 h 49) — Amélioration : vignettes de produit
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Phase A : il ne reste que le rapport final du 31/12 ; séance de finition (point noté à 10 h 25).
+### Fait
+- **Vignettes de produit** (historique, favoris, recherche, classements, besoins, alternatives, tête de la fiche) : l'illustration de l'espèce s'affiche tout de suite ; la photo du produit la recouvre en fondu dès qu'elle est chargée. Photo absente ou en erreur : l'illustration reste. Avant, on voyait un carré blanc vide pendant le chargement sur réseau lent. Fondu désactivé si l'utilisateur a demandé moins d'animations.
+- Une seule fonction partagée `vignetteProduit` dans `src/ui.js` (3 copies du même code retirées de l'accueil, des favoris et de la fiche).
+### Vérifié
+- 130 tests (2 nouveaux, `test/vignette.test.js`, dont l'échappement de l'adresse de l'image), build sans avertissement, vocabulaire conforme (45 fichiers), `npm run a11y` : 0 problème.
+- Parcours Playwright 390 et 1280 px avec images simulées : photo lente (3 s) → illustration du chien puis photo ; photo en erreur → illustration du chat ; sans photo → lapin ; photo rapide → photo. Captures regardées (historique, fiche 4008429957116) : aucun débordement, aucune erreur JavaScript.
+### Prochaine tâche
+- En attendant le 30/12 (relecture finale sur l'appli déployée) : corrections demandées par Chloé, puis finition et couverture des produits. Rapport final le 31/12.
+### À faire par Chloé
+- Rien de nouveau (récapitulatif dans l'entrée du 17/12, 17 h 35).

@@ -51,6 +51,19 @@ export function barreNavigation(actif) {
 /** Avatar d'un animal : illustration de son espèce. */
 export const avatar = (profil, taille = 44) => `<span class="avatar" aria-hidden="true">${illusEspece(profil?.species, taille)}</span>`;
 
+/**
+ * Vignette d'un produit : l'illustration de l'espèce est visible tout de suite,
+ * la photo la recouvre dès qu'elle est chargée (fondu) ; photo absente ou en
+ * erreur → l'illustration reste.
+ */
+export function vignetteProduit(image, espece, { taille = 56, classe = '' } = {}) {
+  const illus = `<span class="vignette-vide" aria-hidden="true">${espece ? illusEspece(espece, Math.round(taille * 0.93), '#F2FAF6') : icones.patte}</span>`;
+  const photo = image
+    ? `<img src="${esc(image)}" alt="" loading="lazy" decoding="async" width="${taille}" height="${taille}" onload="this.parentNode.classList.add('chargee')" onerror="this.remove()">`
+    : '';
+  return `<span class="vignette${classe ? ` ${classe}` : ''}" style="--vignette:${taille}px">${illus}${photo}</span>`;
+}
+
 /** Barre du haut : logo (accueil), favoris, classements, menu. */
 export function barreHaut(logo) {
   return `<header class="barre-haut">

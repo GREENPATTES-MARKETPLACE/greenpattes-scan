@@ -1,7 +1,7 @@
 import rules from '../scoring/rules.js';
-import { esc, icones, avatar } from '../ui.js';
+import { esc, icones, avatar, vignetteProduit } from '../ui.js';
 import { iconesFamilles } from '../illustrations.js';
-import { illustrationAccueil, illusEspece } from '../animaux-illus.js';
+import { illustrationAccueil } from '../animaux-illus.js';
 import { levelFor } from '../scoring/engine.js';
 import { profilActif, historique, favoris, ageTexte, effacerHistorique, MAX_HISTORIQUE_GRATUIT } from '../app/etat.js';
 import { estPremium } from '../app/premium-api.js';
@@ -59,9 +59,7 @@ function famillesHtml() {
 
 function ligneHistorique(e) {
   const niveau = Number.isFinite(e.score) ? levelFor(e.score) : null;
-  const image = e.image
-    ? `<img src="${esc(e.image)}" alt="" loading="lazy" width="56" height="56" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="vignette-vide" hidden>${e.species ? illusEspece(e.species, 52, '#F2FAF6') : icones.patte}</span>`
-    : `<span class="vignette-vide">${e.species ? illusEspece(e.species, 52, '#F2FAF6') : icones.patte}</span>`;
+  const image = vignetteProduit(e.image, e.species);
   return `<li><a class="ligne-histo" href="#/produit/${esc(e.code)}">
     ${image}
     <span class="histo-texte">

@@ -4,8 +4,7 @@ import { chercherProduit } from '../data/products.js';
 import { alternatives } from '../data/recherche.js';
 import { ligneProduit } from './favoris.js';
 import { profilActif, ajouterHistorique, estFavori, basculerFavori, comparaison, dansComparaison, ajouterComparaison, MAX_COMPARAISON } from '../app/etat.js';
-import { esc, icones } from '../ui.js';
-import { illusEspece } from '../animaux-illus.js';
+import { esc, icones, vignetteProduit } from '../ui.js';
 import { formatQuantite, LANGUES } from '../data/normalize.js';
 import { fill } from '../util.js';
 import { rappelPour, marquerRappelVu } from '../app/rappels.js';
@@ -26,7 +25,6 @@ export function rappelHtml(rp) {
   </section>`;
 }
 
-const vignette = (espece) => (espece ? illusEspece(espece, 64, '#F2FAF6') : icones.patte);
 const majuscule = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 const lienSource = (s) => (s ? `<span class="source">Source : ${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.court)}</a>` : esc(s.court)}</span>` : '');
 
@@ -161,7 +159,7 @@ export function descriptionUtile(produit) {
 function tete(produit, r) {
   const espece = r.speciesLabel ? ` · ${esc(r.speciesLabel)}` : '';
   return `<div class="produit-tete">
-    ${produit.image ? `<img class="produit-image" src="${esc(produit.image)}" alt="" width="88" height="88" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="produit-image vignette-vide" hidden>${vignette(r.species)}</span>` : `<span class="produit-image vignette-vide">${vignette(r.species)}</span>`}
+    ${vignetteProduit(produit.image, r.species, { taille: 88, classe: 'produit-image' })}
     <div class="produit-titre">
       <p class="produit-famille">${esc(r.familyLabel)}${espece}</p>
       <h1${produit.nameLang ? ` lang="${esc(produit.nameLang)}"` : ''}>${esc(majuscule(produit.name) || 'Produit sans nom')}</h1>
