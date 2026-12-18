@@ -18,3 +18,27 @@ test('espèce nommée dans la recherche', () => {
   assert.equal(especeDeRequete('pâtée pour chat'), 'chat');
   assert.equal(especeDeRequete('whiskas'), null);
 });
+
+test('résultats de recherche : compatibilité avec l\'animal actif, score inchangé', async () => {
+  globalThis.fetch = async (url) => {
+    const u = String(url);
+    if (u.includes('greenpattes.json')) return new Response(JSON.stringify({ produits: [] }), { status: 200 });
+    if (u.includes('openpetfoodfacts')) {
+      return new Response(JSON.stringify({ products: [{
+        code: '3000000000031', lang: 'fr', product_name_fr: 'Terrine au poulet pour chat', brands: 'Exemple', categories_tags: ['en:cat-food', 'en:wet-cat-food'],
+        ingredients_text_fr: 'Viandes et sous-produits animaux (poulet 20 %), minéraux', nutriments: { proteins_100g: 10, fat_100g: 5, 'crude-fibre_100g': 0.5, 'crude-ash_100g': 2, moisture_100g: 80 },
+      }] }), { status: 200 });
+    }
+    return new Response(JSON.stringify({ products: [] }), { status: 200 });
+  };
+  const { rechercher } = await import('../src/data/recherche.js');
+  const sans = await rechercher('terrine exemple');
+  const avec = await rechercher('terrine exemple', { name: 'Rex', species: 'chien', ageMonths: 48, allergies: ['poulet'] });
+  assert.equal(sans.length, 1);
+  assert.equal(sans[0].attention, undefined);
+  assert.equal(avec[0].score, sans[0].score); // le score reste le même pour tous
+  assert.equal(avec[0].attention, true);
+  assert.equal(avec[0].profil, 'Rex');
+  const chat = await rechercher('terrine exemple', { name: 'Mina', species: 'chat', ageMonths: 48, allergies: [] });
+  assert.equal(chat[0].attention, false);
+});

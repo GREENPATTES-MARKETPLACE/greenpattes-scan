@@ -724,3 +724,16 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - En attendant le 30/12 : corrections demandées par Chloé, puis finition et couverture (la plupart des fiches non notées manquent d'analyse ou de composition : l'ajout par photos y répond).
 ### À faire par Chloé
 - Rien de nouveau (récapitulatif dans l'entrée du 17/12, 17 h 35).
+
+## 18 décembre 2026, 05 h 10 — Amélioration : recherche plus claire pour l'animal actif
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Phase A : il ne reste que le rapport final du 31/12 ; séance consacrée à deux petites améliorations notées par le testeur le 17/12 (entrée de 9 h 45).
+### Fait
+- **Résultats de recherche** : chaque produit affiche maintenant « Ne convient pas à Rex » ou « À vérifier pour Rex » selon l'animal actif, calculé avec exactement les mêmes règles que la fiche (espèce, âge, allergies). Le score affiché ne change pas (le même pour tous). Nouvelle fonction partagée `avecCompat` dans `src/data/recherche.js`.
+- **Recherche d'une seule lettre** : message « Tapez au moins 2 lettres du nom ou de la marque » au lieu d'un écran vide.
+### Vérifié
+- 112 tests (1 nouveau dans `test/recherche.test.js` : alerte pour un chien allergique au poulet sur une terrine pour chat, aucune pour un chat, score identique), build sans avertissement, vocabulaire conforme (44 fichiers), `npm run a11y` : 0 problème.
+- Captures 390 et 1280 px regardées : recherche « whiskas » avec Rex (chien) → 17 lignes « Ne convient pas à Rex », aucun débordement ; recherche « w » → message.
+### Prochaine tâche
+- En attendant le 30/12 (relecture finale sur l'appli déployée) : corrections demandées par Chloé, puis finition (race saisie librement : suggestions déjà présentes, à revoir) et couverture des produits.
+### À faire par Chloé
+- Rien de nouveau (récapitulatif dans l'entrée du 17/12, 17 h 35).

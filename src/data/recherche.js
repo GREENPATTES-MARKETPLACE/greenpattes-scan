@@ -56,6 +56,16 @@ export async function plusScannes(base, tags, pages = PAGES_CATEGORIE, lecteur =
 function noter(raw, base) {
   return noterProduit(normalizeOff(raw, base));
 }
+/**
+ * Ajoute à une ligne la compatibilité avec l'animal actif (« Ne convient pas à … » / « À vérifier pour … »),
+ * calculée avec exactement les mêmes règles que la fiche. Le score reste celui calculé sans profil.
+ */
+export function avecCompat(ligne, produit, profil) {
+  if (!profil) return ligne;
+  let comp = [];
+  try { comp = analyze(produit, profil).compatibility || []; } catch { return ligne; }
+  return { ...ligne, attention: comp.some((c) => c.type === 'alerte'), verif: comp.some((c) => c.type === 'verif'), profil: profil.name };
+}
 function noterProduit(produit, r = analyze(produit, null)) {
   return {
     code: produit.code, name: produit.name, brand: produit.brand, image: produit.image, species: r.species,
@@ -78,16 +88,17 @@ export function especeDeRequete(texte) {
  * la requête corrigée (« wiskas » → « whiskas ») est cherchée en même temps que la requête tapée.
  * Renvoie un tableau ; `corrigee` indique la requête corrigée quand elle diffère.
  */
-export async function rechercher(texte) {
+export async function rechercher(texte, profil = null) {
   const corrigee = corrigerRequete(texte);
   const requetes = [...new Set([texte.trim(), corrigee])];
   const appels = requetes.flatMap((q) => Object.entries(BASES).map(async ([base, url]) => {
     const d = await lireJson(`${url}/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&json=1&page_size=24&fields=${CHAMPS}`);
-    return (d.products || []).filter((p) => p.code && (p.product_name || p.product_name_fr)).map((p) => noter(p, base));
+    return (d.products || []).filter((p) => p.code && (p.product_name || p.product_name_fr))
+      .map((p) => { const prod = normalizeOff(p, base); return avecCompat(noterProduit(prod), prod, profil); });
   }));
   const resultats = await Promise.allSettled(appels);
   const ok = resultats.filter((r) => r.status === 'fulfilled');
-  const gp = (await Promise.all(requetes.map((q) => rechercherGreenpattes(q).catch(() => [])))).flat().map((p) => noterProduit(p));
+  const gp = (await Promise.all(requetes.map((q) => rechercherGreenpattes(q).catch(() => [])))).flat().map((p) => avecCompat(noterProduit(p), p, profil));
   if (!ok.length && !gp.length) throw new Error('hors-ligne');
   const vusCode = new Set(), vusNom = new Set();
   // Espèce demandée (« croquettes chien ») : seuls les produits de cette espèce, ou d'espèce inconnue
