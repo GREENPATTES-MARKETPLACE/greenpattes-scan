@@ -737,3 +737,16 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - En attendant le 30/12 (relecture finale sur l'appli déployée) : corrections demandées par Chloé, puis finition (race saisie librement : suggestions déjà présentes, à revoir) et couverture des produits.
 ### À faire par Chloé
 - Rien de nouveau (récapitulatif dans l'entrée du 17/12, 17 h 35).
+
+## 18 décembre 2026, 05 h 45 — Amélioration : poids de l'animal annoncé sur l'étiquette
+Suite d'un point noté par le testeur le 17/12 (entrée de 9 h 45 : « croquettes pour chiens de 11 à 25 kg pour un chien de 28 kg »).
+### Fait
+- Quand le nom ou la dénomination d'un aliment pour chien ou chat annonce un poids d'animal (« Medium 11-25 kg », « jusqu'à 10 kg », « +10 kg », « 25kg+ »), il est comparé au poids déclaré dans le profil. Hors de la plage (avec une tolérance de 10 %) : ligne **« À vérifier pour Rex » — « Étiquette : pour un animal de 11 à 25 kg ; Rex pèse 28 kg. »** Simple lecture de l'étiquette, **sans effet sur le score** (méthode inchangée).
+- Un nombre seul (« sac de 12 kg », « 2 x 12 kg ») est la contenance et n'est jamais lu comme un poids d'animal ; au-delà de 100 kg, ignoré. Motifs, tolérance et textes dans `src/scoring/rules.js` (`poidsEtiquette`), lecture dans le moteur (`poidsAnnonce`).
+- Aide (« Pourquoi Ne convient pas… ») et CGU 3.4 mentionnent ce critère.
+### Vérifié
+- 115 tests (3 nouveaux, `test/poids.test.js`), build sans avertissement, vocabulaire conforme. Essai sur la base ouverte : les fiches Companino « Medium Maxi +10 kg » sont bien lues « 10 kg ou plus » ; capture 390 et 1280 px de la fiche 3560071410278 avec un chien de 6 kg : encadré « À vérifier pour Rex » lisible, aucun débordement.
+### Prochaine tâche
+- En attendant le 30/12 : corrections demandées par Chloé, puis finition et couverture des produits.
+### À faire par Chloé
+- Rien de nouveau.

@@ -101,6 +101,7 @@ export default {
     antiparasite: 'Produit antiparasitaire (médicament vétérinaire ou biocide) : il n\'est pas noté. Respectez la notice et demandez conseil à votre vétérinaire ou pharmacien.',
     allergen: 'Contient {allergen}, signalé comme allergie dans le profil de {name}.',
     tooYoung: 'Indiqué à partir de {min} ; {name} a {age}.',
+    weightRange: 'Étiquette : pour un animal {plage} ; {name} pèse {poids} kg.',
     lifeYoung: 'Formulé pour les jeunes animaux en croissance ; {name} a {age}.',
     lifeSenior: 'Formulé pour les animaux âgés ; {name} a {age}.',
     lifeAdult: 'Formulé pour les adultes ; {name} a {age} et a encore des besoins de croissance.',
@@ -272,6 +273,19 @@ export default {
   ageRules: {
     patterns: ['dès {n} mois', 'des {n} mois', 'à partir de {n} mois', 'a partir de {n} mois', 'from {n} months', '+{n} mois', 'plus de {n} mois'],
     yearPatterns: ['à partir de {n} ans', 'dès {n} ans', 'from {n} years', '+{n} ans'],
+  },
+  // Poids de l'animal annoncé sur l'étiquette (« Medium 11-25 kg », « jusqu'à 10 kg ») comparé au poids déclaré
+  // dans le profil : simple lecture de l'étiquette, sans effet sur le score. Un nombre seul (« sac de 12 kg »)
+  // désigne la contenance et n'est jamais lu comme un poids d'animal.
+  poidsEtiquette: {
+    species: ['chien', 'chat'],
+    families: ['alimentation', 'friandises'],
+    marge: 0.1, // tolérance de 10 % autour de la plage annoncée
+    maxKg: 100, // au-delà, ce n'est pas un poids d'animal
+    textes: { plage: 'de {a} à {b} kg', max: 'de {b} kg au plus', min: 'de {a} kg ou plus' },
+    plage: ['{a}-{b} kg', '{a} a {b} kg', '{a} to {b} kg', '{a} bis {b} kg'],
+    jusqua: ['jusqu\'a {b} kg', 'jusqu a {b} kg', 'moins de {b} kg', '< {b} kg', 'up to {b} kg', 'max {b} kg', 'bis {b} kg', '-{b} kg'],
+    plusDe: ['plus de {a} kg', '> {a} kg', 'over {a} kg', 'ab {a} kg', '{a} kg et plus', '{a} kg +', '+{a} kg', '{a}+ kg', '{a} kg+'],
   },
   // Stades de vie annoncés sur l'étiquette (chien, chat, furet) — repères FEDIAF : croissance jusqu'à 12 mois
   lifeStages: {

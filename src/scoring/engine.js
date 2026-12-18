@@ -557,6 +557,13 @@ function compatibility(p, profile, targetSpecies, rules, sources, { verdict = tr
   if (min !== null && Number.isFinite(profile.ageMonths) && profile.ageMonths < min) {
     lines.push({ type: 'alerte', text: fill(rules.texts.tooYoung, { min: duree(min), name, age: duree(profile.ageMonths) }) });
   }
+  const plage = poidsAnnonce(p, rules);
+  const W = rules.poidsEtiquette;
+  if (plage && Number.isFinite(profile.weightKg) && profile.weightKg > 0 && W.species.includes(profile.species)
+    && (!targetSpecies || targetSpecies === profile.species) && W.families.includes(p.family)
+    && ((plage.min !== null && profile.weightKg < plage.min * (1 - W.marge)) || (plage.max !== null && profile.weightKg > plage.max * (1 + W.marge)))) {
+    lines.push({ type: 'verif', text: fill(rules.texts.weightRange, { plage: plage.texte, name, poids: String(profile.weightKg).replace('.', ',') }) });
+  }
   // Questionnaire : santé, sensibilités, réponses propres à l'espèce
   const P = rules.profil;
   if (P) {
@@ -593,6 +600,31 @@ function compatibility(p, profile, targetSpecies, rules, sources, { verdict = tr
   }
   if (!lines.length && verdict) lines.push({ type: 'ok', text: `Aucune incompatibilité relevée avec le profil de ${name}.` });
   return lines;
+}
+
+/** Plage de poids d'animal annoncée dans le nom ou la dénomination : { min, max, texte } ou null. */
+export function poidsAnnonce(product, rules = defaultRules) {
+  const W = rules.poidsEtiquette;
+  if (!W) return null;
+  const p = product._name !== undefined ? product : prepare(product, rules);
+  const t = ` ${[p._name, p._desc].join(' | ').replace(/(\d),(\d)/g, '$1.$2').replace(/\s*[–—]\s*/g, '-').replace(/(\d)\s*-\s*(\d)/g, '$1-$2').replace(/(\d)\s*kgs?\b/g, '$1 kg').replace(/\s+/g, ' ')} `;
+  const N = '(\\d+(?:\\.\\d+)?)';
+  const re = (motif) => new RegExp(`(?:^|[^a-z0-9.])${escapeRe(motif).replace('\\{a\\}', N).replace('\\{b\\}', N)}(?=$|[^a-z0-9])`);
+  const ok = (x) => Number.isFinite(x) && x > 0 && x <= W.maxKg;
+  const fmt = (x) => String(x).replace('.', ',');
+  for (const m of W.plage) {
+    const r = t.match(re(m));
+    if (r) { const a = +r[1], b = +r[2]; if (ok(a) && ok(b) && a < b) return { min: a, max: b, texte: fill(W.textes.plage, { a: fmt(a), b: fmt(b) }) }; }
+  }
+  for (const m of W.jusqua) {
+    const r = t.match(re(m));
+    if (r && ok(+r[1])) return { min: null, max: +r[1], texte: fill(W.textes.max, { b: fmt(+r[1]) }) };
+  }
+  for (const m of W.plusDe) {
+    const r = t.match(re(m));
+    if (r && ok(+r[1])) return { min: +r[1], max: null, texte: fill(W.textes.min, { a: fmt(+r[1]) }) };
+  }
+  return null;
 }
 
 const duree = (m) => (m >= 12 && m % 12 === 0 ? `${m / 12} an${m >= 24 ? 's' : ''}` : `${m} mois`);
