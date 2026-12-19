@@ -636,3 +636,5 @@ button.puce-age[aria-pressed="true"] { background: var(--accent); border-color: 
 .vignette.chargee > img { opacity: 1; }
 .vignette.produit-image { border-radius: 14px; }
 @media (prefers-reduced-motion: reduce) { .vignette > img { transition: none; } }
+.peu-produits { margin-top: 12px; }
+.peu-produits .lien-secondaire { margin-top: 8px; }

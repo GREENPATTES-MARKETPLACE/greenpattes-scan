@@ -6,6 +6,10 @@ import { barrePage } from './pages.js';
 import { ligneProduit } from './favoris.js';
 import rules from '../scoring/rules.js';
 
+// Liste courte (bases ouvertes encore peu remplies pour cette catégorie) : on invite à scanner et à ajouter des produits
+const PEU_DE_PRODUITS = 5;
+const PEU_HTML = '<div class="carte vide-scans peu-produits"><p><strong>Peu de fiches complètes pour l\'instant</strong></p><p class="sous">Seuls les produits dont l\'étiquette est complète dans les bases ouvertes peuvent être notés et classés. Scannez les produits de votre animal : s\'ils manquent, la fiche vous propose de les ajouter.</p><a class="lien-secondaire" href="#/scan">Scanner un produit</a></div>';
+
 export function pageClassements(params) {
   const profil = profilActif();
   const defaut = CATEGORIES.find((c) => c.espece === profil?.species) || CATEGORIES[0];
@@ -36,7 +40,7 @@ export function pageClassements(params) {
         // Mention du catalogue greenpattes.com seulement si la liste contient un de ses produits
         racine.querySelector('#mention-gp').hidden = !liste.some((p) => p.gp);
         zone.innerHTML = liste.length
-          ? `<ol class="carte liste-histo classement">${liste.map((p, i) => ligneProduit(p).replace('<li>', `<li><span class="rang">${i + 1}</span>`)).join('')}</ol>`
+          ? `<ol class="carte liste-histo classement">${liste.map((p, i) => ligneProduit(p).replace('<li>', `<li><span class="rang">${i + 1}</span>`)).join('')}</ol>${liste.length < PEU_DE_PRODUITS ? PEU_HTML : ''}`
           : `<div class="carte vide-scans"><p><strong>Pas encore assez de produits notés</strong></p><p class="sous">Les bases ouvertes contiennent encore peu de fiches complètes dans cette catégorie${age ? ' pour cet âge' : ''}.</p></div>`;
       } catch {
         zone.innerHTML = '<div class="carte vide-scans"><p><strong>Connexion impossible</strong></p><p class="sous">Vérifiez votre connexion internet puis réessayez.</p></div>';

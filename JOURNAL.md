@@ -1050,3 +1050,17 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Corrections demandées par Chloé, puis finition. Relecture finale le 30/12, rapport le 31/12.
 ### À faire par Chloé
 - Rien de nouveau (récapitulatif dans l'entrée du 17/12, 17 h 35). À tester : sur l'accueil (avant le premier scan), toucher « Litières » ou « Aliments ».
+
+## 19 décembre 2026, 22 h 35 (même séance) — Classements courts : invitation à scanner
+### Constat
+- Classements peu fournis (ex. « Aliments pour lapin » : 1 produit noté avec les bases ouvertes seules) : la page paraissait vide, sans explication.
+### Fait
+- Sous un classement de moins de 5 produits : carte « Peu de fiches complètes pour l'instant » (seuls les produits à l'étiquette complète sont notés et classés ; scannez les produits de votre animal, la fiche propose de les ajouter) et lien « Scanner un produit ». Rien ne change pour les classements fournis. Seuil `PEU_DE_PRODUITS` dans `src/ecrans/classements.js` (affichage seulement).
+### Vérifié
+- 184 tests, build sans avertissement, vocabulaire conforme, `npm run a11y` : 0 problème. Captures 390 et 1280 px regardées (lapin : carte affichée ; chat : liste longue, pas de carte) : aucun débordement, aucune erreur JavaScript.
+### Décision
+- Texte neutre sur l'ajout (« la fiche vous propose de les ajouter ») : vrai que l'envoi de photos soit ouvert ou en attente des clés de Chloé. Aucune règle de notation touchée.
+### Prochaine tâche
+- Corrections demandées par Chloé, puis finition. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau.
