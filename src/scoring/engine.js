@@ -637,6 +637,36 @@ function compatibility(p, profile, targetSpecies, rules, sources, { verdict = tr
   return lines;
 }
 
+/**
+ * Stade de vie annoncé sur l'étiquette (chien, chat, furet ; aliments et friandises) :
+ * 'tous', 'jeune', 'senior', 'adulte' ou null. Mêmes mots et même ordre que la compatibilité avec le profil.
+ */
+export function stadeDeVie(product, family, rules = defaultRules) {
+  const L = rules.lifeStages;
+  if (!L || (L.families && !L.families.includes(family))) return null;
+  const p = product._name !== undefined ? product : prepare(product, rules);
+  const t = `${p._name} ${p._cat} ${p._desc}`;
+  if (hasAny(t, L.allAges || [])) return 'tous';
+  if (hasAny(t, L.young.words)) return 'jeune';
+  if (hasAny(t, L.senior.words)) return 'senior';
+  if (hasAny(t, L.adult.words)) return 'adulte';
+  return null;
+}
+
+/**
+ * Un aliment de ce stade convient-il à un animal de cet âge ? (mêmes repères FEDIAF que la compatibilité)
+ * Sert au choix des alternatives : pour un jeune en croissance, seuls les aliments annoncés pour lui (ou pour
+ * tous les âges) sont proposés ; un aliment sans stade annoncé est un aliment d'entretien.
+ */
+export function stadeConvient(stade, ageMonths, rules = defaultRules) {
+  const L = rules.lifeStages;
+  if (!L || stade === 'tous' || !Number.isFinite(ageMonths)) return true;
+  if (!stade) return ageMonths > L.young.maxMonths;
+  if (stade === 'jeune') return ageMonths <= L.young.maxMonths;
+  if (stade === 'senior') return ageMonths >= L.senior.minMonths;
+  return ageMonths >= L.adult.minMonths;
+}
+
 /** Plage de poids d'animal annoncée dans le nom ou la dénomination : { min, max, texte } ou null. */
 export function poidsAnnonce(product, rules = defaultRules) {
   const W = rules.poidsEtiquette;

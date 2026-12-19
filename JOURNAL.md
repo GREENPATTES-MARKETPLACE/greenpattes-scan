@@ -940,3 +940,21 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 ### À faire par Chloé
 - Rien de nouveau (récapitulatif dans l'entrée du 17/12, 17 h 35). À tester : le bouton Partager sur une fiche, depuis son téléphone.
 - Déploiement GitHub Pages du commit d63705c : réussi.
+
+## 19 décembre 2026, 13 h 15 (séance programmée de 12 h 49) — Alternatives du même âge
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Phase A : il ne reste que le rapport final du 31/12 ; séance de finition.
+### Constat
+- Fiche « Lamb Tin · Whiskas » (aliment pour chat adulte, sans animal renseigné) : 2 des 4 alternatives étaient des aliments **pour chaton** (« Wilderness Kitten », « Recette Chaton n° 20 »). Avec un animal dont l'âge est connu, la compatibilité faisait déjà ce tri ; sans âge, rien ne le faisait.
+### Fait
+- **Alternatives du même stade de vie** (chien, chat, furet ; aliments et friandises) quand l'âge de l'animal n'est pas connu : le stade lu sur l'étiquette du produit scanné (chaton/chiot/junior, adulte, senior, ou rien = adulte) donne un âge type (`lifeStages.ageTypique` dans `src/scoring/rules.js`), et seules les alternatives qui conviennent à cet âge sont gardées, avec les mêmes repères FEDIAF que la compatibilité. Pour un chiot ou un chaton : seulement des aliments annoncés pour lui ou pour tous les âges. Produit « chat et chaton » : aucun tri. Avec l'âge de l'animal : c'est son âge qui compte, comme avant.
+- Moteur : fonctions `stadeDeVie` et `stadeConvient` (`src/scoring/engine.js`), sans valeur en dur. Sous-titre des alternatives : « Même espèce, même catégorie, même âge, triés uniquement par score Santé » quand le tri s'applique. Page « Comment nous classons » complétée.
+- **Aucune note ne change** : seul le choix des produits comparés change ; le tri reste uniquement par score.
+### Vérifié
+- 172 tests (8 nouveaux, `test/alternatives-age.test.js` : stades lus, adulte, sans stade, chaton, senior, « chat et chaton », profil avec âge, notes identiques), build sans avertissement, vocabulaire conforme, `npm run a11y` : 0 problème.
+- Captures 390 et 1280 px regardées (fiche 4008429957116 avec données réelles : plus que Carny Adult et Terrine Plaisir Bio, sous-titre « même âge » ; page « Comment nous classons ») : aucun débordement, aucune erreur JavaScript.
+### Décision
+- Pas de nouvelle version de méthode : aucune grille, aucun seuil, aucune note touchés (choix des produits comparés seulement, documenté sur « Comment nous classons »).
+### Prochaine tâche
+- En attendant le 30/12 (relecture finale sur l'appli déployée) : corrections demandées par Chloé, puis finition et couverture des produits. Rapport final le 31/12.
+### À faire par Chloé
+- Rien de nouveau (récapitulatif dans l'entrée du 17/12, 17 h 35).

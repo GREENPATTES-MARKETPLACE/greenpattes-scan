@@ -267,7 +267,7 @@ export function fiche(params, code) {
         const titre = liste.incompatible ? `Produits qui conviennent à ${esc(animal.name)}` : note ? 'Alternatives mieux notées' : 'Produits notés de la même catégorie';
         const vide = liste.incompatible ? `Aucun produit de cette catégorie convenant à ${esc(animal.name)} trouvé pour l'instant.` : note && r.score >= 100 ? 'Ce produit a déjà la note maximale (100/100) : aucune alternative ne peut être mieux notée.' : 'Aucun produit mieux noté trouvé pour l\'instant dans cette catégorie.';
         zone.innerHTML = `<h2>${titre}</h2>
-          <p class="sous">Même espèce, même catégorie, triés uniquement par score Santé${animal ? `, sans ce qui ne convient pas à ${esc(animal.name)}` : ''}. <a href="#/classement-explique">Comment nous classons</a></p>
+          <p class="sous">Même espèce, même catégorie${liste.memeAge ? ', même âge' : ''}, triés uniquement par score Santé${animal ? `, sans ce qui ne convient pas à ${esc(animal.name)}` : ''}. <a href="#/classement-explique">Comment nous classons</a></p>
           ${liste.length ? `<ol class="liste-histo">${liste.map(ligneProduit).join('')}</ol>` : `<p class="alt-vide">${vide}</p>`}`;
         zone.hidden = false;
       } catch { /* hors ligne : pas d'alternatives */ }

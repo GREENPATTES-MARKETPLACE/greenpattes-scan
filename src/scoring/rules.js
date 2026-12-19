@@ -303,6 +303,9 @@ export default {
     young: { words: ['chaton', 'chatons', 'chiot', 'chiots', 'junior', 'kitten', 'puppy', 'croissance', 'growth'], maxMonths: 12 },
     senior: { words: ['senior', 'seniors', 'mature', '7+', '8+', '11+'], minMonths: 84 },
     adult: { words: ['adulte', 'adultes', 'adult'], minMonths: 12 },
+    // Alternatives sans âge connu de l'animal : on compare avec des aliments qui conviennent à l'âge type du
+    // produit scanné (sans stade annoncé = adulte). Sert seulement à choisir les produits comparés, jamais la note.
+    ageTypique: { jeune: 6, adulte: 36, senior: 120, aucun: 36 },
   },
 
   // « Selon ses besoins » (Mes animaux) : produits dont l'ÉTIQUETTE annonce un usage correspondant à un besoin

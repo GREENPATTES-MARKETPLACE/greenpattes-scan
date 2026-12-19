@@ -1,6 +1,6 @@
 // Recherche par nom et classements par catégorie, à partir des bases ouvertes.
 import { normalizeOff } from './normalize.js';
-import { analyze, usageAnnonce, findWords, norm } from '../scoring/engine.js';
+import { analyze, usageAnnonce, findWords, norm, stadeDeVie, stadeConvient } from '../scoring/engine.js';
 import rules from '../scoring/rules.js';
 import { lire, ecrire } from '../app/stockage.js';
 import { rechercherGreenpattes, produitsGreenpattes } from './greenpattes.js';
@@ -276,16 +276,25 @@ export async function alternatives(produit, r, profilActif) {
   if (panne && !catalogue.length) throw panne;
   candidats = (candidats || []).concat(catalogue);
   const seuil = Number.isFinite(r.score) && !incompatible ? r.score : -1;
+  // Même stade de vie : sans âge connu de l'animal, pas d'aliment pour chaton proposé à la place d'un aliment
+  // pour chat adulte (et inversement). Avec l'âge du profil, la compatibilité fait déjà ce tri.
+  const L = rules.lifeStages;
+  let ageCible = null;
+  if (L?.ageTypique && L.species.includes(r.species) && L.families.includes(r.family) && !Number.isFinite(profil?.ageMonths)) {
+    const stade = stadeDeVie(produit, r.family);
+    if (stade !== 'tous') ageCible = L.ageTypique[stade || 'aucun'];
+  }
   const vus = new Set([cleDoublon(produit, r.family)]);
   const liste = candidats
     .filter((p) => p.code !== produit.code)
     .map((p) => ({ p, a: analyze(p, profil) }))
     .filter(({ p, a }) => a.species === r.species && a.family === r.family && a.score > seuil
       && (!format || formatAliment(p) === format)
+      && (ageCible === null || stadeConvient(stadeDeVie(p, a.family), ageCible))
       && !(a.compatibility || []).some((c) => c.type === 'alerte' || c.type === 'verif'))
     .map(({ p, a }) => noterProduit(p, a))
     .filter((e) => { const k = cleDe(e); return vus.has(k) ? false : vus.add(k); })
     .sort((a, b) => b.score - a.score)
     .slice(0, 5);
-  return Object.assign(liste, { profil, incompatible });
+  return Object.assign(liste, { profil, incompatible, memeAge: ageCible !== null });
 }
