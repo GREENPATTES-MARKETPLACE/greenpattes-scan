@@ -1064,3 +1064,4 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Corrections demandées par Chloé, puis finition. Relecture finale le 30/12, rapport le 31/12.
 ### À faire par Chloé
 - Rien de nouveau.
+- Déploiements GitHub Pages des commits dba1744 et a7fc354 : réussis.
