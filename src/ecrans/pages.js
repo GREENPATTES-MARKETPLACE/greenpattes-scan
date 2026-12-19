@@ -2,6 +2,7 @@ import rules, { sources } from '../scoring/rules.js';
 import { esc, icones } from '../ui.js';
 import { fill } from '../util.js';
 import { illusEspece } from '../animaux-illus.js';
+import { PRIX } from '../app/premium-api.js';
 
 export const barrePage = (titre) => `<div class="barre">
   <a class="bouton-rond clair" href="#/" aria-label="Retour" onclick="event.preventDefault();window.retourAppli()">${icones.retour}</a>
@@ -85,17 +86,30 @@ export function pageFabricants() {
 }
 
 export function pageAide() {
-  const q = (titre, texte) => `<details class="faq"><summary>${titre}<span class="chevron">${icones.chevron}</span></summary><p>${texte}</p></details>`;
+  // Espaces insécables dans les guillemets et avant « ? » / « : » : jamais de guillemet seul en fin de ligne
+  const insec = (t) => t.replace(/« /g, '«\u00a0').replace(/ »/g, '\u00a0»').replace(/ ([?:;!])/g, '\u00a0$1');
+  const q = (titre, texte) => `<details class="faq"><summary>${insec(titre)}<span class="chevron">${icones.chevron}</span></summary><p>${insec(texte)}</p></details>`;
+  const groupe = (titre, questions) => `<h2 class="titre-section">${titre}</h2><section class="carte liste-faq">${questions.join('')}</section>`;
   return page('Aide', `
-    <section class="carte liste-faq">
-      ${q('Comment scanner un produit ?', 'Touchez « Scanner », autorisez la caméra, puis placez le code-barres dans le cadre. Vous pouvez aussi saisir le code à la main ou chercher le produit par son nom.')}
-      ${q('Que veut dire le score Santé ?', 'C\'est une note sur 100 calculée à partir de la composition, des additifs et de la qualité nutritionnelle, selon une méthode publique et sourcée. <a href="#/methode">Voir la méthode</a>.')}
-      ${q('Pourquoi « Ne convient pas à mon animal » ?', 'L\'appli compare le produit au profil de votre animal : espèce, âge, allergies, sensibilités et, quand l\'étiquette l\'annonce, poids de l\'animal (« 11-25 kg »). « À vérifier » signale un point à contrôler sur l\'emballage. Le score reste le même pour tous ; seule la compatibilité change.')}
-      ${q('Le produit est introuvable', 'Il n\'est pas encore dans nos bases. Sur sa fiche, touchez « Ajouter ce produit » et prenez 3 photos (face avant, composition, code-barres) : l\'équipe GREENPATTES vérifie les informations, puis la fiche est disponible pour tous et vous recevez un e-mail.')}
-      ${q('Comment installer l\'appli sur mon téléphone ?', '<strong>iPhone</strong> : ouvrez l\'appli dans Safari, touchez le bouton Partager (carré avec une flèche), puis « Sur l\'écran d\'accueil ». <strong>Android</strong> : ouvrez l\'appli dans Chrome, touchez le menu ⋮, puis « Installer l\'application » ou « Ajouter à l\'écran d\'accueil ». L\'icône GREENPATTES Scan s\'ouvre ensuite en plein écran, comme une application.')}
-      ${q('Mes données sont-elles partagées ?', 'Vos données servent uniquement à faire fonctionner l\'appli et à vous proposer des offres adaptées au profil de votre animal. Elles ne sont jamais revendues. <a href="#/legal/confidentialite">Lire la politique de confidentialité</a>.')}
-      ${q('Une information est fausse', `Écrivez-nous à <a href="mailto:${CONTACT}">${CONTACT}</a>. Si vous êtes fabricant, <a href="#/fabricants">envoyez votre fiche technique</a>.`)}
-    </section>`);
+    ${groupe('Utiliser l\'appli', [
+      q('Comment scanner un produit ?', 'Touchez « Scanner », autorisez la caméra, puis placez le code-barres dans le cadre. Vous pouvez aussi saisir le code à la main ou chercher le produit par son nom.'),
+      q('Comment trouver les produits les mieux notés ?', 'Touchez l\'icône Classements en haut de l\'écran, puis choisissez l\'espèce et la catégorie ; pour les chiens et les chats, les puces « Chiot », « Chaton », « Adulte » et « Senior » gardent les produits dont l\'étiquette annonce cet âge. Dans une recherche, les puces filtrent par espèce ou gardent seulement les produits notés. L\'ordre est toujours celui du score Santé. <a href="#/classement-explique">Comment nous classons</a>.'),
+      q('Comment partager une fiche ?', 'Sur une fiche notée, touchez le bouton Partager (carré avec une flèche) à côté de l\'étoile des favoris. Le lien et le score partent par SMS, messagerie ou e-mail ; sur ordinateur, le lien est copié. Aucune information sur vous ou votre animal n\'est envoyée.'),
+      q('Le produit est introuvable', 'Il n\'est pas encore dans nos bases. Sur sa fiche, touchez « Ajouter ce produit » et prenez 3 photos (face avant, composition, code-barres) : l\'équipe GREENPATTES vérifie les informations, puis la fiche est disponible pour tous et vous recevez un e-mail.'),
+      q('Comment installer l\'appli sur mon téléphone ?', '<strong>iPhone</strong> : ouvrez l\'appli dans Safari, touchez le bouton Partager (carré avec une flèche), puis « Sur l\'écran d\'accueil ». <strong>Android</strong> : ouvrez l\'appli dans Chrome, touchez le menu ⋮, puis « Installer l\'application » ou « Ajouter à l\'écran d\'accueil ». L\'icône GREENPATTES Scan s\'ouvre ensuite en plein écran, comme une application.'),
+    ])}
+    ${groupe('Notes et alertes', [
+      q('Que veut dire le score Santé ?', 'C\'est une note sur 100 calculée à partir de la composition, des additifs et de la qualité nutritionnelle, selon une méthode publique et sourcée. <a href="#/methode">Voir la méthode</a>.'),
+      q('Pourquoi certains produits n\'ont pas de note ?', 'Quand l\'étiquette connue ne donne pas assez d\'informations (composition ou constituants analytiques manquants), la fiche indique « En cours d\'analyse » plutôt qu\'une note approximative : vous pouvez la compléter avec « Ajouter ce produit ». Les médicaments vétérinaires ne sont jamais notés : demandez conseil à votre vétérinaire.'),
+      q('Pourquoi « Ne convient pas à mon animal » ?', 'L\'appli compare le produit au profil de votre animal : espèce, âge, allergies, sensibilités et, quand l\'étiquette l\'annonce, poids de l\'animal (« 11-25 kg »). « À vérifier » signale un point à contrôler sur l\'emballage. Le score reste le même pour tous ; seule la compatibilité change.'),
+      q('Une information est fausse', `Écrivez-nous à <a href="mailto:${CONTACT}">${CONTACT}</a>. Si vous êtes fabricant, <a href="#/fabricants">envoyez votre fiche technique</a>.`),
+    ])}
+    ${groupe('Compte et Premium', [
+      q('Que contient Premium ?', `Plusieurs animaux, le comparateur de produits, les alertes de rappel de produits et un historique et des favoris illimités, pour ${PRIX.mensuel.texte} TTC par mois ou ${PRIX.annuel.texte} TTC par an. Les notes, les alertes et les classements sont les mêmes pour tous, Premium ou non. <a href="#/premium">Voir Premium</a>.`),
+      q('Comment résilier Premium ?', 'Dans « Mon compte » (menu ⋯), touchez « Résilier votre contrat » : Premium reste actif jusqu\'à la fin de la période déjà payée. <a href="#/legal/cgv">Conditions générales de vente</a>.'),
+      q('Mes données sont-elles partagées ?', 'Vos données servent uniquement à faire fonctionner l\'appli et à vous proposer des offres adaptées au profil de votre animal. Elles ne sont jamais revendues. <a href="#/legal/confidentialite">Lire la politique de confidentialité</a>.'),
+      q('Comment supprimer mon compte ?', 'Dans « Mon compte » (menu ⋯), touchez « Supprimer mon compte » puis confirmez avec votre mot de passe : le compte, les profils de vos animaux, vos favoris et votre historique sont effacés. Si vous êtes abonné à Premium, résiliez d\'abord votre contrat.'),
+    ])}`);
 }
 
 export function pagePhoto() {

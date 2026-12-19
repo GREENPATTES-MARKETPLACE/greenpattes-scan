@@ -1001,3 +1001,21 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 ### À faire par Chloé
 - Rien de nouveau.
 - Déploiements GitHub Pages des commits 0f22c01 et eeea184 : réussis.
+
+## 19 décembre 2026, 19 h 20 (séance programmée de 18 h 49) — Aide : questions à jour et regroupées
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Phase A : il ne reste que le rapport final du 31/12 ; séance de finition.
+### Constat
+- La page Aide (7 questions) ne parlait ni des fonctions ajoutées depuis (partage d'une fiche, filtres des classements et de la recherche), ni de Premium, de la résiliation, de la suppression du compte, ni des fiches sans note.
+### Fait
+- Page Aide en 3 groupes : **Utiliser l'appli** (scanner, trouver les mieux notés, partager une fiche, produit introuvable, installer), **Notes et alertes** (score Santé, pourquoi pas de note — « En cours d'analyse » et médicaments —, « Ne convient pas », information fausse), **Compte et Premium** (contenu et prix, résiliation, données, suppression du compte). 6 nouvelles questions, chacune avec un lien vers la page utile (Comment nous classons, Premium, CGV…).
+- Prix repris de la source unique `PRIX` (`src/app/premium-api.js`) ; réponses vérifiées contre les écrans (Mon compte, CGV art. 8, écran de suppression).
+- Espaces insécables dans les guillemets et avant « ? » / « : » : plus de « « » seul en fin de ligne à 390 px.
+### Vérifié
+- 181 tests (2 nouveaux, `test/aide.test.js`), build sans avertissement, vocabulaire conforme, `npm run a11y` : 0 problème.
+- Captures 390 et 1280 px regardées, toutes les réponses ouvertes : aucun débordement, aucune erreur JavaScript, liens internes valides.
+### Décision
+- Aucune règle de notation touchée.
+### Prochaine tâche
+- Corrections demandées par Chloé, puis finition et couverture des produits. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau (récapitulatif dans l'entrée du 17/12, 17 h 35).
