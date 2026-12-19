@@ -318,6 +318,9 @@ body.defile .barre { border-bottom-color: var(--bord); }
 .defile-puces::-webkit-scrollbar { display: none; }
 .puce-cat { display: inline-flex; align-items: center; gap: 8px; flex: none; min-height: 42px; padding: 4px 14px 4px 6px; border-radius: 999px; border: 1.5px solid var(--bord); background: #fff; color: var(--texte); text-decoration: none; font-size: 14px; font-weight: 500; white-space: nowrap; }
 .puce-cat.active { background: var(--vert); border-color: var(--vert); color: #fff; font-weight: 700; }
+.filtre-ages { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 12px; }
+.puce-age { display: inline-flex; align-items: center; min-height: 36px; padding: 4px 14px; border-radius: 999px; border: 1.5px solid var(--bord); background: #fff; color: var(--texte); text-decoration: none; font-size: 14px; font-weight: 500; }
+.puce-age.active { background: var(--accent); border-color: var(--vert); color: #00403F; font-weight: 700; }
 .intro-classement { margin: 0 2px; }
 .classement li { display: flex; align-items: center; gap: 10px; }
 .classement .rang { width: 24px; flex: none; font-family: var(--titre); font-weight: 700; color: var(--texte-doux); text-align: center; }

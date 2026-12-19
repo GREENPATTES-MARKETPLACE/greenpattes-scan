@@ -306,6 +306,13 @@ export default {
     // Alternatives sans âge connu de l'animal : on compare avec des aliments qui conviennent à l'âge type du
     // produit scanné (sans stade annoncé = adulte). Sert seulement à choisir les produits comparés, jamais la note.
     ageTypique: { jeune: 6, adulte: 36, senior: 120, aucun: 36 },
+    // Filtre par âge des classements : produits dont l'étiquette annonce ce stade (sans stade annoncé = adulte).
+    // Ne change ni les notes ni l'ordre (toujours par score Santé).
+    filtres: {
+      jeune: { libelle: { chien: 'Chiot', chat: 'Chaton', defaut: 'Jeune' }, stades: ['jeune', 'tous'] },
+      adulte: { libelle: { defaut: 'Adulte' }, stades: ['adulte', 'aucun', 'tous'] },
+      senior: { libelle: { defaut: 'Senior' }, stades: ['senior', 'tous'] },
+    },
   },
 
   // « Selon ses besoins » (Mes animaux) : produits dont l'ÉTIQUETTE annonce un usage correspondant à un besoin

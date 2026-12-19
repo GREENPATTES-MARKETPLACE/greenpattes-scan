@@ -941,7 +941,7 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Rien de nouveau (récapitulatif dans l'entrée du 17/12, 17 h 35). À tester : le bouton Partager sur une fiche, depuis son téléphone.
 - Déploiement GitHub Pages du commit d63705c : réussi.
 
-## 19 décembre 2026, 13 h 15 (séance programmée de 12 h 49) — Alternatives du même âge
+## 19 décembre 2026, 12 h 55 (séance programmée de 12 h 49) — Alternatives du même âge
 Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Phase A : il ne reste que le rapport final du 31/12 ; séance de finition.
 ### Constat
 - Fiche « Lamb Tin · Whiskas » (aliment pour chat adulte, sans animal renseigné) : 2 des 4 alternatives étaient des aliments **pour chaton** (« Wilderness Kitten », « Recette Chaton n° 20 »). Avec un animal dont l'âge est connu, la compatibilité faisait déjà ce tri ; sans âge, rien ne le faisait.
@@ -958,3 +958,17 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - En attendant le 30/12 (relecture finale sur l'appli déployée) : corrections demandées par Chloé, puis finition et couverture des produits. Rapport final le 31/12.
 ### À faire par Chloé
 - Rien de nouveau (récapitulatif dans l'entrée du 17/12, 17 h 35).
+
+## 19 décembre 2026, 13 h 00 (même séance) — Classements : filtre par âge
+### Fait
+- **Puces « Tous · Chaton · Adulte · Senior »** (« Chiot » pour le chien) sous l'intro des classements d'aliments et de friandises pour chien et chat. Une puce garde les produits dont l'étiquette annonce cet âge, ou tous les âges ; « Adulte » garde aussi les produits sans âge précis (une phrase l'explique sous les puces). **Notes et ordre inchangés** (toujours par score Santé). Aucune puce pour les litières, lapins, rongeurs, oiseaux, poissons, chevaux.
+- Libellés et stades dans `src/scoring/rules.js` (`lifeStages.filtres`) ; fonctions `agesClassement` et `stadeDuFiltre` (`src/data/recherche.js`) ; stade de vie gardé dans chaque ligne de classement. Copie locale : les 30 premiers de la liste complète et de chaque âge (clé `gp-classement9-`, purge au démarrage mise à jour).
+### Vérifié
+- 174 tests (2 nouveaux dans `test/alternatives-age.test.js`), build sans avertissement, vocabulaire conforme, `npm run a11y` : 0 problème (contraste de la puce active corrigé : texte #00403F sur #A4E6C3).
+- Captures 390 et 1280 px regardées (chat · Chaton, chat · Adulte, chien · Senior, lapin sans puces) : puces sur une seule ligne à 390 px, aucun débordement, aucune erreur JavaScript.
+### Décision
+- Filtre strict sur ce qu'annonce l'étiquette (pas d'aliment adulte sous « Senior ») : c'est un filtre que l'utilisateur choisit, pas une recommandation. Aucune règle de notation touchée.
+### Prochaine tâche
+- En attendant le 30/12 (relecture finale sur l'appli déployée) : corrections demandées par Chloé, puis finition et couverture des produits. Rapport final le 31/12.
+### À faire par Chloé
+- Rien de nouveau. À tester : les puces d'âge dans Classements, et les alternatives d'un aliment pour chat adulte (plus d'aliment pour chaton).

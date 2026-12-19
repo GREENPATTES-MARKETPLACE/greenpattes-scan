@@ -20,7 +20,7 @@ globalThis.fetch = async (url) => {
   if (String(url).includes('greenpattes.json')) return new Response(JSON.stringify({ produits: [] }), { status: 200 });
   return new Response(JSON.stringify({ products: candidats }), { status: 200 });
 };
-const { alternatives } = await import('../src/data/recherche.js');
+const { alternatives, classement, agesClassement, CATEGORIES } = await import('../src/data/recherche.js');
 const codes = (liste) => liste.map((e) => e.code).sort();
 
 test('stade de vie lu sur l\'étiquette', () => {
@@ -80,4 +80,21 @@ test('profil avec âge : l\'âge de l\'animal compte, pas celui du produit', asy
 test('les notes ne changent pas', () => {
   const p = normalizeOff(candidats[0]);
   assert.equal(analyze(p, null).score, analyze(normalizeOff(candidats[2]), null).score);
+});
+
+test('classement : filtre par âge pour chien et chat, pas pour les autres catégories', () => {
+  const cat = (id) => CATEGORIES.find((c) => c.id === id);
+  assert.deepEqual(agesClassement(cat('chat-alimentation')).map((a) => a.libelle), ['Chaton', 'Adulte', 'Senior']);
+  assert.deepEqual(agesClassement(cat('chien-friandises')).map((a) => a.libelle), ['Chiot', 'Adulte', 'Senior']);
+  assert.deepEqual(agesClassement(cat('chat-litieres')), []);
+  assert.deepEqual(agesClassement(cat('lapin-alimentation')), []);
+});
+
+test('classement filtré par âge : étiquette qui annonce cet âge ou tous les âges, ordre par score', async () => {
+  const c = (liste) => liste.map((e) => e.code).sort();
+  assert.equal((await classement('chat-alimentation')).length, 5);
+  assert.deepEqual(c(await classement('chat-alimentation', null, 'jeune')), ['3000000000101', '3000000000104']);
+  assert.deepEqual(c(await classement('chat-alimentation', null, 'adulte')), ['3000000000103', '3000000000104', '3000000000105']);
+  assert.deepEqual(c(await classement('chat-alimentation', null, 'senior')), ['3000000000102', '3000000000104']);
+  assert.equal((await classement('chat-alimentation', null, 'inconnu')).length, 5);
 });

@@ -85,7 +85,7 @@ function noterProduit(produit, r = analyze(produit, null)) {
     detail: r.family === 'litieres' ? matieresLitiere(produit) : '',
     cle: cleDoublon(produit, r.family), code: produit.code, name: produit.name, brand: produit.brand, image: produit.image, species: r.species,
     score: r.score, color: r.level?.color, statut: r.status === 'medicine' ? 'Médicament' : r.status === 'insufficient' ? 'Infos manquantes' : '',
-    famille: r.family, horsAnimal: !!r.missing?.includes('notPet'),
+    famille: r.family, horsAnimal: !!r.missing?.includes('notPet'), stade: stadeDeVie(produit, r.family),
   };
 }
 
@@ -133,11 +133,25 @@ export async function rechercher(texte, profil = null) {
  * Classement d'une catégorie (score seul). Avec un profil, chaque ligne indique aussi « Ne convient pas à … » /
  * « À vérifier pour … » (mêmes règles que la fiche) ; le rang et le score ne changent pas.
  */
-export async function classement(categorieId, profil = null) {
+/** Âges proposés en filtre d'un classement (chien, chat, furet ; aliments et friandises), ou []. */
+export function agesClassement(cat) {
+  const L = rules.lifeStages;
+  if (!cat || !L?.filtres || !L.species.includes(cat.espece) || !L.families.includes(cat.famille)) return [];
+  return Object.entries(L.filtres).map(([id, f]) => ({ id, libelle: f.libelle[cat.espece] || f.libelle.defaut }));
+}
+
+/** Le produit est-il annoncé pour cet âge ? (filtre de classement : stade écrit sur l'étiquette) */
+export function stadeDuFiltre(stade, age) {
+  const f = rules.lifeStages?.filtres?.[age];
+  return !f || f.stades.includes(stade ?? 'aucun');
+}
+
+export async function classement(categorieId, profil = null, age = null) {
   const cat = CATEGORIES.find((c) => c.id === categorieId) || CATEGORIES[0];
-  const cle = `gp-classement8-${cat.id}`; // -8 : litières « pour animaux familiers » et attapulgite reconnues (19/12)
+  const cle = `gp-classement9-${cat.id}`; // -9 : stade de vie gardé pour le filtre par âge (19/12)
   const cache = lire(cle, null);
-  const lignes = (items) => items.map(({ l, p }) => avecCompat(l, p, profil));
+  const filtre = agesClassement(cat).some((a) => a.id === age) ? age : null;
+  const lignes = (items) => items.filter(({ l }) => !filtre || stadeDuFiltre(l.stade, filtre)).slice(0, 30).map(({ l, p }) => avecCompat(l, p, profil));
   if (cache?.items && Date.now() - cache.t < 24 * 3600 * 1000) return lignes(cache.items);
   let produits;
   try {
@@ -148,7 +162,7 @@ export async function classement(categorieId, profil = null) {
     throw e;
   }
   const vus = new Set();
-  const items = produits
+  const tous = produits
     .filter((p) => p.code && (p.product_name || p.product_name_fr))
     .map((raw) => { const p = normalizeOff(raw, cat.base); return { l: noterProduit(p), p }; })
     .filter(({ l }) => Number.isFinite(l.score) && l.famille === cat.famille && (!l.species || l.species === cat.espece))
@@ -156,8 +170,11 @@ export async function classement(categorieId, profil = null) {
       .map((p) => ({ l: { ...noterProduit(p), gp: true }, p })).filter(({ l }) => Number.isFinite(l.score)))
     .filter(({ l }) => { const k = cleDe(l); return vus.has(k) ? false : vus.add(k); })
     // Score seulement ; à égalité, ordre alphabétique (aucune préférence pour les produits vendus sur GREENPATTES)
-    .sort((a, b) => b.l.score - a.l.score || String(a.l.name).localeCompare(String(b.l.name), 'fr'))
-    .slice(0, 30);
+    .sort((a, b) => b.l.score - a.l.score || String(a.l.name).localeCompare(String(b.l.name), 'fr'));
+  // Copie locale : les 30 premiers de la liste complète et de chaque filtre par âge (pas toute la catégorie)
+  const garder = new Set(tous.slice(0, 30));
+  for (const a of agesClassement(cat)) for (const it of tous.filter(({ l }) => stadeDuFiltre(l.stade, a.id)).slice(0, 30)) garder.add(it);
+  const items = tous.filter((it) => garder.has(it));
   ecrire(cle, { t: Date.now(), items });
   return lignes(items);
 }
