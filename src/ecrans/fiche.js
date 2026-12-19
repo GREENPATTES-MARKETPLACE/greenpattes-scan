@@ -4,13 +4,14 @@ import { chercherProduit } from '../data/products.js';
 import { alternatives } from '../data/recherche.js';
 import { ligneProduit } from './favoris.js';
 import { profilActif, ajouterHistorique, estFavori, basculerFavori, comparaison, dansComparaison, ajouterComparaison, MAX_COMPARAISON } from '../app/etat.js';
-import { esc, icones, vignetteProduit } from '../ui.js';
+import { esc, icones, vignetteProduit, confirmer } from '../ui.js';
 import { formatQuantite, LANGUES, nomEtMarque } from '../data/normalize.js';
 import { fill } from '../util.js';
 import { rappelPour, marquerRappelVu } from '../app/rappels.js';
 import { estPremium } from '../app/premium-api.js';
 import { venduSurGreenpattes } from '../data/greenpattes.js';
 import { lire } from '../app/stockage.js';
+import { lienProduit, textePartage, partager } from '../app/partage.js';
 
 export const dateFr = (iso) => (iso ? new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }).replace(/^1 /, '1er ') : '');
 /** Encadré factuel d'un rappel officiel (source RappelConso). */
@@ -245,8 +246,12 @@ export function fiche(params, code) {
       <div class="barre">
         <a class="bouton-rond clair" href="#/" aria-label="Retour" id="retour">${icones.retour}</a>
         <span class="barre-titre">Fiche produit</span>
-        <button class="bouton-rond clair bouton-favori" type="button" id="favori" aria-pressed="${estFavori(code)}" aria-label="Ajouter aux favoris" hidden>${estFavori(code) ? icones.etoilePleine : icones.etoile}</button>
+        <span class="barre-actions">
+          <button class="bouton-rond clair" type="button" id="partager" aria-label="Partager cette fiche" hidden>${icones.partage}</button>
+          <button class="bouton-rond clair bouton-favori" type="button" id="favori" aria-pressed="${estFavori(code)}" aria-label="Ajouter aux favoris" hidden>${estFavori(code) ? icones.etoilePleine : icones.etoile}</button>
+        </span>
       </div>
+      <p class="lien-partage" id="lien-partage" hidden></p>
       <div class="contenu-fiche" id="fiche" aria-busy="true">
         <section class="carte chargement" aria-label="Chargement"><div class="squelette"></div><div class="squelette court"></div><div class="squelette"></div></section>
       </div>
@@ -333,6 +338,20 @@ export function fiche(params, code) {
         const majEtoile = (on) => { etoile.setAttribute('aria-pressed', String(on)); etoile.setAttribute('aria-label', on ? 'Retirer des favoris' : 'Ajouter aux favoris'); etoile.innerHTML = on ? icones.etoilePleine : icones.etoile; };
         majEtoile(estFavori(code));
         etoile.addEventListener('click', () => majEtoile(basculerFavori(entree)));
+        // Partage de la fiche : feuille de partage du téléphone, sinon lien copié (ou affiché s'il ne peut pas être copié)
+        const bPartage = racine.querySelector('#partager');
+        bPartage.hidden = false;
+        bPartage.addEventListener('click', async () => {
+          const noms = nomEtMarque(produit);
+          const url = lienProduit(code);
+          const res = await partager({ titre: `${noms.nom || 'Produit'} — GREENPATTES Scan`, texte: textePartage(noms, r, rules.version), url });
+          if (res === 'copie') confirmer('Lien de la fiche copié');
+          if (res === 'echec') {
+            const p = racine.querySelector('#lien-partage');
+            p.innerHTML = `<span>Lien de la fiche à copier :</span> <a href="${esc(url)}">${esc(url)}</a>`;
+            p.hidden = false;
+          }
+        });
         document.title = `${produit.name || 'Produit'} — GREENPATTES Scan`;
       } catch {
         if (!zone.isConnected) return;

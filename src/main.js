@@ -22,6 +22,7 @@ import { purgerCaches } from './app/stockage.js';
 import { compteBienvenue, compteInscription, compteConnexion, compteOubli, monCompte, compteSupprimer, compteSupprime } from './ecrans/compte.js';
 import { estConnecte } from './app/compte-api.js';
 import { actualiserStatut } from './app/premium-api.js';
+import { memoriserDestination } from './app/partage.js';
 
 // Pages accessibles sans compte (le compte est obligatoire pour le reste, décision du 17/12)
 const SANS_COMPTE = /^\/(intro|compte\/(bienvenue|inscription|connexion|oubli|supprime)|legal\/.+|methode|classement-explique|fabricants|aide)$/;
@@ -50,6 +51,8 @@ function route() {
   const m = chemin.match(/^\/produit\/(\d{6,14}|gp\d{1,8})$/);
   if (chemin === '/intro') return intro();
   if (!estConnecte() && !SANS_COMPTE.test(chemin)) {
+    // Lien de fiche partagé ouvert sans compte : la fiche s'ouvrira après la connexion ou l'inscription
+    memoriserDestination(`#${chemin}`);
     if (!introVue()) { history.replaceState(null, '', '#/intro'); return intro(); }
     history.replaceState(null, '', '#/compte/bienvenue');
     return compteBienvenue();

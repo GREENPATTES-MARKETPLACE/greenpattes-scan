@@ -1,3 +1,4 @@
+import { prendreDestination } from '../app/partage.js';
 import rules from '../scoring/rules.js';
 import { besoinsDuProfil } from '../scoring/engine.js';
 import { esc, icones, avatar, confirmer } from '../ui.js';
@@ -271,7 +272,7 @@ export function formulaireAnimal(id, params = new URLSearchParams()) {
         profil.neutered = profil.sterilise === 'true' ? true : profil.sterilise === 'false' ? false : null;
         enregistrerProfil(profil);
         confirmer(`Profil de ${profil.name} enregistré`);
-        aller(depuisIntro ? '#/scan' : '#/animaux');
+        aller(depuisIntro ? (prendreDestination() || '#/scan') : '#/animaux');
       });
       racine.querySelector('#supprimer')?.addEventListener('click', () => {
         if (window.confirm(`Supprimer le profil de ${rep.name} ?`)) { supprimerProfil(rep.id); aller('#/animaux'); }

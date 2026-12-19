@@ -1,3 +1,4 @@
+import { prendreDestination } from '../app/partage.js';
 // Comptes : bienvenue, inscription, connexion, mot de passe oublié, Mon compte, suppression du compte.
 import { esc, icones } from '../ui.js';
 import { illustrationAccueil } from '../animaux-illus.js';
@@ -72,7 +73,9 @@ function occupe(bouton, oui, texte) {
 
 async function apresConnexion(aller) {
   try { await synchroniserApresConnexion(); } catch { /* les données restent sur le téléphone */ }
-  aller(profilActif() ? '#/' : '#/animaux/nouveau?intro=1');
+  // Fiche partagée ouverte avant la connexion : on y revient (après le profil de l'animal pour un nouveau compte)
+  if (profilActif()) aller(prendreDestination() || '#/');
+  else aller('#/animaux/nouveau?intro=1');
 }
 
 // ---------- Bienvenue ----------

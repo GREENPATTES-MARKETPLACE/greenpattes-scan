@@ -338,6 +338,15 @@ body.defile .barre { border-bottom-color: var(--bord); }
 
 /* Fiche : favori et avertissement */
 .bouton-favori[aria-pressed='true'] { color: #E0A82E; }
+.barre-actions { display: flex; gap: 8px; }
+/* Fiche : deux boutons à droite, titre toujours centré */
+.ecran-fiche .barre { display: grid; grid-template-columns: 1fr auto 1fr; }
+.ecran-fiche .barre > :first-child { justify-self: start; }
+.ecran-fiche .barre-actions { justify-self: end; }
+.barre-actions .bouton-rond[hidden] { display: grid; visibility: hidden; }
+.lien-partage { margin: 0 16px 8px; padding: 10px 12px; background: #fff; border: 1px solid var(--bord); border-radius: 12px; font-size: 14px; overflow-wrap: anywhere; }
+.lien-partage[hidden] { display: none; }
+.lien-partage span { color: var(--texte-doux); }
 .avertissement p { display: flex; gap: 10px; margin: 0; font-size: 14px; color: var(--texte-doux); }
 .avertissement p svg { width: 20px; height: 20px; flex: none; color: var(--vert); }
 .lien-fabricant { display: flex; align-items: center; gap: 6px; margin-top: 10px; font-weight: 600; font-size: 14px; text-decoration: none; }
