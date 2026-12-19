@@ -20,12 +20,43 @@ export function formatQuantite(q) {
   return /^[\d.,\s]+$/.test(t) ? '' : t; // nombre sans unité : pas affiché
 }
 
-/** Marque lisible : « edgard cooper » → « Edgard Cooper » ; un simple numéro n'est pas une marque. */
+// Marques dont l'écriture officielle est en capitales : laissées telles quelles
+const MARQUES_CAPITALES = new Set(['GREENPATTES', 'IAMS', 'AATU']);
+
+/** Marque lisible : « edgard cooper » → « Edgard Cooper », « CARREFOUR FRANCE » → « Carrefour France » ; un simple numéro n'est pas une marque. */
 export function cleanBrand(b) {
   const t = decode(b).split(',')[0].replace(/\s+/g, ' ').trim();
   if (!t || /^\d+$/.test(t)) return '';
-  // Mots entièrement en minuscules (3 lettres ou plus) : initiale en majuscule (« Royal canin » → « Royal Canin »)
-  return t.replace(/(^|[\s-])([a-zà-ÿ])([a-zà-ÿ]{2,})(?=$|[\s-])/g, (m, s, c, r) => s + c.toUpperCase() + r);
+  return t
+    // Mots entièrement en minuscules (3 lettres ou plus) : initiale en majuscule (« Royal canin » → « Royal Canin »)
+    .replace(/(^|[\s-])([a-zà-ÿ])([a-zà-ÿ]{2,})(?=$|[\s-])/g, (m, s, c, r) => s + c.toUpperCase() + r)
+    // Mots entièrement en capitales (4 lettres ou plus, sauf écriture officielle) : « PEDIGREE » → « Pedigree » ; sigles courts gardés
+    .replace(/(^|[\s-])([A-ZÀ-Þ])([A-ZÀ-Þ]{3,})(?=$|[\s-])/g, (m, s, c, r) => (MARQUES_CAPITALES.has(c + r) ? m : s + c + r.toLowerCase()));
+}
+
+const pli = (s) => String(s || '').normalize('NFC').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+/**
+ * Nom et marque à afficher (listes, fiche, comparateur), sans toucher aux données notées :
+ * marque répétée en tête du nom retirée (« Whiskas » + « Whiskas Lamb Tin » → « Lamb Tin », marque « Whiskas »),
+ * marque masquée quand elle est le nom lui-même, poids en fin de nom retiré (la quantité est affichée à part).
+ */
+export function nomEtMarque(p, { garderPoids = false } = {}) {
+  // Poids ou volume collé en fin de nom (« … en gelée 85G », « … - 1,5KG ») : retiré, sauf si la fiche n'a pas de quantité à afficher à part
+  const brut = String(p?.name || '').normalize('NFC').trim();
+  const sansPoids = garderPoids ? brut : brut.replace(/[\s\-–—,(]*\d+(?:[.,]\d+)?\s?(?:kg|g|gr|ml|cl|l|litres?)\)?\s*$/i, '').trim();
+  const nom = sansPoids.replace(/[^a-zà-ÿ]/gi, '').length >= 3 ? sansPoids : brut;
+  const marque = cleanBrand(p?.brand || '');
+  if (!marque) return { nom, marque: '' };
+  if (pli(nom) === pli(marque)) return { nom, marque: '' };
+  if (pli(nom).startsWith(pli(marque))) {
+    const reste = nom.slice(marque.length);
+    const sep = /^[\s\-–—:,.·|/]+/;
+    const r = reste.replace(sep, '').trim();
+    // Coupure seulement entre deux mots, et s'il reste un vrai nom (au moins 3 lettres)
+    if (sep.test(reste) && r.replace(/[^a-zà-ÿ]/gi, '').length >= 3) return { nom: r.charAt(0).toUpperCase() + r.slice(1), marque };
+  }
+  return { nom, marque };
 }
 
 export function cleanName(n) {

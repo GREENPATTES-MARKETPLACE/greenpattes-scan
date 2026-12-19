@@ -5,7 +5,7 @@ import { alternatives } from '../data/recherche.js';
 import { ligneProduit } from './favoris.js';
 import { profilActif, ajouterHistorique, estFavori, basculerFavori, comparaison, dansComparaison, ajouterComparaison, MAX_COMPARAISON } from '../app/etat.js';
 import { esc, icones, vignetteProduit } from '../ui.js';
-import { formatQuantite, LANGUES } from '../data/normalize.js';
+import { formatQuantite, LANGUES, nomEtMarque } from '../data/normalize.js';
 import { fill } from '../util.js';
 import { rappelPour, marquerRappelVu } from '../app/rappels.js';
 import { estPremium } from '../app/premium-api.js';
@@ -157,15 +157,16 @@ export function descriptionUtile(produit) {
 }
 
 function tete(produit, r) {
+  const { nom, marque } = nomEtMarque(produit, { garderPoids: !formatQuantite(produit.quantity) });
   const espece = r.speciesLabel ? ` · ${esc(r.speciesLabel)}` : '';
   return `<div class="produit-tete">
     ${vignetteProduit(produit.image, r.species, { taille: 88, classe: 'produit-image' })}
     <div class="produit-titre">
       <p class="produit-famille">${esc(r.familyLabel)}${espece}</p>
-      <h1${produit.nameLang ? ` lang="${esc(produit.nameLang)}"` : ''}>${esc(majuscule(produit.name) || 'Produit sans nom')}</h1>
+      <h1${produit.nameLang ? ` lang="${esc(produit.nameLang)}"` : ''}>${esc(majuscule(nom) || 'Produit sans nom')}</h1>
       ${LANGUES[produit.nameLang] ? `<p class="produit-langue">Nom d\'origine, en ${LANGUES[produit.nameLang]}</p>` : ''}
       ${descriptionUtile(produit) ? `<p class="produit-description">${esc(descriptionUtile(produit))}</p>` : ''}
-      <p class="produit-marque">${esc([produit.brand && produit.brand.toLowerCase() !== String(produit.name).toLowerCase() ? produit.brand : '', formatQuantite(produit.quantity)].filter(Boolean).join(' · '))}</p>
+      <p class="produit-marque">${esc([marque, formatQuantite(produit.quantity)].filter(Boolean).join(' · '))}</p>
     </div>
   </div>`;
 }

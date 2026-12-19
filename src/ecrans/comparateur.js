@@ -1,4 +1,5 @@
 // Comparateur de produits (Premium) : 2 à 3 produits côte à côte — score, critères, compatibilité avec l'animal.
+import { nomEtMarque } from '../data/normalize.js';
 import rules from '../scoring/rules.js';
 import { analyze } from '../scoring/engine.js';
 import { chercherProduit } from '../data/products.js';
@@ -38,8 +39,8 @@ function tableau(items, profil) {
   const tetes = items.map(({ p, r }) => cell(`
     <a class="cmp-produit" href="#/produit/${esc(p.code)}">
       <span class="cmp-vignette">${illusEspece(r.species, 44, '#F2FAF6')}</span>
-      <strong>${esc(p.name || `Produit ${p.code}`)}</strong>
-      <small>${esc(p.brand || '')}</small>
+      <strong>${esc(nomEtMarque(p).nom || `Produit ${p.code}`)}</strong>
+      <small>${esc(nomEtMarque(p).marque)}</small>
     </a>
     <button class="cmp-retirer" type="button" data-retirer="${esc(p.code)}" aria-label="Retirer ${esc(p.name || 'ce produit')} du comparateur">${icones.fermer}</button>`, 'cmp-tete'));
   const scores = items.map(({ r }) => cell(Number.isFinite(r.score)
@@ -121,7 +122,7 @@ export function pageComparerFavoris() {
     <div class="contenu">
       ${f.length ? `<form class="carte" id="form-cmp">
         <p class="sous">Choisissez de 2 à ${MAX_COMPARAISON} produits.</p>
-        <ul class="cmp-choix">${f.map((e) => `<li><label class="coche"><input type="checkbox" name="code" value="${esc(e.code)}"${choisis.has(e.code) ? ' checked' : ''}><span><strong>${esc(e.name || `Produit ${e.code}`)}</strong><small>${esc(e.brand || '')}${Number.isFinite(e.score) ? ` · ${e.score}/100` : ' · non noté'}</small></span></label></li>`).join('')}</ul>
+        <ul class="cmp-choix">${f.map((e) => `<li><label class="coche"><input type="checkbox" name="code" value="${esc(e.code)}"${choisis.has(e.code) ? ' checked' : ''}><span><strong>${esc(nomEtMarque(e).nom || `Produit ${e.code}`)}</strong><small>${esc([nomEtMarque(e).marque, Number.isFinite(e.score) ? `${e.score}/100` : 'non noté'].filter(Boolean).join(' · '))}</small></span></label></li>`).join('')}</ul>
         <p class="erreur-form" id="erreur" role="alert" hidden></p>
         <button class="bouton-principal bloc" type="submit">Comparer</button>
       </form>` : `<div class="carte vide-scans"><span class="vide-icone">${icones.etoile}</span><p><strong>Aucun favori</strong></p><p class="sous">Sur la fiche d'un produit, touchez l'étoile pour le retrouver ici.</p></div>`}

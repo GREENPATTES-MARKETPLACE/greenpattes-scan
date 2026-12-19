@@ -881,3 +881,23 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - En attendant le 30/12 (relecture finale sur l'appli déployée) : corrections demandées par Chloé, puis finition et couverture des produits. Rapport final le 31/12.
 ### À faire par Chloé
 - Rien de nouveau (récapitulatif dans l'entrée du 17/12, 17 h 35).
+
+## 19 décembre 2026, 04 h 20 (séance programmée de 3 h 49) — Finition : noms et marques lisibles
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Phase A : il ne reste que le rapport final du 31/12 ; séance de finition.
+### Constat
+- Passage en revue de tous les classements en direct (10 catégories). Les rayons soins, hygiène et jouets restent presque vides dans les bases ouvertes (moins de 5 fiches en France) : pas de nouveau classement possible.
+- Défauts d'affichage dans les listes et sur les fiches : marques en capitales (« CARREFOUR FRANCE », « CATSAN », « PEDIGREE »), marque répétée en tête du nom (« Whiskas » au-dessus de « Whiskas Lamb Tin », « Royal Canin - Chat Adulte… »), poids collé au nom en plus de la quantité (« … en gelée 85G » puis « 85 g »).
+### Fait
+- `cleanBrand` : mots en capitales de 4 lettres ou plus remis en forme (« Carrefour France », « Pedigree ») ; sigles courts (« N&D », « HPM ») et écritures officielles en capitales (GREENPATTES, IAMS, AATU) gardés.
+- Nouvelle fonction d'affichage `nomEtMarque` (`src/data/normalize.js`) : retire la marque répétée en tête du nom (seulement entre deux mots et s'il reste un vrai nom), masque la marque quand elle est le nom, retire le poids en fin de nom (gardé sur la fiche si aucune quantité n'est déclarée à part).
+- Utilisée partout où un produit est nommé : historique de l'accueil, favoris, recherche, classements, besoins, alternatives, tête de la fiche, comparateur. L'accueil réutilise désormais la ligne de liste commune (copie du code retirée).
+- **Affichage seulement** : le nom lu par le moteur garde la marque et le poids (l'espèce ou la famille lue dans le nom ne change pas) ; aucune note ne change.
+### Vérifié
+- 154 tests (5 nouveaux, `test/nom-marque.test.js`), build sans avertissement, vocabulaire conforme (45 fichiers), `npm run a11y` : 0 problème.
+- Captures 390 et 1280 px regardées (classements chat, litières, friandises chien ; fiches 4008429957116 « Lamb Tin · Whiskas » et 9003579311776 « Chat Adulte Stérilisé, Émincé en gelée · Royal Canin · 85 g » ; accueil avec historique) : aucun débordement, aucune erreur JavaScript.
+### Décision
+- Pas de nouvelle version de méthode : aucune règle de notation touchée.
+### Prochaine tâche
+- En attendant le 30/12 (relecture finale sur l'appli déployée) : corrections demandées par Chloé, puis finition et couverture des produits. Rapport final le 31/12.
+### À faire par Chloé
+- Rien de nouveau (récapitulatif dans l'entrée du 17/12, 17 h 35).
