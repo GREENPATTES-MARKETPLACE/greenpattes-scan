@@ -23,6 +23,7 @@ import { compteBienvenue, compteInscription, compteConnexion, compteOubli, monCo
 import { estConnecte } from './app/compte-api.js';
 import { actualiserStatut } from './app/premium-api.js';
 import { memoriserDestination } from './app/partage.js';
+import { typographier } from './util.js';
 
 // Pages accessibles sans compte (le compte est obligatoire pour le reste, décision du 17/12)
 const SANS_COMPTE = /^\/(intro|compte\/(bienvenue|inscription|connexion|oubli|supprime)|legal\/.+|methode|classement-explique|fabricants|aide)$/;
@@ -43,6 +44,13 @@ const ecransDiffere = {
 const differe = (module, nom, ...args) => ecransDiffere[module]().then((m) => m[nom](...args));
 
 const racine = document.getElementById('app');
+// Espaces insécables de la typographie française sur tout ce qui s'affiche, y compris le contenu chargé après coup
+// (seuls des nœuds sont observés : modifier un texte ne relance pas l'observateur).
+new MutationObserver((changements) => {
+  for (const c of changements) for (const n of c.addedNodes) {
+    if (n.nodeType === 3) { if (!n.parentElement?.closest('textarea,input,script,style,code,pre,[contenteditable]')) typographier(n.parentNode); } else if (n.nodeType === 1) typographier(n);
+  }
+}).observe(racine, { childList: true, subtree: true });
 let ecranActuel = null;
 
 function route() {

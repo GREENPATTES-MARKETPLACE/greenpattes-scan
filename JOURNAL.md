@@ -1019,3 +1019,17 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Corrections demandées par Chloé, puis finition et couverture des produits. Relecture finale le 30/12, rapport le 31/12.
 ### À faire par Chloé
 - Rien de nouveau (récapitulatif dans l'entrée du 17/12, 17 h 35).
+
+## 19 décembre 2026, 19 h 45 (même séance) — Typographie : espaces insécables partout
+### Constat
+- À 390 px, des guillemets ou un « + » se retrouvaient seuls en bout de ligne ailleurs que dans l'Aide (« Sec stérilisé au saumon 1 an et » / « + » dans la recherche).
+### Fait
+- `insecables` et `typographier` (`src/util.js`) : espace insécable dans les guillemets, avant « ? ! : ; » et avant un « + » final. Appliqué à tout ce qui s'affiche par un observateur sur la racine de l'appli (`src/main.js`), y compris le contenu chargé après coup (fiches, recherche) ; champs de saisie exclus. Affichage seulement : données, textes partagés et notes inchangés.
+### Vérifié
+- 182 tests (`test/aide.test.js` : cas des guillemets, ponctuation, « + » final, adresses web et heures intactes), build sans avertissement, vocabulaire conforme, `npm run a11y` : 0 problème.
+- Captures 390 et 1280 px regardées (accueil, Méthode, Comment nous classons, Mon compte, fiche 9003579311776, recherche « croquettes », classements, Premium, Aide) : « 1 an et + » sur une ligne, aucun débordement, aucune erreur JavaScript.
+### Prochaine tâche
+- Corrections demandées par Chloé, puis finition et couverture des produits. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau.
+- Déploiement GitHub Pages du commit c788dc9 : réussi.

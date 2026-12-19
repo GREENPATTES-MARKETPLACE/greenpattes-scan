@@ -1,6 +1,6 @@
 import rules, { sources } from '../scoring/rules.js';
 import { esc, icones } from '../ui.js';
-import { fill } from '../util.js';
+import { fill, insecables } from '../util.js';
 import { illusEspece } from '../animaux-illus.js';
 import { PRIX } from '../app/premium-api.js';
 
@@ -86,9 +86,7 @@ export function pageFabricants() {
 }
 
 export function pageAide() {
-  // Espaces insécables dans les guillemets et avant « ? » / « : » : jamais de guillemet seul en fin de ligne
-  const insec = (t) => t.replace(/« /g, '«\u00a0').replace(/ »/g, '\u00a0»').replace(/ ([?:;!])/g, '\u00a0$1');
-  const q = (titre, texte) => `<details class="faq"><summary>${insec(titre)}<span class="chevron">${icones.chevron}</span></summary><p>${insec(texte)}</p></details>`;
+  const q = (titre, texte) => `<details class="faq"><summary>${insecables(titre)}<span class="chevron">${icones.chevron}</span></summary><p>${insecables(texte)}</p></details>`;
   const groupe = (titre, questions) => `<h2 class="titre-section">${titre}</h2><section class="carte liste-faq">${questions.join('')}</section>`;
   return page('Aide', `
     ${groupe('Utiliser l\'appli', [
