@@ -1065,3 +1065,21 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 ### À faire par Chloé
 - Rien de nouveau.
 - Déploiements GitHub Pages des commits dba1744 et a7fc354 : réussis.
+
+## 20 décembre 2026, 01 h 15 (séance programmée de 00 h 49) — Écrans vides plus utiles
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Phase A : il ne reste que le rapport final du 31/12 ; séance de finition.
+### Constat
+- « Mes favoris » vide : seulement « touchez l'étoile », sans moyen d'aller vers un produit.
+- Scanner sans caméra (ordinateur, accès refusé) : les conseils de visée « Tenez le téléphone à 15 cm… » restaient affichés alors que seule la saisie du code est possible.
+### Fait
+- Favoris vides : bouton « Scanner un produit » et lien « Voir les produits les mieux notés » (classements) dans la carte (`src/ecrans/favoris.js`, icône dimensionnée dans `src/styles/ecrans.css`).
+- Scanner : conseils de visée masqués quand la caméra est absente ou refusée (`src/ecrans/scan.js`).
+### Vérifié
+- 184 tests, build sans avertissement, vocabulaire conforme (46 fichiers), `npm run a11y` : 0 problème.
+- Captures 390 et 1280 px regardées (favoris vides, scanner sans caméra, fiche « Produit introuvable », Mes animaux, rappels, besoins) : aucun débordement, aucune erreur JavaScript.
+### Décision
+- Aucune règle de notation touchée.
+### Prochaine tâche
+- Corrections demandées par Chloé, puis finition. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau (récapitulatif dans l'entrée du 17/12, 17 h 35).

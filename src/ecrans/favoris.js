@@ -33,7 +33,7 @@ export function pageFavoris() {
     <div class="contenu">
       ${f.length > 1 ? `<a class="bouton-contour-vert bloc-lien" href="#/comparer/favoris">${icones.podium}<span>Comparer des favoris</span>${estPremium() ? '' : '<em class="badge-bientot">Premium</em>'}</a>` : ''}
       ${f.length ? `<ul class="carte liste-histo">${f.map(ligneProduit).join('')}</ul>`
-        : `<div class="carte vide-scans"><span class="vide-icone">${icones.etoile}</span><p><strong>Aucun favori</strong></p><p class="sous">Sur la fiche d'un produit, touchez l'étoile pour le retrouver ici.</p></div>`}
+        : `<div class="carte vide-scans"><span class="vide-icone">${icones.etoile}</span><p><strong>Aucun favori</strong></p><p class="sous">Sur la fiche d'un produit, touchez l'étoile pour le retrouver ici.</p><a class="bouton-principal bloc" href="#/scan">${icones.scan}<span>Scanner un produit</span></a><a class="lien-secondaire" href="#/classements">Voir les produits les mieux notés</a></div>`}
     </div>`,
   };
 }

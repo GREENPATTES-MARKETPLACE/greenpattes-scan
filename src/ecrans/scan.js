@@ -84,6 +84,9 @@ export function scan(params) {
       const sansCamera = (texte) => {
         racine.querySelector('#viseur').classList.add('sans-camera');
         consigne.textContent = texte;
+        // Les conseils de visée ne servent à rien sans caméra
+        const conseils = racine.querySelector('.conseils');
+        if (conseils) conseils.hidden = true;
       };
       if (!navigator.mediaDevices?.getUserMedia) {
         sansCamera('La caméra n\'est pas disponible sur cet appareil : saisissez le code dans le champ en dessous.');

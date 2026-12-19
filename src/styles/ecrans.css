@@ -178,6 +178,7 @@ body.defile .barre { border-bottom-color: var(--bord); }
 .vide-icone { display: inline-grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: #E1F5EC; color: var(--vert); margin-bottom: 10px; }
 .vide-icone svg { width: 26px; height: 26px; }
 .vide-scans .bouton-principal { margin-top: 18px; }
+.vide-scans .bouton-principal svg { width: 20px; height: 20px; margin-right: 8px; flex: none; }
 .vide-scans .lien-secondaire { margin-top: 6px; }
 .saisie .lien-secondaire { margin-top: 12px; }
 
