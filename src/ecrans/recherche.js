@@ -1,5 +1,5 @@
 import { esc, icones } from '../ui.js';
-import { rechercher } from '../data/recherche.js';
+import { rechercher, especesResultats, filtrerResultats } from '../data/recherche.js';
 import { barrePage } from './pages.js';
 import { ligneProduit } from './favoris.js';
 import rules from '../scoring/rules.js';
@@ -36,9 +36,34 @@ export function pageRecherche(params) {
       zone.innerHTML = '<section class="carte chargement"><div class="squelette"></div><div class="squelette court"></div><div class="squelette"></div></section>';
       try {
         const liste = await rechercher(q, profilActif());
-        zone.innerHTML = liste.length
-          ? `<p class="compteur">${liste.length} résultat${liste.length > 1 ? 's' : ''}${liste.corrigee ? ` · recherche élargie à « ${esc(liste.corrigee)} »` : ''}</p><ul class="carte liste-histo">${liste.map(ligneProduit).join('')}</ul><p class="pied">${esc(rules.mentions.odbl)}<br>Produits vendus sur greenpattes.com : ${esc(rules.mentions.greenpattes.replace(/^Données : /, '').toLowerCase())}.</p>`
-          : `<div class="carte vide-scans"><p><strong>Aucun produit trouvé</strong></p><p class="sous">Vérifiez l'orthographe, essayez la marque seule, ou scannez le code-barres.</p></div>`;
+        if (!liste.length) {
+          zone.innerHTML = `<div class="carte vide-scans"><p><strong>Aucun produit trouvé</strong></p><p class="sous">Vérifiez l'orthographe, essayez la marque seule, ou scannez le code-barres.</p></div>`;
+          return;
+        }
+        // Filtres sur les résultats reçus : espèce lue sur l'étiquette, produits notés seulement (ordre et notes inchangés)
+        const especes = especesResultats(liste);
+        const nbNotes = liste.filter((p) => Number.isFinite(p.score)).length;
+        const avecEspeces = especes.length >= 2;
+        const avecNotes = nbNotes > 0 && nbNotes < liste.length;
+        const filtre = { espece: null, notes: false };
+        const puce = (attr, val, libelle, actif) => `<button type="button" class="puce-age" ${attr}="${esc(val)}" aria-pressed="${actif}">${esc(libelle)}</button>`;
+        const afficher = () => {
+          const vue = filtrerResultats(liste, filtre);
+          const puces = (avecEspeces || avecNotes) ? `<div class="filtre-ages filtre-recherche" role="group" aria-label="Filtrer les résultats">${avecEspeces ? puce('data-espece', '', 'Toutes', !filtre.espece) + especes.map((e) => puce('data-espece', e.id, `${e.libelle} · ${e.n}`, filtre.espece === e.id)).join('') : ''}${avecNotes ? puce('data-notes', '1', `Notés · ${filtrerResultats(liste, { espece: filtre.espece, notes: true }).length}`, filtre.notes) : ''}</div>` : '';
+          zone.innerHTML = `<p class="compteur">${liste.length} résultat${liste.length > 1 ? 's' : ''}${liste.corrigee ? ` · recherche élargie à « ${esc(liste.corrigee)} »` : ''}${vue.length !== liste.length ? ` · ${vue.length} affiché${vue.length > 1 ? 's' : ''}` : ''}</p>${puces}${filtre.espece ? '<p class="sous intro-classement">Espèce lue sur l\'étiquette. Ordre et notes inchangés.</p>' : ''}${vue.length
+            ? `<ul class="carte liste-histo">${vue.map(ligneProduit).join('')}</ul>`
+            : '<div class="carte vide-scans"><p><strong>Aucun produit avec ces filtres</strong></p><p class="sous">Touchez « Toutes » ou retirez « Notés » pour revoir tous les résultats.</p></div>'}<p class="pied">${esc(rules.mentions.odbl)}<br>Produits vendus sur greenpattes.com : ${esc(rules.mentions.greenpattes.replace(/^Données : /, '').toLowerCase())}.</p>`;
+        };
+        zone.addEventListener('click', (e) => {
+          const b = e.target.closest('button[data-espece], button[data-notes]');
+          if (!b) return;
+          if (b.hasAttribute('data-espece')) filtre.espece = b.dataset.espece || null;
+          else filtre.notes = !filtre.notes;
+          const garde = b.hasAttribute('data-espece') ? `[data-espece="${b.dataset.espece}"]` : '[data-notes]';
+          afficher();
+          zone.querySelector(`button${garde}`)?.focus();
+        });
+        afficher();
       } catch {
         zone.innerHTML = '<div class="carte vide-scans"><p><strong>Connexion impossible</strong></p><p class="sous">Vérifiez votre connexion internet puis réessayez.</p></div>';
       }

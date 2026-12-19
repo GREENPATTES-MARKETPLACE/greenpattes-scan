@@ -973,3 +973,20 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 ### À faire par Chloé
 - Rien de nouveau. À tester : les puces d'âge dans Classements, et les alternatives d'un aliment pour chat adulte (plus d'aliment pour chaton).
 - Déploiements GitHub Pages des commits aa998ea et d634c2d : réussis.
+
+## 19 décembre 2026, 16 h 20 (séance programmée de 15 h 47) — Recherche : filtres par espèce et « Notés »
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Phase A : il ne reste que le rapport final du 31/12 ; séance de finition.
+### Constat
+- Recherche « croquettes » : 23 résultats mélangés (18 chat, 4 chien), dont 16 aux informations manquantes ; pour trouver les produits notés pour son chien, il fallait faire défiler toute la liste.
+### Fait
+- **Puces de filtre sous le nombre de résultats** : « Toutes · Chat · 18 · Chien · 4 » (seulement si les résultats couvrent au moins 2 espèces) et « Notés · 7 » (seulement s'il y a à la fois des produits notés et non notés). Filtres combinables, appliqués dans l'appli sur les résultats déjà reçus (aucune requête de plus), compteur « 23 résultats · 4 affichés », phrase « Espèce lue sur l'étiquette. Ordre et notes inchangés. », message et marche à suivre si aucun produit ne correspond.
+- Fonctions `especesResultats` et `filtrerResultats` (`src/data/recherche.js`) ; boutons accessibles (`aria-pressed`, focus gardé sur la puce touchée), même apparence que les puces d'âge des classements.
+### Vérifié
+- 178 tests (4 nouveaux, `test/recherche-filtres.test.js` : espèces comptées et triées, filtre espèce, « Notés » combiné, liste et scores jamais modifiés), build sans avertissement, vocabulaire conforme (46 fichiers), `npm run a11y` : 0 problème.
+- Playwright 390 et 1280 px sur données réelles (« croquettes ») : Chien → 4 affichés, Chien + Notés → 1 affiché, focus conservé, aucun débordement, aucune erreur JavaScript ; captures regardées (à 390 px la puce « Notés » passe sur une deuxième ligne, lisible).
+### Décision
+- Les produits dont l'espèce n'est pas reconnue sur l'étiquette restent sous « Toutes » seulement (filtre sur ce que dit l'étiquette, pas de supposition). Aucune présélection selon l'animal actif : la recherche reste neutre. Aucune règle de notation touchée.
+### Prochaine tâche
+- En attendant le 30/12 (relecture finale sur l'appli déployée) : corrections demandées par Chloé, puis finition et couverture des produits. Rapport final le 31/12.
+### À faire par Chloé
+- Rien de nouveau (récapitulatif dans l'entrée du 17/12, 17 h 35). À tester : une recherche « croquettes », puis les puces Chien / Chat / Notés.

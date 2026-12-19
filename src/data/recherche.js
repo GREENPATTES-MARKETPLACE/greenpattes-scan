@@ -315,3 +315,19 @@ export async function alternatives(produit, r, profilActif) {
     .slice(0, 5);
   return Object.assign(liste, { profil, incompatible, memeAge: ageCible !== null });
 }
+
+// ---------- Filtres de la recherche (dans l'appli, sur les résultats déjà reçus) ----------
+/** Espèces reconnues dans les résultats, de la plus fréquente à la moins fréquente : [{ id, libelle, n }]. */
+export function especesResultats(liste) {
+  const n = new Map();
+  for (const p of liste) if (p.species && rules.species[p.species]) n.set(p.species, (n.get(p.species) || 0) + 1);
+  return [...n].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'fr'))
+    .map(([id, k]) => ({ id, libelle: rules.species[id].label, n: k }));
+}
+/**
+ * Filtre choisi par l'utilisateur : espèce reconnue sur l'étiquette (les produits d'espèce inconnue restent sous « Toutes »)
+ * et/ou seulement les produits notés. L'ordre (par score Santé) et les notes ne changent jamais.
+ */
+export function filtrerResultats(liste, { espece = null, notes = false } = {}) {
+  return liste.filter((p) => (!espece || p.species === espece) && (!notes || Number.isFinite(p.score)));
+}

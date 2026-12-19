@@ -322,6 +322,10 @@ body.defile .barre { border-bottom-color: var(--bord); }
 .puce-age { display: inline-flex; align-items: center; min-height: 36px; padding: 4px 14px; border-radius: 999px; border: 1.5px solid var(--bord); background: #fff; color: var(--texte); text-decoration: none; font-size: 14px; font-weight: 500; }
 .puce-age.active { background: var(--accent); border-color: var(--vert); color: #00403F; font-weight: 700; }
 .intro-classement { margin: 0 2px; }
+/* Filtres de la recherche (boutons) : même apparence que les puces d'âge des classements */
+button.puce-age { font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
+button.puce-age[aria-pressed="true"] { background: var(--accent); border-color: var(--vert); color: #00403F; font-weight: 700; }
+.filtre-recherche + .intro-classement { margin: -4px 2px 10px; }
 .classement li { display: flex; align-items: center; gap: 10px; }
 .classement .rang { width: 24px; flex: none; font-family: var(--titre); font-weight: 700; color: var(--texte-doux); text-align: center; }
 .classement .ligne-histo { flex: 1; }
