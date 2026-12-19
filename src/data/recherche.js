@@ -26,6 +26,15 @@ export const CATEGORIES = [
   { id: 'cheval-alimentation', espece: 'cheval', famille: 'alimentation', libelle: 'Aliments pour chevaux', base: 'opff', tags: ['en:horse-food'] },
 ];
 
+/**
+ * Classement d'une famille pour l'espèce de l'animal actif (accueil) : celui de son espèce, sinon rien.
+ * Sans animal renseigné : le premier classement de la famille (chat, puis chien). Jamais une autre espèce que la sienne.
+ */
+export function categorieFamille(famille, espece) {
+  if (espece) return CATEGORIES.find((c) => c.famille === famille && c.espece === espece) || null;
+  return CATEGORIES.find((c) => c.famille === famille) || null;
+}
+
 // Nombre de pages de 100 produits lues pour un classement ou des alternatives (3 requêtes, sous la limite de 10 recherches par minute des bases ouvertes)
 const PAGES_CATEGORIE = 3;
 

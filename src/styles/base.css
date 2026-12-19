@@ -172,6 +172,20 @@ a { color: var(--vert); }
 .famille-icone { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; background: #fff; border: 1px solid var(--bord); color: var(--vert); }
 .famille-icone svg { width: 26px; height: 26px; }
 .familles-note { margin: 12px 2px 0; font-size: 13px; color: var(--texte-doux); }
+.famille-bouton { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; padding: 2px 0 4px; border: 0; background: none; font: inherit; font-size: 12.5px; font-weight: 500; color: var(--texte); cursor: pointer; border-radius: 12px; }
+.famille-bouton:focus-visible { outline: 2px solid var(--vert); outline-offset: 2px; }
+.famille-bouton[aria-expanded="true"] { font-weight: 700; color: #00403F; }
+.famille-bouton[aria-expanded="true"] .famille-icone { background: var(--accent); border-color: var(--vert); }
+.famille-detail { margin-top: 12px; scroll-margin-bottom: 96px; } /* au-dessus de la barre d'onglets */
+.famille-detail h3 { margin: 0 0 10px; font-family: var(--titre); font-size: 16px; font-weight: 600; }
+.crit-liste { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 8px; }
+.crit-liste li { display: grid; grid-template-columns: minmax(0, 1fr) 72px auto; align-items: center; gap: 10px; font-size: 14px; }
+.crit-nom { min-width: 0; }
+.crit-barre { height: 8px; border-radius: 99px; background: #E1F5EC; overflow: hidden; }
+.crit-barre i { display: block; height: 100%; border-radius: 99px; background: var(--vert); }
+.crit-max { font-weight: 700; color: var(--vert); font-size: 13.5px; text-align: right; min-width: 46px; }
+.famille-liens { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 6px; }
+.famille-liens .lien-secondaire { margin: 0; justify-content: flex-start; }
 
 .hero.compact { padding-bottom: 22px; }
 .hero.compact h1 { margin-top: 22px; font-size: 22px; }

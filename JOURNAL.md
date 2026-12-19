@@ -1033,3 +1033,20 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 ### À faire par Chloé
 - Rien de nouveau.
 - Déploiement GitHub Pages du commit c788dc9 : réussi.
+
+## 19 décembre 2026, 22 h 20 (séance programmée de 21 h 47) — Accueil : familles à toucher
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Phase A : il ne reste que le rapport final du 31/12 ; séance de finition.
+### Constat
+- Sur l'accueil d'un nouvel utilisateur, les 5 icônes « Ce que l'appli analyse » (Aliments, Friandises, Soins, Litières, Jouets) ressemblaient à des boutons mais ne faisaient rien ; et les classements n'étaient accessibles que par l'icône du haut, sans libellé.
+### Fait
+- **Chaque famille se touche** : elle s'ouvre sous les icônes sur « Litières : ce qui compte dans la note », avec ses 3 critères et leur poids (barres et « 40 pts »), un résumé factuel de ce qui est examiné, le lien **« Voir le classement : litières pour chat »** quand il existe un classement de cette famille pour l'espèce de l'animal actif (sans animal : chat, puis chien), et « Toute la méthode ». Un second appui referme ; une seule famille ouverte à la fois ; le détail défile au-dessus de la barre d'onglets.
+- Critères et poids repris de `rules.families` ; résumés ajoutés dans `src/scoring/rules.js` (`resume`, texte seulement). Fonction `categorieFamille` (`src/data/recherche.js`) : jamais le classement d'une autre espèce que celle de l'animal (chien → pas de lien « litières pour chat » ; lapin → pas de lien friandises).
+### Vérifié
+- 184 tests (2 nouveaux, `test/accueil-familles.test.js` : classement de la bonne espèce ou aucun, poids = 100 par famille, résumés présents, liens), build sans avertissement, vocabulaire conforme, `npm run a11y` : 0 problème ; axe-core aussi sur la section ouverte : 0 problème.
+- Playwright 390 px (sans animal, avec un chien) et 1280 px (avec un chat) : ouverture, fermeture, `aria-expanded`, lien vers le bon classement qui s'ouvre, aucun débordement, aucune erreur JavaScript ; captures regardées.
+### Décision
+- Aucune règle de notation touchée, pas de nouvelle version de méthode (texte d'explication seulement).
+### Prochaine tâche
+- Corrections demandées par Chloé, puis finition. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau (récapitulatif dans l'entrée du 17/12, 17 h 35). À tester : sur l'accueil (avant le premier scan), toucher « Litières » ou « Aliments ».

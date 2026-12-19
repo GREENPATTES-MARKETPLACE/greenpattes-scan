@@ -6,6 +6,7 @@ import { profilActif, historique, favoris, ageTexte, effacerHistorique, MAX_HIST
 import { estPremium } from '../app/premium-api.js';
 import { rappelsDesProduits, rappelVu } from '../app/rappels.js';
 import { ligneProduit } from './favoris.js';
+import { categorieFamille } from '../data/recherche.js';
 
 function puceAnimal(p) {
   if (!p) return `<a class="puce-animal vide" href="#/animaux/nouveau">${icones.plus}<span>Mon animal</span></a>`;
@@ -47,12 +48,27 @@ function scoreHtml() {
   </section>`;
 }
 
+// Les 5 familles : un appui ouvre ce qui compte dans la note (critères et poids de rules.js) et, s'il existe pour
+// l'espèce de l'animal actif, le classement de la famille. Une seule famille ouverte à la fois.
+const FAMILLES = [['alimentation', 'Aliments'], ['friandises', 'Friandises'], ['soins', 'Soins'], ['litieres', 'Litières'], ['jouets', 'Jouets']];
+
+export function detailFamille(k, p) {
+  const f = rules.families[k];
+  if (!f) return '';
+  const cat = categorieFamille(k, p?.species);
+  const criteres = f.criteria.map((c) => `<li><span class="crit-nom">${esc(c.label)}</span><span class="crit-barre" aria-hidden="true"><i style="width:${c.max}%"></i></span><span class="crit-max">${c.max}&nbsp;pts</span></li>`).join('');
+  return `<h3>${esc(f.label)} : ce qui compte dans la note</h3>
+    <ul class="crit-liste">${criteres}</ul>
+    ${f.resume ? `<p class="sous">${esc(f.resume)}</p>` : ''}
+    <div class="famille-liens">${cat ? `<a class="lien-secondaire" href="#/classements?c=${cat.id}">Voir le classement : ${esc(cat.libelle.toLowerCase())}</a>` : ''}<a class="lien-secondaire" href="#/methode">Toute la méthode</a></div>`;
+}
+
 function famillesHtml() {
-  const familles = [['alimentation', 'Aliments'], ['friandises', 'Friandises'], ['soins', 'Soins'], ['litieres', 'Litières'], ['jouets', 'Jouets']];
   return `<section class="familles" aria-labelledby="t-familles">
     <h2 class="titre-section" id="t-familles">Ce que l'appli analyse</h2>
-    <ul class="familles-liste">${familles.map(([k, l]) => `<li><span class="famille-icone">${iconesFamilles[k]}</span>${l}</li>`).join('')}</ul>
-    <p class="familles-note">Pour 11 espèces : chiens, chats, lapins, cobayes, chinchillas, rongeurs, furets, oiseaux, poissons, reptiles et chevaux.</p>
+    <ul class="familles-liste">${FAMILLES.map(([k, l]) => `<li><button type="button" class="famille-bouton" data-famille="${k}" aria-expanded="false" aria-controls="famille-detail"><span class="famille-icone">${iconesFamilles[k]}</span>${l}</button></li>`).join('')}</ul>
+    <div class="carte famille-detail" id="famille-detail" aria-live="polite" hidden></div>
+    <p class="familles-note">Touchez une famille pour voir ses critères. Pour 11 espèces : chiens, chats, lapins, cobayes, chinchillas, rongeurs, furets, oiseaux, poissons, reptiles et chevaux.</p>
   </section>`;
 }
 
@@ -94,6 +110,18 @@ export function accueil() {
           zone.innerHTML = `<a class="carte alerte-rappel" href="#/rappels">${icones.alerte}<span><strong>Rappel officiel : ${nouveaux.length} produit${nouveaux.length > 1 ? 's' : ''} de vos favoris ou de votre historique</strong><small>${esc(nouveaux.map((x) => x.produit.name || x.rappel.titre).slice(0, 2).join(' · '))}</small></span>${icones.chevron}</a>`;
         });
       }
+      // Familles : un appui ouvre le détail, un second appui sur la même famille le referme
+      const detail = racine.querySelector('#famille-detail');
+      racine.querySelector('.familles-liste')?.addEventListener('click', (e) => {
+        const b = e.target.closest('.famille-bouton');
+        if (!b || !detail) return;
+        const ouvrir = b.getAttribute('aria-expanded') !== 'true';
+        racine.querySelectorAll('.famille-bouton').forEach((x) => x.setAttribute('aria-expanded', 'false'));
+        detail.hidden = !ouvrir;
+        detail.innerHTML = ouvrir ? detailFamille(b.dataset.famille, p) : '';
+        if (ouvrir) b.setAttribute('aria-expanded', 'true');
+        if (ouvrir) detail.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+      });
       racine.querySelector('#effacer-histo')?.addEventListener('click', () => {
         if (window.confirm('Effacer tout l\'historique des scans ?')) { effacerHistorique(); window.dispatchEvent(new HashChangeEvent('hashchange')); }
       });

@@ -200,6 +200,7 @@ export default {
   families: {
     alimentation: {
       label: 'Alimentation',
+      resume: 'Analyse déclarée ramenée à la matière sèche et comparée aux références de l\'espèce, ingrédients nommés, pourcentages déclarés, sucres ajoutés, additifs.', // résumé affiché sur l'accueil (aucun effet sur la note)
       criteria: [
         { id: 'nutrition', label: 'Qualité nutritionnelle', max: 50 },
         { id: 'composition', label: 'Composition', max: 30 },
@@ -208,6 +209,7 @@ export default {
     },
     friandises: {
       label: 'Friandises',
+      resume: 'Composition, teneur en sucres, en sel et en graisses, additifs.', // résumé affiché sur l'accueil (aucun effet sur la note)
       criteria: [
         { id: 'composition', label: 'Composition', max: 45 },
         { id: 'sucresSel', label: 'Sucres, sel, graisses', max: 35 },
@@ -216,6 +218,7 @@ export default {
     },
     soins: {
       label: 'Soins et hygiène',
+      resume: 'Parfums, laurylsulfate de sodium, parabènes à longue chaîne, huiles essentielles ; espèce indiquée ; composition complète. Médicaments et antiparasitaires : non notés.', // résumé affiché sur l'accueil (aucun effet sur la note)
       criteria: [
         { id: 'risques', label: 'Ingrédients à risque', max: 60 },
         { id: 'adaptation', label: 'Adaptation à l\'espèce', max: 20 },
@@ -224,6 +227,7 @@ export default {
     },
     litieres: {
       label: 'Litières',
+      resume: 'Parfum et poussière minérale, contre-indications pour l\'espèce (litière agglomérante pour les lapins et les rongeurs, copeaux de résineux non traités), matière déclarée.', // résumé affiché sur l'accueil (aucun effet sur la note)
       criteria: [
         { id: 'respiratoire', label: 'Santé respiratoire', max: 40 },
         { id: 'adaptation', label: 'Adaptation à l\'espèce', max: 40 },
@@ -232,6 +236,7 @@ export default {
     },
     jouets: {
       label: 'Jouets et accessoires',
+      resume: 'Matériaux de la liste de vigilance (PVC, phtalates, bisphénol A), petites pièces ou fils, matériaux déclarés.', // résumé affiché sur l'accueil (aucun effet sur la note)
       criteria: [
         { id: 'materiaux', label: 'Matériaux', max: 50 },
         { id: 'physiques', label: 'Risques physiques', max: 30 },
