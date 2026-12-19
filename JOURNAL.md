@@ -990,3 +990,13 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - En attendant le 30/12 (relecture finale sur l'appli déployée) : corrections demandées par Chloé, puis finition et couverture des produits. Rapport final le 31/12.
 ### À faire par Chloé
 - Rien de nouveau (récapitulatif dans l'entrée du 17/12, 17 h 35). À tester : une recherche « croquettes », puis les puces Chien / Chat / Notés.
+
+## 19 décembre 2026, 16 h 35 (même séance) — Noms : âge collé au chiffre
+### Fait
+- À l'affichage seulement, une espace est ajoutée entre un chiffre et « mois » / « an(s) » collés dans le nom (« Kitten 12mois » → « Kitten 12 mois », « Sec stérilisé au saumon 1an et + » → « 1 an et + ») ; données notées inchangées (`nomEtMarque`, `src/data/normalize.js`).
+### Vérifié
+- 179 tests (1 nouveau dans `test/nom-marque.test.js`, mot voisin « 3ansonia » intact), build sans avertissement, vocabulaire conforme. Captures 390 et 1280 px regardées (fiche 3182550702423, recherche « whiskas » : une seule espèce → seule la puce « Notés · 4 » s'affiche) : aucun débordement, aucune erreur JavaScript.
+### Prochaine tâche
+- Corrections demandées par Chloé, puis finition et couverture des produits. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau.

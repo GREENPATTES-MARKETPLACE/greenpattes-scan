@@ -43,7 +43,8 @@ const pli = (s) => String(s || '').normalize('NFC').normalize('NFD').replace(/[\
  */
 export function nomEtMarque(p, { garderPoids = false } = {}) {
   // Poids ou volume collé en fin de nom (« … en gelée 85G », « … - 1,5KG ») : retiré, sauf si la fiche n'a pas de quantité à afficher à part
-  const brut = String(p?.name || '').normalize('NFC').trim();
+  // Âge collé au chiffre (« Kitten 12mois », « 1an et + ») : espace ajoutée pour la lecture
+  const brut = String(p?.name || '').normalize('NFC').trim().replace(/(\d)(mois|ans?)(?![a-zà-ÿ])/gi, '$1 $2');
   const sansPoids = garderPoids ? brut : brut.replace(/[\s\-–—,(]*\d+(?:[.,]\d+)?\s?(?:kg|g|gr|ml|cl|l|litres?)\)?\s*$/i, '').trim();
   const nom = sansPoids.replace(/[^a-zà-ÿ]/gi, '').length >= 3 ? sansPoids : brut;
   const marque = cleanBrand(p?.brand || '');

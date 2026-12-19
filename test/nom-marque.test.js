@@ -56,3 +56,11 @@ test('Ligne de liste : nom sans la marque répétée, marque lisible en dessous'
   assert.match(html, /<strong>Lamb Tin<\/strong>/);
   assert.match(html, /<small>Whiskas<\/small>/);
 });
+
+test('âge collé au chiffre : espace ajoutée (« 12mois » → « 12 mois »), mots voisins intacts', async () => {
+  const { nomEtMarque } = await import('../src/data/normalize.js');
+  assert.equal(nomEtMarque({ name: 'Kitten 12mois', brand: 'Royal Canin' }).nom, 'Kitten 12 mois');
+  assert.equal(nomEtMarque({ name: 'Sec stérilisé 1an et +', brand: 'Whiskas' }).nom, 'Sec stérilisé 1 an et +');
+  assert.equal(nomEtMarque({ name: 'Junior 2 mois', brand: 'X' }).nom, 'Junior 2 mois');
+  assert.equal(nomEtMarque({ name: 'Recette 3ansonia', brand: 'X' }).nom, 'Recette 3ansonia');
+});
