@@ -922,7 +922,7 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 ### À faire par Chloé
 - Rien de nouveau (récapitulatif dans l'entrée du 17/12, 17 h 35).
 
-## 19 décembre 2026, 10 h 30 (séance programmée de 9 h 47) — Nouveau : partager une fiche produit
+## 19 décembre 2026, 09 h 55 (séance programmée de 9 h 47) — Nouveau : partager une fiche produit
 Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Phase A : il ne reste que le rapport final du 31/12 ; séance consacrée à une amélioration qui sert l'objectif « faire connaître GREENPATTES ».
 ### Fait
 - **Bouton « Partager »** (flèche sortant d'un carré) en haut de chaque fiche notée, à côté de l'étoile des favoris. Il ouvre la feuille de partage du téléphone (SMS, WhatsApp, e-mail…) avec le lien public de la fiche et un texte factuel : « Émincé en gelée · Royal Canin : score Santé 83/100 (Excellent) selon la méthode GREENPATTES Scan, version 1.0-provisoire. Ne remplace pas l'avis d'un vétérinaire. » Médicament : « non noté » ; fiche incomplète : « en cours d'analyse ». Aucun jugement sur le produit (tableau Vocabulaire).
@@ -931,7 +931,7 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Lien toujours vers l'adresse publique (`URL_PUBLIQUE` dans `src/app/partage.js`), pour que les liens restent valables depuis la future application des stores. Titre de la fiche toujours centré avec deux boutons à droite.
 ### Vérifié
 - 164 tests (6 nouveaux, `test/partage.test.js` : texte, vocabulaire, lien, destination retenue une fois et 24 h, adresses refusées, partage / annulation / copie / échec), build sans avertissement, vocabulaire conforme (46 fichiers), `npm run a11y` : 0 problème.
-- Playwright 390 px : copie du lien et message, feuille de partage simulée (titre, texte, adresse), lien affiché sans débordement si la copie échoue, lien ouvert sans compte → inscription → retour sur la fiche. Captures 390 et 1280 px regardées (fiche notée, fiche « Produit introuvable » sans bouton de partage) : aucun débordement, aucune erreur JavaScript.
+- Playwright 390 px : copie du lien et message, feuille de partage simulée (titre, texte, adresse), lien affiché sans débordement si la copie échoue, lien ouvert sans compte → inscription → retour sur la fiche ; nouveau compte sans animal : intro → inscription → profil en 4 étapes → fiche partagée. Captures 390 et 1280 px regardées (fiche notée, fiche « Produit introuvable » sans bouton de partage) : aucun débordement, aucune erreur JavaScript.
 ### Décisions
 - Pas de bouton de partage sur « Produit introuvable » (rien à partager). Aucune donnée personnelle dans le lien ni le texte (ni prénom, ni animal).
 - Phase C : dans l'application des stores, le partage passera par le module de partage natif de Capacitor (même texte, même lien) ; la copie du lien sert de secours d'ici là.
@@ -939,3 +939,4 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - En attendant le 30/12 (relecture finale sur l'appli déployée) : corrections demandées par Chloé, puis finition et couverture des produits. Rapport final le 31/12.
 ### À faire par Chloé
 - Rien de nouveau (récapitulatif dans l'entrée du 17/12, 17 h 35). À tester : le bouton Partager sur une fiche, depuis son téléphone.
+- Déploiement GitHub Pages du commit d63705c : réussi.
