@@ -112,6 +112,13 @@ export function pagePhoto() {
     </section>`);
 }
 
+// Écran chargé à la demande qui n'a pas pu être téléchargé (réseau coupé, nouvelle version publiée entre-temps)
+export function pageChargementImpossible() {
+  const e = page('Page indisponible', `<section class="carte vide-scans"><div class="illus-centre">${illusEspece('chat', 72)}</div><p><strong>Cette page n'a pas pu s'ouvrir</strong></p><p class="sous">Vérifiez votre connexion à Internet, puis réessayez.</p><button type="button" class="bouton-principal bloc" id="recharger">Réessayer</button><a class="lien-secondaire" href="#/">Retour à l'accueil</a></section>`);
+  e.monter = (racine) => racine.querySelector('#recharger')?.addEventListener('click', () => location.reload());
+  return e;
+}
+
 export function pageBientot(titre) {
   return page(titre, `<section class="carte vide-scans">${illusEspece('chat', 72)}<p><strong>Bientôt disponible</strong></p><p class="sous">Cette page arrive dans une prochaine version de l'appli.</p></section>`);
 }

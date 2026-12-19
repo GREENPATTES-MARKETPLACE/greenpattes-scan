@@ -2,12 +2,12 @@
 import { esc, icones } from '../ui.js';
 import { illustrationAccueil } from '../animaux-illus.js';
 import { barrePage } from './pages.js';
+import { dateLongue } from '../util.js';
 import { estDemo } from '../app/compte-api.js';
 import { PRIX, economieAnnuel, parMoisAnnuel, statutLocal, actualiserStatut, payer } from '../app/premium-api.js';
 
 const atout = (titre, texte) => `<li>${icones.ok}<span><strong>${titre}</strong><small>${texte}</small></span></li>`;
 const bandeauTest = () => ((estDemo() || statutLocal()?.mode === 'test') && statutLocal()?.disponible !== false ? `<p class="bandeau-demo" role="note">${icones.info}<span>Version de démonstration : paiement en mode test, aucune somme n'est débitée.</span></p>` : '');
-export const dateLongue = (iso) => (iso ? new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }).replace(/^1 /, '1er ') : '');
 const nomFormule = (f) => (f === 'annuel' ? 'annuelle' : f === 'mensuel' ? 'mensuelle' : '');
 
 const ATOUTS = () => `<ul class="atouts">

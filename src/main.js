@@ -15,16 +15,10 @@ import { intro } from './ecrans/intro.js';
 import { pageFavoris } from './ecrans/favoris.js';
 import { pageClassements } from './ecrans/classements.js';
 import { pageRecherche } from './ecrans/recherche.js';
-import { pagePremium, pageSouscrire, pageBienvenuePremium } from './ecrans/premium.js';
 import { pageBesoins } from './ecrans/besoins.js';
-import { pageComparateur, pageComparerFavoris } from './ecrans/comparateur.js';
-import { pageRappels } from './ecrans/rappels.js';
-import { pageAjout } from './ecrans/ajout.js';
-import { pageValidation } from './ecrans/validation.js';
-import { pageMethode, pageClassement, pageFabricants, pageAide, pagePhoto } from './ecrans/pages.js';
+import { pageMethode, pageClassement, pageFabricants, pageAide, pagePhoto, pageChargementImpossible } from './ecrans/pages.js';
 import { introVue } from './app/etat.js';
 import { purgerCaches } from './app/stockage.js';
-import { pageMentions, pageConfidentialite, pageCgu, pageCgv } from './ecrans/legal.js';
 import { compteBienvenue, compteInscription, compteConnexion, compteOubli, monCompte, compteSupprimer, compteSupprime } from './ecrans/compte.js';
 import { estConnecte } from './app/compte-api.js';
 import { actualiserStatut } from './app/premium-api.js';
@@ -34,6 +28,18 @@ const SANS_COMPTE = /^\/(intro|compte\/(bienvenue|inscription|connexion|oubli|su
 
 // Anciennes versions des copies locales (remplacées par une nouvelle clé) : effacées pour ne pas remplir le téléphone
 purgerCaches(/^gp-(alt7-|classement8-|besoin4-|cache-produits-4$|catalogue$)/);
+
+// Écrans rarement ouverts : chargés seulement quand on les ouvre, pour que le premier lancement soit plus léger.
+// Le service worker les met quand même en cache à l'installation (appli utilisable hors ligne).
+const ecransDiffere = {
+  premium: () => import('./ecrans/premium.js'),
+  comparateur: () => import('./ecrans/comparateur.js'),
+  rappels: () => import('./ecrans/rappels.js'),
+  ajout: () => import('./ecrans/ajout.js'),
+  validation: () => import('./ecrans/validation.js'),
+  legal: () => import('./ecrans/legal.js'),
+};
+const differe = (module, nom, ...args) => ecransDiffere[module]().then((m) => m[nom](...args));
 
 const racine = document.getElementById('app');
 let ecranActuel = null;
@@ -56,27 +62,27 @@ function route() {
   if (chemin === '/compte/supprimer') return compteSupprimer();
   if (chemin === '/compte/supprime') return compteSupprime();
   if (chemin === '/favoris') return pageFavoris();
-  if (chemin === '/comparer') return pageComparateur(params);
-  if (chemin === '/rappels') return pageRappels();
-  if (chemin === '/validation') return pageValidation();
+  if (chemin === '/comparer') return differe('comparateur', 'pageComparateur', params);
+  if (chemin === '/rappels') return differe('rappels', 'pageRappels');
+  if (chemin === '/validation') return differe('validation', 'pageValidation');
   const aj = chemin.match(/^\/ajouter\/(\d{6,14})$/);
-  if (aj) return pageAjout(aj[1]);
-  if (chemin === '/comparer/favoris') return pageComparerFavoris();
+  if (aj) return differe('ajout', 'pageAjout', aj[1]);
+  if (chemin === '/comparer/favoris') return differe('comparateur', 'pageComparerFavoris');
   if (chemin === '/classements') return pageClassements(params);
   if (chemin === '/recherche') return pageRecherche(params);
-  if (chemin === '/premium') return pagePremium(params);
-  if (chemin === '/premium/souscrire') return pageSouscrire(params);
-  if (chemin === '/premium/bienvenue') return pageBienvenuePremium();
+  if (chemin === '/premium') return differe('premium', 'pagePremium', params);
+  if (chemin === '/premium/souscrire') return differe('premium', 'pageSouscrire', params);
+  if (chemin === '/premium/bienvenue') return differe('premium', 'pageBienvenuePremium');
   if (chemin === '/methode') return pageMethode();
   if (chemin === '/classement-explique') return pageClassement();
   if (chemin === '/fabricants') return pageFabricants();
   if (chemin === '/aide') return pageAide();
   if (chemin === '/photo') return pagePhoto();
   if (chemin === '/compte') return monCompte();
-  if (chemin === '/legal/mentions') return pageMentions();
-  if (chemin === '/legal/confidentialite') return pageConfidentialite();
-  if (chemin === '/legal/cgu') return pageCgu();
-  if (chemin === '/legal/cgv') return pageCgv();
+  if (chemin === '/legal/mentions') return differe('legal', 'pageMentions');
+  if (chemin === '/legal/confidentialite') return differe('legal', 'pageConfidentialite');
+  if (chemin === '/legal/cgu') return differe('legal', 'pageCgu');
+  if (chemin === '/legal/cgv') return differe('legal', 'pageCgv');
   if (chemin === '/scan') return scan(params);
   const bs = chemin.match(/^\/besoins(?:\/([a-z0-9]+))?$/);
   if (bs) return pageBesoins(bs[1], params);
@@ -95,9 +101,23 @@ window.retourAppli = () => { if (pagesVues > 1) history.back(); else aller('#/')
 // Fine séparation sous la barre de titre dès qu'on fait défiler
 window.addEventListener('scroll', () => document.body.classList.toggle('defile', window.scrollY > 4), { passive: true });
 
+// Numéro du dernier changement d'écran : un écran différé qui arrive après qu'on a déjà changé de page est ignoré.
+let tour = 0;
+
 function afficher() {
+  const n = ++tour;
+  const ecran = route();
+  if (typeof ecran?.then !== 'function') { monterEcran(ecran); return; }
+  racine.querySelector('#principal')?.setAttribute('aria-busy', 'true');
+  ecran.then(
+    (e) => { if (n === tour) monterEcran(e); },
+    () => { if (n === tour) monterEcran(pageChargementImpossible()); },
+  );
+}
+
+function monterEcran(ecran) {
   try { ecranActuel?.demonter?.(); } catch { /* rien */ }
-  ecranActuel = route();
+  ecranActuel = ecran;
   pagesVues += 1;
   document.title = ecranActuel.titre === 'GREENPATTES Scan' ? 'GREENPATTES Scan' : `${ecranActuel.titre} — GREENPATTES Scan`;
   const nav = ecranActuel.onglet === 'cache' ? '' : barreNavigation(ecranActuel.onglet);

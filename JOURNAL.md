@@ -901,3 +901,23 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - En attendant le 30/12 (relecture finale sur l'appli déployée) : corrections demandées par Chloé, puis finition et couverture des produits. Rapport final le 31/12.
 ### À faire par Chloé
 - Rien de nouveau (récapitulatif dans l'entrée du 17/12, 17 h 35).
+
+## 19 décembre 2026, 06 h 54 (séance programmée de 6 h 49) — Performance : premier lancement plus léger
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Phase A : il ne reste que le rapport final du 31/12 ; séance consacrée à la performance.
+### Constat
+- Au premier lancement, le téléphone téléchargeait et lisait en un seul bloc le code de tous les écrans (294 kB, 93 kB compressés), y compris des pages rarement ouvertes (pages légales, Premium, comparateur, alertes de rappel, ajout de produit, écran de validation de Chloé).
+### Fait
+- **Écrans rarement ouverts chargés à la demande** (`src/main.js`) : Premium (page, souscription, bienvenue), comparateur, alertes de rappel, ajout d'un produit, validation, Mentions légales / Confidentialité / CGU / CGV. Paquet du lancement : **238 kB (76 kB compressés), −18 %**. Accueil, scanner, fiche, recherche, classements, Mes animaux et compte restent dans le paquet principal.
+- Un écran différé qui arrive après qu'on a déjà changé de page est ignoré (pas d'écran qui « saute »).
+- Nouvel écran « Cette page n'a pas pu s'ouvrir » (réseau coupé sans appli installée, ou nouvelle version publiée entre-temps) avec « Réessayer » et « Retour à l'accueil ».
+- `dateLongue` déplacée dans `src/util.js` (le compte n'importe plus l'écran Premium).
+### Vérifié
+- 158 tests (4 nouveaux, `test/ecrans-differes.test.js`), build sans avertissement, vocabulaire conforme, `npm run a11y` : 0 problème.
+- Captures 390 et 1280 px regardées (Premium, souscription, CGV, mentions, comparateur, rappels, ajout, validation, Mon compte, écran d'échec) : aucun débordement, aucune erreur JavaScript.
+- Playwright : chargement bloqué → écran d'échec, « Réessayer » → CGU affichées ; Premium lent puis Favoris → Favoris reste affiché ; retour arrière vers les mentions légales ; **appli installée puis hors ligne** : Confidentialité, Premium et comparateur s'ouvrent (tous les fichiers sont dans le pré-cache du service worker).
+### Décision
+- Aucune règle de notation touchée. Compatible avec la future application Capacitor (chargement à la demande standard).
+### Prochaine tâche
+- En attendant le 30/12 (relecture finale sur l'appli déployée) : corrections demandées par Chloé, puis finition, performance et couverture des produits. Rapport final le 31/12.
+### À faire par Chloé
+- Rien de nouveau (récapitulatif dans l'entrée du 17/12, 17 h 35).

@@ -10,7 +10,7 @@ import {
 import { synchroniserApresConnexion, effacerDonneesLocales } from '../app/synchro.js';
 import { profilActif, profils, favoris } from '../app/etat.js';
 import { statutLocal, actualiserStatut, lienPortail, oublierStatut } from '../app/premium-api.js';
-import { dateLongue } from './premium.js';
+import { dateLongue } from '../util.js';
 import { mesContributions } from '../app/contribution-api.js';
 
 function formuleHtml(s) {
