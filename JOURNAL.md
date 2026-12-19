@@ -750,7 +750,6 @@ Suite d'un point noté par le testeur le 17/12 (entrée de 9 h 45 : « croquette
 - En attendant le 30/12 : corrections demandées par Chloé, puis finition et couverture des produits.
 ### À faire par Chloé
 - Rien de nouveau.
-- Déploiements GitHub Pages des commits 0f22c01 et eeea184 : réussis.
 
 ## 18 décembre 2026, 07 h 05 — Amélioration : race reconnue même mal tapée
 Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Phase A : il ne reste que le rapport final du 31/12 ; séance de finition (point « race saisie librement » noté à 05 h 10).
@@ -765,7 +764,6 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - En attendant le 30/12 : corrections demandées par Chloé, puis finition et couverture des produits.
 ### À faire par Chloé
 - Rien de nouveau.
-- Déploiements GitHub Pages des commits 0f22c01 et eeea184 : réussis.
 
 ## 18 décembre 2026, 07 h 15 — Finition : écran « Produit introuvable » et fin de séance
 - Espace ajouté entre l'encadré « Produit introuvable » et l'invitation « C'est un produit pour animal ? Ajoutez-le en 3 photos » (le texte collait à l'encadré).
