@@ -1177,3 +1177,20 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 ### À faire par Chloé
 - Rien de nouveau (récapitulatif dans l'entrée du 17/12, 17 h 35).
 - Déploiement GitHub Pages du commit 4b67548 : réussi.
+
+## 20 décembre 2026, 19 h 05 (séance programmée de 18 h 49) — Page fabricants : bouton lisible
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Phase A : il ne reste que le rapport final du 31/12 ; séance de finition.
+### Constat
+- Tour des écrans moins visités (Vous êtes fabricant ?, Mentions légales, Confidentialité, Comment nous classons, Alertes de rappel, Premium, Mon compte, Compte supprimé, fiche 3182550702423) en 390 et 1280 px. Un défaut : à 390 px, le bouton « Écrire à contact@greenpattes.com » passait sur deux lignes collées, texte touchant les bords du bouton.
+### Fait
+- Page fabricants : bouton « Envoyer la fiche technique » (même lien e-mail, même objet) et, dessous, « Par e-mail à contact@greenpattes.com » (`src/ecrans/pages.js`).
+- Boutons principaux : marge intérieure verticale, interligne 1,3 et texte centré, pour qu'un libellé long qui passe à la ligne reste lisible partout (`src/styles/ecrans.css`) ; hauteur inchangée pour les libellés sur une ligne (48 px).
+### Vérifié
+- 194 tests, build sans avertissement, vocabulaire conforme (47 fichiers), `npm run a11y` : 0 problème.
+- Captures 390 et 1280 px regardées (fabricants, Premium, Mon compte, accueil, fiche, compte supprimé) : aucun débordement, aucune erreur JavaScript.
+### Décision
+- Aucune règle de notation touchée.
+### Prochaine tâche
+- Corrections demandées par Chloé, puis finition. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau (récapitulatif dans l'entrée du 17/12, 17 h 35).

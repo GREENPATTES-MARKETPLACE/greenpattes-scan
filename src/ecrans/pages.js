@@ -76,7 +76,8 @@ export function pageFabricants() {
       <h2>Une fiche à corriger ?</h2>
       <p>Les informations des fiches proviennent de bases ouvertes et collaboratives (Open Pet Food Facts, Open Products Facts). Elles peuvent contenir des erreurs ou être incomplètes.</p>
       <p>Si vous n'êtes pas d'accord avec une analyse, envoyez-nous la fiche technique complète du produit (composition, constituants analytiques, additifs, code-barres). Nous répondons sous 15 jours ouvrés et mettons la fiche à jour si nécessaire.</p>
-      <a class="bouton-principal bloc" href="mailto:${CONTACT}?subject=${encodeURIComponent('GREENPATTES Scan : fiche technique fabricant')}">Écrire à ${CONTACT}</a>
+      <a class="bouton-principal bloc" href="mailto:${CONTACT}?subject=${encodeURIComponent('GREENPATTES Scan : fiche technique fabricant')}">Envoyer la fiche technique</a>
+      <p class="sous petit centre">Par e-mail à <a href="mailto:${CONTACT}">${CONTACT}</a></p>
     </section>
     <section class="carte">
       <h2>La méthode est publique</h2>

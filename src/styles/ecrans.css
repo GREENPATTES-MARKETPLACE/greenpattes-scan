@@ -22,7 +22,7 @@
 .bouton-rond.clair { background: #fff; color: var(--vert); border: 1px solid var(--bord); }
 .bouton-rond-vide { width: 44px; height: 44px; flex: none; }
 .bouton-rond[aria-pressed='true'] { background: #FFE9A8; color: #5A4300; }
-.bouton-principal { border: 0; border-radius: var(--rayon); background: var(--vert); color: #fff; font-family: var(--titre); font-weight: 600; font-size: 16px; min-height: 48px; padding: 0 20px; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+.bouton-principal { border: 0; border-radius: var(--rayon); background: var(--vert); color: #fff; font-family: var(--titre); font-weight: 600; font-size: 16px; min-height: 48px; padding: 10px 20px; line-height: 1.3; text-align: center; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
 .bouton-principal.bloc { display: flex; width: 100%; margin-top: 16px; }
 
 /* Scanner */
