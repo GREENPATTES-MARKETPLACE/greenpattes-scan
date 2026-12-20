@@ -17,6 +17,11 @@ test('espèce nommée dans la recherche', () => {
   assert.equal(especeDeRequete('croquettes chien'), 'chien');
   assert.equal(especeDeRequete('pâtée pour chat'), 'chat');
   assert.equal(especeDeRequete('whiskas'), null);
+  // « canin » dans la marque Royal Canin ne veut pas dire « chien » : les produits pour chat restent affichés
+  assert.equal(especeDeRequete('royal canin'), null);
+  assert.equal(especeDeRequete('Royal Canin chaton'), 'chat');
+  assert.equal(especeDeRequete('royal canin chien'), 'chien');
+  assert.equal(especeDeRequete('happy cat'), null);
 });
 
 test('résultats de recherche : compatibilité avec l\'animal actif, score inchangé', async () => {

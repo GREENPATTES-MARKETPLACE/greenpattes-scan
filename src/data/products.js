@@ -38,6 +38,11 @@ export function produitEnCache(code) {
   return c && Date.now() - c.t < DUREE_CACHE ? c.p : null;
 }
 
+/** Toutes les copies locales de fiches, même anciennes (hors connexion seulement) : [{ produit, t }]. */
+export function produitsEnCache() {
+  return Object.values(cache()).filter((c) => c?.p).map((c) => ({ produit: c.p, t: c.t }));
+}
+
 function mettreEnCache(code, produit) {
   const c = cache();
   c[code] = { t: Date.now(), p: produit };
@@ -60,8 +65,8 @@ async function lireJson(url, delai = 8000) {
 }
 
 /**
- * Renvoie { produit, depuis: 'cache' | 'opff' | 'opf' } ou { produit: null } si inconnu.
- * Lève une erreur si aucune base n'a pu être jointe (hors ligne).
+ * Renvoie { produit, depuis: 'cache' | 'opff' | 'opf' | 'greenpattes' } ou { produit: null } si inconnu.
+ * Hors ligne : { produit, depuis: 'cache-ancien', le } si une copie locale existe, sinon lève une erreur.
  */
 export async function chercherProduit(code) {
   const enCache = produitEnCache(code);
@@ -77,7 +82,12 @@ export async function chercherProduit(code) {
   if (gp && gp.ingredientsText) return { produit: gp, depuis: 'greenpattes' };
   const [publie, ouvert] = await Promise.all([pPublie, pOuvert]);
   if (publie) { mettreEnCache(code, publie); return { produit: publie, depuis: 'greenpattes' }; }
-  if (ouvert instanceof Error) throw ouvert;
+  if (ouvert instanceof Error) {
+    // Hors connexion : dernière fiche enregistrée sur ce téléphone, même de plus d'une semaine, plutôt qu'un écran d'erreur
+    const ancien = cache()[code];
+    if (ancien?.p) return { produit: ancien.p, depuis: 'cache-ancien', le: ancien.t };
+    throw ouvert;
+  }
   return ouvert;
 }
 

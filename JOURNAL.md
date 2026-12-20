@@ -1215,3 +1215,23 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 ### À faire par Chloé
 - Rien de nouveau (récapitulatif dans l'entrée du 17/12, 17 h 35).
 - Déploiement GitHub Pages du commit 4d73581 : réussi.
+
+## 21 décembre 2026, 01 h 40 (séance programmée de 00 h 49) — Recherche « Royal Canin » complète et fiches hors connexion
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Phase A : il ne reste que le rapport final du 31/12 ; séance de finition.
+### Constat
+- Tour : ajout d'un produit, scanner, favoris, validation, alertes de rappel, fiches de plusieurs familles, accueil avec historique, puis essai **hors connexion** (rayon de magasin sans réseau). Deux défauts :
+  - **recherche « royal canin »** : le mot « canin » de la marque était pris pour l'espèce « chien », et tous les produits Royal Canin pour chat étaient masqués (en ligne comme hors ligne) ;
+  - hors connexion, une fiche consultée il y a plus d'une semaine affichait « Connexion impossible » alors que sa copie était encore sur le téléphone ; la recherche hors connexion ignorait ces fiches.
+### Fait
+- `especeDeRequete` (`src/data/recherche.js`) : les marques en plusieurs mots du vocabulaire de correction (« royal canin », « happy cat »…) sont retirées avant de lire l'espèce dans la requête. « royal canin » → toutes espèces ; « royal canin chaton » → chat. En ligne : 23 résultats dont 9 pour chat (avant : chiens seulement).
+- `chercherProduit` (`src/data/products.js`) : si aucune base n'est jointe, la dernière copie locale de la fiche est rendue même si elle a plus d'une semaine (`depuis: 'cache-ancien'`) ; la fiche l'indique : « Hors connexion : fiche enregistrée sur ce téléphone le 1er décembre 2026. Elle sera mise à jour à la prochaine connexion. »
+- Recherche hors connexion : catalogue greenpattes.com et fiches déjà consultées sur ce téléphone (`produitsLocaux`), avec la phrase « Hors connexion : résultats parmi… ». Même ordre (score seul), mêmes règles.
+### Vérifié
+- 197 tests (3 nouveaux dans `test/hors-ligne.test.js`, 4 contrôles ajoutés dans `test/recherche.test.js`), build sans avertissement, vocabulaire conforme (47 fichiers), `npm run a11y` : 0 problème.
+- Playwright 390 et 1280 px, réseau coupé après une première visite (copie vieillie de 20 jours) : fiche affichée avec la note, recherche « royal canin » avec 1 résultat local ; recherche en ligne « royal canin » : chats et chiens. Captures regardées, aucun débordement, aucune erreur JavaScript.
+### Décision
+- Aucune règle de notation touchée, pas de nouvelle version de méthode (lecture des données et affichage seulement).
+### Prochaine tâche
+- Corrections demandées par Chloé, puis finition. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau (récapitulatif dans l'entrée du 17/12, 17 h 35).

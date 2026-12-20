@@ -290,7 +290,7 @@ export function fiche(params, code) {
       // Éléments lus avant l'attente : si l'utilisateur quitte la fiche pendant le chargement, l'écran a changé
       const etoile = racine.querySelector('#favori');
       try {
-        const { produit } = await chercherProduit(code);
+        const { produit, depuis, le } = await chercherProduit(code);
         if (!produit) {
           if (!zone.isConnected) return;
           zone.innerHTML = inconnuHtml(code) + mentionsHtml(null);
@@ -309,6 +309,9 @@ export function fiche(params, code) {
         zone.innerHTML = ficheHtml(produit, r, profil)
           + (altPossible ? '<section class="carte alternatives" id="alternatives" hidden></section>' : '')
           + avertissementHtml(produit) + mentionsHtml(produit);
+        if (depuis === 'cache-ancien') {
+          zone.querySelector('.carte')?.insertAdjacentHTML('afterend', `<p class="carte note-hors-ligne" role="status">${icones.info}<span>Hors connexion : fiche enregistrée sur ce téléphone${le ? ` le ${dateFr(new Date(le).toISOString())}` : ''}. Elle sera mise à jour à la prochaine connexion.</span></p>`);
+        }
         titreAuFocus();
         if (altPossible) this.alternatives(racine, produit, r, profil);
         const entree = { code, name: produit.name, brand: produit.brand, image: produit.image, score: r.score, color: r.level?.color, species: r.species, profil: profil?.name, attention: (r.compatibility || []).some((c) => c.type === 'alerte'), verif: (r.compatibility || []).some((c) => c.type === 'verif'), statut: r.status === 'medicine' ? (r.familyLabel === 'Antiparasitaire' ? 'Antiparasitaire' : 'Médicament') : r.status === 'insufficient' ? 'Infos manquantes' : '' };

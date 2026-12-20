@@ -240,6 +240,8 @@ body.defile .barre { border-bottom-color: var(--bord); }
 .critere-detail { padding: 0 0 14px 50px; }
 .critere-detail .notes { margin-top: 10px; }
 .infos.carte { list-style: none; margin: 0; }
+.note-hors-ligne { display: flex; gap: 8px; align-items: flex-start; margin: 0; font-size: 14px; color: var(--texte-doux); }
+.note-hors-ligne svg { width: 18px; height: 18px; flex: none; margin-top: 2px; color: var(--vert, #006D6D); }
 .contenu > *, .contenu-fiche > * { min-width: 0; }
 
 .verdict { margin-top: 14px; border-radius: 14px; padding: 12px 14px; }

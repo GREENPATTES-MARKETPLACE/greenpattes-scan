@@ -4,7 +4,8 @@ import { analyze, usageAnnonce, findWords, norm, stadeDeVie, stadeConvient } fro
 import rules from '../scoring/rules.js';
 import { lire, ecrire } from '../app/stockage.js';
 import { rechercherGreenpattes, produitsGreenpattes } from './greenpattes.js';
-import { corrigerRequete, sansAccent } from './correction.js';
+import { corrigerRequete, sansAccent, VOCABULAIRE } from './correction.js';
+import { produitsEnCache } from './products.js';
 
 const BASES = {
   opff: 'https://world.openpetfoodfacts.org',
@@ -98,13 +99,25 @@ function noterProduit(produit, r = analyze(produit, null)) {
   };
 }
 
-/** Espèce nommée dans la requête (« croquettes chien » → chien), ou null. */
+// Marques en plusieurs mots (« royal canin », « happy cat ») : leurs mots ne désignent pas l'espèce cherchée
+const MARQUES_COMPOSEES = VOCABULAIRE.filter((m) => m.includes(' '));
+
+/** Espèce nommée dans la requête (« croquettes chien » → chien ; « royal canin » → aucune), ou null. */
 export function especeDeRequete(texte) {
-  const t = ` ${sansAccent(texte)} `;
+  let t = ` ${sansAccent(texte)} `;
+  for (const m of MARQUES_COMPOSEES) t = t.split(` ${m} `).join('  ');
   for (const [id, sp] of Object.entries(rules.species)) {
     if (sp.words.some((w) => t.includes(` ${sansAccent(w)} `))) return id;
   }
   return null;
+}
+
+/** Fiches enregistrées sur ce téléphone dont la marque et le nom contiennent tous les mots de la requête. */
+export function produitsLocaux(texte, copies = produitsEnCache()) {
+  const mots = sansAccent(texte).split(/[^a-z0-9]+/).filter((m) => m.length > 1);
+  if (!mots.length) return [];
+  return copies.map((c) => c.produit)
+    .filter((p) => p?.code && p.name && mots.every((m) => sansAccent(`${p.brand || ''} ${p.name}`).includes(m)));
 }
 
 /**
@@ -123,18 +136,21 @@ export async function rechercher(texte, profil = null) {
   const resultats = await Promise.allSettled(appels);
   const ok = resultats.filter((r) => r.status === 'fulfilled');
   const gp = (await Promise.all(requetes.map((q) => rechercherGreenpattes(q).catch(() => [])))).flat().map((p) => avecCompat(noterProduit(p), p, profil));
-  if (!ok.length && !gp.length) throw new Error('hors-ligne');
+  // Hors connexion (aucune base ouverte jointe) : on cherche aussi parmi les fiches déjà consultées sur ce téléphone
+  const horsLigne = !ok.length;
+  const locaux = horsLigne ? requetes.flatMap((q) => produitsLocaux(q)).map((p) => avecCompat(noterProduit(p), p, profil)) : [];
+  if (horsLigne && !gp.length && !locaux.length) throw new Error('hors-ligne');
   const vusCode = new Set(), vusNom = new Set();
   // Espèce demandée (« croquettes chien ») : seuls les produits de cette espèce, ou d'espèce inconnue
   const espece = especeDeRequete(corrigee);
   // Ordre neutre : tous les résultats ensemble, par score (les non notés à la fin), sans priorité pour le catalogue GREENPATTES
-  const liste = [...ok.flatMap((r) => r.value), ...gp]
+  const liste = [...ok.flatMap((r) => r.value), ...gp, ...locaux]
     .filter((p) => (vusCode.has(p.code) ? false : vusCode.add(p.code)))
     .filter((p) => { const k = cleDe(p); return vusNom.has(k) ? false : vusNom.add(k); })
     .filter((p) => !p.horsAnimal) // savon, livre… : pas un produit pour animal
     .filter((p) => !espece || !p.species || p.species === espece)
     .sort((a, b) => (Number.isFinite(b.score) ? b.score : -1) - (Number.isFinite(a.score) ? a.score : -1));
-  return Object.assign(liste, { corrigee: corrigee !== sansAccent(texte) ? corrigee : null });
+  return Object.assign(liste, { corrigee: corrigee !== sansAccent(texte) ? corrigee : null, horsLigne });
 }
 
 /** Classement d'une catégorie : produits notés, du meilleur score au moins bon (cache d'une journée). */
