@@ -22,3 +22,9 @@ test('insecables : guillemets, ponctuation haute, rien d\'autre', async () => {
   assert.equal(insecables('https://exemple.fr 19 h 20'), 'https://exemple.fr 19 h 20');
   assert.equal(insecables('1 an et + Medium +10kg'), '1 an et\u00a0+ Medium +10kg');
 });
+
+test('apostrophes : typographiques entre deux lettres seulement', async () => {
+  const { apostrophes } = await import('../src/util.js');
+  assert.equal(apostrophes("L'appli jusqu'à Hill's Œuf d'oie"), 'L\u2019appli jusqu\u2019à Hill\u2019s Œuf d\u2019oie');
+  assert.equal(apostrophes("href='#/aide' 'cité' 5' x"), "href='#/aide' 'cité' 5' x");
+});

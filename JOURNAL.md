@@ -1101,3 +1101,19 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 ### À faire par Chloé
 - Rien de nouveau (récapitulatif dans l'entrée du 17/12, 17 h 35).
 - Déploiement GitHub Pages du commit a777f57 : réussi.
+
+## 20 décembre 2026, 07 h 10 (séance programmée de 06 h 49) — Typographie : apostrophes françaises
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Phase A : il ne reste que le rapport final du 31/12 ; séance de finition.
+### Constat
+- Tour des écrans Premium, souscription, Mon compte, rappels, photo, validation, comparateur, CGV : aucun débordement ; seul défaut visible, les apostrophes droites (« l'appli », « jusqu'à ») au lieu de l'apostrophe typographique française.
+### Fait
+- `apostrophes` (`src/util.js`) : apostrophe typographique (’) entre deux lettres, appliquée avec les espaces insécables par l'observateur d'affichage (`typographier`). Affichage seulement : données, textes partagés, champs de saisie et attributs inchangés ; rien dans le code ne relit le texte affiché.
+### Vérifié
+- 186 tests (1 nouveau dans `test/aide.test.js` : lettres seulement, adresses et guillemets simples intacts), build sans avertissement, vocabulaire conforme (47 fichiers), `npm run a11y` : 0 problème.
+- Captures 390 et 1280 px regardées (photo, comparateur, fiche 3182550702423, Méthode) : « l’appli », « d’analyse », mentions obligatoires lisibles, aucun débordement, aucune erreur JavaScript.
+### Décision
+- Les mentions obligatoires s'affichent avec l'apostrophe typographique (même texte, typographie française). Aucune règle de notation touchée.
+### Prochaine tâche
+- Corrections demandées par Chloé, puis finition. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau (récapitulatif dans l'entrée du 17/12, 17 h 35).
