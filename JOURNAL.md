@@ -1195,3 +1195,22 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 ### À faire par Chloé
 - Rien de nouveau (récapitulatif dans l'entrée du 17/12, 17 h 35).
 - Déploiement GitHub Pages du commit 171bd5f : réussi.
+
+## 20 décembre 2026, 22 h 10 (séance programmée de 21 h 47) — Classements : toutes les catégories visibles sur ordinateur
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Phase A : il ne reste que le rapport final du 31/12 ; séance de finition.
+### Constat
+- Tour de la recherche (« croquetes chat », faute tolérée), fiche 3182550702423, comparateur sans Premium, CGU, CGV, Confidentialité, Aide, Classements en 390 et 1280 px. Deux défauts :
+  - en 1280 px, la rangée des 10 catégories de Classements était coupée à droite (« Friandises pour c… ») et ne défile pas à la souris : les catégories rongeurs, oiseaux, poissons, chevaux étaient introuvables sur ordinateur ;
+  - classement vide (ex. « Aliments pour chevaux ») : aucune piste pour l'utilisateur, alors que les classements courts proposaient déjà « Scanner un produit ».
+### Fait
+- Grand écran avec souris (600 px et plus, pointeur précis) : les puces de catégories passent sur plusieurs lignes, toutes visibles (`src/styles/ecrans.css`). Sur téléphone, rien ne change (défilement au doigt, catégorie choisie centrée).
+- Classement vide : même invitation que les classements courts (« Scannez les produits de votre animal… » et lien « Scanner un produit ») (`src/ecrans/classements.js`).
+### Vérifié
+- 194 tests, build sans avertissement, vocabulaire conforme (47 fichiers), `npm run a11y` : 0 problème.
+- Captures 390 et 1280 px regardées (classements chat et chevaux, besoins) : aucun débordement, aucune erreur JavaScript.
+### Décision
+- Aucune règle de notation touchée.
+### Prochaine tâche
+- Corrections demandées par Chloé, puis finition. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau (récapitulatif dans l'entrée du 17/12, 17 h 35).

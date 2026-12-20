@@ -41,7 +41,7 @@ export function pageClassements(params) {
         racine.querySelector('#mention-gp').hidden = !liste.some((p) => p.gp);
         zone.innerHTML = liste.length
           ? `<ol class="carte liste-histo classement">${liste.map((p, i) => ligneProduit(p).replace('<li>', `<li><span class="rang">${i + 1}</span>`)).join('')}</ol>${liste.length < PEU_DE_PRODUITS ? PEU_HTML : ''}`
-          : `<div class="carte vide-scans"><p><strong>Pas encore assez de produits notés</strong></p><p class="sous">Les bases ouvertes contiennent encore peu de fiches complètes dans cette catégorie${age ? ' pour cet âge' : ''}.</p></div>`;
+          : `<div class="carte vide-scans"><p><strong>Pas encore assez de produits notés</strong></p><p class="sous">Les bases ouvertes contiennent encore peu de fiches complètes dans cette catégorie${age ? ' pour cet âge' : ''}. Scannez les produits de votre animal : s'ils manquent, la fiche vous propose de les ajouter.</p><a class="lien-secondaire" href="#/scan">Scanner un produit</a></div>`;
       } catch {
         zone.innerHTML = '<div class="carte vide-scans"><p><strong>Connexion impossible</strong></p><p class="sous">Vérifiez votre connexion internet puis réessayez.</p></div>';
       }

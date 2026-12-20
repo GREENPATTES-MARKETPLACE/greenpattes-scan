@@ -318,6 +318,8 @@ body.defile .barre { border-bottom-color: var(--bord); }
 /* Classements */
 .defile-puces { display: flex; gap: 8px; overflow-x: auto; padding: 4px 16px 8px; scrollbar-width: none; }
 .defile-puces::-webkit-scrollbar { display: none; }
+/* Grand écran avec souris : pas de défilement horizontal à la molette, toutes les puces visibles sur plusieurs lignes */
+@media (min-width: 600px) and (hover: hover) and (pointer: fine) { .defile-puces { flex-wrap: wrap; overflow-x: visible; } }
 .puce-cat { display: inline-flex; align-items: center; gap: 8px; flex: none; min-height: 42px; padding: 4px 14px 4px 6px; border-radius: 999px; border: 1.5px solid var(--bord); background: #fff; color: var(--texte); text-decoration: none; font-size: 14px; font-weight: 500; white-space: nowrap; }
 .puce-cat.active { background: var(--vert); border-color: var(--vert); color: #fff; font-weight: 700; }
 .filtre-ages { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 12px; }
