@@ -1136,3 +1136,4 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Corrections demandées par Chloé, puis finition. Relecture finale le 30/12, rapport le 31/12.
 ### À faire par Chloé
 - Rien de nouveau (récapitulatif dans l'entrée du 17/12, 17 h 35).
+- Déploiement GitHub Pages du commit c963ee3 : réussi.
