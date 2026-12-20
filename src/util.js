@@ -1,6 +1,16 @@
 /** Remplace {cle} par la valeur correspondante. */
 export const fill = (tpl, vars) => String(tpl).replace(/\{(\w+)\}/g, (_, k) => (vars[k] ?? ''));
 
+/** Résumé des données du compte (« Aucun animal ni favori enregistré… », « 1 animal et 3 favoris enregistrés… »). */
+export function resumeDonnees(nbAnimaux, nbFavoris) {
+  const a = Number(nbAnimaux) || 0;
+  const f = Number(nbFavoris) || 0;
+  if (!a && !f) return 'Aucun animal ni favori enregistré avec votre compte pour l\'instant.';
+  const animaux = a ? `${a} ${a > 1 ? 'animaux' : 'animal'}` : 'aucun animal';
+  const fav = f ? `${f} favori${f > 1 ? 's' : ''}` : 'aucun favori';
+  return `${animaux.charAt(0).toUpperCase()}${animaux.slice(1)} et ${fav} enregistrés avec votre compte.`;
+}
+
 // Date en toutes lettres (« 1er janvier 2027 »)
 export const dateLongue = (iso) => (iso ? new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }).replace(/^1 /, '1er ') : '');
 

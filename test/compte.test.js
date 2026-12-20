@@ -84,3 +84,11 @@ test('démonstration : nouveau mot de passe pour un compte du téléphone', asyn
   await erreur(api.connecter({ email: 'oubli@exemple.fr', motDePasse: base.motDePasse }), 'identifiants');
   assert.ok((await api.connecter({ email: 'oubli@exemple.fr', motDePasse: 'nouveau2027' })).jeton);
 });
+
+test('Mon compte : résumé des données sans « 0 animal »', async () => {
+  const { resumeDonnees } = await import('../src/util.js');
+  assert.equal(resumeDonnees(0, 0), "Aucun animal ni favori enregistré avec votre compte pour l'instant.");
+  assert.equal(resumeDonnees(1, 0), '1 animal et aucun favori enregistrés avec votre compte.');
+  assert.equal(resumeDonnees(0, 3), 'Aucun animal et 3 favoris enregistrés avec votre compte.');
+  assert.equal(resumeDonnees(2, 1), '2 animaux et 1 favori enregistrés avec votre compte.');
+});

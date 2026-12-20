@@ -11,7 +11,7 @@ import {
 import { synchroniserApresConnexion, effacerDonneesLocales } from '../app/synchro.js';
 import { profilActif, profils, favoris } from '../app/etat.js';
 import { statutLocal, actualiserStatut, lienPortail, oublierStatut } from '../app/premium-api.js';
-import { dateLongue } from '../util.js';
+import { dateLongue, resumeDonnees } from '../util.js';
 import { mesContributions } from '../app/contribution-api.js';
 
 function formuleHtml(s) {
@@ -278,7 +278,7 @@ export function monCompte() {
       </section>
       <section class="carte">
         <h2>Vos données</h2>
-        <p class="sous">${nbProfils} ${nbProfils > 1 ? 'animaux' : 'animal'} et ${nbFavoris} favori${nbFavoris > 1 ? 's' : ''} enregistrés avec votre compte.</p>
+        <p class="sous">${resumeDonnees(nbProfils, nbFavoris)}</p>
         <label class="interrupteur">
           <span><strong>Offres par e-mail</strong><small>${TEXTE_OFFRES}</small></span>
           <input type="checkbox" role="switch" id="m-offres"${c.offres ? ' checked' : ''}>
