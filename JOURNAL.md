@@ -1117,3 +1117,22 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Corrections demandées par Chloé, puis finition. Relecture finale le 30/12, rapport le 31/12.
 ### À faire par Chloé
 - Rien de nouveau (récapitulatif dans l'entrée du 17/12, 17 h 35).
+
+## 20 décembre 2026, 10 h 20 (séance programmée de 9 h 47) — Premier lancement et Mon compte : finitions
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Phase A : il ne reste que le rapport final du 31/12 ; séance de finition.
+### Constat
+- Parcours d'un nouvel utilisateur (intro en 3 écrans → « Votre compte GREENPATTES » → inscription, envoi vide) : tout fonctionne ; deux défauts visibles :
+  - bas des écrans d'intro : la phrase « Les conditions d'utilisation vous seront proposées… » et les deux liens étaient mêlés sur trois lignes très espacées (hauteur des zones tactiles des liens) ;
+  - « Mon compte » d'un compte neuf : « 0 animal et 0 favori enregistrés avec votre compte ».
+### Fait
+- Intro : la phrase sur une ligne (deux à 390 px), puis « Conditions d'utilisation · Confidentialité » sur une ligne à part, zones tactiles de 44 px conservées (`src/ecrans/intro.js`, `src/styles/ecrans.css`).
+- Mon compte : « Aucun animal ni favori enregistré avec votre compte pour l'instant. », sinon « 1 animal et aucun favori… », « 2 animaux et 1 favori… » (`resumeDonnees`, `src/util.js`).
+### Vérifié
+- 187 tests (1 nouveau dans `test/compte.test.js`), build sans avertissement, vocabulaire conforme (47 fichiers), `npm run a11y` : 0 problème.
+- Captures 390 et 1280 px regardées : intro (3 écrans), bienvenue du compte, inscription (erreur « Indiquez votre prénom »), Mon compte, Mes animaux vide, Aide, Méthode : aucun débordement, aucune erreur JavaScript.
+### Décision
+- Aucune règle de notation touchée.
+### Prochaine tâche
+- Corrections demandées par Chloé, puis finition. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau (récapitulatif dans l'entrée du 17/12, 17 h 35).
