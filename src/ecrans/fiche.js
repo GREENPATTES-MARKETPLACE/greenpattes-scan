@@ -4,7 +4,7 @@ import { chercherProduit } from '../data/products.js';
 import { alternatives } from '../data/recherche.js';
 import { ligneProduit } from './favoris.js';
 import { profilActif, ajouterHistorique, estFavori, basculerFavori, comparaison, dansComparaison, ajouterComparaison, MAX_COMPARAISON } from '../app/etat.js';
-import { esc, icones, vignetteProduit, confirmer } from '../ui.js';
+import { esc, icones, vignetteProduit, confirmer, mentionHtml } from '../ui.js';
 import { formatQuantite, LANGUES, nomEtMarque } from '../data/normalize.js';
 import { fill } from '../util.js';
 import { rappelPour, marquerRappelVu } from '../app/rappels.js';
@@ -108,11 +108,14 @@ function criteresHtml(r) {
 }
 
 function environnementHtml(r) {
-  const faits = r.environment.length ? r.environment : [rules.environment.texts.none];
+  // Aucun fait déclaré : une phrase simple plutôt qu'une liste à une seule puce
+  const faits = r.environment.length
+    ? `<ul class="faits">${r.environment.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>`
+    : `<p class="faits-aucun">${esc(rules.environment.texts.none)}</p>`;
   return `<section class="carte" aria-labelledby="t-env">
     <h2 id="t-env">${icones.colis}Emballage et origine</h2>
     <p class="sous">Informations déclarées, sans note.</p>
-    <ul class="faits">${faits.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>
+    ${faits}
   </section>`;
 }
 
@@ -140,7 +143,7 @@ function avertissementHtml(produit) {
 
 function mentionsHtml(produit) {
   return `<footer class="pied pied-fiche">
-    <p>${esc(fill(rules.mentions.methode, { version: rules.version }))}</p>
+    <p>${mentionHtml(fill(rules.mentions.methode, { version: rules.version }))}</p>
     ${produit?.source === 'greenpattes' ? `<p>${esc(rules.mentions.greenpattes)}</p>` : produit?.contribution ? `<p>${esc(rules.mentions.contribution)}</p>` : produit ? `<p>${esc(rules.mentions.odbl)}${produit.url ? ` · <a href="${esc(produit.url)}" target="_blank" rel="noopener">Voir la fiche d'origine</a>` : ''}</p>` : ''}
   </footer>`;
 }

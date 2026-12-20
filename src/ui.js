@@ -1,6 +1,9 @@
 import { illusEspece } from './animaux-illus.js';
 /** Échappe un texte pour l'insérer dans du HTML. */
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// Mention « Méthode … — Ne remplace pas l'avis d'un vétérinaire » : la seconde moitié reste d'un seul tenant
+// (jamais un mot seul en fin de ligne). Même texte, découpe d'affichage seulement.
+export const mentionHtml = (texte) => { const [a, ...b] = String(texte ?? '').split(' — '); return b.length ? `${esc(a)} — <span class="insecable">${esc(b.join(' — '))}</span>` : esc(a); };
 
 export const icones = {
   maison: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5L12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg>',

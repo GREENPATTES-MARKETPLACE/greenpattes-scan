@@ -1,9 +1,10 @@
 // Comparateur de produits (Premium) : 2 à 3 produits côte à côte — score, critères, compatibilité avec l'animal.
 import { nomEtMarque } from '../data/normalize.js';
+import { fill } from '../util.js';
 import rules from '../scoring/rules.js';
 import { analyze } from '../scoring/engine.js';
 import { chercherProduit } from '../data/products.js';
-import { esc, icones } from '../ui.js';
+import { esc, icones, mentionHtml } from '../ui.js';
 import { illusEspece, illustrationAccueil } from '../animaux-illus.js';
 import { barrePage } from './pages.js';
 import { profilActif, favoris, comparaison, retirerComparaison, ajouterComparaison, definirComparaison, MAX_COMPARAISON } from '../app/etat.js';
@@ -99,7 +100,7 @@ export function pageComparateur(params) {
       }
       if (!zone.isConnected) return;
       zone.innerHTML = `${plein}${tableau(items, profil)}${actions}
-        <p class="pied">${esc(rules.mentions.odbl)}<br>Méthode publique et sourcée, version ${esc(rules.version)} — Ne remplace pas l'avis d'un vétérinaire</p>`;
+        <p class="pied">${esc(rules.mentions.odbl)}<br>${mentionHtml(fill(rules.mentions.methode, { version: rules.version }))}</p>`;
       zone.querySelectorAll('[data-retirer]').forEach((b) => b.addEventListener('click', () => {
         retirerComparaison(b.dataset.retirer);
         if (attente && /^\d{6,14}$/.test(attente)) { ajouterComparaison(attente); location.hash = '#/comparer'; return; }

@@ -1,7 +1,7 @@
 // « Selon ses besoins » : produits dont l'étiquette annonce un usage correspondant aux besoins déclarés
 // dans le profil, triés uniquement par score Santé. Aucun conseil médical, renvoi au vétérinaire.
 import rules, { sources } from '../scoring/rules.js';
-import { esc, icones, avatar } from '../ui.js';
+import { esc, icones, avatar, mentionHtml } from '../ui.js';
 import { besoinsDuProfil } from '../scoring/engine.js';
 import { produitsPourBesoin } from '../data/recherche.js';
 import { profilParId, profilActif } from '../app/etat.js';
@@ -13,7 +13,7 @@ const fill = (t, v) => String(t).replace(/\{(\w+)\}/g, (_, k) => v[k] ?? '');
 export function pageBesoins(id, params) {
   const profil = (id && profilParId(id)) || profilActif();
   const B = rules.besoins;
-  const mentions = `<p class="pied">${esc(fill(rules.mentions.methode, { version: rules.version }))}<br>${esc(rules.mentions.odbl)}</p>`;
+  const mentions = `<p class="pied">${mentionHtml(fill(rules.mentions.methode, { version: rules.version }))}<br>${esc(rules.mentions.odbl)}</p>`;
   if (!profil) {
     return {
       titre: 'Selon ses besoins', onglet: 'animaux',

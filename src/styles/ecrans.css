@@ -112,6 +112,7 @@ body.defile .barre { border-bottom-color: var(--bord); }
 #t-env { display: flex; align-items: center; gap: 8px; }
 #t-env svg { width: 20px; height: 20px; color: var(--vert); }
 .faits { margin: 10px 0 0; padding-left: 20px; display: grid; gap: 4px; }
+.faits-aucun { margin: 10px 0 0; }
 .sources summary { font-family: var(--titre); font-weight: 600; cursor: pointer; min-height: 32px; }
 .sources ol { margin: 12px 0 0; padding-left: 20px; font-size: 14px; display: grid; gap: 6px; overflow-wrap: anywhere; }
 

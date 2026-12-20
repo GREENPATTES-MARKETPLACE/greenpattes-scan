@@ -1137,3 +1137,22 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 ### À faire par Chloé
 - Rien de nouveau (récapitulatif dans l'entrée du 17/12, 17 h 35).
 - Déploiement GitHub Pages du commit c963ee3 : réussi.
+
+## 20 décembre 2026, 13 h 20 (séance programmée de 12 h 49) — Fiche : mentions et emballage plus nets
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Phase A : il ne reste que le rapport final du 31/12 ; séance de finition.
+### Constat
+- Tour de la fiche (9003579311776, 3355660034009), recherche « royal », classements, scanner, Premium, comparateur en 390 et 1280 px. Deux défauts :
+  - en 1280 px, la mention obligatoire se terminait par « vétérinaire » seul sur la dernière ligne ;
+  - « Emballage et origine » sans fait déclaré : la phrase « Aucune information environnementale déclarée… » s'affichait comme une liste à une seule puce.
+### Fait
+- `mentionHtml` (`src/ui.js`) : « Ne remplace pas l'avis d'un vétérinaire » reste d'un seul tenant (retour à la ligne après le tiret si besoin). Utilisée sur la fiche, la page des besoins et le comparateur ; le comparateur reprend désormais le texte de `rules.mentions.methode` au lieu d'une copie en dur. Texte identique, découpe d'affichage seulement.
+- Fiche : sans fait environnemental déclaré, une phrase simple (`.faits-aucun`) au lieu d'une liste.
+### Vérifié
+- 189 tests (2 nouveaux, `test/mention.test.js` : texte lu identique à la mention de `rules.js`), build sans avertissement, vocabulaire conforme (47 fichiers), `npm run a11y` : 0 problème.
+- Captures 390 et 1280 px regardées : mention sur deux lignes nettes, emballage sans puce, aucun débordement, aucune erreur JavaScript.
+### Décision
+- Essai de `text-wrap: balance` sur les mentions abandonné : il coupait « 1.0-provisoire » au tiret. Aucune règle de notation touchée.
+### Prochaine tâche
+- Corrections demandées par Chloé, puis finition. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau (récapitulatif dans l'entrée du 17/12, 17 h 35).

@@ -116,6 +116,7 @@ a { color: var(--vert); }
 
 .pied { padding: 12px 4px 4px; color: var(--texte-doux); font-size: 12px; text-align: center; }
 .pied p { margin: 3px 0; }
+.insecable { white-space: nowrap; }
 .badge-bientot { display: inline-block; background: var(--accent); color: var(--vert-fonce); font-weight: 700; font-size: 12px; border-radius: 999px; padding: 2px 10px; margin-right: 6px; vertical-align: 1px; }
 
 /* Accueil : en-tête GREENPATTES */
