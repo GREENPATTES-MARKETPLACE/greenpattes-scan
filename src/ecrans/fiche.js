@@ -12,6 +12,7 @@ import { estPremium } from '../app/premium-api.js';
 import { venduSurGreenpattes } from '../data/greenpattes.js';
 import { lire } from '../app/stockage.js';
 import { lienProduit, textePartage, partager } from '../app/partage.js';
+import { texteACompleter } from '../data/completer.js';
 
 export const dateFr = (iso) => (iso ? new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }).replace(/^1 /, '1er ') : '');
 /** Encadré factuel d'un rappel officiel (source RappelConso). */
@@ -209,7 +210,7 @@ function ficheHtml(produit, r, profil) {
       <div class="statut statut-analyse">${icones.info}<p><strong>En cours d'analyse : informations manquantes</strong><br>Pas encore de score pour ce produit. ${esc(r.missingText || '')}</p></div>
       ${produit.source === 'greenpattes'
         ? '<p class="sous">La page de ce produit sur greenpattes.com ne publie pas encore sa composition complète et ses constituants analytiques.</p>'
-        : `<p class="sous">Vous pouvez compléter cette fiche sur <a href="${esc(produit.url)}" target="_blank" rel="noopener">${produit.source === 'opf' ? 'Open Products Facts' : 'Open Pet Food Facts'}</a> (photos de l'étiquette, ingrédients, analyse), ou envoyer vos photos à l'équipe GREENPATTES.</p>`}
+        : `<p class="sous">Vous pouvez compléter cette fiche sur <a href="${esc(produit.url)}" target="_blank" rel="noopener">${produit.source === 'opf' ? 'Open Products Facts' : 'Open Pet Food Facts'}</a> (${esc(texteACompleter(r.family, rules))}), ou envoyer vos photos à l'équipe GREENPATTES.</p>`}
       ${/^\d{8,14}$/.test(produit.code) ? `<a class="bouton-principal bloc" href="#/ajouter/${esc(produit.code)}">${icones.plus} Compléter ce produit</a>` : ''}
     </section>
     ${alertesHtml(r.alerts.filter((a) => !/En cours d'analyse/.test(a.text)))}

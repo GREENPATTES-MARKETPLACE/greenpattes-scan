@@ -92,6 +92,8 @@ export default {
   // Règles de sécurité appliquées avant la grille
   caps: { toxic: 10, banned: 24 },
   texts: {
+    // Ce qu'il faut photographier pour compléter une fiche, selon les données minimales de la famille (affichage seulement)
+    aCompleter: { ingredients: 'la liste des ingrédients', analysis: 'les constituants analytiques', material: 'la matière ou les matériaux' },
     toxic: 'Contient {substance} : substance signalée comme toxique pour {article} par {source}.',
     notForSpecies: 'Non adapté à {name} : ce produit est destiné {target}.',
     banned: '{label} : additif dont l\'usage n\'est pas autorisé dans l\'Union européenne ({source}). Score plafonné à {cap}/100.',

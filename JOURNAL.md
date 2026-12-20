@@ -1084,3 +1084,19 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 ### À faire par Chloé
 - Rien de nouveau (récapitulatif dans l'entrée du 17/12, 17 h 35).
 - Déploiement GitHub Pages du commit 0c42dd2 : réussi.
+
+## 20 décembre 2026, 03 h 52 (séance programmée de 03 h 49) — Fiches à compléter : demande adaptée à la famille
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Phase A : il ne reste que le rapport final du 31/12 ; séance de finition.
+### Constat
+- Tour de 9 fiches réelles d'autres espèces et familles (friandise oiseau 4008239212580, friandise cheval 3583781621222, aliment poisson 4004218739901, aliment hamster 3608141629707, graines perruche 3609230255180, litière 3596710185412, shampooing chien 3770001288871, antiparasitaire 3355660034009, jouet chien 5414365066321) : notes, alertes et mentions correctes, aucun débordement. Un seul défaut : sur une fiche « En cours d'analyse », la phrase d'aide demandait toujours « (photos de l'étiquette, ingrédients, analyse) », même pour un jouet ou une litière (où ce sont les matériaux qui servent) ou un shampooing (pas d'analyse).
+### Fait
+- La phrase demande maintenant seulement ce qui sert à noter la famille, d'après `rules.minimumData` : aliments → liste des ingrédients et constituants analytiques ; friandises et soins → liste des ingrédients ; litières et jouets → matière ou matériaux. Libellés dans `rules.texts.aCompleter`, fonction `texteACompleter` (`src/data/completer.js`), affichage seulement.
+### Vérifié
+- 185 tests (1 nouveau, `test/completer.test.js`), build sans avertissement, vocabulaire conforme (47 fichiers), `npm run a11y` : 0 problème.
+- Captures 390 et 1280 px regardées (jouet, shampooing, aliment poisson) : aucun débordement, aucune erreur JavaScript.
+### Décision
+- Aucune règle de notation touchée, pas de nouvelle version de méthode.
+### Prochaine tâche
+- Corrections demandées par Chloé, puis finition. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau (récapitulatif dans l'entrée du 17/12, 17 h 35).
