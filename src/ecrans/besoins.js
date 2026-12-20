@@ -2,13 +2,24 @@
 // dans le profil, triés uniquement par score Santé. Aucun conseil médical, renvoi au vétérinaire.
 import rules, { sources } from '../scoring/rules.js';
 import { esc, icones, avatar, mentionHtml } from '../ui.js';
-import { besoinsDuProfil } from '../scoring/engine.js';
+import { besoinsDuProfil, champsBesoinsAPreciser } from '../scoring/engine.js';
 import { produitsPourBesoin } from '../data/recherche.js';
 import { profilParId, profilActif } from '../app/etat.js';
 import { barrePage } from './pages.js';
 import { ligneProduit } from './favoris.js';
 
 const fill = (t, v) => String(t).replace(/\{(\w+)\}/g, (_, k) => v[k] ?? '');
+
+/** Phrase de la carte « Aucun besoin particulier déclaré » : ne demande que les réponses encore vides. */
+export function phraseSansBesoin(profil) {
+  const B = rules.besoins;
+  const { suivis, champs } = champsBesoinsAPreciser(profil);
+  if (!suivis) return fill(B.aucunSuivi, { name: profil.name });
+  if (!champs.length) return fill(B.rienAPreciser, { name: profil.name });
+  const libelles = champs.map((k) => B.champs[k]);
+  const liste = libelles.length > 1 ? `${libelles.slice(0, -1).join(', ')} ou ${libelles.at(-1)}` : libelles[0];
+  return fill(B.aPreciser, { name: profil.name, champs: liste });
+}
 
 export function pageBesoins(id, params) {
   const profil = (id && profilParId(id)) || profilActif();
@@ -45,8 +56,8 @@ export function pageBesoins(id, params) {
         <p class="sous petit">${esc(fill(B.ecartes, { name: profil.name }))} <a href="#/classement-explique">Comment nous classons</a></p>`
       : `<div class="carte vide-scans">
           <p><strong>Aucun besoin particulier déclaré</strong></p>
-          <p class="sous">Indiquez dans le profil de ${esc(profil.name)} son âge, sa stérilisation, sa silhouette ou ses points de santé&nbsp;: l'appli cherchera les produits qui annoncent cet usage.</p>
-          <a class="bouton-principal bloc" href="#/animaux/${esc(profil.id)}">Compléter le profil</a>
+          <p class="sous">${esc(phraseSansBesoin(profil))}</p>
+          <a class="bouton-principal bloc" href="#/animaux/${esc(profil.id)}">${champsBesoinsAPreciser(profil).champs.length ? 'Compléter le profil' : 'Modifier le profil'}</a>
         </div>`}
       ${mentions}
     </div>`,

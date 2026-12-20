@@ -93,7 +93,8 @@ function questionHtml(id, rep) {
   if (!q) return '';
   if (q.femelleSeulement && rep.sexe === 'male') return '';
   if (id === 'gestation' && String(rep.sterilise) === 'true') return ''; // animal stérilisé : question sans objet
-  return `<fieldset class="champ" data-q="${id}"><legend>${esc(q.label)}${q.facultatif ? ' <span class="facultatif">facultatif</span>' : ''}</legend><div class="cases">${pastilles(id, q.options, rep[id])}</div></fieldset>`;
+  const libelle = rep.sexe === 'femelle' && q.labelFemelle ? q.labelFemelle : q.label;
+  return `<fieldset class="champ" data-q="${id}"><legend>${esc(libelle)}${q.facultatif ? ' <span class="facultatif">facultatif</span>' : ''}</legend><div class="cases">${pastilles(id, q.options, rep[id])}</div></fieldset>`;
 }
 
 function etapeHtml(etape, rep) {

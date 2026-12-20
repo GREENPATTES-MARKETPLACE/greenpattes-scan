@@ -1157,3 +1157,22 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 ### À faire par Chloé
 - Rien de nouveau (récapitulatif dans l'entrée du 17/12, 17 h 35).
 - Déploiement GitHub Pages du commit 1459b98 : réussi.
+
+## 20 décembre 2026, 16 h 30 (séance programmée de 15 h 47) — Profil et besoins : questions justes
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Phase A : il ne reste que le rapport final du 31/12 ; séance de finition.
+### Constat
+- Parcours complet « Ajouter un animal » (chatte Maine coon, 3 ans, 6,5 kg) jusqu'à « Besoins de Minou », en 390 et 1280 px. Deux défauts :
+  - étape 2 du questionnaire : « Stérilisé » même quand on vient de choisir « Femelle » ;
+  - page des besoins sans besoin déclaré : « Indiquez son âge, sa stérilisation… » alors que l'âge venait d'être indiqué.
+### Fait
+- Questionnaire : « Stérilisée » pour une femelle (`labelFemelle` dans `rules.profil.questions.sterilise`, `src/ecrans/animaux.js`).
+- Besoins : `champsBesoinsAPreciser` (`src/scoring/engine.js`) liste seulement les réponses encore vides qui pourraient faire apparaître un besoin suivi pour l'espèce (âge, gabarit adulte du chien, stérilisation, silhouette, gestation pour une femelle non stérilisée, points de santé). La carte dit par exemple « Indiquez dans le profil de Minou sa stérilisation, sa silhouette, une gestation ou un allaitement ou ses points de santé ». Profil complet sans besoin : « Les réponses du profil de … ne correspondent à aucun usage suivi par l'appli » et bouton « Modifier le profil » ; espèce sans usage suivi (poisson) : phrase dédiée. Textes dans `rules.besoins` (affichage seulement).
+### Vérifié
+- 194 tests (5 nouveaux, `test/besoins-a-preciser.test.js`), build sans avertissement, vocabulaire conforme (47 fichiers), `npm run a11y` : 0 problème.
+- Parcours Playwright 390 et 1280 px (4 étapes, enregistrement, Mes animaux, besoins) : captures regardées, aucun débordement, aucune erreur JavaScript.
+### Décision
+- Aucune règle de notation touchée, pas de nouvelle version de méthode (textes et choix des questions affichées seulement).
+### Prochaine tâche
+- Corrections demandées par Chloé, puis finition. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau (récapitulatif dans l'entrée du 17/12, 17 h 35).

@@ -334,6 +334,11 @@ export default {
     veterinaire: 'Les aliments qui annoncent cet usage sont souvent des aliments diététiques : la réglementation demande d\'indiquer qu\'il est recommandé de demander l\'avis d\'un vétérinaire avant leur utilisation.',
     sourceVeterinaire: 'reg2020_354',
     ecartes: 'Les produits signalés comme ne convenant pas à {name} (espèce, âge, allergies, sensibilités) sont écartés.',
+    // Réponses du profil encore vides qui permettraient de trouver un besoin (texte d'affichage seulement)
+    champs: { age: 'son âge', taille: 'son gabarit adulte', sterilise: 'sa stérilisation', silhouette: 'sa silhouette', gestation: 'une gestation ou un allaitement', sante: 'ses points de santé' },
+    aPreciser: 'Indiquez dans le profil de {name} {champs} : l\'appli cherchera les produits qui annoncent cet usage.',
+    rienAPreciser: 'Les réponses du profil de {name} ne correspondent à aucun usage suivi par l\'appli. Chaque fiche signale toujours ce qui ne lui convient pas.',
+    aucunSuivi: 'L\'appli ne suit pas encore d\'usage particulier pour {name}. Chaque fiche signale toujours ce qui ne lui convient pas.',
     // Mots ajoutés à la recherche pour viser l'espèce
     motsEspece: { chien: 'chien', chat: 'chat', lapin: 'lapin', cobaye: 'cobaye', chinchilla: 'chinchilla', rongeur: 'rongeur', furet: 'furet', oiseau: 'oiseau', poisson: 'poisson', reptile: 'reptile', cheval: 'cheval' },
     liste: {
@@ -389,7 +394,7 @@ export default {
       taille: { label: 'Gabarit adulte', options: { mini: 'Mini (moins de 5 kg)', petit: 'Petit (5 à 10 kg)', moyen: 'Moyen (10 à 25 kg)', grand: 'Grand (25 à 45 kg)', geant: 'Géant (plus de 45 kg)' } },
       tailleLapin: { label: 'Gabarit', options: { nain: 'Nain', moyen: 'Moyen', geant: 'Géant' } },
       silhouette: { label: 'Silhouette', options: { mince: 'Mince', ideale: 'Idéale', surpoids: 'En surpoids' } },
-      sterilise: { label: 'Stérilisé', options: { true: 'Oui', false: 'Non' } },
+      sterilise: { label: 'Stérilisé', labelFemelle: 'Stérilisée', options: { true: 'Oui', false: 'Non' } },
       poil: { label: 'Poil', options: { court: 'Court', long: 'Long', nu: 'Nu ou presque' } },
       museauCourt: { label: 'Museau court (race brachycéphale)', options: { true: 'Oui', false: 'Non' } },
       habitatChat: { label: 'Lieu de vie', options: { interieur: 'En intérieur', exterieur: 'Sort dehors', mixte: 'Les deux' } },

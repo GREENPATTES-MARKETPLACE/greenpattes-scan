@@ -852,6 +852,40 @@ export function besoinsDuProfil(profile, rules = defaultRules) {
 }
 
 /**
+ * Réponses du profil encore vides qui pourraient faire apparaître un besoin suivi pour l'espèce.
+ * Renvoie { suivis, champs } : suivis = au moins un besoin possible pour l'espèce ;
+ * champs = clés de rules.besoins.champs, dans l'ordre du questionnaire.
+ */
+export function champsBesoinsAPreciser(profile, rules = defaultRules) {
+  const E = rules.profil?.especes?.[profile?.species];
+  if (!E || !rules.besoins) return { suivis: false, champs: [] };
+  const questions = new Set([...E.identite, ...E.gabarit, ...E.vie]);
+  const vide = (v) => v === undefined || v === null || v === '';
+  const champs = new Set();
+  let suivis = false;
+  for (const b of Object.values(rules.besoins.liste)) {
+    if (b.especes && !b.especes.includes(profile.species)) continue;
+    const si = b.si || {};
+    let champ = null; let posable = false; let manquant = false;
+    if (si.sante) { champ = 'sante'; posable = E.sante.includes(si.sante); manquant = !(profile.sante || []).length; }
+    else if (si.neutered) { champ = 'sterilise'; posable = questions.has('sterilise'); manquant = vide(profile.neutered) && vide(profile.sterilise); }
+    else if (si.gestation) {
+      champ = 'gestation';
+      posable = questions.has('gestation') && profile.sexe !== 'male' && profile.neutered !== true && String(profile.sterilise) !== 'true';
+      manquant = vide(profile.gestation);
+    }
+    else if (si.silhouette) { champ = 'silhouette'; posable = questions.has('silhouette'); manquant = vide(profile.silhouette); }
+    else if (si.taille) { champ = 'taille'; posable = questions.has('taille'); manquant = vide(profile.taille); }
+    else if (si.ageMaxMois || si.ageMinMois) { champ = 'age'; posable = questions.has('age'); manquant = !Number.isFinite(profile.ageMonths); }
+    if (!posable) continue;
+    suivis = true;
+    if (manquant) champs.add(champ);
+  }
+  const ordre = Object.keys(rules.besoins.champs || {});
+  return { suivis, champs: ordre.filter((k) => champs.has(k)) };
+}
+
+/**
  * Mots de l'étiquette qui annoncent l'usage du besoin (tableau vide si aucun).
  * Le produit doit aussi appartenir à une famille prévue pour ce besoin.
  */
