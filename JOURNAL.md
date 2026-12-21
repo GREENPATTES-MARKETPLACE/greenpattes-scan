@@ -1398,3 +1398,11 @@ Aucune nouvelle demande de Chloé (journal, backlog, tickets du dépôt). Phase 
 ### À faire par Chloé
 - Rien de nouveau : les questions de l'entrée précédente restent ouvertes.
 - Déploiement GitHub Pages du commit 918856b : réussi.
+
+## 21 décembre 2026, après-midi — Retours de Chloé : point-virgule et couleur rouge
+### Fait
+- Plus aucun point-virgule dans les textes de l'appli (fiches, alertes, page Méthode, pages légales). `npm run lint:textes` bloque leur retour. Dans les pages légales, seule la ponctuation change (et « Ce service reçoit » remplace « reçoit »).
+- Le rouge est réservé à ce qui ne va pas : « Origine animale » et les ingrédients animaux passent en marron, le sucre en bleu-vert au lieu de rose.
+- Les deux consignes sont ajoutées à `CLAUDE.md`.
+### Vérifié
+- 260 tests, build sans avertissement, vocabulaire conforme, accessibilité et captures 390 et 1280 px contrôlées. 1 677 analyses de fiches réelles : aucun point-virgule affiché.

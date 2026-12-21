@@ -178,7 +178,7 @@ test('profil : allergie et âge minimum', () => {
   const r = analyze({ name: 'Croquettes pour chien', ingredientsText: 'Poulet 30 %, riz', analysis: { protein: 26, fat: 14 } }, profilChien);
   assert.ok(r.compatibility.some((c) => /poulet/.test(c.text) && /Rex/.test(c.text)));
   const r2 = analyze({ name: 'Croquettes pour chien senior, à partir de 7 ans', ingredientsText: 'Agneau 30 %, riz', analysis: { protein: 26, fat: 14 } }, { name: 'Filou', species: 'chien', ageMonths: 6 });
-  assert.ok(r2.compatibility.some((c) => /à partir de 7 ans ; Filou a 6 mois/.test(c.text)), JSON.stringify(r2.compatibility));
+  assert.ok(r2.compatibility.some((c) => /à partir de 7 ans\. Filou a 6 mois/.test(c.text)), JSON.stringify(r2.compatibility));
   const r3 = analyze(croquettesChat, profilChat);
   assert.ok(r3.compatibility.some((c) => c.type === 'ok'));
 });

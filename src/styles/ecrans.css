@@ -704,13 +704,14 @@ button.puce-age[aria-pressed="true"] { background: var(--accent); border-color: 
 .badge-fiabilite.partiel { color: #8A4B08; }
 .legende { list-style: none; margin: 10px 0 4px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .legende li { font-size: 13px; font-weight: 600; padding: 5px 10px; border-radius: 99px; }
-.g-animal { background: #FBDDD6; color: #7A2A18; }
+/* Le rouge est réservé à ce qui ne va pas (Chloé, 21/12/2026) : l'origine animale est en marron */
+.g-animal { background: #E8D2BE; color: #573417; }
 .g-cereale { background: #FCEBC4; color: #6B4A00; }
 .g-legumineuse, .g-protveg { background: #E3EDC8; color: #43560F; }
 .g-vegetal { background: #D3F0DB; color: #11552B; }
-.g-fibre { background: #E9E1D2; color: #5A4522; }
+.g-fibre { background: #EDEBDC; color: #4F4B2C; }
 .g-gras { background: #FFF3B8; color: #5E4D00; }
-.g-sucre { background: #F9DCEB; color: #7C1F50; }
+.g-sucre { background: #CFECEE; color: #0E4C52; }
 .g-mineral { background: #DCE7F5; color: #1E4473; }
 .g-levure { background: #EADFF3; color: #54307A; }
 .g-autre { background: #E6ECEB; color: #37504E; }
@@ -726,7 +727,7 @@ button.puce-age[aria-pressed="true"] { background: var(--accent); border-color: 
 .matieres p { margin: 0 0 4px; font-size: 15px; line-height: 1.45; }
 .etiq { display: inline-block; font-size: 12.5px; font-weight: 600; padding: 3px 9px; border-radius: 99px; background: #E6ECEB; color: #37504E; }
 .etiq-vegetale, .etiq-recycle { background: #D3F0DB; color: #11552B; }
-.etiq-animale { background: #FBDDD6; color: #7A2A18; }
+.etiq-animale { background: #E8D2BE; color: #573417; }
 .etiq-petrole, .etiq-petrole-probable { background: #E1E3F0; color: #33396B; }
 .qui { margin: 10px 0; padding-left: 18px; font-size: 14px; line-height: 1.5; display: grid; gap: 4px; }
 .fiabilite .lien-fabricant { margin-top: 14px; }

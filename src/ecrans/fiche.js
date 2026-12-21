@@ -123,7 +123,7 @@ function inconnuHtml(code) {
   const envoye = lire('gp-contributions', []).some((c) => c.code === code);
   if (envoye) {
     return `<section class="carte carte-score">
-    <div class="statut statut-analyse">${icones.info}<p><strong role="heading" aria-level="1">Produit envoyé, en vérification</strong><br>Merci ! Vous avez envoyé les photos de ce produit (code ${esc(code)}). L'équipe GREENPATTES vérifie les informations ; vous recevrez un e-mail dès que la fiche sera publiée.</p></div>
+    <div class="statut statut-analyse">${icones.info}<p><strong role="heading" aria-level="1">Produit envoyé, en vérification</strong><br>Merci ! Vous avez envoyé les photos de ce produit (code ${esc(code)}). L'équipe GREENPATTES vérifie les informations. Vous recevrez un e-mail dès que la fiche sera publiée.</p></div>
     <a class="bouton-principal bloc" href="#/compte">Voir mes contributions</a>
     <a class="lien-secondaire" href="#/scan">Scanner un autre produit</a>
   </section>`;

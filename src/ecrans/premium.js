@@ -107,7 +107,7 @@ export function pageSouscrire(params) {
         <dl class="recap-liste">
           <div><dt>Abonnement</dt><dd>GREENPATTES Scan Premium, formule ${nomFormule(f)}</dd></div>
           <div><dt>Prix</dt><dd><strong>${p.texte} TTC ${p.periode}</strong></dd></div>
-          <div><dt>Durée</dt><dd>${esc(p.duree.charAt(0).toUpperCase() + p.duree.slice(1))}, renouvelé automatiquement jusqu'à résiliation${f === 'annuel' ? ' ; rappel par e-mail avant chaque renouvellement' : ''}</dd></div>
+          <div><dt>Durée</dt><dd>${esc(p.duree.charAt(0).toUpperCase() + p.duree.slice(1))}, renouvelé automatiquement jusqu'à résiliation${f === 'annuel' ? '. Rappel par e-mail avant chaque renouvellement' : ''}</dd></div>
           <div><dt>Résiliation</dt><dd>À tout moment depuis Mon compte, effet à la fin de la période payée</dd></div>
         </dl>
         <a class="lien-fort" href="#/premium?f=${f}">Changer de formule ${icones.chevron}</a>

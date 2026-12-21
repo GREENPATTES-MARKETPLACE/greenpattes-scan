@@ -35,6 +35,18 @@ function fichiers(chemin) {
   return readdirSync(chemin).flatMap((f) => fichiers(join(chemin, f)));
 }
 
+// Demande de Chloé (21/12/2026) : jamais de point-virgule dans un texte affiché (deux phrases, ou une virgule).
+// En français il est précédé d'une espace, ce que le code ne fait jamais. Les commentaires ne sont pas contrôlés.
+const LECTURE_INTERNE = /dans \+= ' ; '|filter\(Boolean\)\.join\(' ; '\)/; // composition.js : séparateur interne, remplacé avant l'affichage
+export function pointsVirgules(texte) {
+  const trouves = [];
+  texte.split('\n').forEach((ligne, i) => {
+    if (/^\s*(\/\/|\/?\*)/.test(ligne) || LECTURE_INTERNE.test(ligne)) return;
+    if (/[ \u00a0\u202f];/.test(ligne.replace(/\s\/\/ .*$/, ''))) trouves.push({ ligne: i + 1 });
+  });
+  return trouves;
+}
+
 export function verifierTexte(texte) {
   const trouves = [];
   texte.split('\n').forEach((ligne, i) => {
@@ -53,10 +65,14 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       console.error(`${f}:${t.ligne} — mot interdit : « ${t.mot} »`);
       erreurs++;
     }
+    if (/\.(js|html|json|webmanifest)$/.test(f)) for (const t of pointsVirgules(readFileSync(f, 'utf8'))) {
+      console.error(`${f}:${t.ligne} — point-virgule dans un texte : faire deux phrases ou mettre une virgule`);
+      erreurs++;
+    }
   }
   if (erreurs) {
     console.error(`\n${erreurs} occurrence(s) interdite(s). Voir docs/cadre-juridique.md, tableau Vocabulaire.`);
     process.exit(1);
   }
-  console.log(`Vocabulaire conforme : ${liste.length} fichiers contrôlés, aucun mot interdit.`);
+  console.log(`Vocabulaire conforme : ${liste.length} fichiers contrôlés, aucun mot interdit, aucun point-virgule.`);
 }

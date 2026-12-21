@@ -925,7 +925,7 @@ function analyser(product, profile, rules, sources) {
   else if (['alimentation', 'friandises'].includes(family) && analysisImplausible(p.analysis, rules, knownMoisture(p, rules))) missing.push('implausible');
   else if (family === 'alimentation' && speciesForRules && Number.isFinite(p.analysis.protein) && proteinesInvraisemblables(p, speciesForRules, rules)) missing.push('implausible');
   if (missing.length) {
-    const detail = fill(rules.texts.insufficientDetail, { list: missing.map((m) => rules.texts.missing[m]).join(' ; ') });
+    const detail = fill(rules.texts.insufficientDetail, { list: missing.map((m) => rules.texts.missing[m]).join(', ') });
     return { ...base, status: 'insufficient', missing, missingText: detail, score: null, level: null, criteria: [], alerts: [...alerts, { type: 'info', text: rules.texts.insufficient }], compatibility: compat };
   }
 

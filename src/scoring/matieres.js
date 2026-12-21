@@ -5,7 +5,7 @@ import { norm } from './texte.js';
 export const matieres = [
   { id: 'simili', re: /simili ?cuir|cuir (synthetique|vegan)|faux cuir|imitation cuir/, nom: 'Simili cuir', type: 'inconnue', texte: 'Ce n\'est pas du cuir. L\'étiquette ne dit pas en quoi il est fait : demandez au vendeur s\'il contient du PVC.' },
   { id: 'cuir-vegetal', re: /cuir[^,;]{0,40}tannage vegetal|tannage vegetal/, nom: 'Cuir à tannage végétal', type: 'animale', texte: 'Peau d\'animal, tannée avec des plantes selon le vendeur.', source: 'ademeBiosource' },
-  { id: 'cuir', re: /\bcuirs?\b|leather/, nom: 'Cuir', type: 'animale', texte: 'Peau d\'animal tannée. On utilise souvent du chrome pour le tannage ; l\'étiquette ne dit pas si c\'est le cas ici.', source: 'ademeLook' },
+  { id: 'cuir', re: /\bcuirs?\b|leather/, nom: 'Cuir', type: 'animale', texte: 'Peau d\'animal tannée. On utilise souvent du chrome pour le tannage. L\'étiquette ne dit pas si c\'est le cas ici.', source: 'ademeLook' },
   { id: 'nylon', re: /nylon|polyamide/, nom: 'Nylon (polyamide)', type: 'petrole', texte: 'Matière fabriquée à partir de pétrole. Au lavage, elle perd de minuscules fibres de plastique.', source: 'ademeLook' },
   { id: 'polyester', re: /polyester/, nom: 'Polyester', type: 'petrole', texte: 'Matière fabriquée à partir de pétrole. Au lavage, elle perd de minuscules fibres de plastique.', source: 'ademeLook' },
   { id: 'acrylique', re: /acrylique|elasthanne|lycra/, nom: 'Acrylique ou élasthanne', type: 'petrole', texte: 'Matière fabriquée à partir de pétrole.', source: 'ademeLook' },

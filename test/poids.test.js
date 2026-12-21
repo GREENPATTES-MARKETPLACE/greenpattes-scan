@@ -22,7 +22,7 @@ test('poids hors de la plage annoncée → « à vérifier », score inchangé',
   assert.equal(rex.score, sans.score);
   const l = rex.compatibility.find((c) => /Étiquette/.test(c.text));
   assert.equal(l.type, 'verif');
-  assert.equal(l.text, 'Étiquette : pour un animal de 11 à 25 kg ; Rex pèse 28 kg.');
+  assert.equal(l.text, 'Étiquette : pour un animal de 11 à 25 kg. Rex pèse 28 kg.');
 });
 
 test('poids dans la plage, dans la marge de 10 % ou non renseigné → rien', () => {

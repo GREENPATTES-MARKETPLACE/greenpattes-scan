@@ -238,7 +238,7 @@ export const glossaireSoins = [
   { id: 's-goudron', re: /goudron|huile de cade|coal tar/, nom: 'Goudron de bois', source: 'carlotti2005', quoi: 'Un liquide sombre obtenu en chauffant du bois.', role: 'Donne une odeur forte. À ne pas utiliser chez le chat.' },
   { id: 's-ail', re: /^(ail|oignon)\b/, nom: 'Ail ou oignon', source: 'allium', quoi: 'Une plante au goût fort.', role: 'L\'appli n\'évalue pas l\'effet annoncé. Avalé, il est signalé comme toxique pour le chien et le chat.' },
   { id: 's-ess', re: /huiles? essentielles?|essential oil/, nom: 'Huile essentielle', source: 'pdsaHuiles', quoi: 'Un extrait de plante très concentré.', role: 'Parfume. Certaines sont toxiques pour les animaux, surtout le chat.' },
-  { id: 's-parfum', re: /parfum|fragrance|linalo+l|limonene|geraniol|citronellol|\bcitral\b/, nom: 'Parfum ou composant parfumé', source: 'sccsParfums', quoi: 'Une substance qui sent bon.', role: 'Parfume. Peut provoquer des allergies de peau chez l\'humain ; peu étudié chez l\'animal.' },
+  { id: 's-parfum', re: /parfum|fragrance|linalo+l|limonene|geraniol|citronellol|\bcitral\b/, nom: 'Parfum ou composant parfumé', source: 'sccsParfums', quoi: 'Une substance qui sent bon.', role: 'Parfume. Peut provoquer des allergies de peau chez l\'humain. Peu étudié chez l\'animal.' },
   { id: 's-hydrolat', re: /eau florale|hydrolat/, nom: 'Eau florale', source: 'inci', quoi: 'De l\'eau parfumée par une plante.', role: 'Sert de base au produit.' },
   { id: 's-eau', re: /^eau\b|\baqua\b|^water/, nom: 'Base liquide', source: 'inci', quoi: 'Eau.', role: 'Dilue et dissout les autres ingrédients.' },
   { id: 's-sls', re: /lauryl ?sulfate|laurylsulfate|laureth sulfate/, nom: 'Produit lavant (sulfate)', source: 'inci', quoi: 'Un produit lavant.', role: 'Lave et fait mousser.' },
@@ -259,7 +259,7 @@ export const glossaireSoins = [
 
 // Litières : ce que fait la matière. Poussière et parfum : voir les règles et leurs sources dans rules.litter.
 export const glossaireLitieres = [
-  { id: 'l-argile', re: /bentonite|argile|attapulgite|sepiolite|clay|hormite|palygorskite/, nom: 'Argile minérale', quoi: 'Une roche tendre broyée en grains.', role: 'Absorbe l\'urine ; certaines forment des blocs.' },
+  { id: 'l-argile', re: /bentonite|argile|attapulgite|sepiolite|clay|hormite|palygorskite/, nom: 'Argile minérale', quoi: 'Une roche tendre broyée en grains.', role: 'Absorbe l\'urine. Certaines forment des blocs.' },
   { id: 'l-silice', re: /silice|silica/, nom: 'Silice', quoi: 'Un minéral en grains pleins de petits trous.', role: 'Absorbe l\'urine.' },
   { id: 'l-parfum', re: /parfum|lavande|fragrance|senteur/, nom: 'Parfum', source: 'merckBronches', quoi: 'Une substance qui sent bon.', role: 'Couvre les odeurs. L\'appli la signale, car certains chats y sont sensibles.' },
   { id: 'l-vegetal', re: /bois|chanvre|\blin\b|paille|mais\b|\bble\b|papier|cellulose|tofu|coco|wood|paper|corn|\bpin\b|resineux|vegetal/, nom: 'Matière végétale', quoi: 'Des fibres ou des granulés de plantes ou de bois.', role: 'Absorbe l\'urine.' },

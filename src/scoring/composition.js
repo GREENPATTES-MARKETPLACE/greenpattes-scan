@@ -148,7 +148,7 @@ export function lireComposition(p, famille, espece, rules, sources = {}) {
     vus.add(cle);
     rang += 1;
     const l = {
-      rang, nom: nom.length > 3 && nom === nom.toUpperCase() ? nom.toLowerCase() : nom, fonction: g?.nom || '', texte, percent, detail: couper(nomme, L.longueurDetail),
+      rang, nom: nom.length > 3 && nom === nom.toUpperCase() ? nom.toLowerCase() : nom, fonction: g?.nom || '', texte, percent, detail: couper(nomme.replace(/\s*;\s*/g, ', '), L.longueurDetail),
       id: g?.id || null, groupe: g?.groupe || null, categorie: !!g?.categorie, reconnu: !!g, partNommee: Math.max(0, ...parts),
       quoi: g?.quoi || '', role: g?.role || '', source: g?.source ? src(g.source) : null,
     };

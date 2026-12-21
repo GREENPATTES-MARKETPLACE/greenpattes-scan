@@ -20,7 +20,7 @@ export const CATEGORIES = [
   { id: 'chien-alimentation', espece: 'chien', famille: 'alimentation', libelle: 'Aliments pour chien', base: 'opff', tags: ['en:dog-food'] },
   { id: 'chat-friandises', espece: 'chat', famille: 'friandises', libelle: 'Friandises pour chat', base: 'opff', tags: ['en:cat-treats', 'en:cat-food'] },
   { id: 'chien-friandises', espece: 'chien', famille: 'friandises', libelle: 'Friandises pour chien', base: 'opff', tags: ['en:dog-food'] },
-  { id: 'chat-litieres', espece: 'chat', famille: 'litieres', libelle: 'Litières pour chat', base: 'opf', tags: ['en:cat-litter', 'en:pet-litter'], note: 'Comprend les litières « pour animaux familiers » dont l\'étiquette ne précise pas l\'espèce ; celles annoncées pour une autre espèce sont exclues.' },
+  { id: 'chat-litieres', espece: 'chat', famille: 'litieres', libelle: 'Litières pour chat', base: 'opf', tags: ['en:cat-litter', 'en:pet-litter'], note: 'Comprend les litières « pour animaux familiers » dont l\'étiquette ne précise pas l\'espèce. Celles annoncées pour une autre espèce sont exclues.' },
   { id: 'lapin-alimentation', espece: 'lapin', famille: 'alimentation', libelle: 'Aliments pour lapin', base: 'opff', tags: ['en:rabbit-food'] },
   { id: 'rongeur-alimentation', espece: 'rongeur', famille: 'alimentation', libelle: 'Aliments pour rongeurs', base: 'opff', tags: ['en:rodent-food'] },
   { id: 'oiseau-alimentation', espece: 'oiseau', famille: 'alimentation', libelle: 'Aliments pour oiseaux', base: 'opff', tags: ['en:bird-food'] },
