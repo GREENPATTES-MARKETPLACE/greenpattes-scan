@@ -1528,3 +1528,29 @@ Aucune nouvelle demande de Chloé (journal, backlog, tickets du dépôt). Phase 
 - Limite : la plupart des aliments notés se trouvent dans la zone « Plus gras ». Question posée aux vétérinaires.
 ### Vérifié
 - Tests, vocabulaire, build, accessibilité, 1 677 analyses sans erreur, notes identiques sur 559 produits, captures 390 et 1280 px. Pas de relecture indépendante.
+
+## 21 décembre 2026, 16 h 45 (séance programmée de 15 h 47) — Relecture indépendante des nouveautés du jour, et corrections
+Travail mené en même temps qu'une séance de Chloé (méthode 2.4, espace vétérinaires, curseurs) : les deux sont réunis.
+### Constat
+- Relecture indépendante de l'appli : 26 points, dont 2 bloquants. Contre-vérification : 20 corrigés, 6 partiels, 1 régression bloquante de ma part et 6 points importants nouveaux.
+### Fait
+- **Des croquettes affichées comme un accessoire, avec « Rien de gênant »** (Royal Canin Labrador Junior, Sport dog) : corrigé. Une matière absente ou inconnue interdit aussi ce verdict.
+- **Plusieurs animaux** : on choisit l'animal en un appui sur l'accueil ou dans « Mes animaux ». Avant, il fallait modifier un profil.
+- **Recherche** : plus de shampoings pour humains, produits « chien et chat » trouvés dans les deux filtres, produits des classements ajoutés (« croquettes » : 102 résultats au lieu de 25), bouton « Chercher », sources exactes en bas de liste.
+- **Alternatives** : croquettes comparées à des croquettes, litières sans espèce comparées aux autres litières.
+- **Méthode 2.5** (puis 2.6 avec les curseurs) : parfums d'ambiance sans note (le « Spray O'Calme » pour oiseaux avait 82), consignes d'emballage plus prises pour des ingrédients. Les ingrédients à surveiller d'un soin sans note sont maintenant affichés.
+- Affirmations trop sûres retirées : « Pas de PVC » devient « La fiche n'en cite pas ». Pour le chien, « un ingrédient animal en premier » est une information, plus une qualité, comme les graisses.
+- « Favoris illimités » retiré de Premium, CGU et CGV : ils sont déjà illimités en gratuit. CGU remises à jour (date, limite à 49, plus de « En cours d'analyse »).
+- Rayon « Alimentation » : « Tout » devient « Tous les repas », car les friandises ont leur propre liste.
+- Aussi : âge impossible refusé, appui perdu après la race, fiche retirée, données effacées avec le compte, textes de l'aide et de l'intro.
+### Vérifié
+- Tests (dont 17 nouveaux), build sans avertissement, vocabulaire, accessibilité, captures 390 et 1280 px. Corrections de la contre-vérification revérifiées par moi, pas par le relecteur.
+- 971 fiches réelles comparées, les changements de l'autre séance compris : 4 notes changent (Bien-être Sensible 82 → 74, Dentalife 84 → 83, Degu 78 → 81, Spray O'Calme 82 → sans note).
+- Le site en ligne n'est pas joignable depuis la séance : tests faits sur la même version, construite ici, avec le catalogue du 20/12.
+### Limites connues
+- « Protéines animales » et « graisses animales » comptent comme des noms clairs dans la note, alors que l'analyse pour un animal allergique les dit floues. Changer cela toucherait beaucoup de notes : je préfère poser la question.
+- La recherche montre une première page des bases ouvertes. L'appli l'écrit quand il y en a d'autres.
+### Prochaine tâche
+- Contrôler la lecture nocturne du catalogue (nuit du 21 au 22) et les origines par ingrédient. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- [ ] Dire si « protéines animales » et « graisses animales » doivent compter comme des noms flous dans la note. Proposition de Fred : oui.
