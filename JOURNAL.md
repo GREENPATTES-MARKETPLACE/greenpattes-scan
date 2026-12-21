@@ -1500,3 +1500,20 @@ Aucune nouvelle demande de Chloé (journal, backlog, tickets du dépôt). Phase 
 - Animal en surpoids (profil) : une ligne « À vérifier » sur les graisses et la quantité.
 - 287 tests, build, vocabulaire et accessibilité contrôlés, captures 390 et 1280 px.
 - Question ouverte pour le vétérinaire qui relira la méthode : faut-il enlever des points à partir d'un certain taux de graisses, et avec quelle source ?
+
+## 21 décembre 2026, soir — Demande de Chloé : méthode plus solide, espace pour les vétérinaires
+### Fait
+- Page Méthode : ce que la note regarde, ce qu'elle ne dit pas, ses limites (dont la critique de la WSAVA sur la liste des ingrédients), l'intérêt commercial de GREENPATTES, toutes les règles une par une avec leurs points et leur appui (loi, repère, étude, notre choix), les versions.
+- Nouvelle page « Vous êtes vétérinaire ? » (menu des options et page Méthode) : questions ouvertes, e-mail prérempli, engagements, remarques publiées (aucune pour le moment). Pas dans la barre du bas, qui sert aux propriétaires.
+- Graisses : le texte dit maintenant que ce n'est pas un bon point et qu'une ration trop grande fait prendre du poids. Chien ou chat stérilisé : rappel dans l'analyse de l'animal, sans alerte.
+- `docs/cadre-juridique.md` : position de GREENPATTES différente de Yuka, publicité comparative, déontologie vétérinaire. `docs/relecture-externe.md` : questions pour l'avocat et le vétérinaire, e-mail d'invitation.
+### Décisions
+- **Méthode 2.4-provisoire**, après une relecture indépendante qui a trouvé 17 écarts entre la page et le moteur. Corrigés : note de 74 au plus sous un minimum conseillé, produit « chien et chat » jugé sur l'espèce la plus exigeante, plus de points offerts aux poissons, reptiles et oiseaux sans repère, plus de pénalité fondée sur nos propres plages pour les lapins, rongeurs, furets, perroquets et chevaux, litière végétale agglomérante plus décrite comme minérale. Non revérifié par le relecteur.
+- Effet mesuré : 2 notes changent sur 559 produits réels (tourterelles 70 → 57, poisson rouge 72 → 60). Aucune du catalogue GREENPATTES.
+- La place de la recette (50 points) est la première question posée aux vétérinaires.
+- L'appli écrit que la méthode n'a pas encore été relue par un vétérinaire : c'est vrai, et le cacher serait le vrai risque.
+### À faire par Chloé
+- [ ] Prendre un avocat avant le lancement, surtout sur la vente et la comparaison par la même entreprise.
+- [ ] Trouver un vétérinaire nutritionniste (e-mail prêt).
+### Vérifié
+- 299 tests, vocabulaire, build, accessibilité, 1 677 analyses sans erreur, captures 390 et 1280 px.

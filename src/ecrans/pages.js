@@ -10,87 +10,9 @@ export const barrePage = (titre) => `<div class="barre">
   <span class="bouton-rond-vide"></span>
 </div>`;
 
-const page = (titre, corps, onglet = null) => ({ titre, onglet, html: `${barrePage(titre)}<div class="contenu page-texte">${corps}</div>` });
+export const page = (titre, corps, onglet = null) => ({ titre, onglet, html: `${barrePage(titre)}<div class="contenu page-texte">${corps}</div>` });
 
-const CONTACT = 'contact@greenpattes.com';
-
-function niveauxHtml() {
-  return `<ul class="niveaux">${rules.levels.map((l) => {
-    const suivants = rules.levels.filter((x) => x.min > l.min).map((x) => x.min);
-    const haut = suivants.length ? Math.min(...suivants) - 1 : 100;
-    return `<li><span class="pastille" style="background:${l.tint};--point:${l.color}">${l.label}</span><span>de ${l.min} à ${haut} sur 100</span></li>`;
-  }).join('')}</ul>`;
-}
-
-export function pageMethode() {
-  const liste = Object.values(sources).filter((s) => s.url).map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.titre)}</a></li>`).join('');
-  const points = (k) => `<ul class="crit-liste">${rules.families[k].criteria.map((c) => `<li><span class="crit-nom">${esc(c.label)}</span><span class="crit-barre" aria-hidden="true"><i style="width:${c.max}%"></i></span><span class="crit-max">${c.max}&nbsp;pts</span></li>`).join('')}</ul>`;
-  const qui = rules.organismes.map(([nom, t]) => `<li><strong>${esc(nom)}</strong> : ${esc(t)}</li>`).join('');
-  return page('Méthode de notation', `
-    <section class="carte">
-      <h2>Une note sur 100, la même règle pour tous</h2>
-      ${niveauxHtml()}
-      <p>Nous lisons l'étiquette, puis nous la comparons à des sources sérieuses : lois européennes, agences officielles, vétérinaires, études scientifiques. Chaque règle qui enlève des points cite sa source. Les produits vendus sur GREENPATTES suivent exactement les mêmes règles.</p>
-      <p>Quand nous ne sommes pas sûrs, nous le disons, ou nous ne donnons pas de note.</p>
-      <p class="sous petit">Version ${esc(rules.version)} du ${new Date(rules.date).toLocaleDateString('fr-FR')}. Cette méthode peut encore évoluer. Elle ne remplace pas l'avis d'un vétérinaire.</p>
-    </section>
-    <section class="carte">
-      <h2>Les aliments</h2>
-      <p>Nous analysons toute la recette.</p>
-      ${points('alimentation')}
-      <ul class="regles">
-        <li><strong>La recette</strong> : quel est le premier ingrédient ? Les noms sont-ils clairs ? « Poulet » est clair. « Viandes et sous-produits animaux » est permis, mais flou. Les premiers ingrédients comptent plus, car ce sont les plus présents. Si presque tout est flou, la note ne dépasse pas ${rules.composition.plafondImprecis.max}.</li>
-        <li><strong>Les protéines et les graisses</strong> : nous les comparons aux repères publiés pour l'animal. Pour le chien et le chat, ce sont ceux de la FEDIAF, plus élevés pour les jeunes. Pour les poissons et les reptiles, nous n'avons pas trouvé de repère assez sûr : cela ne compte pas.</li>
-        <li><strong>« Au-dessus du minimum » ne veut pas dire « mieux »</strong> : la note vérifie seulement qu'il y en a assez. Beaucoup de graisses, c'est beaucoup d'énergie, donc une ration plus petite. Aucun maximum officiel n'existe pour un animal adulte en bonne santé dans nos sources : cela ne change pas la note, mais la fiche le dit.</li>
-        <li><strong>Les substances ajoutées</strong> : nous suivons les avis de l'agence européenne (EFSA) faits pour les animaux, pas pour les humains.</li>
-        <li><strong>Si la fiche ne dit rien des substances ajoutées</strong>, la note ne dépasse pas ${rules.additives.plafondInconnu}, sauf pour un produit fait d'un seul ingrédient.</li>
-        <li><strong>Le sel, les fibres et les glucides</strong> sont affichés, mais n'enlèvent pas de points : nos sources ne fixent pas de limite pour un animal en bonne santé.</li>
-      </ul>
-      <h3>Les friandises</h3>
-      ${points('friandises')}
-    </section>
-    <section class="carte">
-      <h2>Les soins et l'hygiène</h2>
-      <p>Nous analysons toute la composition, avec des sources de dermatologie vétérinaire et des listes de produits toxiques pour les animaux.</p>
-      ${points('soins')}
-      <p>Certaines substances sont surtout étudiées chez l'humain : dans ce cas, nous l'écrivons. Si trop peu d'ingrédients peuvent être évalués, ou si l'étiquette ne détaille pas un mélange (« base lavante »…), il n'y a pas de note.</p>
-    </section>
-    <section class="carte">
-      <h2>Les litières</h2>
-      ${points('litieres')}
-    </section>
-    <section class="carte">
-      <h2>Les accessoires et les jouets</h2>
-      <p>Pas de note, mais une fiche qui explique chaque matière : naturelle, tirée du pétrole, recyclée… et ce qu'il faut en faire quand l'objet est usé. Nous signalons aussi les petites pièces.</p>
-      <p>${esc(rules.texts.sansNotePlanete)}</p>
-    </section>
-    <section class="carte">
-      <h2>L'origine et l'emballage</h2>
-      <p>Nous affichons ce qui est déclaré : pays de fabrication, origine des ingrédients, emballage, labels officiels. Cela ne change pas la note, car cette information manque trop souvent pour comparer les produits équitablement.</p>
-    </section>
-    <section class="carte">
-      <h2>L'analyse pour votre animal</h2>
-      <p>Chaque fiche vérifie le produit pour l'animal que vous avez enregistré : son espèce, son âge, son poids, ses allergies, sa santé et ce qu'il doit éviter. Cette analyse ne change pas la note, qui reste la même pour tout le monde.</p>
-    </section>
-    <section class="carte">
-      <h2>Les règles de sécurité</h2>
-      <ol class="regles">
-        <li>Une autre substance signalée comme toxique pour l'animal visé : la note ne dépasse pas ${rules.caps.toxic}. Si le produit est fait pour le chien et le chat, nous vérifions pour les deux.</li>
-        <li>Une huile essentielle déconseillée au chat par le PDSA : la note ne dépasse pas ${rules.caps.doseInconnue}. Ce n'est pas ${rules.caps.toxic}, car le PDSA juge le risque faible en très petite quantité, et l'étiquette donne rarement la dose.</li>
-        <li>Une substance refusée en Europe dans l'alimentation des animaux : la note ne dépasse pas ${rules.caps.banned}.</li>
-        <li>Les médicaments et les antiparasitaires ne sont jamais notés.</li>
-        <li>Il manque une information importante, un chiffre est impossible, ou l'étiquette est mal lue : pas de note.</li>
-        <li>Un aliment complémentaire comme une huile, une levure ou des plantes : pas de note, car nos repères sont faits pour les repas.</li>
-        <li>Un kit de plusieurs produits différents : pas de note.</li>
-      </ol>
-    </section>
-    <section class="carte">
-      <h2>Ce que nous ne disons jamais</h2>
-      <p>Nous expliquons à quoi sert un ingrédient. Nous n'affirmons jamais qu'un produit soigne, prévient ou soulage quoi que ce soit, et nous ne vérifions pas les promesses des marques. C'est la loi (règlement européen n° 767/2009) et c'est plus honnête.</p>
-    </section>
-    <section class="carte"><h2>Qui sont nos sources ?</h2><ul class="qui">${qui}</ul></section>
-    <details class="carte sources"><summary>Toutes les sources (${Object.values(sources).filter((s) => s.url).length})</summary><ol>${liste}</ol></details>`);
-}
+export const CONTACT = 'contact@greenpattes.com';
 
 export function pageClassement() {
   return page('Comment nous classons', `
@@ -120,7 +42,7 @@ export function pageFabricants() {
     </section>
     <section class="carte">
       <h2>La méthode est publique</h2>
-      <p>Chaque règle qui fait baisser une note cite sa source.</p>
+      <p>Chaque règle qui fait baisser une note cite sa source, ou dit que c'est notre choix.</p>
       <a class="lien-secondaire" href="#/methode">Lire la méthode</a>
     </section>`);
 }

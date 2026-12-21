@@ -236,7 +236,7 @@ test('méthode : chaque règle pénalisante cite une source existante', () => {
 test('méthode : version provisoire, niveaux et plafonds du cahier des charges, pas de note environnementale', () => {
   assert.match(rules.version, /provisoire/);
   assert.deepEqual(rules.levels.map((l) => [l.min, l.label]), [[75, 'Excellent'], [50, 'Bon'], [25, 'Médiocre'], [0, 'Mauvais']]);
-  assert.deepEqual(rules.caps, { toxic: 10, banned: 24, doseInconnue: 49 });
+  assert.deepEqual(rules.caps, { toxic: 10, banned: 24, doseInconnue: 49, sousMinimum: 74 });
   assert.ok(!('impact' in rules), 'aucun bloc de note environnementale');
   assert.doesNotMatch(JSON.stringify(rules), /comité vétérinaire|grades/i);
   const sums = Object.values(rules.families).filter((f) => !f.sansNote).map((f) => f.criteria.reduce((s, c) => s + c.max, 0));

@@ -18,6 +18,17 @@ Une critique de produit échappe au dénigrement si elle remplit trois condition
 | IA | Indiquer que les informations lues sur une photo viennent d'une IA et demander de les vérifier ; **aucune fiche issue d'une contribution n'est publiée sans validation humaine** (base factuelle) |
 | Contributions des utilisateurs | Accord explicite au moment de l'envoi : photos sous CC-BY-SA, données sous ODbL ; ne photographier que le produit ; photos refusées ou non retenues supprimées ; contributeur informé par e-mail de la publication ou du refus |
 
+## GREENPATTES n'est pas dans la même position que Yuka (lecture du 21/12/2026, à faire vérifier par un avocat)
+- **Cour d'appel de Paris, 7 juin 2023, RG 21/11775 (Yuca c/ FICT)**. L'arrêt décrit Yuka ainsi : « Elle n'affiche aucune publicité de produits, ne reçoit aucune rémunération des fabricants ». GREENPATTES, elle, **vend** des produits pour animaux. Le raisonnement ne se transpose donc pas tel quel. Seule la première moitié de l'arrêt a été lue mot à mot, les motifs sur le dénigrement l'ont été en résumé.
+- **Publicité comparative (C. conso, L122-1 et L122-2)**. Selon une analyse d'avocat (cabinet Gouache, 2026) citant la CJUE (8 mai 2025, C-697/23), un comparateur qui ne vend pas les produits comparés n'est pas un « concurrent ». Un vendeur qui compare pourrait donc, lui, relever de ce régime : comparaison objective de caractéristiques essentielles, pertinentes, vérifiables et représentatives, sans discréditer une marque concurrente. Texte de loi et arrêt non lus directement.
+- **Points de l'appli les plus exposés** : classements, alternatives, lien « Disponible sur GREENPATTES » sur une fiche notée, offres commerciales aux utilisateurs.
+- **Déjà en place** : mêmes règles pour tous, règles et points publiés un par un, intérêt commercial écrit sur la page Méthode, limites affichées, droit de réponse sous 15 jours ouvrés, pas de lien commercial sur les alternatives.
+
+## Vétérinaires (21/12/2026)
+- Code rural, R242-33 : le vétérinaire « ne peut aliéner son indépendance professionnelle ». R242-35 : communication libre, sans induire en erreur, sans procédé comparatif ni témoignage de tiers, logo de l'Ordre interdit sans autorisation écrite. R242-36 : il mentionne ses liens avec une entreprise ou une marque dont il fait la promotion. R242-40 : certains contrats doivent être écrits et transmis à l'Ordre.
+- L'appli ne dit **jamais** que des vétérinaires approuvent la méthode ou un produit. Une remarque n'est publiée qu'avec accord écrit, nom, titre et liens d'intérêt. Tant que `rules.portee.avis` est vide, l'appli écrit que la méthode n'a pas été relue par un vétérinaire.
+- Titres de nutrition reconnus dans la liste de l'Ordre (2021) : diplôme du collège européen ECVCN, CES de diététique canine et féline.
+
 ## Allégations sur les produits pour animaux (consigne permanente de Chloé, 21/12/2026)
 Textes lus le 21/12/2026 : règlement (CE) n° 767/2009, articles 11, 13 et 17, annexe VII ; enquête de la DGCCRF « Aliments pour animaux familiers : qu'y a-t-il dans leur gamelle ? ».
 - **Article 11** : l'étiquetage ne doit pas tromper, ni attribuer à l'aliment des effets qu'il n'a pas.

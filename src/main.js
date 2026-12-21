@@ -17,7 +17,8 @@ import { envoyerSuivi } from './app/suivi-rappels.js';
 import { pageClassements } from './ecrans/classements.js';
 import { pageRecherche } from './ecrans/recherche.js';
 import { pageBesoins } from './ecrans/besoins.js';
-import { pageMethode, pageClassement, pageFabricants, pageAide, pagePhoto, pageChargementImpossible } from './ecrans/pages.js';
+import { pageMethode, pageVeterinaires } from './ecrans/methode.js';
+import { pageClassement, pageFabricants, pageAide, pagePhoto, pageChargementImpossible } from './ecrans/pages.js';
 import { introVue } from './app/etat.js';
 import { purgerCaches } from './app/stockage.js';
 import { compteBienvenue, compteInscription, compteConnexion, compteOubli, monCompte, compteSupprimer, compteSupprime } from './ecrans/compte.js';
@@ -27,7 +28,7 @@ import { memoriserDestination } from './app/partage.js';
 import { typographier } from './util.js';
 
 // Pages accessibles sans compte (le compte est obligatoire pour le reste, décision du 17/12)
-const SANS_COMPTE = /^\/(intro|compte\/(bienvenue|inscription|connexion|oubli|supprime)|legal\/.+|methode|classement-explique|fabricants|aide)$/;
+const SANS_COMPTE = /^\/(intro|compte\/(bienvenue|inscription|connexion|oubli|supprime)|legal\/.+|methode|classement-explique|fabricants|veterinaires|aide)$/;
 
 // Anciennes versions des copies locales (remplacées par une nouvelle clé) : effacées pour ne pas remplir le téléphone
 purgerCaches(/^gp-(alt9-|classement12-|besoin5-|cache-produits-5$|catalogue$)/);
@@ -86,6 +87,7 @@ function route() {
   if (chemin === '/premium/souscrire') return differe('premium', 'pageSouscrire', params);
   if (chemin === '/premium/bienvenue') return differe('premium', 'pageBienvenuePremium');
   if (chemin === '/methode') return pageMethode();
+  if (chemin === '/veterinaires') return pageVeterinaires();
   if (chemin === '/classement-explique') return pageClassement();
   if (chemin === '/fabricants') return pageFabricants();
   if (chemin === '/aide') return pageAide();

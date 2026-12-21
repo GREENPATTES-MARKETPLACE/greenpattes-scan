@@ -90,6 +90,7 @@ export function analyserPourAnimal(r, profil, rules, sources) {
 
   // Surpoids : les graisses et la quantité comptent, même quand le minimum est couvert
   if (profil.silhouette === 'surpoids' && r.family === 'alimentation' && convientEspece && Number.isFinite(r.nutriments?.fat)) ajoute('verif', T.poids, fill(T.poidsGraisses, { ...v, g: pct(r.nutriments.fat) }), src('nrc2006'));
+  else if ((profil.neutered === true || String(profil.sterilise) === 'true') && r.family === 'alimentation' && convientEspece && ['chien', 'chat'].includes(profil.species) && Number.isFinite(r.nutriments?.fat)) ajoute('info', T.poids, fill(T.poidsSterilise, { ...v, g: pct(r.nutriments.fat) }), src('verbruggheObesite'));
 
   // 7. Santé, sensibilités, mode de vie
   const autres = lignes.filter((l) => !['espece', 'substance', 'allergie', 'age', 'poids'].includes(l.sujet) && l.type !== 'ok');

@@ -327,7 +327,7 @@ function scoreNutrition(p, speciesId, max, rules, sources, ctx) {
   const croissance = base?.jeune && ['jeune', 'tous'].includes(stadeDeVie(p, p.family, rules));
   const ref = croissance ? { ...base, ...base.jeune } : base;
   const notes = [];
-  if (!ref) return { points: round(max / 2), notes: [{ type: 'info', text: 'Pas de repère pour cette espèce : note neutre.' }] };
+  if (!ref) return { evalue: false, points: null, notes: [{ type: 'info', text: 'Pas de repère publié pour cette espèce : cela ne compte pas dans la note.' }] };
   const moist = moistureOf(p, rules);
   const dm = (v) => (v / (100 - moist.value)) * 100;
   const values = {};
@@ -340,7 +340,10 @@ function scoreNutrition(p, speciesId, max, rules, sources, ctx) {
   let sum = 0, belowMin = false;
   const fr = (n) => String(n).replace('.', ',');
   // Repères sans source publique (choix de la méthode) : donnés à titre indicatif, sans pénalité (cadre juridique : base factuelle)
-  const indicatif = !sources[ref.source]?.url;
+  // Oiseaux : la source ne porte que sur les perroquets et les perruches
+  const indicatif = !sources[ref.source]?.url || (ref.psittacides && !hasAny(`${p._name} ${p._cat}`, rules.psittacides));
+  // Chien et chat : bornes FEDIAF. Autres espèces : seul le minimum fait baisser la note, le reste des plages n'est pas un repère publié
+  const minimumSeul = !base.jeune;
   for (const k of keys) {
     if (indicatif) {
       sum += 1;
@@ -348,6 +351,12 @@ function scoreNutrition(p, speciesId, max, rules, sources, ctx) {
       continue;
     }
     let s = nutrientScore(values[k], ref[k], rules.nutrition.curve);
+    if (minimumSeul && values[k] >= ref[k][0]) {
+      sum += 1;
+      const haut = values[k] > ref[k][3];
+      notes.push({ type: haut || k === 'fat' ? 'info' : 'plus', titre: rules.nutrition.nutrientLabels[k], valeur: `${fr(Math.round(values[k] * 10) / 10)} %`, court: haut ? 'C\'est beaucoup pour cette espèce' : `Minimum retenu : ${fr(ref[k][0])} %`, text: `${rules.nutrition.nutrientLabels[k]} : ${fr(Math.round(values[k] * 10) / 10)} % hors eau. ${haut ? 'C\'est beaucoup pour cette espèce. Nous n\'avons pas de maximum publié assez sûr, donc cela ne change pas la note.' : `Le minimum que nous retenons est couvert (${fr(ref[k][0])} %).`}`, source: src(rules, sources, ref.source) });
+      continue;
+    }
     // Les références valent pour un aliment complet : un aliment complémentaire n'est pas pénalisé
     if (ctx.complementary && s < 1) { sum += 1; notes.push({ type: 'info', text: `${rules.nutrition.nutrientLabels[k]} : ${values[k].toFixed(0)} % hors eau. Cela ne compte pas : ce produit se donne en plus d'un aliment complet.` }); continue; }
     if (values[k] < ref[k][0]) belowMin = true;
@@ -374,10 +383,11 @@ function scoreNutrition(p, speciesId, max, rules, sources, ctx) {
   if (moist.assumed) notes.push({ type: 'info', text: `La quantité d'eau n'est pas indiquée. Nous avons compté ${moist.value} %, une valeur courante pour ce type d'aliment.` });
   if (ctx.complementary) notes.push({ type: 'info', text: rules.texts.complementary });
   if (energyIncoherent(p.analysis, rules)) notes.push({ type: 'info', text: fill(rules.texts.energyIgnored, { kcal: fmtKcal(p.analysis.energyKcal) }) });
+  if (indicatif) return { evalue: false, points: null, notes };
   let points = (sum / keys.length) * max;
   const capFactor = Math.min(belowMin ? rules.nutrition.belowMinCap : 1, ctx.nutritionCap ?? 1);
   points = Math.min(points, capFactor * max);
-  return { points: round(points), notes };
+  return { points: round(points), notes, belowMin };
 }
 
 function firstIngredientCheck(p, speciesId, rules) {
@@ -428,6 +438,7 @@ function scoreComposition(p, speciesId, max, grid, rules, sources, ctx) {
   for (const r of rules.speciesRules) {
     if (r.species && !r.species.includes(speciesId)) continue;
     if (r.diets && !r.diets.includes(diet)) continue;
+    if (r.psittacides && !hasAny(`${p._name} ${p._cat}`, rules.psittacides)) continue;
     if (r.completeOnly && !ctx.complete) continue;
     let hit = false;
     if (r.words) hit = hasAny(p._all, r.words) && !(r.unless && hasAny(p._all, r.unless));
@@ -876,7 +887,7 @@ function analyser(product, profile, rules, sources) {
   }
   for (const { t, especes } of parSubstance.values()) {
     toxicHit = true;
-    capSubstance = Math.min(capSubstance ?? 100, rules.caps[(family === 'soins' && t.capSoins) || t.cap || 'toxic']);
+    capSubstance = Math.min(capSubstance ?? 100, rules.caps[(family === 'soins' && p.ingredients.length > 1 && t.capSoins) || t.cap || 'toxic']);
     alerts.push({ type: 'toxique', especes, nom: /\{trouve\}/.test(t.text || '') ? t.trouve : t.label, substance: t.label, text: fill(t.text || rules.texts.toxic, { substance: t.label, trouve: t.trouve, article: especes.map((sp) => rules.species[sp].article).join(' et '), source: t.source.court }), source: t.source });
   }
 
@@ -951,14 +962,18 @@ function analyser(product, profile, rules, sources) {
   };
   const crit = rules.families[family].criteria;
   let results = {};
+  // Produit annoncé pour plusieurs espèces : chaque critère est jugé pour chacune, et le résultat le plus bas compte (l'ordre des mots ne change donc rien)
+  const jugees = [...new Set([speciesForRules, ...(target ? p._also : [])])];
+  const pire = (noter) => jugees.map((sp) => noter(sp, { ...ctx })).reduce((a, b) => (!b || (b.points ?? Infinity) >= (a?.points ?? Infinity) ? a ?? b : b));
   if (family === 'alimentation') {
-    results.composition = scoreComposition(p, speciesForRules, crit[1].max, rules.composition.alimentation, rules, sources, ctx);
-    results.nutrition = scoreNutrition(p, speciesForRules, crit[0].max, rules, sources, ctx);
-    results.additifs = scoreAdditives(p, speciesForRules, crit[2].max, rules, sources, ctx);
+    const parEspece = new Map(jugees.map((sp) => { const c = { ...ctx }; const composition = scoreComposition(p, sp, crit[1].max, rules.composition.alimentation, rules, sources, c); return [sp, { composition, nutrition: scoreNutrition(p, sp, crit[0].max, rules, sources, c) }]; }));
+    results.composition = pire((sp) => parEspece.get(sp).composition);
+    results.nutrition = pire((sp) => parEspece.get(sp).nutrition);
+    results.additifs = pire((sp, c) => scoreAdditives(p, sp, crit[2].max, rules, sources, c));
   } else if (family === 'friandises') {
-    results.composition = scoreComposition(p, speciesForRules, crit[0].max, rules.composition.friandises, rules, sources, ctx);
+    results.composition = pire((sp, c) => scoreComposition(p, sp, crit[0].max, rules.composition.friandises, rules, sources, c));
     results.sucresSel = scoreTreatNutrients(p, speciesForRules, crit[1].max, rules, sources);
-    results.additifs = scoreAdditives(p, speciesForRules, crit[2].max, rules, sources, ctx);
+    results.additifs = pire((sp, c) => scoreAdditives(p, sp, crit[2].max, rules, sources, c));
   } else if (family === 'soins') results = scoreCare(p, target, family, rules, sources);
   else if (family === 'litieres') results = scoreLitter(p, speciesForRules, family, rules, sources);
 
@@ -985,6 +1000,8 @@ function analyser(product, profile, rules, sources) {
   const PI = rules.composition.plafondImprecis;
   const imprecis = ['alimentation', 'friandises'].includes(family) && lecture.precisionReconnue < PI.sous && score > PI.max;
   if (imprecis) score = PI.max;
+  const sousMinimum = Boolean(results.nutrition?.belowMin) && score > rules.caps.sousMinimum;
+  if (sousMinimum) score = rules.caps.sousMinimum;
   if (banned.length && score > rules.caps.banned) { score = rules.caps.banned; capsApplied.push('banned'); }
   // Fiche muette sur les substances ajoutées : jamais « Excellent », sauf produit fait d'un seul ingrédient à 100 %
   const PA = rules.additives.plafondInconnu;
@@ -995,7 +1012,8 @@ function analyser(product, profile, rules, sources) {
   const level = levelFor(score, rules);
   const notes = criteria.flatMap((c) => c.notes);
   if (imprecis && !capsApplied.length) notes.unshift({ type: 'info', text: fill(rules.texts.cappedImprecis, { cap: score, sum: rawTotal }), source: src(rules, sources, 'reg767') });
-  if (muette && score === PA && !imprecis && !capsApplied.length) notes.unshift({ type: 'info', text: fill(rules.texts.cappedAdditifs, { cap: score, sum: rawTotal }) });
+  if (sousMinimum && !imprecis && !capsApplied.length) notes.unshift({ type: 'info', text: fill(rules.texts.cappedMinimum, { cap: score, sum: rawTotal }), source: src(rules, sources, rules.nutrition.bySpecies[speciesForRules]?.source) });
+  if (muette && score === PA && !imprecis && !sousMinimum && !capsApplied.length) notes.unshift({ type: 'info', text: fill(rules.texts.cappedAdditifs, { cap: score, sum: rawTotal }) });
   if (capsApplied.length) {
     const vises = [...new Set(alerts.filter((a) => a.type === 'toxique').flatMap((a) => a.especes))].map((sp) => rules.species[sp].article).join(' et ');
     notes.unshift({ type: 'info', text: fill(capsApplied.includes('doseInconnue') ? rules.texts.cappedDose : rules.texts.capped, { cap: score, sum: rawTotal, article: vises }) });

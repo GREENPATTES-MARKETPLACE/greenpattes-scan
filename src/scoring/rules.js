@@ -22,6 +22,10 @@ export const sources = {
     url: 'https://europeanpetfood.org/self-regulation/nutritional-guidelines/',
   },
   nrc2006: { court: 'NRC (2006)', titre: 'National Research Council, Nutrient Requirements of Dogs and Cats (National Academies Press, 2006)', url: 'https://nap.nationalacademies.org/catalog/10668' },
+  wsavaFaq: { court: 'WSAVA (2018)', titre: 'WSAVA (association mondiale des vétérinaires pour petits animaux), « Frequently Asked Questions and Myths » (2018)', url: 'https://wsava.org/wp-content/uploads/2020/01/Frequently-Asked-Questions-and-Myths.pdf' },
+  wsavaOutils: { court: 'WSAVA (2021)', titre: 'WSAVA, « Global Nutrition Toolkit » (2021)', url: 'https://wsava.org/wp-content/uploads/2021/04/WSAVA-Global-Nutrition-Toolkit-English.pdf' },
+  verbruggheObesite: { court: 'Verbrugghe, Epidemiology of small animal obesity', titre: 'Verbrugghe A., « Epidemiology of small animal obesity », chapitre 1 (Routledge)', url: 'https://www.routledge.com/rsc/downloads/Free_chapter.pdf' },
+  saavedra2024: { court: 'Saavedra et al. (2024)', titre: 'Saavedra C. et al., « Overweight and obesity in domestic cats: epidemiological risk factors and associated pathologies », J. Feline Med. Surg. (2024)', url: 'https://journals.sagepub.com/doi/full/10.1177/1098612X241285519' },
   nrc1995: { court: 'NRC (1995)', titre: 'National Research Council, Nutrient Requirements of Laboratory Animals, 4e éd. (1995) — besoins nutritionnels des rongeurs et du cobaye', url: 'https://nap.nationalacademies.org/catalog/4758' },
   nrc2007: { court: 'NRC (2007)', titre: 'National Research Council, Nutrient Requirements of Horses, 6e éd. (2007)', url: 'https://nap.nationalacademies.org/catalog/11653' },
   lapinNutrition: { court: 'De Blas et Wiseman, Nutrition of the Rabbit (2010)', titre: 'De Blas C., Wiseman J. (dir.), Nutrition of the Rabbit, 2e éd. (CABI, 2010)', url: 'https://www.cabidigitallibrary.org/doi/book/10.1079/9781845936693.0000' },
@@ -102,7 +106,7 @@ export const sources = {
 };
 
 export default {
-  version: '2.3-provisoire',
+  version: '2.4-provisoire',
   date: '2026-12-21',
   provisional: true,
   provisionalNotice: 'Méthode provisoire, publique et sourcée : elle peut évoluer. Elle ne remplace pas l\'avis d\'un vétérinaire.',
@@ -114,6 +118,7 @@ export default {
     { version: '2.1-provisoire', date: '2026-12-21', note: 'Fiche muette sur les substances ajoutées : 74/100 au plus. Huile essentielle déconseillée au chat par le PDSA, à dose inconnue : 49/100 au plus au lieu de 10. Soin contenant un mélange non détaillé : pas de note. Sources revérifiées une par une. Friandises : recette 60, sucre 20, substances ajoutées 20. Le sel et les graisses n\'enlèvent plus de points. Huiles essentielles à éviter chez le chat : liste du PDSA. Goudron chez le chat et oxyde de zinc signalés. Moins de 60 % des ingrédients compris : pas de note. Accessoires : matières expliquées. Origine affichée. Analyse propre à l\'animal enregistré.' },
     { version: '2.2-provisoire', date: '2026-12-21', note: 'Aliments complémentaires donnés en petite quantité (huile de saumon, levure de bière, plantes…) : pas de note, car les repères de protéines et de graisses sont faits pour les repas.' },
     { version: '2.3-provisoire', date: '2026-12-21', note: 'Soins contenant de l\'huile essentielle d\'arbre à thé sans dose indiquée : 49/100 au plus au lieu de 10, comme les autres huiles essentielles, car les cas publiés concernent l\'huile concentrée. Dans un aliment, la limite reste 10. Propylène glycol : la règle ne vaut que pour les aliments du chat, comme sa source.' },
+    { version: '2.4-provisoire', date: '2026-12-21', note: 'Un aliment sous un minimum conseillé ne dépasse plus 74/100. Produit pour deux espèces : la plus exigeante compte. Lapin, rongeurs, furet, perroquets et cheval : seul le minimum retire des points. Poissons, reptiles et autres oiseaux : protéines et graisses exclues du calcul, faute de repère assez sûr. Litière végétale agglomérante : plus signalée comme poussiéreuse. Huile essentielle d\'arbre à thé vendue pure : 10/100 au plus.' },
   ],
 
   mentions: {
@@ -135,7 +140,7 @@ export default {
   ],
 
   // Règles de sécurité appliquées avant la grille
-  caps: { toxic: 10, banned: 24, doseInconnue: 49 }, // doseInconnue : huile essentielle déconseillée par le PDSA, qui juge le risque faible en très petite quantité
+  caps: { toxic: 10, banned: 24, doseInconnue: 49, sousMinimum: 74 }, // doseInconnue : huile essentielle déconseillée par le PDSA, qui juge le risque faible en très petite quantité
   // Outils (tire-tique) rangés avec les antiparasitaires ou les soins : ce sont des accessoires
   outils: ['tire-tique', 'tire-tiques', 'tire tique', 'tire tiques', 'tick twister', 'crochet à tiques'],
   // Alternatives proposées quand le produit scanné ne convient pas : note minimale
@@ -144,9 +149,42 @@ export default {
   groupesIngredients: Object.fromEntries(Object.entries(groupes).map(([k, g]) => [k, g.label])),
   pluriels: { chien: 'chiens', chat: 'chats', lapin: 'lapins', cobaye: 'cobayes', chinchilla: 'chinchillas', rongeur: 'rongeurs', furet: 'furets', oiseau: 'oiseaux', poisson: 'poissons', reptile: 'reptiles', cheval: 'chevaux' },
   // Qui sont les organismes cités (affiché sous les sources)
+  // Ce que la note dit et ne dit pas, et les points ouverts aux vétérinaires (demande de Chloé du 21/12/2026)
+  portee: {
+    dit: [
+      'L\'étiquette est-elle claire ?',
+      'Y a-t-il assez de protéines et de graisses, d\'après les repères publiés ?',
+      'Y a-t-il une substance à signaler, d\'après une source publique ?',
+    ],
+    neDitPas: [
+      'La vraie qualité des ingrédients, ni s\'ils se digèrent bien. L\'étiquette ne permet pas de le savoir.',
+      'Les contrôles faits par le fabricant, ni qui a créé la recette. Nous n\'avons pas cette information.',
+      'La bonne quantité pour votre animal.',
+      'Si le produit convient à un animal malade. C\'est à votre vétérinaire de le dire.',
+    ],
+    limites: [
+      { titre: 'La liste des ingrédients ne dit pas tout', texte: 'L\'association mondiale des vétérinaires pour petits animaux (WSAVA) écrit que cette liste ne renseigne pas sur la qualité des ingrédients, et qu\'elle peut tromper. Nous le disons donc clairement : notre note regarde surtout si l\'étiquette est claire. Elle ne dit pas qu\'un aliment est meilleur pour la santé.', sources: ['wsavaOutils', 'wsavaFaq'] },
+      { titre: 'Un sous-produit n\'est pas un mauvais ingrédient', texte: 'La WSAVA rappelle que les sous-produits peuvent être d\'excellents ingrédients. Nous retirons des points quand l\'étiquette ne dit pas de quel animal ou de quelle plante il s\'agit, pas parce que c\'est un sous-produit. Le règlement européen permet ces noms généraux.', sources: ['wsavaFaq', 'reg767'] },
+      { titre: 'Un minimum n\'est pas un objectif', texte: 'Dépasser le minimum de graisses n\'est pas une qualité. Un aliment gras est riche en énergie et peut faire prendre du poids, surtout si l\'animal mange à volonté. Mais donner trop à manger compte encore plus. Pour le chien et le chat adultes en bonne santé, nous n\'avons trouvé aucun maximum officiel : nous affichons donc le chiffre, sans retirer de points.', sources: ['verbruggheObesite', 'saavedra2024', 'fediaf'] },
+      { titre: 'Les points sont notre choix', texte: 'Les sources disent s\'il y a une raison de signaler quelque chose. Elles ne disent pas combien de points enlever. Ce nombre, c\'est GREENPATTES qui le choisit, et c\'est le même pour tous les produits. La note est donc une opinion, fondée sur des faits.', sources: [] },
+      { titre: 'Nos repères sont plus solides pour le chien et le chat', texte: 'Pour eux, la FEDIAF publie des minimums. C\'est la fédération des fabricants, ses chiffres s\'appuient sur des travaux scientifiques. Pour les autres animaux, nous avons retenu des minimums d\'après des manuels. Ils sont moins précis.', sources: ['fediaf', 'lapinNutrition', 'nrc1995'] },
+      { titre: 'Nous dépendons de l\'étiquette', texte: 'Nous ne faisons pas d\'analyse en laboratoire. Une fiche peut être ancienne ou contenir une erreur. L\'emballage a toujours raison.', sources: [] },
+    ],
+    // Questions sur lesquelles l'avis d'un vétérinaire est demandé
+    questions: [
+      'Quelle place donner à la recette dans la note, alors que la liste des ingrédients dit peu de choses de leur qualité ?',
+      'Faut-il retirer des points à partir d\'un certain taux de graisses ? Avec quelle source ?',
+      'Existe-t-il des repères publiés assez solides pour les poissons et les reptiles ?',
+      'Quelle limite pour un soin qui contient une huile essentielle sans en donner la dose ?',
+      'Quelles informations demander aux fabricants (créateur de la recette, contrôles, digestibilité) ?',
+    ],
+    // Remarques de vétérinaires publiées avec leur accord écrit : { date, nom, titre, liens, remarque, reponse }. Rien d'inventé ici.
+    avis: [],
+  },
   organismes: [
     ['FEDIAF', 'la fédération européenne des fabricants d\'aliments pour animaux. Elle publie des repères nutritionnels pour le chien et le chat.'],
     ['EFSA', 'l\'Agence européenne qui évalue la sécurité des aliments.'],
+    ['WSAVA', 'l\'association mondiale des vétérinaires pour petits animaux. Elle publie des conseils sur l\'alimentation.'],
     ['PDSA', 'une association britannique qui soigne les animaux. Ses conseils sont écrits par des vétérinaires.'],
     ['ASPCA', 'le centre antipoison pour animaux, aux États-Unis.'],
     ['Merck Veterinary Manual', 'un manuel de référence écrit par des vétérinaires.'],
@@ -162,7 +200,7 @@ export default {
       additifsNonReconnus: 'La fiche en parle, mais l\'appli ne reconnaît aucune substance.',
       avertissement: 'Nous expliquons à quoi sert chaque ingrédient. Ce n\'est ni une allégation de santé ni un conseil vétérinaire.',
     },
-    graisses: 'Graisses : {v} % hors eau. L\'animal en a besoin, et le minimum conseillé est couvert ({min} %). Mais elles apportent plus de deux fois plus d\'énergie que les protéines : un aliment gras se donne en plus petite quantité. Nous n\'avons pas trouvé de maximum officiel, donc cela ne change pas la note.',
+    graisses: 'Graisses : {v} % hors eau. L\'animal en a besoin, et le minimum conseillé est couvert ({min} %). Ce n\'est pas un bon point : les graisses apportent plus de deux fois plus d\'énergie que les protéines. Si la ration est trop grande, l\'animal prend du poids. Nous n\'avons pas trouvé de maximum officiel, donc cela ne change pas la note.',
     horsEau: '« Hors eau » : on retire l\'eau du calcul pour comparer équitablement croquettes et pâtées.',
     sel: 'Contient du sel ajouté. Un animal en bonne santé s\'adapte à des quantités variables : cela ne compte pas dans la note. S\'il est malade du cœur ou des reins, demandez à votre vétérinaire.',
     recyclagePlante: 'Pour les restes de plante et de terreau, renseignez-vous auprès de votre commune.',
@@ -190,7 +228,7 @@ export default {
       nutritionOk: 'Protéines : {p} hors eau (minimum conseillé pour {qui} : {pm}). Graisses : {g} (minimum : {gm}).',
       nutritionBas: 'Pas assez de {bas} pour {qui}. Protéines : {p} hors eau (minimum conseillé : {pm}). Graisses : {g} (minimum : {gm}).',
       quiTresJeune: { chien: 'un chiot de moins de 14 semaines', chat: 'un chaton' }, quiJeune: { chien: 'un chiot de plus de 14 semaines', chat: 'un chaton' }, quiCalme: { chien: 'un chien calme', chat: 'un chat calme, stérilisé ou d\'intérieur' }, quiAdulte: { chien: 'un chien adulte actif', chat: 'un chat adulte actif' },
-      besoins: 'Ses besoins', poidsGraisses: '{nom} a un peu de poids en trop, d\'après son profil. Cet aliment contient {g} de graisses hors eau, et les graisses apportent beaucoup d\'énergie. Demandez à votre vétérinaire la bonne quantité.', poids: 'Son poids', sante: 'Sa santé et son mode de vie',
+      besoins: 'Ses besoins', poidsGraisses: '{nom} a un peu de poids en trop, d\'après son profil. Cet aliment contient {g} de graisses hors eau, et les graisses apportent beaucoup d\'énergie. Demandez à votre vétérinaire la bonne quantité.', poidsSterilise: '{nom} est stérilisé, d\'après son profil. Un animal stérilisé prend plus facilement du poids. Cet aliment contient {g} de graisses hors eau : ce qui compte surtout, c\'est la bonne quantité.', poids: 'Son poids', sante: 'Sa santé et son mode de vie',
       santeInconnue: 'Dans son profil : {liste}. L\'étiquette ne suffit pas pour dire si ce produit lui convient : demandez à votre vétérinaire.',
       taille: 'Sa taille', tailleInconnue: 'L\'appli ne peut pas savoir si la taille convient à {nom} : mesurez avant d\'acheter.',
       verdict: { lire: 'Pas d\'alerte pour {nom}, mais lisez les points de vigilance', partiel: 'Nous ne pouvons pas tout vérifier pour {nom}', ok: 'Rien de gênant trouvé pour {nom}', verif: 'À vérifier pour {nom}', attention: 'Attention pour {nom}' },
@@ -212,6 +250,7 @@ export default {
     lifeSenior: 'Formulé pour les animaux âgés. {name} a {age}.',
     lifeAdult: 'Formulé pour les adultes. {name} a {age} et a encore des besoins de croissance.',
     capped: 'La note est limitée à {cap}/100 par sécurité (voir l\'alerte). Sans cela, elle serait de {sum}/100.',
+    cappedMinimum: 'La note est limitée à {cap}/100, car il y a moins de protéines, de graisses ou de fibres que le minimum conseillé. Sans cela, elle serait de {sum}/100.',
     cappedAdditifs: 'La note est limitée à {cap}/100, car la fiche ne dit rien des substances ajoutées. Sans cela, elle serait de {sum}/100.',
     cappedDose: 'La note est limitée à {cap}/100 : une substance est signalée pour {article} et l\'étiquette n\'en donne pas toujours la dose (voir l\'alerte). Sans cela, elle serait de {sum}/100.',
     allergenRecette: 'Une des {n} recettes de ce produit contient {allergen}, signalé comme allergie dans le profil de {name}.',
@@ -358,7 +397,7 @@ export default {
       chinchilla: { source: 'lapinNutrition', protein: [12, 14, 18, 22], fat: [1, 2, 4, 6], fiber: [15, 18, 30, 35] },
       rongeur: { source: 'nrc1995', protein: [12, 14, 20, 26], fat: [2, 4, 8, 12], fiber: [5, 8, 15, 20] },
       furet: { source: 'furet', protein: [30, 35, 100, 100], fat: [12, 15, 30, 40], fiber: [0, 0.5, 3, 5] },
-      oiseau: { source: 'koutsos2001', protein: [10, 12, 18, 24], fat: [2, 4, 10, 25] },
+      oiseau: { source: 'koutsos2001', psittacides: true, protein: [10, 12, 18, 24], fat: [2, 4, 10, 25] },
       poisson: { source: 'methode', protein: [25, 30, 50, 60], fat: [3, 5, 12, 20] },
       reptile: { source: 'methode', protein: [12, 15, 40, 55], fat: [2, 3, 12, 20] },
       cheval: { source: 'nrc2007', protein: [6, 8, 14, 18], fat: [1, 2, 6, 10], fiber: [10, 15, 30, 40] },
@@ -795,9 +834,11 @@ export default {
   },
 
   // Règles par régime / espèce (pénalités sur la composition, en points)
+  // Les sources sur les oiseaux ne portent que sur les perroquets et les perruches
+  psittacides: ['perroquet', 'perroquets', 'perruche', 'perruches', 'psittacidés', 'cacatoès', 'calopsitte', 'calopsittes', 'inséparable', 'inséparables', 'conure', 'conures', 'gris du gabon', 'parrot', 'parrots', 'parakeet', 'budgie', 'cockatiel'],
   speciesRules: [
     { id: 'seedMixHerbivore', species: ['lapin', 'cobaye', 'chinchilla'], words: ['mélange de graines', 'graines de tournesol', 'tournesol', 'arachide', 'cacahuète', 'maïs soufflé', 'flocons', 'muesli'], penalty: 12, capNutrition: true, source: 'prebble2014', text: 'Mélange de type muesli : le lapin trie et laisse une partie des ingrédients, son repas n\'est alors plus équilibré.' },
-    { id: 'seedMixBird', species: ['oiseau'], words: ['mélange de graines', 'graines de tournesol', 'tournesol', 'arachide', 'cacahuète'], unless: ['extrudé', 'extrude', 'granulés complets', 'pellets', 'monocomposant'], penalty: 15, capNutrition: true, source: 'merckPerroquets', text: 'Mélange de graines : donné seul, il ne couvre pas tous les besoins des perroquets et perruches (vitamine A, calcium, protéines).' },
+    { id: 'seedMixBird', species: ['oiseau'], psittacides: true, words: ['mélange de graines', 'graines de tournesol', 'tournesol', 'arachide', 'cacahuète'], unless: ['extrudé', 'extrude', 'granulés complets', 'pellets', 'monocomposant'], penalty: 15, capNutrition: true, source: 'merckPerroquets', text: 'Mélange de graines : donné seul, il ne couvre pas tous les besoins des perroquets et perruches (vitamine A, calcium, protéines).' },
     { id: 'vitaminC', species: ['cobaye'], requireAny: ['vitamine c', 'acide ascorbique', 'ascorbyl', 'e300', 'e301', 'e304', '3a300', '3a312'], penalty: 12, capNutrition: true, source: 'nrc1995', text: 'Vitamine C non déclarée : le cobaye ne la synthétise pas et doit la trouver dans sa ration' },
     { id: 'taurine', species: ['chat'], completeOnly: true, requireAny: ['taurine'], penalty: 0, source: 'fediaf', text: 'Taurine ajoutée non mentionnée. Elle est indispensable au chat. Elle peut aussi venir des viandes et poissons de la recette (sans effet sur la note).' },
     { id: 'ferretPlant', species: ['furet'], firstWords: ['maïs', 'blé', 'riz', 'céréales', 'pois', 'pomme de terre', 'corn', 'wheat', 'rice'], penalty: 12, source: 'furet', text: 'Premier ingrédient végétal pour un carnivore strict' },
@@ -931,7 +972,7 @@ export default {
     perfume: ['parfum', 'parfumée', 'lavande', 'senteur', 'odeur fraîche', 'fragrance', 'scented'],
     perfumePenalty: 20, perfumeSource: 'merckBronches',
     dustFree: ['sans poussière', 'dépoussiéré', '99 % sans poussière', '99% sans poussière', 'dust free', 'faible teneur en poussière', 'low dust'],
-    dusty: ['bentonite', 'argile', 'silice', 'sépiolite', 'attapulgite', 'palygorskite', 'hormite', 'clay', 'agglomérante'], // attapulgite (palygorskite, « hormite ») : argile minérale, comme la sépiolite
+    dusty: ['bentonite', 'argile', 'silice', 'sépiolite', 'attapulgite', 'palygorskite', 'hormite', 'clay'], // attapulgite (palygorskite, « hormite ») : argile minérale, comme la sépiolite
     dustPenalty: 15, dustSource: 'asthmeFelin',
     clumping: ['agglomérante', 'agglomérant', 'clumping', 'bentonite'],
     clumpingSmallPenalty: 30, clumpingSource: 'litiereLapin',

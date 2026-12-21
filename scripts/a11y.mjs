@@ -12,7 +12,7 @@ const PORT = 4174;
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', ...(process.env.A11Y_BP ? ['best-practice'] : [])];
 
 const AVEC_COMPTE = ['/#/', '/#/scan?mode=code', '/#/recherche?q=whiskas', '/#/classements', '/#/classements?e=oiseau', '/#/classements?c=chien-croquettes', '/#/classements?c=chien-promenade', '/#/favoris', '/#/animaux', '/#/animaux/nouveau',
-  '/#/compte', '/#/premium', '/#/premium/souscrire?offre=annuel', '/#/methode', '/#/classement-explique', '/#/aide', '/#/fabricants', '/#/photo',
+  '/#/compte', '/#/premium', '/#/premium/souscrire?offre=annuel', '/#/methode', '/#/classement-explique', '/#/aide', '/#/fabricants', '/#/veterinaires', '/#/photo',
   '/#/legal/mentions', '/#/legal/confidentialite', '/#/legal/cgu', '/#/legal/cgv', '/#/rappels', '/#/comparer/favoris', '/#/besoins',
   '/#/produit/3596710542116', '/#/produit/4260358511474', '/#/produit/3596710185412', '/#/produit/0000000000017', '/#/ajouter/0000000000017', '/#/compte/supprimer'];
 const SANS = ['/#/intro', '/#/compte/bienvenue', '/#/compte/inscription', '/#/compte/connexion', '/#/compte/oubli'];
