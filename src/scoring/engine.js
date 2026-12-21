@@ -5,6 +5,7 @@
 // Sortie : { status: 'scored' | 'medicine' | 'insufficient', score, level, criteria, alerts, ... }
 
 import defaultRules, { sources as defaultSources } from './rules.js';
+import { lireAnalyse } from './lecture-analyse.js';
 
 // ---------- Outils texte ----------
 export function norm(s) {
@@ -67,9 +68,12 @@ export function stripNegations(text, rules = defaultRules) {
 
 export function prepare(product, rules = defaultRules) {
   const p = { ...product };
+  // Constituants analytiques recopiés dans la composition : lus à part, et jamais pris pour des ingrédients
+  const lue = lireAnalyse(p.ingredientsText, rules);
+  p._lue = lue?.analysis || null;
   p.ingredients = (p.ingredients && p.ingredients.length)
     ? p.ingredients.map((i) => (typeof i === 'string' ? { text: i } : i))
-    : splitIngredients(p.ingredientsText);
+    : splitIngredients(lue ? lue.avant || lue.apres : p.ingredientsText);
   p._ing = norm(p.ingredientsText || p.ingredients.map((i) => i.text).join(', '));
   p._name = norm([p.name, p.brand].filter(Boolean).join(' '));
   p._cat = norm([p.categories, (p.categoriesTags || []).join(' ')].filter(Boolean).join(' '));
@@ -119,7 +123,7 @@ export function splitIngredients(text) {
 export function detectSpecies(p, rules = defaultRules) {
   if (p.species && rules.species[p.species]) return p.species;
   const tags = new Set(p.categoriesTags || []);
-  for (const [id, sp] of Object.entries(rules.species)) if ((sp.tags || []).some((t) => tags.has(t))) return id;
+  for (const [id, sp] of Object.entries(rules.species)) if ((sp.tags || []).some((t) => tags.has(t))) return especeContredite(p, id, rules) || id;
   // Sans la marque : « Royal Canin » ne désigne pas une espèce (canin)
   const text = `${norm(p.name)} ${p._cat} ${p._desc}`;
   let best = null, bestScore = 0;
@@ -133,7 +137,27 @@ export function detectSpecies(p, rules = defaultRules) {
     }
     if (s > bestScore) { best = id; bestScore = s; }
   }
-  return best;
+  return best || especeAnnexe(p, rules);
+}
+
+/**
+ * Catégorie de la base contredite par l'étiquette : « Aliment complet pour grandes perruches » rangé dans « Nourriture pour chats ».
+ * Seulement si le nom ou la dénomination annonce une autre espèce (une seule) et ne parle jamais de celle de la catégorie.
+ */
+function especeContredite(p, id, rules) {
+  const text = `${norm(p.name)} | ${p._desc}`;
+  if (hasAny(text, rules.species[id].words)) return null;
+  const autres = Object.entries(rules.species).filter(([, sp]) => sp.words.some((w) => new RegExp(`(^|[^a-z])(pour|for) ([a-z]+ ){0,2}${escapeRe(norm(w))}(?=$|[^a-z0-9])`).test(text))).map(([k]) => k);
+  return autres.length === 1 ? autres[0] : null;
+}
+
+/** Espèce lue ailleurs quand catégories, nom et dénomination ne la disent pas : « aliment complet pour chats » dans le texte, puis gamme d'une seule espèce. */
+function especeAnnexe(p, rules) {
+  if (p.source === 'opf') return null; // base de tous les produits : trop incertain
+  const annoncees = Object.entries(rules.species).filter(([, sp]) => sp.words.some((w) => new RegExp(`(^|[^a-z])(pour|for|fur|voor) (les |jeunes |adult )?${escapeRe(norm(w))}(?=$|[^a-z0-9])`).test(p._ing || ''))).map(([id]) => id);
+  if (annoncees.length) return annoncees.length === 1 ? annoncees[0] : null;
+  const gammes = Object.entries(rules.gammesEspece || {}).filter(([, noms]) => hasAny(p._name || '', noms)).map(([id]) => id);
+  return gammes.length === 1 ? gammes[0] : null;
 }
 
 /** Espèces supplémentaires annoncées par le produit (« pour chien et chat »), hors espèce principale. */
@@ -209,6 +233,44 @@ function energyIgnorable(analysis, rules, moisture) {
   if (!Number.isFinite(moisture) || moisture >= 100) return false;
   const dry = ['protein', 'fat', 'fiber', 'ash'].reduce((s, k) => s + (Number.isFinite(analysis[k]) ? analysis[k] : 0), 0);
   return (dry / (100 - moisture)) * 100 <= rules.nutrition.implausible.sumMax;
+}
+
+/** Analyse déclarée absente, incomplète ou invraisemblable pour l'espèce. */
+function analyseADefaut(p, species, rules) {
+  const a = p.analysis;
+  if (!Number.isFinite(a.protein) || !Number.isFinite(a.fat) || analysisImplausible(a, rules, knownMoisture(p, rules))) return true;
+  return proteinesInvraisemblables(p, species, rules);
+}
+
+function proteinesInvraisemblables(p, species, rules) {
+  const ref = rules.nutrition.bySpecies[species];
+  return Boolean(ref?.protein) && (p.analysis.protein / (100 - moistureOf(p, rules).value)) * 100 < ref.protein[0] * rules.nutrition.implausibleFactor;
+}
+
+/**
+ * Analyse à retenir : celle des cases de la base si elle est utilisable, sinon celle lue dans le texte de l'étiquette.
+ * Quand les deux disent la même chose, la lecture complète seulement les constituants manquants.
+ * Renvoie les constituants lus et utilisés (pour le signaler sur la fiche), ou null.
+ */
+function retenirAnalyse(p, species, rules) {
+  const lue = p._lue;
+  const R = rules.lectureAnalyse;
+  if (!lue || !['alimentation', 'friandises'].includes(p.family)) return null;
+  if (!analyseADefaut(p, species, rules)) {
+    const pareil = ['protein', 'fat'].every((k) => Math.abs(p.analysis[k] - lue[k]) <= R.tolerance);
+    const ajout = pareil ? Object.fromEntries(Object.entries(lue).filter(([k]) => !Number.isFinite(p.analysis[k]))) : {};
+    if (!Object.keys(ajout).length) return null;
+    p.analysis = { ...p.analysis, ...ajout };
+    return ajout;
+  }
+  const essai = { ...p, analysis: lue };
+  const { value, assumed } = moistureOf(essai, rules);
+  const humide = value === rules.nutrition.defaultMoisture.humide;
+  if (assumed && !humide && knownMoisture(essai, rules) === null && R.especesHumidite.includes(species) && lue.protein < R.proteinesMinSansHumidite) return null;
+  const seche = ['protein', 'fat', 'fiber', 'ash'].reduce((s, k) => s + (lue[k] || 0), 0);
+  if ((seche / (100 - value)) * 100 > R.sommeMax || analyseADefaut(essai, species, rules)) return null;
+  p.analysis = { ...lue };
+  return lue;
 }
 
 /** Le premier élément de la « composition » est en fait une analyse (« Glucides 17,25 % ») : composition inutilisable. */
@@ -525,6 +587,8 @@ export function ingredientsIllisibles(p, rules = defaultRules) {
   if (!brut.trim()) return false;
   const R = rules.lisibilite;
   if (/[#@{}|\\¤§]/.test(brut) || /[a-zà-ÿ]&[a-zà-ÿ]/i.test(brut)) return true;
+  // Début de la liste coupé (« rolised); minerals ») : l'ingrédient principal est inconnu
+  if (/^[^(]*[a-zà-ÿ]{3,}[^(]*\)/i.test(brut)) return true;
   const mots = brut.toLowerCase().split(/[^a-zà-ÿœæµ]+/i).filter(Boolean);
   // Texte court sans vraie liste (un seul élément) avec un mot à casse mêlée (« éQuilibre BIO ainstinct ») : lecture ratée
   if (mots.length < R.motsMin) {
@@ -705,6 +769,7 @@ export function analyze(product, profile = null, rules = defaultRules, sources =
   p.family = family;
   const target = detectSpecies(p, rules);
   p._also = detectAlsoSpecies(p, target, rules);
+  const lus = retenirAnalyse(p, target, rules);
   const speciesForRules = target || null; // le score ne dépend jamais du profil
   const base = {
     code: p.code,
@@ -765,11 +830,7 @@ export function analyze(product, profile = null, rules = defaultRules, sources =
   if (!speciesForRules && (family === 'alimentation' || family === 'friandises')) missing.push('species');
   if (missing.includes('analysis')) { /* analyse incomplète : pas de jugement de vraisemblance */ }
   else if (['alimentation', 'friandises'].includes(family) && analysisImplausible(p.analysis, rules, knownMoisture(p, rules))) missing.push('implausible');
-  else if (family === 'alimentation' && speciesForRules && Number.isFinite(p.analysis.protein)) {
-    const ref = rules.nutrition.bySpecies[speciesForRules];
-    const moist = moistureOf(p, rules).value;
-    if (ref?.protein && (p.analysis.protein / (100 - moist)) * 100 < ref.protein[0] * rules.nutrition.implausibleFactor) missing.push('implausible');
-  }
+  else if (family === 'alimentation' && speciesForRules && Number.isFinite(p.analysis.protein) && proteinesInvraisemblables(p, speciesForRules, rules)) missing.push('implausible');
   if (missing.length) {
     const detail = fill(rules.texts.insufficientDetail, { list: missing.map((m) => rules.texts.missing[m]).join(' ; ') });
     return { ...base, status: 'insufficient', missing, missingText: detail, score: null, level: null, criteria: [], alerts: [...alerts, { type: 'info', text: rules.texts.insufficient }], compatibility: compat };
@@ -799,6 +860,12 @@ export function analyze(product, profile = null, rules = defaultRules, sources =
     const first = results[crit[family === 'alimentation' ? 1 : 0].id];
     for (const a of alerts.filter((x) => x.type === 'toxique')) first.notes.unshift({ type: 'moins', text: fill(rules.texts.toxicNote, { substance: a.substance }), source: a.source });
     first.notes = first.notes.filter((n) => !(n.type === 'plus' && /^Aucun/.test(n.text)));
+  }
+  // L'analyse vient du texte de l'étiquette et non des cases de la base : la fiche le dit
+  const critAnalyse = results.nutrition || results.sucresSel;
+  if (lus && critAnalyse) {
+    const list = Object.entries(lus).map(([k, v]) => `${k === 'moisture' ? 'humidité' : rules.nutrition.nutrientLabels[k].toLowerCase()} ${String(v).replace('.', ',')} %`).join(', ');
+    critAnalyse.notes.push({ type: 'info', text: fill(rules.texts.analyseLue, { list }) });
   }
   const criteria = crit.map((c) => ({ id: c.id, label: c.label, max: c.max, points: results[c.id]?.points ?? 0, notes: results[c.id]?.notes ?? [] }));
   const rawTotal = criteria.reduce((s, c) => s + c.points, 0);

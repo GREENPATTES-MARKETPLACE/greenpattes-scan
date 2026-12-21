@@ -59,11 +59,11 @@ test('démarrage : seules les anciennes versions des copies locales sont effacé
   const ls = fauxStockage(1e6);
   globalThis.localStorage = ls;
   const { purgerCaches } = await import('../src/app/stockage.js');
-  for (const k of ['gp-alt3-opff-x', 'gp-alt4-opff-x', 'gp-classement4-chat', 'gp-classement5-chat', 'gp-classement6-chat', 'gp-classement7-chat', 'gp-alt5-opff-x', 'gp-alt6-opff-x', 'gp-classement8-chat', 'gp-classement9-chat', 'gp-alt7-opff-x', 'gp-besoin3-chat-urinaire', 'gp-besoin4-chat-urinaire', 'gp-cache-produits-3', 'gp-cache-produits-4', 'gp-besoin-chat-urinaire', 'gp-besoin2-chat-urinaire', 'gp-catalogue', 'gp-favoris', 'gp-historique']) ls.setItem(k, '1');
+  for (const k of ['gp-alt3-opff-x', 'gp-alt4-opff-x', 'gp-classement4-chat', 'gp-classement5-chat', 'gp-classement6-chat', 'gp-classement7-chat', 'gp-alt5-opff-x', 'gp-alt6-opff-x', 'gp-classement8-chat', 'gp-classement9-chat', 'gp-classement10-chat', 'gp-alt7-opff-x', 'gp-alt8-opff-x', 'gp-besoin3-chat-urinaire', 'gp-besoin5-chat-urinaire', 'gp-besoin4-chat-urinaire', 'gp-cache-produits-3', 'gp-cache-produits-4', 'gp-besoin-chat-urinaire', 'gp-besoin2-chat-urinaire', 'gp-catalogue', 'gp-favoris', 'gp-historique']) ls.setItem(k, '1');
   // Même expression que dans src/main.js
   const garder = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8').match(/purgerCaches\((\/.+\/)\);/)[1];
   purgerCaches(eval(garder)); // eslint-disable-line no-eval
-  assert.deepEqual([...ls.m.keys()].sort(), ['gp-alt7-opff-x', 'gp-besoin4-chat-urinaire', 'gp-cache-produits-4', 'gp-catalogue', 'gp-classement9-chat', 'gp-favoris', 'gp-historique']);
+  assert.deepEqual([...ls.m.keys()].sort(), ['gp-alt8-opff-x', 'gp-besoin5-chat-urinaire', 'gp-cache-produits-4', 'gp-catalogue', 'gp-classement10-chat', 'gp-favoris', 'gp-historique']);
   delete globalThis.localStorage;
 });
 

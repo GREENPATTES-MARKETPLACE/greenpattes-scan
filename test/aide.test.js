@@ -20,6 +20,7 @@ test('insecables : guillemets, ponctuation haute, rien d\'autre', async () => {
   const { insecables } = await import('../src/util.js');
   assert.equal(insecables('Touchez « Scanner » : ok ? oui ! a ; b'), 'Touchez «\u00a0Scanner\u00a0»\u00a0: ok\u00a0? oui\u00a0! a\u00a0; b');
   assert.equal(insecables('https://exemple.fr 19 h 20'), 'https://exemple.fr 19 h 20');
+  assert.equal(insecables('(1,5–5 %)'), '(1,5–\u20605\u00a0%)');
   assert.equal(insecables('1 an et + Medium +10kg'), '1 an et\u00a0+ Medium +10kg');
 });
 

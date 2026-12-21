@@ -44,8 +44,9 @@ const pli = (s) => String(s || '').normalize('NFC').normalize('NFD').replace(/[\
 export function nomEtMarque(p, { garderPoids = false } = {}) {
   // Poids ou volume collé en fin de nom (« … en gelée 85G », « … - 1,5KG ») : retiré, sauf si la fiche n'a pas de quantité à afficher à part
   // Âge collé au chiffre (« Kitten 12mois », « 1an et + ») : espace ajoutée pour la lecture
-  const brut = String(p?.name || '').normalize('NFC').trim().replace(/(\d)(mois|ans?)(?![a-zà-ÿ])/gi, '$1 $2');
-  const sansPoids = garderPoids ? brut : brut.replace(/[\s\-–—,(]*\d+(?:[.,]\d+)?\s?(?:kg|g|gr|ml|cl|l|litres?)\)?\s*$/i, '').trim();
+  const brut = String(p?.name || '').normalize('NFC').trim().replace(/(\d)(mois|ans?)(?![a-zà-ÿ])/gi, '$1 $2').replace(/\s*([<>])\s*(\d+(?:[.,]\d+)?)\s?kg\b/gi, ' $1 $2 kg');
+  // (« Medium-Maxi >10kg » : c'est le poids du chien, pas celui du paquet, il reste)
+  const sansPoids = garderPoids || /[<>+]\s*\d+(?:[.,]\d+)?\s?kg\s*$/i.test(brut) ? brut : brut.replace(/[\s\-–—,(]*\d+(?:[.,]\d+)?\s?(?:kg|g|gr|ml|cl|l|litres?)\)?\s*$/i, '').trim();
   const nom = sansPoids.replace(/[^a-zà-ÿ]/gi, '').length >= 3 ? sansPoids : brut;
   const marque = cleanBrand(p?.brand || '');
   if (!marque) return { nom, marque: '' };
@@ -60,8 +61,23 @@ export function nomEtMarque(p, { garderPoids = false } = {}) {
   return { nom, marque };
 }
 
+// Mentions de l'étiquette recopiées dans le nom par erreur (emballage, pictogrammes, caution vétérinaire) : ce n'est pas le nom du produit
+const MENTIONS_PARASITES = [
+  /\bemballage (?:majoritairement )?recyclable\b/gi,
+  /\bzip fermeture fra[iî]cheur\b/gi,
+  /\b(?:picto )?formule valid[ée]e? par des v[ée]t[ée]rinaires\b/gi,
+  /\bveterinary approved\b/gi,
+  /[ée]labor[ée]e?s? sous contr[ôo]le v[ée]t[ée]rinaire\b\.?/gi,
+];
+/** Consigne interne laissée à la place du nom (« NE PAS UTILISER / TRADUIRE CETTE TRAME TEXTE ») : pas un nom. */
+export const nomInutilisable = (n) => /^\s*ne pas utiliser\b.*\btrame\b/i.test(String(n || ''));
+
 export function cleanName(n) {
   let t = decode(n).replace(/\s+/g, ' ').trim();
+  // Renvois de l'étiquette (« Terrine* *pour chat », « aux légumes ** ») et signes restés seuls à la fin (« Mini < »)
+  t = t.replace(/\s*\*[\s*]*/g, ' ').replace(/\s*(?:\([^()]*)?[<>|/]\s*$/, '');
+  const sansMentions = MENTIONS_PARASITES.reduce((s, r) => s.replace(r, ' '), t).replace(/\s+/g, ' ').replace(/ ([,.])/g, '$1').trim();
+  if (sansMentions.replace(/[^a-zà-ÿ]/gi, '').length >= 3) t = sansMentions;
   // Mots entièrement en majuscules (« LAPINS NAINS ») : remis en minuscules, sauf sigles courts
   t = t.replace(/\b[A-ZÀ-Ý]{4,}\b/g, (m) => m.toLowerCase());
   t = t.charAt(0).toUpperCase() + t.slice(1);
@@ -73,6 +89,15 @@ export function cleanName(n) {
 // Langues des noms de produits les plus fréquentes dans les bases ouvertes (affichage seulement)
 export const LANGUES = { en: 'anglais', nl: 'néerlandais', de: 'allemand', es: 'espagnol', it: 'italien', pt: 'portugais', pl: 'polonais', cs: 'tchèque', sv: 'suédois', da: 'danois', fi: 'finnois', hu: 'hongrois', ro: 'roumain', el: 'grec', bg: 'bulgare', hr: 'croate', sk: 'slovaque', sl: 'slovène', lt: 'lituanien', lv: 'letton', et: 'estonien', ja: 'japonais', zh: 'chinois', ru: 'russe', tr: 'turc' };
 
+/** Nom nettoyé ; réduit à un seul mot par le nettoyage (« Nutriprotect Emballage… »), il est complété par la dénomination de l'étiquette. */
+function nomLisible(name, denomination) {
+  if (!name) return '';
+  const nom = cleanName(name).replace(/([a-zà-ÿ])\.$/, '$1');
+  const den = decode(denomination || '').replace(/\s+/g, ' ').replace(/\.\s*$/, '').trim();
+  if (/\s/.test(nom) || !/\s/.test(decode(name).trim()) || !den || den.length > 90) return nom;
+  return `${nom}, ${den.charAt(0).toLowerCase()}${den.slice(1)}`;
+}
+
 export function normalizeOff(raw, source = 'opff') {
   if (!raw) return null;
   const n = raw.nutriments || {};
@@ -81,10 +106,11 @@ export function normalizeOff(raw, source = 'opff') {
   const pick = (...keys) => first(...keys.map((k) => num(n[`${k}_100g`])), ...keys.map((k) => num(aggNutrients[k]?.value)));
   // Nom : français d'abord ; sinon anglais (plus lisible qu'un nom néerlandais ou allemand) ; sinon le nom d'origine
   const langue = String(raw.lang || '').toLowerCase();
-  const nomFr = first(raw.product_name_fr, langue === 'fr' ? raw.product_name : undefined);
+  const utile = (v) => (nomInutilisable(v) ? undefined : v);
+  const nomFr = first(utile(raw.product_name_fr), langue === 'fr' ? utile(raw.product_name) : undefined);
   // (langue inconnue : on garde le nom principal, qui peut être français)
   const nomEn = nomFr || !langue ? undefined : first(raw.product_name_en, langue === 'en' ? raw.product_name : undefined);
-  const name = first(nomFr, nomEn, raw.product_name, raw.generic_name_fr, raw.generic_name, raw.abbreviated_product_name_fr);
+  const name = first(nomFr, nomEn, utile(raw.product_name), raw.generic_name_fr, raw.generic_name, raw.abbreviated_product_name_fr);
   // Langue du nom affiché quand elle n'est pas le français (la fiche le signale : « Nom en néerlandais »)
   const nameLang = nomFr || !name || name === raw.generic_name_fr || name === raw.abbreviated_product_name_fr ? '' : nomEn ? 'en' : (/^[a-z]{2}$/.test(langue) && langue !== 'fr' ? langue : '');
   const ingredientsText = first(raw.ingredients_text_fr, raw.ingredients_text, raw.ingredients_text_en);
@@ -102,7 +128,7 @@ export function normalizeOff(raw, source = 'opff') {
   return {
     code: String(raw.code || raw._id || ''),
     source,
-    name: name ? cleanName(name) : '',
+    name: nomLisible(name, first(raw.generic_name_fr, raw.generic_name)),
     nameLang,
     brand: raw.brands ? cleanBrand(raw.brands) : '',
     quantity: raw.quantity || '',

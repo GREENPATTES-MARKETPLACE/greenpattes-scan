@@ -118,6 +118,7 @@ export default {
     speciesConcern: 'Pour {name} : {text}.',
     complementary: 'Aliment complémentaire : référentiel nutritionnel donné à titre indicatif.',
     energyIgnored: 'Énergie déclarée ({kcal} kcal pour 100 g) incohérente avec les protéines et matières grasses annoncées : erreur de saisie probable, valeur non utilisée (l\'énergie ne compte pas dans le score).',
+    analyseLue: 'Constituants analytiques lus dans le texte de l\'étiquette : {list}.',
     additive: 'additif classé {classe} par la méthode GREENPATTES Scan, d\'après {source}.',
   },
 
@@ -127,7 +128,39 @@ export default {
   // Données minimales pour calculer un score, par famille
   // Lecture automatique ratée de l'étiquette : liste d'ingrédients jugée illisible → pas de score (données insuffisantes)
   // Texte saisi à la place de la composition (« Glucides 17,25 % - Sucres totaux… ») : premier élément lu comme une analyse
-  analyseAuLieuIngredients: ['glucides', 'sucres totaux', 'proteines brutes', 'proteine brute', 'matieres grasses', 'matiere grasse', 'lipides', 'energie', 'valeur energetique', 'kcal', 'cendres brutes', 'humidite', 'constituants analytiques', 'composants analytiques', 'carbohydrates', 'crude protein', 'crude fat'],
+  analyseAuLieuIngredients: ['glucides', 'sucres totaux', 'proteines brutes', 'proteine brute', 'matieres grasses', 'matiere grasse', 'lipides', 'energie', 'valeur energetique', 'kcal', 'cendres brutes', 'humidite', 'constituants analytiques', 'composants analytiques', 'carbohydrates', 'crude protein', 'crude fat', 'quantités journalières', 'ration journalière', 'rations journalières'],
+  // Lecture des constituants analytiques imprimés dans le texte de composition (src/scoring/lecture-analyse.js).
+  // Motifs comparés au texte en minuscules sans accents. Ce n'est pas une règle de note : seulement la lecture de l'étiquette.
+  lectureAnalyse: {
+    intitules: 'constituants?(?: analytiques?)?|composants? analytiques?|analytiques|analytical (?:constituents?|compounds?|components?)|analytische (?:bestanddelen|bestandteile)|componenti analitici|componentes analiticos|constituintes analiticos',
+    libelles: {
+      protein: 'proteines?|proteins?|proteina|eiwit|rohprotein',
+      fat: 'matieres? grasses?|graisses? brutes?|lipides|fat|rohfett|ruw vet|grassi|grasa|gordura',
+      fiber: 'cellulose|fibres?(?: alimentaires)?|fibers?|rohfaser|ruwe celstof|fibra',
+      ash: 'cendres?|matieres? (?:minerales?|inorganiques?)|ash|inorganic matter|rohasche|ruwe as|ceneri|cenizas?|cinza',
+      moisture: 'humidite|moisture|feuchtigkeit|vocht|umidita|humedad|umidade',
+    },
+    // Origine nommée entre le libellé et la valeur (« protéines végétales … 5 % ») : c'est un ingrédient, pas un constituant
+    origines: 'vegetales?|animales?|lait|poissons?|volailles?|poulet|hydrolysees?|deshydratees?',
+    fin: 'additifs?|additives?|zusatzstoffe|toevoegingsmiddelen|additivi|aditivos|mode d.emploi|instructions|conseils?|composition|ingredients?',
+    // Bornes de lecture (% du produit tel quel) : une valeur en dehors est une erreur de lecture, elle est ignorée
+    bornes: { protein: [2, 90], fat: [0.3, 70], fiber: [0, 45], ash: [0.3, 30], moisture: [3, 90] },
+    sommeMax: 102,
+    ecartMax: 24,            // caractères au plus entre un libellé et sa valeur
+    longueurMax: 420,        // longueur du passage lu
+    libellesSansIntitule: 4, // sans intitulé, nombre de constituants chiffrés à la suite
+    // Analyse saisie et analyse lue identiques à cette tolérance près : la lecture complète fibres, cendres et humidité
+    tolerance: 0.15,
+    // Humidité obligatoire sur l'étiquette au-dessus de 14 % (règlement 767/2009). Sous ce taux de protéines, un aliment pour
+    // chien, chat ou furet sans humidité lue ni format connu est sans doute humide : analyse non retenue
+    proteinesMinSansHumidite: 15,
+    especesHumidite: ['chien', 'chat', 'furet'],
+  },
+  // Gammes vendues pour une seule espèce : utilisées seulement si ni les catégories, ni le nom, ni la dénomination ne disent l'espèce
+  gammesEspece: {
+    chat: ['whiskas', 'sheba', 'felix', 'catisfactions', 'kitekat', 'dreamies', 'coshida', 'leonardo'],
+    chien: ['pedigree', 'frolic', 'cesar', 'rinti', 'belcando', 'dentastix'],
+  },
   lisibilite: {
     partFragments: 0.35, // part maximale de fragments (mots de 1-2 lettres inconnus, mots sans voyelle)
     motsMin: 4,          // en dessous, pas de jugement
@@ -150,7 +183,7 @@ export default {
     chinchilla: { label: 'Chinchilla', article: 'le chinchilla', dative: 'au chinchilla', words: ['chinchilla', 'chinchillas'], diet: 'herbivore', tags: ['en:chinchilla-food'] },
     rongeur: { label: 'Rongeur', article: 'le rongeur', dative: 'aux rongeurs', words: ['rongeur', 'rongeurs', 'hamster', 'hamsters', 'gerbille', 'gerbilles', 'rat', 'rats', 'souris', 'octodon', 'dègue', 'rodent', 'rodents'], diet: 'omnivore', tags: ['en:rodent-food', 'en:hamster-food', 'en:rodent-foods'] },
     furet: { label: 'Furet', article: 'le furet', dative: 'au furet', words: ['furet', 'furets', 'ferret', 'ferrets'], diet: 'carnivore', tags: ['en:ferret-food'] },
-    oiseau: { label: 'Oiseau', article: 'l\'oiseau', dative: 'aux oiseaux', words: ['oiseau', 'oiseaux', 'perruche', 'perruches', 'perroquet', 'perroquets', 'canari', 'canaris', 'poule', 'poules', 'bird', 'birds', 'parrot', 'volière', 'basse-cour', 'mésange', 'mésanges'], diet: 'granivore', tags: ['en:bird-food', 'en:bird-foods', 'en:poultry-feed'] },
+    oiseau: { label: 'Oiseau', article: 'l\'oiseau', dative: 'aux oiseaux', words: ['oiseau', 'oiseaux', 'perruche', 'perruches', 'perroquet', 'perroquets', 'canari', 'canaris', 'poule', 'poules', 'bird', 'birds', 'parrot', 'volière', 'basse-cour', 'mésange', 'mésanges', 'tourterelle', 'tourterelles'], diet: 'granivore', tags: ['en:bird-food', 'en:bird-foods', 'en:poultry-feed'] },
     poisson: { label: 'Poisson', article: 'le poisson', dative: 'aux poissons', words: ['poisson rouge', 'poissons rouges', 'poissons', 'aquarium', 'bassin', 'koï', 'koi', 'fish', 'tropicaux'], diet: 'omnivore', tags: ['en:fish-food', 'en:fish-foods'], vague: 'poisson' },
     reptile: { label: 'Reptile', article: 'le reptile', dative: 'aux reptiles', words: ['reptile', 'reptiles', 'tortue', 'tortues', 'lézard', 'lézards', 'serpent', 'serpents', 'gecko', 'pogona', 'terrarium'], diet: 'variable', tags: ['en:reptile-food', 'en:turtle-food'] },
     cheval: { label: 'Cheval', article: 'le cheval', dative: 'au cheval', words: ['cheval', 'chevaux', 'poney', 'poneys', 'équin', 'équins', 'horse', 'horses', 'equine'], diet: 'herbivore', tags: ['en:horse-food', 'en:horse-feed'] },

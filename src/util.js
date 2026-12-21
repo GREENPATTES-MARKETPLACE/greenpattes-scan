@@ -15,8 +15,8 @@ export function resumeDonnees(nbAnimaux, nbFavoris) {
 export const dateLongue = (iso) => (iso ? new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }).replace(/^1 /, '1er ') : '');
 
 // Typographie française : espace insécable dans les guillemets et avant « ? ! : ; »,
-// et avant un « + » final (« 1 an et + »), pour qu'un guillemet ou un point d'interrogation ne se retrouve jamais seul en début ou fin de ligne.
-export const insecables = (t) => String(t).replace(/« /g, '«\u00a0').replace(/ »/g, '\u00a0»').replace(/ ([?!:;])/g, '\u00a0$1').replace(/ \+(?=\s|$)/g, '\u00a0+');
+// avant « % », dans une plage (« 1,5–5 % ») et avant un « + » final (« 1 an et + »), pour qu'un guillemet ou un point d'interrogation ne se retrouve jamais seul en début ou fin de ligne.
+export const insecables = (t) => String(t).replace(/« /g, '«\u00a0').replace(/ »/g, '\u00a0»').replace(/ ([?!:;])/g, '\u00a0$1').replace(/ \+(?=\s|$)/g, '\u00a0+').replace(/(\d) %/g, '$1\u00a0%').replace(/(\d)–(?=\d)/g, '$1–\u2060');
 
 // Apostrophe typographique (’) entre deux lettres : « l’appli », « jusqu’à », « Hill’s ».
 // Affichage seulement (jamais dans les données, les textes partagés ni les champs de saisie).

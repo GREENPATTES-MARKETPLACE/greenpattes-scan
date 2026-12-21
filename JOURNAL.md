@@ -1236,3 +1236,25 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 ### À faire par Chloé
 - Rien de nouveau (récapitulatif dans l'entrée du 17/12, 17 h 35).
 - Déploiement GitHub Pages du commit f67b058 : réussi.
+
+## 21 décembre 2026, 04 h 10 (séance programmée de 03 h 49) — Presque deux fois plus de produits notés
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Phase A : il ne reste que le rapport final du 31/12 ; séance consacrée à la couverture des produits.
+### Constat
+- Audit de la notation sur les 760 fiches les plus scannées en France ayant une composition (Open Pet Food Facts) : 183 notées seulement. Une grande partie des autres avaient les cases « analyse » vides alors que le texte de l'étiquette recopié sur la fiche donne les constituants analytiques.
+- Autres défauts vus pendant l'audit : espèce inconnue pour des gammes d'une seule espèce (Sheba, Pedigree…), « Grandes perruches » notées comme un aliment pour chat (catégorie fausse dans la base), noms parasites (« Terrine* *pour chat », « NE PAS utiliser / traduire cette trame… », « formule validé par des vétérinaires… »).
+### Fait
+- **Lecture des constituants analytiques dans le texte de l'étiquette** (`src/scoring/lecture-analyse.js`, mots et bornes dans `rules.lectureAnalyse`). Lecture prudente : intitulé « Constituants analytiques » (ou quatre constituants à la suite), chiffre coupé, autre unité ou total impossible → rien n'est lu. Les cases de la base restent prioritaires quand elles sont utilisables. La fiche le dit : « Constituants analytiques lus dans le texte de l'étiquette : … » ; page Méthode complétée. Ces constituants ne sont plus comptés comme des ingrédients.
+- Composition coupée au début ou remplacée par un tableau de rations : pas de note.
+- Espèce : gammes d'une seule espèce, texte « aliment complet pour chats », tourterelles ; une catégorie contredite par le nom ou la dénomination n'est plus suivie.
+- Noms : renvois « * », mentions d'emballage, consignes internes et cautions vétérinaires retirés ; « Nutriprotect » seul est complété par la dénomination ; « >10 kg » (poids du chien) gardé.
+- Fiche : titres de section moins collés aux cartes, bouton « Comparer… » moins serré, plages (« 1,5–5 % ») jamais coupées en fin de ligne.
+### Vérifié
+- Même échantillon : **341 fiches notées au lieu de 183** ; valeurs lues relues ligne à ligne avec le texte des étiquettes. Sur les produits déjà notés, 5 notes changent : 4 friandises Carrefour (−10, matières grasses ou pourcentages mieux lus) et un produit pour rongeurs classé « lapin » (74 → 94).
+- 207 tests (10 nouveaux, `test/analyse-texte.test.js`), build sans avertissement, vocabulaire conforme (48 fichiers), `npm run a11y` : 0 problème.
+- Captures 390 et 1280 px regardées (fiches 3560071420970, 3560071640651, 3608141859166, classements, recherche) : aucun débordement, aucune erreur JavaScript.
+### Décision
+- Aucune valeur de la grille ne change : lecture des données seulement, pas de nouvelle version de méthode.
+### Prochaine tâche
+- Corrections demandées par Chloé, puis finition. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau (récapitulatif dans l'entrée du 17/12, 17 h 35).

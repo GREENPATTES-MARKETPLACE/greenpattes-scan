@@ -1,6 +1,7 @@
 // Recherche par nom et classements par catégorie, à partir des bases ouvertes.
 import { normalizeOff } from './normalize.js';
 import { analyze, usageAnnonce, findWords, norm, stadeDeVie, stadeConvient } from '../scoring/engine.js';
+import { lireAnalyse } from '../scoring/lecture-analyse.js';
 import rules from '../scoring/rules.js';
 import { lire, ecrire } from '../app/stockage.js';
 import { rechercherGreenpattes, produitsGreenpattes } from './greenpattes.js';
@@ -173,7 +174,7 @@ export function stadeDuFiltre(stade, age) {
 
 export async function classement(categorieId, profil = null, age = null) {
   const cat = CATEGORIES.find((c) => c.id === categorieId) || CATEGORIES[0];
-  const cle = `gp-classement9-${cat.id}`; // -9 : stade de vie gardé pour le filtre par âge (19/12)
+  const cle = `gp-classement10-${cat.id}`; // -10 : analyse lue dans le texte de l'étiquette (21/12)
   const cache = lire(cle, null);
   const filtre = agesClassement(cat).some((a) => a.id === age) ? age : null;
   const lignes = (items) => items.filter(({ l }) => !filtre || stadeDuFiltre(l.stade, filtre)).slice(0, 30).map(({ l, p }) => avecCompat(l, p, profil));
@@ -212,7 +213,7 @@ export async function produitsPourBesoin(profil, besoinId) {
   const B = rules.besoins;
   const b = B.liste[besoinId];
   if (!b || !profil) return [];
-  const cle = `gp-besoin4-${profil.species}-${besoinId}`;
+  const cle = `gp-besoin5-${profil.species}-${besoinId}`;
   const cache = lire(cle, null);
   const brut = cache && Date.now() - cache.t < 24 * 3600 * 1000 ? cache.produits : null;
   let produits = brut;
@@ -262,7 +263,7 @@ export function formatAliment(produit) {
   const hum = contientMot(t, HUMIDE);
   if (sec !== hum) return sec ? 'sec' : 'humide';
   // Ni le nom ni les catégories ne tranchent : humidité déclarée (aliment sec ≤ 14 %, humide ≥ 60 %)
-  const h = produit.analysis?.moisture;
+  const h = produit.analysis?.moisture ?? lireAnalyse(produit.ingredientsText, rules)?.analysis.moisture;
   if (Number.isFinite(h)) return h <= 14 ? 'sec' : h >= 60 ? 'humide' : null;
   return null;
 }
@@ -295,7 +296,7 @@ export async function alternatives(produit, r, profilActif) {
   const tags = TAGS_ALTERNATIVES[r.family](r.species, format);
   if (!tags.length) return [];
   const base = r.family === 'litieres' ? 'opf' : 'opff';
-  const cle = `gp-alt7-${base}-${tags[0]}`; // -7 : litières « pour animaux familiers » lues (19/12)
+  const cle = `gp-alt8-${base}-${tags[0]}`; // -8 : analyse lue dans le texte de l'étiquette (21/12)
   const cache = lire(cle, null);
   let candidats = cache && Date.now() - cache.t < 24 * 3600 * 1000 ? cache.produits : null;
   let panne = null;

@@ -225,6 +225,7 @@ body.defile .barre { border-bottom-color: var(--bord); }
 .score-niveau { font-family: var(--titre); font-size: 20px; font-weight: 700; margin-left: auto; }
 .carte-score .score-mention { margin: 8px 0 0; font-size: 12.5px; color: var(--texte-doux); }
 .liste-criteres { list-style: none; margin: 0; padding: 0 14px; }
+.titre-section + .liste-criteres { margin-top: 8px; }
 .liste-criteres li + li { border-top: 1px solid #EAF3EE; }
 .critere summary { list-style: none; display: flex; align-items: center; gap: 12px; padding: 13px 0; cursor: pointer; min-height: 56px; }
 .critere summary::-webkit-details-marker { display: none; }
@@ -540,7 +541,7 @@ button.puce-age[aria-pressed="true"] { background: var(--accent); border-color: 
 .compte-premium .bouton-contour-vert { margin-top: 8px; }
 .compte-premium .bouton-texte { justify-self: center; }
 /* Comparateur */
-.bouton-comparer { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; margin-top: 12px; padding: 0 14px; border: 1.5px dashed #9CC9B5; border-radius: 12px; background: #fff; color: var(--vert); font-weight: 600; font-size: 14.5px; text-decoration: none; }
+.bouton-comparer { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; margin-top: 12px; padding: 8px 14px; line-height: 1.3; border: 1.5px dashed #9CC9B5; border-radius: 12px; background: #fff; color: var(--vert); font-weight: 600; font-size: 14.5px; text-decoration: none; }
 .bouton-comparer svg { width: 18px; height: 18px; flex: none; }
 .bouton-comparer span { flex: 1; text-align: left; }
 .bouton-comparer.actif { border-style: solid; border-color: var(--vert); background: #F0FAF5; }
