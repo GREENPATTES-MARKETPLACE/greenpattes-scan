@@ -24,19 +24,32 @@ function niveauxHtml() {
 
 export function pageMethode() {
   const familles = Object.values(rules.families).map((f) => `
-    <li><strong>${esc(f.label)}</strong><span>${f.criteria.map((c) => `${esc(c.label)} ${c.max}`).join(' · ')}</span></li>`).join('');
+    <li><strong>${esc(f.label)}</strong><span>${f.sansNote ? 'Pas de note : matériaux et points à vérifier seulement' : f.criteria.map((c) => `${esc(c.label)} ${c.max}`).join(' · ')}</span></li>`).join('');
   const liste = Object.values(sources).filter((s) => s.url).map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.titre)}</a></li>`).join('');
   return page('La méthode de notation', `
     <section class="carte">
       <h2>Le score Santé</h2>
-      <p>Chaque produit reçoit une note sur 100, calculée avec les mêmes règles pour tous les produits, y compris ceux vendus sur GREENPATTES. La couleur est toujours accompagnée d'un mot.</p>
+      <p>Les aliments, friandises, soins et litières dont l'étiquette est assez complète reçoivent une note sur 100. Les règles sont les mêmes pour tous les produits, y compris ceux vendus sur GREENPATTES. La couleur est toujours accompagnée d'un mot.</p>
       ${niveauxHtml()}
       <p class="sous">Version ${esc(rules.version)} du ${new Date(rules.date).toLocaleDateString('fr-FR')}. Méthode provisoire : elle peut évoluer et ne remplace pas l'avis d'un vétérinaire.</p>
     </section>
     <section class="carte">
       <h2>Les critères, par famille</h2>
       <ul class="liste-familles">${familles}</ul>
-      <p class="sous">Qualité nutritionnelle : les valeurs déclarées sont ramenées à la matière sèche et comparées aux références publiées pour l'espèce (FEDIAF pour le chien et le chat, NRC et publications citées pour les autres). Pour les poissons et les reptiles, faute de référence publique reconnue, les repères sont affichés à titre indicatif, sans effet sur la note.</p>
+      <h3>Comment la composition est lue</h3>
+      <ul class="regles">
+        <li><strong>Les ingrédients sont expliqués</strong> : ce que c'est et à quoi ils servent. Un ingrédient que l'appli ne connaît pas est signalé « Non expliqué ». Les définitions s'appuient sur le catalogue européen des matières premières et sur les règlements d'étiquetage.</li>
+        <li><strong>Les premiers comptent plus</strong> : l'étiquette classe les ingrédients du plus présent au moins présent.</li>
+        <li><strong>Un nom vaut mieux qu'une catégorie</strong> : « viandes et sous-produits animaux » est une mention autorisée, mais elle ne dit pas ce que contient le produit. Si presque tout est indiqué ainsi, la note ne dépasse pas ${rules.composition.plafondImprecis.max}/100.</li>
+        <li><strong>Les quantités comptent</strong> : une étiquette qui chiffre son ingrédient principal obtient plus de points.</li>
+        <li><strong>Un critère sans information n'est pas compté</strong> : la note est calculée sur les autres.</li>
+      </ul>
+      <h3>Comment les additifs sont jugés</h3>
+      <p class="sous">D'après les avis de l'EFSA pour les animaux, pas pour l'alimentation humaine. Un additif autorisé et jugé sûr pour le chien et le chat ne baisse pas la note, même s'il ne sert qu'à la couleur : la fiche l'explique. Un additif dont la sécurité n'a pas pu être établie pour les animaux de compagnie, faute de données, fait perdre des points.</p>
+      <h3>Pas d'allégation de santé</h3>
+      <p class="sous">L'appli dit à quoi sert un ingrédient. Elle n'affirme jamais qu'un produit prévient, soulage ou guérit quoi que ce soit, et n'évalue pas les effets annoncés par les marques (règlement (CE) n° 767/2009, articles 11 et 13).</p>
+      <h3>Comment la nutrition est comparée</h3>
+      <p class="sous">Les valeurs déclarées sont ramenées à la matière sèche et comparées aux références publiées pour l'espèce. Pour le chien et le chat, ce sont les minimums de la FEDIAF en protéines et en matières grasses, plus élevés pour les jeunes animaux. Les fibres, les cendres et les glucides sont affichés sans effet sur la note, car aucune limite n'y est fixée. Pour les autres espèces : NRC et publications citées. Pour les poissons et les reptiles, faute de référence publique reconnue, les repères sont affichés à titre indicatif, sans effet sur la note.</p>
     </section>
     <section class="carte">
       <h2>Les règles de sécurité</h2>
@@ -45,7 +58,8 @@ export function pageMethode() {
         <li>Un produit destiné à une autre espèce que votre animal est signalé « Ne convient pas ».</li>
         <li>Les médicaments vétérinaires et les antiparasitaires (médicaments ou biocides) ne sont pas notés.</li>
         <li>Un additif dont l'usage n'est pas autorisé dans l'Union européenne limite le score à ${rules.caps.banned}/100.</li>
-        <li>Sans informations suffisantes, il n'y a pas de score. C'est aussi le cas quand l'analyse déclarée est impossible (valeur au-dessus de 100 g pour 100 g, total au-dessus de 100 %, énergie trop faible pour les protéines et graisses annoncées, d'après les coefficients du NRC 2006) ou quand la « composition » saisie est en fait une analyse : il s'agit presque toujours d'une erreur de saisie dans la base ouverte. Exception : quand l'humidité est déclarée ou que le nom annonce des croquettes, et que l'analyse ramenée à la matière sèche reste possible, c'est l'énergie qui est fausse ; elle est alors simplement ignorée (elle ne compte jamais dans le score) et la fiche le signale.</li>
+        <li>Sans informations suffisantes, il n'y a pas de score.</li>
+        <li>Une analyse impossible (plus de 100 g pour 100 g, énergie trop faible pour les protéines et graisses annoncées, d'après le NRC 2006) est presque toujours une erreur de saisie : pas de score non plus. Si seule l'énergie est fausse, elle est ignorée et la fiche le signale.</li>
         <li>Quand les cases « analyse » de la base ouverte sont vides ou impossibles mais que le texte de l'étiquette recopié sur la fiche donne les constituants analytiques, ce sont eux qui sont utilisés, et la fiche le signale. Une valeur mal lue ou douteuse n'est jamais retenue.</li>
         <li>Pour les chiens, chats et furets, il n'y a pas non plus de score quand le premier ingrédient de la liste n'est pas reconnu, ou quand l'humidité d'un aliment sans doute humide n'est pas déclarée : une comparaison serait injuste pour le produit.</li>
         <li>Certaines informations sourcées sont affichées sans effet sur le score. C'est le cas de l'extrait de raisin dans un aliment pour chien, à distinguer du fruit.</li>

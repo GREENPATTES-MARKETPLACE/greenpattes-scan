@@ -647,3 +647,32 @@ button.puce-age[aria-pressed="true"] { background: var(--accent); border-color: 
 @media (prefers-reduced-motion: reduce) { .vignette > img { transition: none; } }
 .peu-produits { margin-top: 12px; }
 .peu-produits .lien-secondaire { margin-top: 8px; }
+
+/* Composition expliquée (21/12) : récapitulatif, ingrédients dépliables, substances ajoutées */
+.composition h3 { font-family: Poppins, sans-serif; font-size: 16px; margin: 20px 0 4px; }
+.composition h4 { font-size: 14px; font-weight: 600; color: var(--vert, #006D6D); margin: 14px 0 4px; }
+.compo-resume { list-style: none; margin: 10px 0 0; padding: 12px 14px; background: #F2FAF6; border-radius: 12px; display: grid; gap: 8px; font-size: 15px; line-height: 1.45; }
+.ingredients { list-style: none; margin: 6px 0 0; padding: 0; }
+.ingredients > li + li { border-top: 1px solid #E4F0EA; }
+.ingredient > summary { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 0; cursor: pointer; list-style: none; }
+.ingredient > summary::-webkit-details-marker, .ing-suite > summary::-webkit-details-marker { display: none; }
+.ing-rang { flex: none; width: 26px; height: 26px; border-radius: 50%; background: #DDF3E8; color: #00504F; font-size: 13px; font-weight: 600; display: grid; place-items: center; }
+.ing-texte { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.ing-texte strong { display: block; font-size: 15px; font-weight: 600; line-height: 1.35; }
+.ing-texte small { font-size: 13px; color: var(--texte-doux); }
+.ing-texte .ing-vague { color: #8A4B08; }
+.ing-pc { flex: none; font-weight: 600; font-size: 14px; white-space: nowrap; }
+.ingredient .chevron svg { width: 18px; height: 18px; transition: transform .15s; }
+.ingredient[open] > summary .chevron svg { transform: rotate(90deg); }
+.ing-detail { padding: 0 0 12px 36px; font-size: 14px; line-height: 1.5; }
+.ing-detail dl { margin: 0; display: grid; gap: 8px; }
+.ing-detail dt { font-weight: 600; color: #00504F; }
+.ing-detail dd { margin: 0; }
+.ing-detail p { margin: 0; }
+.ing-suite > summary { min-height: 48px; display: flex; align-items: center; color: var(--vert, #006D6D); font-weight: 600; cursor: pointer; border-top: 1px solid #E4F0EA; }
+.ing-suite[open] > summary { display: none; }
+.replier { min-height: 48px; width: 100%; text-align: left; background: none; border: 0; border-top: 1px solid #E4F0EA; padding: 0; font: inherit; font-weight: 600; color: var(--vert, #006D6D); cursor: pointer; }
+.carte > h3 { font-size: 16px; margin: 18px 0 6px; }
+.additifs { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; font-size: 14px; line-height: 1.45; }
+.additifs strong { display: block; font-size: 15px; }
+.constats { margin-top: 14px; }

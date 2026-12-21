@@ -34,19 +34,21 @@ test('substance signalée pour les deux espèces : une seule alerte qui les nomm
 
 test('soins : une composition non détaillée n’est pas « complète »', () => {
   const c = (txt) => analyze(soin('Shampooing pour chien', txt), null).criteria.find((x) => x.id === 'transparence');
-  const vague = c("Base lavante douce, Extrait d'ortie, Extrait de lavande");
+  const vague = c("Base lavante douce, Glycérine, Extrait de lavande");
   assert.equal(vague.points, rules.care.partialList);
   assert.match(vague.notes[0].text, /base lavante douce/);
   assert.ok(vague.notes[0].source);
   assert.equal(c('Eau, Decyl glucoside, Glycérine, Acide citrique').points, rules.care.fullList);
 });
 
-test('accessoires : couture sans pénalité, fil libre pénalisé, simili cuir non lu comme du cuir', () => {
+test('accessoires : pas de note, couture jamais signalée, fil libre signalé, simili cuir non lu comme du cuir', () => {
   const a = (txt) => analyze({ source: 'opff', brand: 'X', name: 'Collier pour chien', species: 'chien', family: 'jouets', ingredientsText: txt }, null);
-  assert.equal(a('Cuir pleine fleur, Bouclerie en acier, Rivets / fil de couture').weaknesses.length, 0);
-  assert.equal(a('Coton, Plumes, Fil').weaknesses.length, 1);
-  assert.deepEqual(a('Simili cuir, Bouclerie et rivets en métal').missing, ['material']);
-  assert.equal(a('Simili cuir, Doublure en coton').status, 'scored');
+  const moins = (r) => r.constats.filter((n) => n.type === 'moins').length;
+  assert.equal(a('Cuir pleine fleur, Rivets / fil de couture').score, null);
+  assert.equal(moins(a('Cuir pleine fleur, Bouclerie en acier, Rivets / fil de couture')), 0);
+  assert.equal(moins(a('Coton, Plumes, Fil')), 1);
+  assert.match(a('Simili cuir, Bouclerie et rivets en métal').constats[0].text, /trop généraux/);
+  assert.match(a('Simili cuir, Doublure en coton').constats[0].text, /coton/);
 });
 
 test('lot de plusieurs produits : pas de note ; « kitten » n’est pas un kit', () => {

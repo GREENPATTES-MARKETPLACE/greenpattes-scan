@@ -1,0 +1,192 @@
+// Lecture détaillée de la composition : chaque ingrédient et chaque substance ajoutée, avec ce que c'est et à quoi ça sert.
+// Aucun texte ni seuil ici : le glossaire vit dans ingredients.js, les réglages dans rules.composition.lecture.
+import { norm, splitIngredients, hasWord, cleanIngredientsText, remettreEnListe, numerosE } from './texte.js';
+import { lireAnalyse } from './lecture-analyse.js';
+import { glossaire, glossaireSoins, glossaireLitieres, additifs, familleAdditif, groupes, lotsAdditifs } from './ingredients.js';
+
+/** Sépare la composition proprement dite de la liste d'additifs imprimée à la suite (« Additifs : … »). */
+export function separerAdditifs(texte, rules) {
+  const t = String(texte || '').replace(/\s+/g, ' ').trim();
+  const plie = [...t].map((c) => c.normalize('NFD').toLowerCase()[0]).join('');
+  const L = rules.composition.lecture;
+  // « Additifs » doit être un intitulé (suivi de « : », d'une unité ou d'un sous-titre), pas « sans additifs »
+  const m = plie.match(new RegExp(`(^|[^a-z])(?:${L.intituleAdditifs})\\s*(?=[:(/]|nutritionnels|technologiques|sensoriels|par kg|mg)`));
+  if (!m || /\b(sans|without|no|ohne)\s*$/.test(plie.slice(0, m.index + m[1].length))) return { composition: t, additifs: '' };
+  const debut = m.index + m[1].length;
+  const suite = plie.slice(debut + 8).search(new RegExp(`\\b(?:${L.finAdditifs})\\b`));
+  const fin = suite > 0 ? debut + 8 + suite : t.length;
+  return { composition: `${t.slice(0, debut)} ${t.slice(fin)}`.trim(), additifs: t.slice(debut, fin).trim() };
+}
+
+/** Liste d'ingrédients seule : ni constituants analytiques, ni additifs, ni titres de recettes. */
+export function listeSeule(texte, rules) {
+  const { liste } = remettreEnListe(texte);
+  const sep = separerAdditifs(liste, rules);
+  const lue = lireAnalyse(sep.composition, rules);
+  return cleanIngredientsText(lue ? lue.avant || lue.apres : sep.composition);
+}
+
+/** L'étiquette elle-même cite-t-elle cet additif (nom ou numéro E) ? Sans texte, l'étiquette de la base est retenue. */
+export function codeConfirme(p, code) {
+  const t = norm(p.ingredientsText);
+  if (!t) return code !== 'e460';
+  if (numerosE(t).has(code)) return true;
+  const a = additifs.find((x) => (x.code || []).includes(code));
+  const u = sansNegations(t);
+  return Boolean(a?.re && a.re.test(a.sauf ? u.replace(a.sauf, ' ') : u));
+}
+
+// « sans colorants ni conservateurs ajoutés », « no artificial colours or preservatives » : rien n'est ajouté
+const sansNegations = (t) => t.replace(/(^|[^a-z])(sans|without|no|ohne|zero|0 ?%|aucune?)\s[^.;:(]{0,70}?(colorant|conservateur|arome|antioxy|antiox|additif|preservative|colou?r|flavou?r)[a-z]*((,| ni| et| or| and| nor)[^.;:(,]{0,40}(colorant|conservateur|arome|antioxy|antiox|additif|preservative|colou?r|flavou?r)[a-z]*)*/g, ' ');
+
+/** Parenthèses de premier niveau, même imbriquées : { hors, dans }. */
+function parentheses(t) {
+  let n = 0, hors = '', dans = '';
+  for (const c of t) {
+    if ('([{'.includes(c)) { if (n) dans += c; n += 1; continue; }
+    if (')]}'.includes(c)) { n = Math.max(0, n - 1); if (n) dans += c; else dans += ' ; '; continue; }
+    if (n) dans += c; else hors += c;
+  }
+  return { hors: hors.replace(/\s+/g, ' ').trim(), dans: dans.replace(/(\s*;\s*)+$/, '').replace(/^\s*;\s*/, '').replace(/\s+/g, ' ').trim() };
+}
+const couper = (t, max) => (t.length > max ? `${t.slice(0, max).replace(/\s+\S*$/, '')}…` : t);
+const PC = /(\d+(?:[.,]\d+)?)\s*[%℅]/;
+const nb = (x) => parseFloat(String(x).replace(',', '.'));
+// Phrases d'emballage, constituants et répartitions du paquet : jamais des ingrédients
+const PAS_INGREDIENT = /^((contains?|contient) )?(no |sans |without |ohne |aucun)|^(proteines?( brutes?)? ?:? ?\d|(protein|fettgehalt|roh(asche|faser|fett|protein)|feuchtigkeit|calcium|phosphor)\b[^a-z]*\d|(taux d')?humidite|vitamines? ui|matieres? (grasses|inorganiques?|minerales? ?:? ?\d)|cendres|(cellulose|fibres?) brutes?|teneur|constituants?|masse volumique|energie|omega|a (utiliser|consommer|conserver)|conserver|voir |peut contenir|kann spuren|may contain|ration|pour un |poids|par kg|lot\b|fabrique|ingredients? (naturel|d'origine)|(sech|deshydrat|entier|frais|fraiche)[a-z]*$|mg\/kg|pauvre en|(de |des )?(biscuits|croquettes|coeurs|carres|poissons|batonnets|morceaux|etoiles?)( [a-z]+)? (au |aux |a la |a l')|des (biscuits|croquettes)|aliment (complet|complementaire))/;
+
+/** Texte d'un ingrédient ramené au français pour les catégories d'étiquetage étrangères, orthographe unifiée. */
+function preparer(texte, rules) {
+  let t = norm(texte).replace(/\*/g, '').replace(/sous ?-? ?produit/g, 'sous-produit').replace(/^[\s.,;:·•–-]+|[\s.;:]+$/g, '');
+  if (t === 'zucker') return 'sucres'; // en allemand, la catégorie « sucres » s'écrit au singulier
+  for (const [mot, traduit] of Object.entries(rules.displayFr || {})) {
+    const w = norm(mot);
+    if (w.length > 4 && t.includes(w) && hasWord(t, w)) t = t.replace(w, norm(traduit));
+  }
+  return t;
+}
+
+const sansDetail = (t) => t.replace(/[([].*$/, '').replace(/\d+(?:[.,]\d+)?\s*%.*$/, '').trim();
+
+/** Première entrée du glossaire reconnue dans l'ingrédient (nom seul d'abord, sans la parenthèse). */
+function reconnaitre(texte, liste) {
+  const court = sansDetail(texte);
+  return liste.find((g) => court && g.re.test(court)) || liste.find((g) => g.re.test(texte)) || null;
+}
+
+function lireAdditifs(p, texteAdditifs, texteCompo) {
+  const codes = new Set((p.additivesTags || []).map((x) => String(x).replace(/^[a-z]{2}:/, '').toLowerCase()).filter((c) => codeConfirme(p, c)));
+  const t = norm(`${texteAdditifs} | ${texteCompo}`);
+  for (const c of numerosE(t)) codes.add(c);
+  const propre = sansNegations(t);
+  const trouves = additifs.filter((a) => (a.code || []).some((c) => codes.has(c)) || (a.re && a.re.test(a.sauf ? propre.replace(a.sauf, ' ') : propre)));
+  const ids = new Set(trouves.map((a) => a.id));
+  // Un nom précis remplace la mention générale (« antioxydants : tocophérols »)
+  const nommes = (f, id) => trouves.some((a) => a.famille === f && !a.anonyme && a.id !== id);
+  const liste = trouves.filter((a) => !(a.anonyme && ((a.id === 'antioxydants' && ['bha', 'bht', 'gallate', 'tocopherols', 'romarin-add', 'ascorbique'].some((x) => ids.has(x)))
+    || (a.id === 'conservateurs' && ['sorbate', 'benzoate', 'nitrite'].some((x) => ids.has(x)))
+    || (a.id === 'colorants' && ['dioxyde-titane', 'tartrazine', 'e110', 'e124', 'e129', 'oxydes-fer', 'colorants-nommes'].some((x) => ids.has(x)) && nommes('sensoriel', a.id)))));
+  return { liste, inconnus: [...codes].filter((c) => /^e\d/.test(c) && !additifs.some((a) => (a.code || []).includes(c))) };
+}
+
+const propre = (s) => String(s).replace(/\*/g, '').replace(/\s+/g, ' ').replace(/^[\s.,;:·•–-]+|[\s.,;:]+$/g, '').trim();
+
+/**
+ * Lecture complète.
+ * p : produit préparé par le moteur (prepare) ; famille : famille reconnue ; espece : espèce de destination.
+ */
+export function lireComposition(p, famille, espece, rules, sources = {}) {
+  const L = rules.composition.lecture;
+  const src = (k) => (sources[k] ? { key: k, titre: sources[k].titre, court: sources[k].court || sources[k].titre, url: sources[k].url } : null);
+  const soin = famille === 'soins';
+  const litiere = famille === 'litieres';
+  const brut = String(p.ingredientsText || (p.ingredients || []).map((i) => i.text || i).join(', '));
+  const { liste, suite, recettes } = remettreEnListe(brut);
+  const sep = separerAdditifs(liste, rules);
+  const compo = listeSeule(brut, rules).replace(/\s\*[^,;]{3,80}$/g, '').replace(/[\s.*]*ingr[ée]dients? (d['’]origine|naturels?).*$/i, '');
+  const vus = new Set();
+  const lignes = [];
+  let rang = 0;
+  for (const i of splitIngredients(compo).flatMap((x) => (/\. [A-ZÀ-Ý]/.test(x.text) ? splitIngredients(x.text.replace(/\. (?=[A-ZÀ-Ý])/g, ', ')) : [x]))) {
+    let texte = propre(i.text);
+    const r = soin ? null : texte.match(/^([^:(]{3,60}):\s*(.+)$/);
+    if (r) texte = propre(r[2]);
+    // « 25 % de viande fraîche de sanglier » → « viande fraîche de sanglier (25 %) »
+    const tete = texte.match(/^(\d+(?:[.,]\d+)?)\s*[%℅]\s*(?:de la |de l['’]|du |des |de |d['’])?(.+)$/i);
+    if (tete) texte = tete[2];
+    if (!texte || texte.length < 2 || /^\d+([.,]\d+)?\s*(%|mg|g)?$/.test(texte) || PAS_INGREDIENT.test(norm(texte))) continue;
+    const { hors, dans } = parentheses(texte);
+    // Phrase d'emballage (consigne, argument de la marque) : ni un ingrédient, ni un texte que l'appli reprend
+    if (hors.split(/\s+/).length > L.motsMax || /\b(nous|vous|votre|surveillez|veillez|always|your)\b/i.test(hors)) continue;
+    const n = preparer(texte, rules);
+    const g = reconnaitre(n, soin ? glossaireSoins : litiere ? glossaireLitieres : glossaire);
+    if (litiere && !g && /\d/.test(hors)) continue; // pH, granulométrie, contenance
+    // Une substance ajoutée citée au milieu de la liste (« taurine », « vitamines ») : rangée avec les additifs
+    if (!soin && !litiere && (!g || g.id === 'mineral') && additifs.some((x) => x.re && x.re.test(sansDetail(n) || n))) continue;
+    // Quantité de l'ingrédient lui-même : « poulet 30 % », « viandes (57 %, dont agneau 4 %) », « viandes (agneau 56 %, jambon 10 %) »
+    const avantDont = hors.split(/\bdont\b/i)[0];
+    const apresDont = (hors.match(/\bdont\b.*$/i) || [''])[0];
+    let percent = tete ? nb(tete[1]) : undefined;
+    let precision = [apresDont, dans].filter(Boolean).join(' ; ');
+    const seul = dans.match(/^(\d+(?:[.,]\d+)?)\s*[%℅](.*)$/);
+    if (percent === undefined && PC.test(avantDont)) percent = nb(avantDont.match(PC)[1]);
+    if (percent === undefined && seul && !/^\s*(d['’]|de |du |des )/i.test(seul[2])) { percent = nb(seul[1]); precision = propre(seul[2]); }
+    const parts = [...precision.matchAll(new RegExp(PC.source, 'g'))].map((m) => nb(m[1]));
+    const somme = parts.reduce((x, y) => x + y, 0);
+    if (percent === undefined && parts.length > 1 && !/\b(dont|incl|davon|min)|[ée]quival/i.test(precision) && somme <= 100) percent = Math.round(somme * 10) / 10;
+    if (percent > 100) percent = undefined;
+    const nomme = precision && !/^[\d.,\s%]*$/.test(precision) ? precision : '';
+    // Catégorie d'étiquetage : toujours son nom français, quelle que soit la langue de l'étiquette
+    const nomLu = propre(avantDont.replace(new RegExp(PC.source, 'g'), '')).replace(/^(de la |de l['’]|du |des |de |d['’])(?=[a-zà-ÿœ])/i, '');
+    const nom = (g?.categorie && !soin) ? g.nom : couper(nomLu || g?.nom || texte, L.longueurNom);
+    // Même ingrédient répété dans plusieurs recettes : une seule ligne
+    const cle = `${g?.id || ''}|${norm(nom)}`;
+    if (vus.has(cle)) continue;
+    vus.add(cle);
+    rang += 1;
+    const l = {
+      rang, nom: nom.length > 3 && nom === nom.toUpperCase() ? nom.toLowerCase() : nom, fonction: g?.nom || '', texte, percent, detail: couper(nomme, L.longueurDetail),
+      id: g?.id || null, groupe: g?.groupe || null, categorie: !!g?.categorie, reconnu: !!g, partNommee: Math.max(0, ...parts),
+      quoi: g?.quoi || '', role: g?.role || '', source: g?.source ? src(g.source) : null,
+    };
+    const note = g?.note;
+    if (note && (!note.especes || note.especes.includes(espece)) && (!note.rangMax || rang <= note.rangMax) && !(note.pctMin && percent < note.pctMin)) l.note = { texte: note.texte, source: src(note.source) };
+    lignes.push(l);
+  }
+  const lus = soin || litiere ? { liste: [], inconnus: [] } : lireAdditifs(p, `${sep.additifs} | ${suite}`, sep.composition);
+  const affiches = [];
+  for (const a of lus.liste) {
+    if (!a.lot) { affiches.push({ nom: a.nom, familleLabel: familleAdditif[a.famille], role: a.role, source: src(a.source) }); continue; }
+    const L2 = lotsAdditifs[a.lot];
+    let x = affiches.find((y) => y.lot === a.lot);
+    if (!x) { x = { lot: a.lot, noms: [], familleLabel: familleAdditif[a.famille], role: L2.role, source: src(L2.source) }; affiches.push(x); }
+    x.noms.push(a.nom.replace(/^Vitamines? /, ''));
+    x.nom = `${L2.nom} : ${x.noms.join(', ')}`;
+    if (a.lot === 'oligo') x.nom = `${L2.nom} : ${x.noms.join(', ').toLowerCase()}`;
+  }
+  const ajoutes = lus.liste.map((a) => ({ id: a.id, nom: a.nom, famille: a.famille, familleLabel: familleAdditif[a.famille], role: a.role, precision: a.precision || '', anonyme: !!a.anonyme, code: a.code || [], source: src(a.source) }));
+  const reconnus = lignes.filter((l) => l.reconnu);
+  // Précision des noms, pondérée par la place dans la liste : les premiers ingrédients sont les plus présents (règlement 767/2009, art. 17)
+  let poids = 0; let precis = 0;
+  for (const l of lignes) {
+    const w = 1 / l.rang;
+    poids += w;
+    precis += w * (l.categorie ? (l.detail ? (l.partNommee >= L.partBienPrecisee ? L.categorieBienPrecisee : L.categoriePrecisee) : 0) : 1);
+  }
+  const compte = {};
+  for (const l of lignes) if (l.groupe) compte[l.groupe] = (compte[l.groupe] || 0) + 1;
+  const pcLignes = lignes.filter((l) => Number.isFinite(l.percent));
+  return {
+    lignes, additifs: ajoutes, additifsAffiches: affiches, additifsInconnus: lus.inconnus, recettes,
+    additifsConnus: ajoutes.length > 0 || lus.inconnus.length > 0 || !!sep.additifs || !!suite || /\bsans (additifs?|conservateurs?|colorants?)/.test(norm(brut)),
+    groupes: Object.entries(compte).sort((a, b) => b[1] - a[1]).map(([id, nb]) => ({ id, nb, label: groupes[id].singulier || groupes[id].label.toLowerCase(), pluriel: groupes[id].pluriel })),
+    categories: lignes.filter((l) => l.categorie),
+    partReconnue: lignes.length ? reconnus.length / lignes.length : 0,
+    precision: poids ? precis / poids : 0,
+    // Même calcul sans les ingrédients non reconnus (lignes mal lues) : sert au plafond « étiquette presque sans nom »
+    precisionReconnue: (() => { const k = lignes.filter((l) => l.reconnu); const w = k.reduce((x, l) => x + 1 / l.rang, 0); return w ? k.reduce((x, l) => x + (l.categorie ? (l.detail ? (l.partNommee >= L.partBienPrecisee ? L.categorieBienPrecisee : L.categoriePrecisee) : 0) : 1) / l.rang, 0) / w : 1; })(),
+    premier: lignes[0] || null,
+    pourcentages: pcLignes.length,
+    partDeclaree: pcLignes.reduce((s, l) => s + l.percent, 0),
+  };
+}

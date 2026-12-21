@@ -32,6 +32,7 @@ Documents de référence (à relire au début de chaque séance) :
 - Le code reste dans ce dépôt ; aucune donnée personnelle de test réelle.
 - Méthode de notation : toutes les valeurs (grilles, seuils, substances, additifs, sources) vivent dans `src/scoring/rules.js`, chaque règle pénalisante avec sa **source**. Le moteur n'a aucune valeur en dur.
 - Pas de note environnementale A à E ni d'allégation « écologique » : seulement des faits (emballage déclaré, pays de fabrication, labels officiels).
+- **Allégations (consigne permanente de Chloé, 21/12/2026)** : toujours respecter la réglementation des allégations pour les produits pour animaux (règlement (CE) n° 767/2009, articles 11 et 13). L'appli dit ce qu'est un ingrédient et sa fonction ; jamais qu'il prévient, traite, soulage ou guérit, ni un bénéfice santé non prouvé. Tout nouveau texte sur un ingrédient, un additif ou un produit est contrôlé par `test/composition.test.js`. Détail : `docs/cadre-juridique.md`, « Allégations ».
 - Mentions obligatoires sur chaque fiche : « Méthode publique et sourcée, version X — Ne remplace pas l'avis d'un vétérinaire » ; « Données : (c) contributeurs Open Pet Food Facts / Open Products Facts, licence ODbL » quand ces données sont utilisées.
 - Les produits vendus sur GREENPATTES sont notés avec exactement les mêmes règles. Le lien « Disponible sur GREENPATTES · Voir le produit » n'apparaît que si le produit scanné lui-même est vendu sur le site ; jamais sur les alternatives.
 

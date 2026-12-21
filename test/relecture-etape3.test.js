@@ -48,7 +48,7 @@ test('stade de vie : « Cat & Kitten » convient à tous les âges ; un collier 
 test('aliment pour chien et chat : pas d\'alerte « non adapté » pour le chat', () => {
   const r = analyze({ name: 'Aliment complet pour chien et chat', categoriesTags: ['en:dog-food', 'en:cat-food'], ingredientsText: 'Viande de bœuf 40 %, riz', analysis: { protein: 9, fat: 5, moisture: 78 } }, { ...chat, allergies: [] });
   assert.ok(!r.compatibility.some((c) => /Non adapté/.test(c.text)));
-  assert.match(r.speciesLabel, /Chien et Chat/);
+  assert.match(r.speciesLabel, /Chien et chat/);
 });
 
 test('allergie au poulet : « volaille » est à vérifier, pas une présence affirmée', () => {

@@ -46,11 +46,12 @@ function tableau(items, profil) {
     <button class="cmp-retirer" type="button" data-retirer="${esc(p.code)}" aria-label="Retirer ${esc(p.name || 'ce produit')} du comparateur">${icones.fermer}</button>`, 'cmp-tete'));
   const scores = items.map(({ r }) => cell(Number.isFinite(r.score)
     ? `<span class="cmp-score"><i style="background:${r.level.color}"></i><strong>${r.score}</strong>/100</span><em style="color:${r.level.ink || r.level.color}">${esc(r.level.label)}</em>${r.score === meilleur && convient(r) && n > 1 ? '<span class="cmp-meilleur">Meilleur score</span>' : ''}`
-    : `<span class="cmp-score neutre">${r.status === 'medicine' ? 'Non noté' : 'Informations manquantes'}</span>`));
+    : `<span class="cmp-score neutre">${r.status === 'medicine' || r.missing?.includes('sansNote') || r.missing?.includes('lot') ? 'Non noté' : 'Informations manquantes'}</span>`));
   let criteres = '';
   if (memeFamille && items.every((x) => x.r.criteria?.length)) {
     criteres = items[0].r.criteria.map((c, i) => ligne(esc(c.label), items.map(({ r }) => {
       const k = r.criteria[i];
+      if (!k.evalue) return cell('<span>Non renseigné</span>', 'cmp-critere');
       const part = k.max ? k.points / k.max : 0;
       return cell(`<span class="cmp-barre" aria-hidden="true"><i style="width:${Math.round(part * 100)}%"></i></span><span>${k.points}/${k.max}</span>`, 'cmp-critere');
     }))).join('');

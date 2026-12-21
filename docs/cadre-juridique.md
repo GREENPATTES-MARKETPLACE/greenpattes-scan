@@ -18,6 +18,15 @@ Une critique de produit échappe au dénigrement si elle remplit trois condition
 | IA | Indiquer que les informations lues sur une photo viennent d'une IA et demander de les vérifier ; **aucune fiche issue d'une contribution n'est publiée sans validation humaine** (base factuelle) |
 | Contributions des utilisateurs | Accord explicite au moment de l'envoi : photos sous CC-BY-SA, données sous ODbL ; ne photographier que le produit ; photos refusées ou non retenues supprimées ; contributeur informé par e-mail de la publication ou du refus |
 
+## Allégations sur les produits pour animaux (consigne permanente de Chloé, 21/12/2026)
+Textes lus le 21/12/2026 : règlement (CE) n° 767/2009, articles 11, 13 et 17, annexe VII ; enquête de la DGCCRF « Aliments pour animaux familiers : qu'y a-t-il dans leur gamelle ? ».
+- **Article 11** : l'étiquetage ne doit pas tromper, ni attribuer à l'aliment des effets qu'il n'a pas.
+- **Article 13** : une allégation doit être objective, vérifiable et compréhensible, et prouvée scientifiquement. **Interdit de dire qu'un aliment prévient, traite ou guérit une maladie.** Un objectif nutritionnel particulier n'est permis que s'il figure sur la liste européenne.
+- Dans l'appli : on dit ce qu'est l'ingrédient et sa fonction (technique, réglementaire, apport de base). Jamais « bon pour », « favorise », « soutient », « apaise », « renforce l'immunité »…
+- Une étude n'est citée que pour nuancer (effet non retrouvé, lien non établi), avec sa source. Un résultat favorable sur une maladie (ex. oméga-3 et arthrose) n'est **pas** affiché : ce serait une allégation thérapeutique, y compris pour un produit vendu sur GREENPATTES.
+- Les effets annoncés par les marques ne sont ni repris ni évalués.
+- Contrôle automatique : `test/composition.test.js` (« allégations »).
+
 ## Vocabulaire (contrôlé par `npm run lint:textes`)
 | À écrire | Interdit |
 | --- | --- |

@@ -93,7 +93,7 @@ export function pageValidation() {
           const v = valeurs(f);
           if (!v.species || !v.family) { score.textContent = 'Choisissez l\'espèce et la famille pour voir le score.'; return; }
           const r = analyze(produitDepuis(f.dataset.code, v), null);
-          const faibles = r.status === 'scored' ? r.criteria.filter((c) => c.points < c.max).map((c) => `${c.label} ${c.points}/${c.max}`) : [];
+          const faibles = r.status === 'scored' ? r.criteria.filter((c) => c.evalue && c.points < c.max).map((c) => `${c.label} ${c.points}/${c.max}`) : [];
           score.textContent = r.status === 'scored' ? `Score avec les mêmes règles : ${r.score}/100 (${r.level.label})${faibles.length ? ` — ${faibles.join(' · ')}` : ''}${r.alerts?.length ? ` — ${r.alerts.length} alerte${r.alerts.length > 1 ? 's' : ''}` : ''}` : `Pas de score : ${r.missingText || 'informations insuffisantes'}`;
         };
         f.addEventListener('input', apercu);

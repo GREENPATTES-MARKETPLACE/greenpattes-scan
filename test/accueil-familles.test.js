@@ -20,6 +20,7 @@ test('detailFamille : critères et poids de rules.js, résumé, liens', () => {
   for (const [k, f] of Object.entries(rules.families)) {
     const html = detailFamille(k, null);
     assert.ok(f.resume, `résumé de ${k}`);
+    if (f.sansNote) { assert.ok(!html.includes('pts')); continue; }
     assert.equal(f.criteria.reduce((s, c) => s + c.max, 0), 100, `total de ${k}`);
     for (const c of f.criteria) assert.ok(html.includes(`${c.max}&nbsp;pts`), `${k} ${c.id}`);
     assert.ok(html.includes('#/methode'));

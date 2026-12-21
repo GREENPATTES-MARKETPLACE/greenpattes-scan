@@ -1,4 +1,4 @@
-// Méthode de notation GREENPATTES Scan — version 1.0-provisoire (16 décembre 2026)
+// Méthode de notation GREENPATTES Scan (version et historique : `version`, `changelog`)
 //
 // Ce fichier contient TOUTES les valeurs de la méthode : niveaux, plafonds, grilles,
 // référentiels par espèce, additifs, substances toxiques, mots-clés et sources.
@@ -11,12 +11,14 @@
 // - méthode publique, versionnée, provisoire ; elle ne remplace pas l'avis d'un vétérinaire.
 // Toute modification d'une valeur doit augmenter `version` et être notée dans `changelog`.
 
+import { groupes } from './ingredients.js';
+
 // Extraits de raisin (arôme, polyphénols), à distinguer du fruit
 const EXTRAITS_RAISIN = ['extrait de raisin', 'extraits de raisin', 'extrait sec de raisin', 'extraits de thé vert et de raisin', 'extrait de thé vert et de raisin', 'extraits de raisin et de thé vert', 'grape extract', 'dry grape extract', 'green tea and grape extract'];
 
 export const sources = {
-  fediaf: { court: 'FEDIAF (2021, 2024)',
-    titre: 'FEDIAF, Nutritional Guidelines for Complete and Complementary Pet Food for Cats and Dogs (2021, mise à jour 2024)',
+  fediaf: { court: 'FEDIAF (2025)',
+    titre: 'FEDIAF, Nutritional Guidelines for Complete and Complementary Pet Food for Cats and Dogs (septembre 2025)',
     url: 'https://europeanpetfood.org/self-regulation/nutritional-guidelines/',
   },
   nrc2006: { court: 'NRC (2006)', titre: 'National Research Council, Nutrient Requirements of Dogs and Cats (National Academies Press, 2006)', url: 'https://nap.nationalacademies.org/catalog/10668' },
@@ -29,14 +31,7 @@ export const sources = {
   koutsos2001: { court: 'Koutsos et al. (2001)', titre: 'Koutsos E.A., Matson K.D., Klasing K.C., « Nutrition of birds in the order Psittaciformes: a review », J. Avian Med. Surg. 15 (2001) 257-275', url: 'https://doi.org/10.1647/1082-6742(2001)015[0257:NOBITO]2.0.CO;2' },
   reg767: { court: 'Règlement (CE) n° 767/2009', titre: 'Règlement (CE) n° 767/2009 concernant la mise sur le marché et l\'utilisation des aliments pour animaux (étiquetage, désignation par catégories)', url: 'https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32009R0767' },
   reg1831: { court: 'Règlement (CE) n° 1831/2003', titre: 'Règlement (CE) n° 1831/2003 relatif aux additifs destinés à l\'alimentation des animaux, et Registre de l\'Union des additifs autorisés', url: 'https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32003R1831' },
-  ethoxyquine: { court: 'Règlement d\'exécution (UE) 2017/962', titre: 'Règlement d\'exécution (UE) 2017/962 suspendant l\'autorisation de l\'éthoxyquine comme additif pour l\'alimentation de toutes les espèces animales', url: 'https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32017R0962' },
-  efsaBha: { court: 'EFSA (2011)', titre: 'EFSA, avis scientifique sur la réévaluation de l\'hydroxyanisole butylé (BHA, E 320) comme additif alimentaire (2011)', url: 'https://www.efsa.europa.eu/fr/efsajournal/pub/2392' },
-  efsaBht: { court: 'EFSA (2012)', titre: 'EFSA, avis scientifique sur la réévaluation de l\'hydroxytoluène butylé (BHT, E 321) comme additif alimentaire (2012)', url: 'https://www.efsa.europa.eu/fr/efsajournal/pub/2588' },
-  efsaTio2: { court: 'EFSA (2021)', titre: 'EFSA, « Safety assessment of titanium dioxide (E171) as a food additive » (2021) ; Règlement (UE) 2022/63 retirant l\'E171 des additifs alimentaires autorisés', url: 'https://www.efsa.europa.eu/fr/efsajournal/pub/6585' },
-  azoiques: { court: 'Règlement (CE) n° 1333/2008', titre: 'Règlement (CE) n° 1333/2008, annexe V (colorants E102, E110, E122, E124, E129 : mention « peut avoir des effets indésirables sur l\'activité et l\'attention chez les enfants »)', url: 'https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32008R1333' },
-  efsaCaramel: { court: 'EFSA (2011)', titre: 'EFSA, avis scientifique sur la réévaluation des caramels colorants (E 150 a, b, c, d) (2011)', url: 'https://www.efsa.europa.eu/fr/efsajournal/pub/2004' },
-  efsaCarraghenanes: { court: 'EFSA (2018)', titre: 'EFSA, réévaluation des carraghénanes (E 407) et de l\'algue Eucheuma transformée (E 407a) comme additifs alimentaires (2018)', url: 'https://www.efsa.europa.eu/fr/efsajournal/pub/5238' },
-  efsaAdditifs: { court: 'EFSA (réévaluation des additifs)', titre: 'EFSA, avis de réévaluation des additifs alimentaires (programme de réévaluation, règlement (UE) n° 257/2010)', url: 'https://www.efsa.europa.eu/fr/topics/topic/food-additive-re-evaluations' },
+  ethoxyquine: { court: 'Règlement (UE) 2022/1375', titre: 'Règlement d\'exécution (UE) 2022/1375 refusant l\'autorisation de l\'éthoxyquine comme additif pour l\'alimentation des animaux', url: 'https://eur-lex.europa.eu/eli/reg_impl/2022/1375/oj' },
   benzoateChat: { court: 'Bedford et Clarke (1972)', titre: 'Bedford P.G., Clarke E.G., « Experimental benzoic acid poisoning in the cat », Vet. Rec. 90 (1972) 53-58', url: 'https://doi.org/10.1136/vr.90.3.53' },
   propyleneGlycolChat: { court: '21 CFR 589.1001 (États-Unis)', titre: 'Code of Federal Regulations (États-Unis), 21 CFR 589.1001 — propylène glycol interdit dans les aliments pour chats', url: 'https://www.ecfr.gov/current/title-21/chapter-I/subchapter-E/part-589/subpart-B/section-589.1001' },
   xylitolChien: { court: 'Dunayer et Gwaltney-Brant (2006)', titre: 'Dunayer E.K., Gwaltney-Brant S.M., « Acute hepatic failure and coagulopathy associated with xylitol ingestion in eight dogs », J. Am. Vet. Med. Assoc. 229 (2006) 1113-1117', url: 'https://doi.org/10.2460/javma.229.7.1113' },
@@ -55,6 +50,28 @@ export const sources = {
   sls: { court: 'ECHA', titre: 'ECHA, fiche substance du laurylsulfate de sodium (classification irritant cutané et oculaire)', url: 'https://echa.europa.eu/fr/substance-information/-/substanceinfo/100.005.263' },
   parabenes: { court: 'Règlement (UE) n° 358/2014', titre: 'Règlement (UE) n° 358/2014 (interdiction de cinq parabènes dans les cosmétiques) ; avis du SCCS sur les parabènes (SCCS/1514/13)', url: 'https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32014R0358' },
   biocides: { court: 'Règlement (UE) n° 528/2012', titre: 'Règlement (UE) n° 528/2012 concernant les produits biocides', url: 'https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32012R0528' },
+  // ----- Vérifiées le 21/12/2026 (glossaire des ingrédients, additifs évalués pour les animaux) -----
+  reg68: { court: 'Règlement (UE) n° 68/2013', titre: 'Règlement (UE) n° 68/2013 : catalogue européen des matières premières pour aliments des animaux', url: 'https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32013R0068' },
+  chuppava2023: { court: 'Chuppava et al. (2023)', titre: 'Chuppava B. et al., « Impact of Animal By-Products on Diet Digestibility and Fecal Quality in Beagle Dogs », Life 13 (2023) 850', url: 'https://doi.org/10.3390/life13030850' },
+  barbeau2022: { court: 'Barbeau-Grégoire et al. (2022)', titre: 'Barbeau-Grégoire M. et al., « A 2022 Systematic Review and Meta-Analysis of Enriched Therapeutic Diets and Nutraceuticals in Canine and Feline Osteoarthritis », Int. J. Mol. Sci. 23 (2022) 10384', url: 'https://doi.org/10.3390/ijms231810384' },
+  degodoy2013: { court: 'de Godoy et al. (2013)', titre: 'de Godoy M.R.C., Kerr K.R., Fahey G.C., « Alternative Dietary Fiber Sources in Companion Animal Nutrition », Nutrients 5 (2013) 3099-3117', url: 'https://doi.org/10.3390/nu5083099' },
+  verbrugghe2017: { court: 'Verbrugghe et Hesta (2017)', titre: 'Verbrugghe A., Hesta M., « Cats and Carbohydrates: The Carnivore Fantasy? », Vet. Sci. 4 (2017) 55', url: 'https://doi.org/10.3390/vetsci4040055' },
+  macdonald1984: { court: 'MacDonald et al. (1984)', titre: 'MacDonald M.L., Rogers Q.R., Morris J.G., « Nutrition of the domestic cat, a mammalian carnivore », Annu. Rev. Nutr. 4 (1984) 521-562', url: 'https://pubmed.ncbi.nlm.nih.gov/6380542/' },
+  laflamme2020: { court: 'Laflamme et al. (2020)', titre: 'Laflamme D. et al., « A review of phosphorus homeostasis and the impact of different types and amounts of dietary phosphate on metabolism and renal health in cats », J. Vet. Intern. Med. 34 (2020) 2187-2196', url: 'https://doi.org/10.1111/jvim.15961' },
+  fdaDcm: { court: 'FDA (2024)', titre: 'FDA (États-Unis), « Questions & Answers: FDA\'s Work on Potential Causes of Non-Hereditary DCM in Dogs »', url: 'https://www.fda.gov/animal-veterinary/animal-health-literacy/questions-answers-fdas-work-potential-causes-non-hereditary-dcm-dogs' },
+  efsaBhaAnimaux: { court: 'EFSA (2018)', titre: 'EFSA, groupe FEEDAP, « Safety and efficacy of butylated hydroxyanisole (BHA) as a feed additive for all animal species », EFSA Journal 16 (2018) 5215', url: 'https://doi.org/10.2903/j.efsa.2018.5215' },
+  efsaBhaChat: { court: 'EFSA (2021)', titre: 'EFSA, groupe FEEDAP, « Safety and efficacy of a feed additive consisting of butylated hydroxyanisole (BHA) for use in cats », EFSA Journal (2021) 6714', url: 'https://doi.org/10.2903/j.efsa.2021.6714' },
+  efsaCarraghenane2023: { court: 'EFSA (2023)', titre: 'EFSA, groupe FEEDAP, « Safety and efficacy of a feed additive consisting of semi-refined carrageenan for cats and dogs », EFSA Journal 21 (2023) 7860', url: 'https://doi.org/10.2903/j.efsa.2023.7860' },
+  efsaBhtAnimaux: { court: 'EFSA (2022)', titre: 'EFSA, groupe FEEDAP, « Safety and efficacy of a feed additive consisting of butylated hydroxytoluene (BHT) for all animal species », EFSA Journal 20 (2022) 7286', url: 'https://doi.org/10.2903/j.efsa.2022.7286' },
+  efsaGallate: { court: 'EFSA (2024)', titre: 'EFSA, groupe FEEDAP, « Safety of a feed additive consisting of propyl gallate for all animal species », EFSA Journal (2024) 8638', url: 'https://doi.org/10.2903/j.efsa.2024.8638' },
+  efsaSorbate: { court: 'EFSA (sorbates, animaux)', titre: 'EFSA, groupe FEEDAP, « Safety and efficacy of sorbic acid and potassium sorbate when used as technological additives for all animal species »', url: 'https://www.efsa.europa.eu/fr/efsajournal/pub/3792' },
+  efsaCarraghenanesAnimaux: { court: 'EFSA (2022)', titre: 'EFSA, groupe FEEDAP, « Safety and efficacy of a feed additive consisting of carrageenan for pets and other non-food-producing animals », EFSA Journal 20 (2022) 7285', url: 'https://doi.org/10.2903/j.efsa.2022.7285' },
+  efsaTartrazine: { court: 'EFSA (2016)', titre: 'EFSA, groupe FEEDAP, « Safety and efficacy of tartrazine (E 102) for cats and dogs, ornamental fish, grain-eating ornamental birds and small rodents », EFSA Journal 14 (2016) 4613', url: 'https://doi.org/10.2903/j.efsa.2016.4613' },
+  efsaE110: { court: 'EFSA (2022)', titre: 'EFSA, groupe FEEDAP, « Safety and efficacy of a feed additive consisting of Sunset Yellow FCF for cats and dogs, ornamental fish, grain-eating ornamental birds and small rodents », EFSA Journal 20 (2022) 7266', url: 'https://doi.org/10.2903/j.efsa.2022.7266' },
+  efsaE124: { court: 'EFSA (2018)', titre: 'EFSA, groupe FEEDAP, « Safety and efficacy of ponceau 4R for cats, dogs and ornamental fish », EFSA Journal 16 (2018) 5222', url: 'https://doi.org/10.2903/j.efsa.2018.5222' },
+  efsaE129: { court: 'EFSA (2015)', titre: 'EFSA, groupe FEEDAP, « Safety of Allura Red AC in feed for cats and dogs », EFSA Journal 13 (2015) 4270', url: 'https://doi.org/10.2903/j.efsa.2015.4270' },
+  tio2Animaux: { court: 'Règlement (UE) 2021/2090', titre: 'Règlement d\'exécution (UE) 2021/2090 refusant l\'autorisation du dioxyde de titane comme additif pour l\'alimentation de toutes les espèces animales', url: 'https://eur-lex.europa.eu/eli/reg_impl/2021/2090/oj' },
+  inci: { court: 'Décision 2006/257/CE', titre: 'Décision 2006/257/CE de la Commission : inventaire européen des ingrédients cosmétiques et de leurs fonctions', url: 'https://eur-lex.europa.eu/eli/dec/2006/257/oj' },
   codeConso: { court: 'Code de la consommation, art. L111-1', titre: 'Code de la consommation, art. L111-1 (information sur les caractéristiques essentielles du produit)', url: 'https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000044142847' },
   asthmeFelin: { court: 'Padrid (2000)', titre: 'Padrid P., « Feline asthma: diagnosis and treatment », Vet. Clin. North Am. Small Anim. Pract. 30 (2000) 1279-1293 (poussières de litière parmi les facteurs déclenchants)', url: 'https://doi.org/10.1016/S0195-5616(00)06007-X' },
   resineux: { court: 'Vesell (1967)', titre: 'Vesell E.S., « Induction of drug-metabolizing enzymes in liver microsomes of mice and rats by softwood bedding », Science 157 (1967) 1057-1058', url: 'https://doi.org/10.1126/science.157.3792.1057' },
@@ -68,7 +85,7 @@ export const sources = {
 };
 
 export default {
-  version: '1.0-provisoire',
+  version: '2.0-provisoire',
   date: '2026-12-21',
   provisional: true,
   provisionalNotice: 'Méthode provisoire, publique et sourcée : elle peut évoluer. Elle ne remplace pas l\'avis d\'un vétérinaire.',
@@ -76,6 +93,7 @@ export default {
     { version: '1.0-provisoire', date: '2026-12-16', note: 'Première version publique : sources règle par règle, informations environnementales factuelles sans note.' },
     { version: '1.0-provisoire', date: '2026-12-21', note: 'Extrait de raisin distingué du fruit (information sans effet sur le score) ; premier ingrédient non reconnu ou humidité inconnue : pas de note ; mêmes catégories d\'ingrédients reconnues en six langues.' },
     { version: '1.0-provisoire', date: '2026-12-21', note: 'Produit annoncé pour deux espèces (« chien et chat ») : les substances signalées pour l\'une ou l\'autre comptent. Soins : une « base lavante » ou des « agents » non détaillés ne sont plus une composition complète. Accessoires : une couture n\'est plus comptée comme un fil à avaler, le simili cuir n\'est plus lu comme du cuir. Lots de produits différents et insectifuges : pas de note.' },
+    { version: '2.0-provisoire', date: '2026-12-21', note: 'Composition lue ingrédient par ingrédient et comptée pour 50 points sur 100. Précision des noms pondérée par la place dans la liste. Nutrition du chien et du chat : seuls les minimums publiés par la FEDIAF comptent, selon l\'âge ; fibres, cendres et glucides sont affichés sans effet sur la note, car aucune limite n\'est publiée. Additifs jugés sur les avis de l\'EFSA propres aux animaux. Additifs non renseignés : critère non compté. Étiquette presque sans nom d\'ingrédient : 74/100 au plus. Jouets, accessoires et soins sans ingrédient évaluable : pas de note.' },
   ],
 
   mentions: {
@@ -97,12 +115,23 @@ export default {
 
   // Règles de sécurité appliquées avant la grille
   caps: { toxic: 10, banned: 24 },
+  // Libellés des groupes d'ingrédients (glossaire : ingredients.js)
+  groupesIngredients: Object.fromEntries(Object.entries(groupes).map(([k, g]) => [k, g.label])),
   texts: {
+    composition: {
+      ordre: 'Dans l\'ordre de l\'étiquette : le premier est le plus présent en poids. Touchez un ingrédient pour comprendre à quoi il sert.',
+      ordreSoin: 'Dans l\'ordre de l\'étiquette. Touchez un ingrédient pour comprendre à quoi il sert.',
+      vague: 'l\'étiquette donne une catégorie autorisée, pas le contenu exact.',
+      vagues: 'l\'étiquette donne des catégories autorisées, pas le contenu exact.',
+      additifsAbsents: 'La fiche ne dit rien des substances ajoutées. L\'étiquette du produit peut en mentionner.',
+      additifsNonReconnus: 'La fiche mentionne les additifs, sans substance que l\'appli reconnaît.',
+      avertissement: 'Ces explications disent à quoi sert chaque ingrédient. Elles ne sont ni une allégation de santé ni un conseil vétérinaire.',
+    },
     // Ce qu'il faut photographier pour compléter une fiche, selon les données minimales de la famille (affichage seulement)
     aCompleter: { ingredients: 'la liste des ingrédients', analysis: 'les constituants analytiques', material: 'la matière ou les matériaux' },
     toxic: 'Contient {substance} : substance signalée comme toxique pour {article} par {source}.',
     notForSpecies: 'Non adapté à {name} : ce produit est destiné {target}.',
-    banned: '{label} : additif dont l\'usage n\'est pas autorisé dans l\'Union européenne ({source}). Score plafonné à {cap}/100.',
+    banned: '{label} : additif dont l\'autorisation est refusée dans l\'Union européenne pour l\'alimentation animale ({source}). Score plafonné à {cap}/100.',
     insufficient: 'En cours d\'analyse : les informations disponibles ne suffisent pas pour calculer un score.',
     medicine: 'Médicament vétérinaire : il n\'est pas noté. Suivez la prescription et demandez conseil à votre vétérinaire ou pharmacien.',
     biocide: 'Produit biocide : efficacité non évaluée par GREENPATTES Scan.',
@@ -114,11 +143,16 @@ export default {
     lifeSenior: 'Formulé pour les animaux âgés ; {name} a {age}.',
     lifeAdult: 'Formulé pour les adultes ; {name} a {age} et a encore des besoins de croissance.',
     capped: 'Score plafonné à {cap}/100 par une règle de sécurité (voir les alertes) ; la somme des critères serait de {sum}/100.',
+    cappedImprecis: 'Note limitée à {cap}/100 : l\'étiquette ne dit presque rien du contenu réel, on ne peut donc pas parler d\'« Excellent ». La somme des critères serait de {sum}/100.',
     toxicProfile: 'Pour {name} : contient {substance}, substance signalée comme toxique pour {article} par {source}.',
     allergenVague: 'Origine non précisée (« {words} ») : impossible d\'exclure {allergen}, signalé comme allergie dans le profil de {name}. Vérifiez auprès du fabricant.',
     allergenUnknown: 'Composition non disponible : impossible de vérifier s\'il contient {allergen}, signalé comme allergie dans le profil de {name}.',
-    missing: { lot: 'lot de plusieurs produits différents : chaque produit est à analyser séparément', moisture: 'humidité non déclarée (aliment sans doute humide : ses protéines ne peuvent pas être comparées au référentiel)', mainIngredient: 'premier ingrédient de la liste non reconnu (étiquette mal lue ou dans une langue non prise en charge)', unreadable: 'liste des ingrédients illisible (lecture automatique de l\'étiquette ratée)', ingredients: 'liste des ingrédients absente', analysis: 'analyse nutritionnelle (protéines, matières grasses) absente', species: 'espèce de destination non indiquée', material: 'matière ou matériaux non indiqués, ou trop généraux (« plastique » seul, par exemple)', implausible: 'analyse déclarée peu vraisemblable (erreur de saisie probable)' },
+    missing: { soin: 'trop peu d\'ingrédients que la méthode sait évaluer (plantes, extraits ou mélanges non détaillés)', lot: 'lot de plusieurs produits différents : chaque produit est à analyser séparément', moisture: 'humidité non déclarée (aliment sans doute humide : ses protéines ne peuvent pas être comparées au référentiel)', mainIngredient: 'premier ingrédient que la méthode ne sait pas évaluer pour cette espèce', unreadable: 'liste des ingrédients illisible (lecture automatique de l\'étiquette ratée)', ingredients: 'liste des ingrédients absente', analysis: 'analyse nutritionnelle (protéines, matières grasses) absente', species: 'espèce de destination non indiquée', material: 'matière ou matériaux non indiqués, ou trop généraux (« plastique » seul, par exemple)', implausible: 'analyse déclarée peu vraisemblable (erreur de saisie probable)' },
     lot: 'Ce lot réunit des produits différents (aliment, soin, accessoire…) : aucune note unique n\'aurait de sens. Consultez la fiche de chaque produit.',
+    sansNote: 'Aucune étude vétérinaire ne permet de donner une note de santé à un jouet ou à un accessoire. Voici ce que l\'étiquette déclare.',
+    soinSansNote: 'La composition de ce soin ne contient pas assez d\'ingrédients que la méthode sait évaluer : pas de note. L\'appli n\'évalue pas les effets annoncés.',
+    additifsInconnus: 'La fiche ne dit rien des additifs : ce critère n\'est pas compté, et la note est calculée sur les autres.',
+    additifEvalue: '{name} ({code}) : {avis}. La dose n\'est pas toujours indiquée sur l\'étiquette.',
     greenpattesMatiere: 'La page de ce produit sur greenpattes.com ne précise pas une matière que la méthode sait évaluer.',
     greenpattesAnalyse: 'La page de ce produit sur greenpattes.com ne publie pas toutes les informations nécessaires (composition complète et constituants analytiques).',
     greenpattesComposition: 'La page de ce produit sur greenpattes.com ne publie pas encore sa composition complète.',
@@ -235,8 +269,12 @@ export default {
     dryWords: ['croquettes', 'croquette', 'aliment sec', 'nourriture sèche', 'nourriture seche', 'kibble', 'kibbles', 'dry food', 'trockenfutter', 'crocchette', 'pienso', 'brokjes'],
     nutrientLabels: { protein: 'Protéines', fat: 'Matières grasses', fiber: 'Fibres', ash: 'Cendres', carbs: 'Glucides estimés' },
     bySpecies: {
-      chien: { source: 'fediaf', protein: [18, 24, 100, 100], fat: [5.5, 10, 20, 30], fiber: [0, 1.5, 5, 10], ash: [0, 4, 9, 12] },
-      chat: { source: 'fediaf', protein: [25, 32, 100, 100], fat: [9, 12, 25, 35], fiber: [0, 0.5, 4, 8], ash: [0, 4, 9, 12], carbs: [0, 0, 25, 40] },
+      // FEDIAF 2025, tableaux III-3a (chien) et III-4a (chat), pour 100 g de matière sèche : [minimum, minimum d'un animal peu actif…].
+      // Le premier nombre est le minimum d'un adulte actif, le second celui d'un adulte peu actif (il mange moins, l'aliment doit être plus concentré).
+      // `jeune` : fin et début de croissance (chien), croissance et reproduction (chat). Aucun maximum publié pour les protéines et les graisses.
+      // `infos` : affichés sans effet sur la note (aucune limite publiée par la FEDIAF).
+      chien: { source: 'fediaf', protein: [18, 21, 100, 100], fat: [5.5, 5.5, 100, 100], jeune: { protein: [20, 25, 100, 100], fat: [8.5, 8.5, 100, 100] }, infos: ['fiber', 'ash', 'carbs'] },
+      chat: { source: 'fediaf', protein: [25, 33.3, 100, 100], fat: [9, 9, 100, 100], jeune: { protein: [28, 30, 100, 100], fat: [9, 9, 100, 100] }, infos: ['fiber', 'ash', 'carbs'], noteGlucides: 'verbrugghe2017' },
       lapin: { source: 'lapinNutrition', protein: [10, 12, 16, 20], fat: [1, 2, 5, 7], fiber: [14, 18, 25, 35] },
       cobaye: { source: 'nrc1995', protein: [12, 14, 20, 24], fat: [1, 2, 5, 7], fiber: [12, 16, 25, 35] },
       chinchilla: { source: 'lapinNutrition', protein: [12, 14, 18, 22], fat: [1, 2, 4, 6], fiber: [15, 18, 30, 35] },
@@ -252,10 +290,10 @@ export default {
   families: {
     alimentation: {
       label: 'Alimentation',
-      resume: 'Analyse déclarée ramenée à la matière sèche et comparée aux références de l\'espèce, ingrédients nommés, pourcentages déclarés, sucres ajoutés, additifs.', // résumé affiché sur l'accueil (aucun effet sur la note)
+      resume: 'Premier ingrédient, précision des noms, quantités déclarées, sucres ajoutés ; protéines et matières grasses comparées aux références de l\'espèce ; additifs.', // résumé affiché sur l'accueil (aucun effet sur la note)
       criteria: [
-        { id: 'nutrition', label: 'Qualité nutritionnelle', max: 50 },
-        { id: 'composition', label: 'Composition', max: 30 },
+        { id: 'nutrition', label: 'Qualité nutritionnelle', max: 30 },
+        { id: 'composition', label: 'Composition', max: 50 },
         { id: 'additifs', label: 'Additifs', max: 20 },
       ],
     },
@@ -286,14 +324,12 @@ export default {
         { id: 'transparence', label: 'Transparence', max: 20 },
       ],
     },
+    // Aucune source vétérinaire ne permet de donner une note de santé à une laisse ou à un jouet : matériaux et points à vérifier seulement
     jouets: {
       label: 'Jouets et accessoires',
-      resume: 'Matériaux de la liste de vigilance (PVC, phtalates, bisphénol A), petites pièces ou fils, matériaux déclarés.', // résumé affiché sur l'accueil (aucun effet sur la note)
-      criteria: [
-        { id: 'materiaux', label: 'Matériaux', max: 50 },
-        { id: 'physiques', label: 'Risques physiques', max: 30 },
-        { id: 'transparence', label: 'Transparence', max: 20 },
-      ],
+      sansNote: true,
+      resume: 'Pas de note : l\'appli affiche les matériaux déclarés et ceux de la liste de vigilance (PVC, phtalates, bisphénol A), ainsi que les petites pièces ou fils.',
+      criteria: [],
     },
   },
 
@@ -603,16 +639,29 @@ export default {
 
   // Composition
   composition: {
-    alimentation: { firstIngredient: 12, named: 8, percentages: 5, noSugar: 5 },
-    friandises: { firstIngredient: 20, named: 15, percentages: 10 },
-    vagueThreshold: 1,            // nombre d'ingrédients vagues toléré avant la pénalité
-    vaguePenaltyPer: 3,
-    source: { firstIngredient: 'nrc2006', named: 'reg767', percentages: 'reg767', noSugar: 'nrc2006' },
+    alimentation: { firstIngredient: 14, named: 22, percentages: 8, noSugar: 6 },
+    friandises: { firstIngredient: 15, named: 22, percentages: 8 },
+    // Premier ingrédient végétal : part des points gardée. Seul le caractère carnivore strict du chat et du furet est sourcé.
+    firstIngredientPart: { chien: 1 },
+    // Quantités : part des points quand l'ingrédient principal n'est pas chiffré mais qu'un autre l'est
+    pourcentagePartiel: 0.5,
+    // Étiquette presque sans nom d'ingrédient (précision sous `sous`) : le niveau ne peut pas dépasser « Bon »
+    plafondImprecis: { sous: 0.3, max: 74 },
+    lecture: {
+      intituleAdditifs: 'additifs?|additives?|zusatzstoffe|toevoegingsmiddelen|additivi|aditivos',
+      finAdditifs: 'constituants?|composants? analytiques|composition|ingredients|mode d.emploi|conseils?|analytical|analytische',
+      motsMax: 11, longueurNom: 70, longueurDetail: 200,
+      categorieBienPrecisee: 0.75, // au moins `partBienPrecisee` % du produit nommé dans la catégorie (« dont dinde 55 % »)
+      partBienPrecisee: 50,
+      categoriePrecisee: 0.25, // « viandes et sous-produits animaux (dont poulet 4 %) » : une petite partie seulement est nommée
+      precisionBonne: 0.8,     // au-dessus : point fort
+    },
+    source: { firstIngredient: 'macdonald1984', named: 'reg767', percentages: 'reg767', noSugar: 'nrc2006' },
     noSugarByDiet: { herbivore: 'lapinNutrition', granivore: 'koutsos2001' },
   },
   firstIngredientGood: {
-    carnivore: ['viande', 'poulet', 'boeuf', 'bœuf', 'dinde', 'canard', 'agneau', 'porc', 'lapin', 'saumon', 'poisson', 'thon', 'truite', 'hareng', 'sardine', 'maquereau', 'anchois', 'cabillaud', 'colin', 'merlan', 'lieu', 'crevette', 'cerf', 'gibier', 'sanglier', 'caille', 'oie', 'veau', 'cheval', 'kangourou', 'autruche', 'foie', 'coeur', 'cœur', 'abats', 'insecte', 'volaille', 'chair', 'poulets', 'chicken', 'beef', 'turkey', 'duck', 'lamb', 'pork', 'salmon', 'fish', 'meat', 'tuna', 'sardine', 'mackerel', 'herring', 'venison', 'liver', 'rabbit', 'whitefish', 'trout', 'cod', 'rind', 'huhn', 'hühner', 'hähnchen', 'lamm', 'lachs', 'fleisch', 'geflügel', 'pute', 'ente', 'wildfleisch', 'pollo', 'manzo', 'agnello', 'tacchino', 'anatra', 'salmone', 'carne', 'kip', 'rund', 'eend', 'kalkoen', 'bovin', 'porcin', 'ovin', 'kipfilet', 'anchovy', 'anchovies', 'protéines animales', 'fisch', 'thunfisch', 'rindfleisch', 'pesce', 'tonno'],
-    'carnivore-omnivore': ['viande', 'poulet', 'boeuf', 'bœuf', 'dinde', 'canard', 'agneau', 'porc', 'lapin', 'saumon', 'poisson', 'thon', 'truite', 'hareng', 'sardine', 'maquereau', 'anchois', 'cabillaud', 'colin', 'merlan', 'lieu', 'crevette', 'cerf', 'gibier', 'sanglier', 'caille', 'oie', 'veau', 'cheval', 'kangourou', 'autruche', 'foie', 'coeur', 'cœur', 'abats', 'insecte', 'volaille', 'chair', 'poulets', 'chicken', 'beef', 'turkey', 'duck', 'lamb', 'pork', 'salmon', 'fish', 'meat', 'tuna', 'sardine', 'mackerel', 'herring', 'venison', 'liver', 'rabbit', 'whitefish', 'trout', 'cod', 'rind', 'huhn', 'hühner', 'hähnchen', 'lamm', 'lachs', 'fleisch', 'geflügel', 'pute', 'ente', 'wildfleisch', 'pollo', 'manzo', 'agnello', 'tacchino', 'anatra', 'salmone', 'carne', 'kip', 'rund', 'eend', 'kalkoen', 'bovin', 'porcin', 'ovin', 'kipfilet', 'anchovy', 'anchovies', 'protéines animales', 'fisch', 'thunfisch', 'rindfleisch', 'pesce', 'tonno'],
+    carnivore: ['lait', 'produits de laiterie', 'fromage', 'milk', 'oeuf', 'oeufs', 'collagène', 'viande', 'poulet', 'boeuf', 'bœuf', 'dinde', 'canard', 'agneau', 'porc', 'lapin', 'saumon', 'poisson', 'thon', 'truite', 'hareng', 'sardine', 'maquereau', 'anchois', 'cabillaud', 'colin', 'merlan', 'lieu', 'crevette', 'cerf', 'gibier', 'sanglier', 'caille', 'oie', 'veau', 'cheval', 'kangourou', 'autruche', 'foie', 'coeur', 'cœur', 'abats', 'insecte', 'volaille', 'chair', 'poulets', 'chicken', 'beef', 'turkey', 'duck', 'lamb', 'pork', 'salmon', 'fish', 'meat', 'tuna', 'sardine', 'mackerel', 'herring', 'venison', 'liver', 'rabbit', 'whitefish', 'trout', 'cod', 'rind', 'huhn', 'hühner', 'hähnchen', 'lamm', 'lachs', 'fleisch', 'geflügel', 'pute', 'ente', 'wildfleisch', 'pollo', 'manzo', 'agnello', 'tacchino', 'anatra', 'salmone', 'carne', 'kip', 'rund', 'eend', 'kalkoen', 'bovin', 'porcin', 'ovin', 'kipfilet', 'anchovy', 'anchovies', 'protéines animales', 'fisch', 'thunfisch', 'rindfleisch', 'pesce', 'tonno'],
+    'carnivore-omnivore': ['lait', 'produits de laiterie', 'fromage', 'milk', 'oeuf', 'oeufs', 'collagène', 'viande', 'poulet', 'boeuf', 'bœuf', 'dinde', 'canard', 'agneau', 'porc', 'lapin', 'saumon', 'poisson', 'thon', 'truite', 'hareng', 'sardine', 'maquereau', 'anchois', 'cabillaud', 'colin', 'merlan', 'lieu', 'crevette', 'cerf', 'gibier', 'sanglier', 'caille', 'oie', 'veau', 'cheval', 'kangourou', 'autruche', 'foie', 'coeur', 'cœur', 'abats', 'insecte', 'volaille', 'chair', 'poulets', 'chicken', 'beef', 'turkey', 'duck', 'lamb', 'pork', 'salmon', 'fish', 'meat', 'tuna', 'sardine', 'mackerel', 'herring', 'venison', 'liver', 'rabbit', 'whitefish', 'trout', 'cod', 'rind', 'huhn', 'hühner', 'hähnchen', 'lamm', 'lachs', 'fleisch', 'geflügel', 'pute', 'ente', 'wildfleisch', 'pollo', 'manzo', 'agnello', 'tacchino', 'anatra', 'salmone', 'carne', 'kip', 'rund', 'eend', 'kalkoen', 'bovin', 'porcin', 'ovin', 'kipfilet', 'anchovy', 'anchovies', 'protéines animales', 'fisch', 'thunfisch', 'rindfleisch', 'pesce', 'tonno'],
     herbivore: ['foin', 'fléole', 'luzerne', 'herbe', 'herbes', 'graminées', 'fibres de fléole', 'prairie', 'hay', 'timothy', 'alfalfa'],
     omnivore: [],
     granivore: [],
@@ -622,7 +671,7 @@ export default {
   // Un premier élément absent des deux listes (étiquette mal lue, langue non couverte) → ingrédient principal inconnu, pas de note.
   firstIngredientAutres: ['céréales', 'céréale', 'cereal', 'cereals', 'grain', 'grains', 'getreide', 'cereali', 'cereales', 'granen', 'korn', 'riz', 'rice', 'reis', 'riso', 'arroz', 'rijst', 'maïs', 'corn', 'maize', 'mais', 'blé', 'wheat', 'weizen', 'orge', 'barley', 'avoine', 'oats', 'oat', 'hafer', 'seigle', 'épeautre', 'sorgho', 'millet', 'quinoa', 'sarrasin', 'gluten', 'soja', 'soy', 'soya', 'pois', 'pea', 'peas', 'erbsen', 'lentilles', 'lentils', 'féverole', 'lupin', 'pomme de terre', 'pommes de terre', 'potato', 'potatoes', 'kartoffel', 'kartoffeln', 'patate douce', 'patates douces', 'sweet potato', 'manioc', 'tapioca', 'amidon', 'starch', 'stärke', 'fécule', 'farine', 'flour', 'légume', 'légumes', 'vegetables', 'gemüse', 'verdure', 'carotte', 'carottes', 'carrot', 'potiron', 'courge', 'betterave', 'fruit', 'fruits', 'pomme', 'pommes', 'apple', 'banane', 'arachide', 'cacahuète', 'noix de coco', 'sucre', 'sucres', 'sugar', 'zucker', 'mélasse', 'miel', 'glycérine', 'glycérol', 'glycerine', 'glycerin', 'huile', 'huiles', 'graisse', 'graisses', 'oil', 'oils', 'fat', 'fats', 'fette', 'lait', 'laits', 'laitiers', 'laiterie', 'milk', 'milch', 'dairy', 'yaourt', 'yogurt', 'fromage', 'cheese', 'käse', 'crème', 'oeuf', 'oeufs', 'egg', 'eggs', 'sous-produits', 'by-products', 'derivatives', 'nebenerzeugnisse', 'sottoprodotti', 'subproductos', 'bijproducten', 'levure', 'levures', 'yeast', 'eau', 'water', 'wasser', 'bouillon', 'broth', 'gélatine', 'collagène', 'cellulose', 'minéraux', 'substances minérales', 'minerals', 'sel', 'salt', 'protéines', 'protéine', 'protein', 'proteins', 'malt', 'herbe', 'herbes', 'herbe à chat', 'cataire', 'plantes', 'algues', 'son', 'pain', 'biscuit', 'fibres'],
   firstIngredientSource: {
-    carnivore: 'nrc2006', 'carnivore-omnivore': 'nrc2006', herbivore: 'lapinNutrition',
+    carnivore: 'macdonald1984', 'carnivore-omnivore': 'reg767', herbivore: 'lapinNutrition',
   },
   vagueIngredients: ['viandes et sous-produits animaux', 'sous-produits animaux', 'sous-produits d\'origine animale', 'sous-produits d\'origine végétale', 'céréales', 'extraits de protéines végétales', 'substances minérales', 'légumes', 'poissons et sous-produits de poissons', 'huiles et graisses', 'produits de boulangerie', 'sucres', 'meat and animal derivatives', 'animal derivatives', 'cereals', 'vegetable protein extracts', 'derivatives of vegetable origin',
     // Mêmes catégories d'étiquetage (règlement (CE) n° 767/2009) en anglais, allemand, néerlandais, italien et espagnol
@@ -651,7 +700,7 @@ export default {
     'sugars': 'sucres', 'suikers': 'sucres', 'zuccheri': 'sucres', 'azúcares': 'sucres',
     natriumchlorid: 'chlorure de sodium', salz: 'sel', zout: 'sel', suiker: 'sucre', zucker: 'sucre', socker: 'sucre', zucchero: 'sucre', 'azúcar': 'sucre',
     sugar: 'sucre', molasses: 'mélasse', honey: 'miel', syrup: 'sirop', salt: 'sel', 'sodium chloride': 'chlorure de sodium', clay: 'argile', wood: 'bois', paper: 'papier', corn: 'maïs', silica: 'silice', hemp: 'chanvre', rubber: 'caoutchouc', cotton: 'coton', 'stainless steel': 'acier inoxydable', cereals: 'céréales', 'meat and animal derivatives': 'viandes et sous-produits animaux', 'animal derivatives': 'sous-produits animaux', 'vegetable protein extracts': 'extraits de protéines végétales', 'derivatives of vegetable origin': 'sous-produits d\'origine végétale', fragrance: 'parfum', scented: 'parfumée', pine: 'pin', cedar: 'cèdre' },
-  saltWords: ['sel', 'chlorure de sodium', 'salt', 'sodium chloride', 'salz', 'zout', 'natriumchlorid', 'cloruro di sodio', 'cloruro de sodio'],
+  saltWords: ['sel', 'chlorure de sodium', 'salt', 'sodium chloride', 'salz', 'zout', 'natriumchlorid', 'cloruro di sodio', 'clorure de sodium', 'cloruro de sodio'],
 
   // Friandises : sucres, sel, graisses (35 points)
   treats: {
@@ -661,53 +710,41 @@ export default {
 
   // Règles par régime / espèce (pénalités sur la composition, en points)
   speciesRules: [
-    { id: 'seedMixHerbivore', diets: ['herbivore'], words: ['mélange de graines', 'graines de tournesol', 'tournesol', 'arachide', 'cacahuète', 'maïs soufflé', 'flocons', 'muesli'], penalty: 12, capNutrition: true, source: 'prebble2014', text: 'Mélange de type muesli ou graines : associé au tri sélectif et à une ration déséquilibrée chez le lapin' },
+    { id: 'seedMixHerbivore', species: ['lapin', 'cobaye', 'chinchilla'], words: ['mélange de graines', 'graines de tournesol', 'tournesol', 'arachide', 'cacahuète', 'maïs soufflé', 'flocons', 'muesli'], penalty: 12, capNutrition: true, source: 'prebble2014', text: 'Mélange de type muesli ou graines : associé au tri sélectif et à une ration déséquilibrée chez le lapin' },
     { id: 'seedMixBird', species: ['oiseau'], words: ['mélange de graines', 'graines de tournesol', 'tournesol', 'arachide', 'cacahuète'], unless: ['extrudé', 'extrude', 'granulés complets', 'pellets', 'monocomposant'], penalty: 15, capNutrition: true, source: 'koutsos2001', text: 'Mélange de graines grasses : apport déséquilibré (graisses élevées, carences possibles) chez les psittacidés' },
     { id: 'vitaminC', species: ['cobaye'], requireAny: ['vitamine c', 'acide ascorbique', 'ascorbyl', 'e300', 'e301', 'e304', '3a300', '3a312'], penalty: 12, capNutrition: true, source: 'nrc1995', text: 'Vitamine C non déclarée : le cobaye ne la synthétise pas et doit la trouver dans sa ration' },
-    { id: 'taurine', species: ['chat'], completeOnly: true, requireAny: ['taurine'], penalty: 6, source: 'fediaf', text: 'Taurine non déclarée : nutriment indispensable au chat' },
+    { id: 'taurine', species: ['chat'], completeOnly: true, requireAny: ['taurine'], penalty: 0, source: 'fediaf', text: 'Taurine ajoutée non mentionnée. Elle est indispensable au chat ; elle peut aussi venir des viandes et poissons de la recette (sans effet sur la note).' },
     { id: 'ferretPlant', species: ['furet'], firstWords: ['maïs', 'blé', 'riz', 'céréales', 'pois', 'pomme de terre', 'corn', 'wheat', 'rice'], penalty: 12, source: 'furet', text: 'Premier ingrédient végétal pour un carnivore strict' },
   ],
 
   // Additifs : classes de prudence (jamais « toxique » pour un additif autorisé)
   additives: {
+    // Évaluations de l'EFSA pour les animaux (groupe FEEDAP), pas pour l'alimentation humaine.
     classes: {
-      surveiller: { label: 'à surveiller (vigilance renforcée)', penalty: 8 },
-      limiter: { label: 'à surveiller (vigilance modérée)', penalty: 4 },
+      nonetabli: { label: 'sécurité non établie par l\'EFSA pour les animaux de compagnie, faute de données', penalty: 6 },
+      espece: { label: 'à limiter pour cette espèce', penalty: 6 },
+      evalue: { label: 'jugé sûr par l\'EFSA pour le chien et le chat aux doses évaluées', penalty: 0 },
       neutre: { label: 'sans réserve connue', penalty: 0 },
     },
+    // `especes` : l'évaluation ne vaut que pour ces espèces
     list: {
-      e320: { name: 'BHA', classe: 'surveiller', source: 'efsaBha' },
-      e321: { name: 'BHT', classe: 'surveiller', source: 'efsaBht' },
-      e171: { name: 'Dioxyde de titane', classe: 'surveiller', source: 'efsaTio2' },
-      e102: { name: 'Tartrazine', classe: 'surveiller', source: 'azoiques' },
-      e110: { name: 'Jaune orangé S', classe: 'surveiller', source: 'azoiques' },
-      e122: { name: 'Azorubine', classe: 'surveiller', source: 'azoiques' },
-      e124: { name: 'Ponceau 4R', classe: 'surveiller', source: 'azoiques' },
-      e129: { name: 'Rouge allura AC', classe: 'surveiller', source: 'azoiques' },
-      e150d: { name: 'Caramel au sulfite d\'ammonium', classe: 'surveiller', source: 'efsaCaramel' },
-      e200: { name: 'Acide sorbique', classe: 'limiter', source: 'efsaAdditifs' },
-      e202: { name: 'Sorbate de potassium', classe: 'limiter', source: 'efsaAdditifs' },
-      e210: { name: 'Acide benzoïque', classe: 'limiter', source: 'benzoateChat' },
-      e211: { name: 'Benzoate de sodium', classe: 'limiter', source: 'benzoateChat' },
-      e250: { name: 'Nitrite de sodium', classe: 'limiter', source: 'efsaAdditifs' },
-      e310: { name: 'Gallate de propyle', classe: 'limiter', source: 'efsaAdditifs' },
-      e407: { name: 'Carraghénanes', classe: 'limiter', source: 'efsaCarraghenanes' },
-      e1520: { name: 'Propylène glycol', classe: 'limiter', source: 'efsaAdditifs' },
-      e621: { name: 'Glutamate monosodique', classe: 'limiter', source: 'efsaAdditifs' },
-      e150a: { name: 'Caramel ordinaire', classe: 'limiter', source: 'efsaCaramel' },
-      e133: { name: 'Bleu brillant FCF', classe: 'limiter', source: 'efsaAdditifs' },
-      e306: { name: 'Tocophérols', classe: 'neutre' },
-      e307: { name: 'Alpha-tocophérol', classe: 'neutre' },
-      e300: { name: 'Acide ascorbique', classe: 'neutre' },
-      e330: { name: 'Acide citrique', classe: 'neutre' },
-      e392: { name: 'Extraits de romarin', classe: 'neutre' },
-      e412: { name: 'Gomme guar', classe: 'neutre' },
-      e440: { name: 'Pectines', classe: 'neutre' },
-      e170: { name: 'Carbonate de calcium', classe: 'neutre' },
+      e321: { name: 'BHT', classe: 'nonetabli', source: 'efsaBhtAnimaux' },
+      // Deux avis : 2022 (E407, pas de conclusion faute de données), 2023 (semi-raffiné, doses sûres établies) → information, sans pénalité
+      e407: { name: 'Carraghénanes', classe: 'evalue', especes: ['chien', 'chat'], source: 'efsaCarraghenanesAnimaux', texte: { chien: 'l\'EFSA n\'a pas pu conclure en 2022, faute de données, puis a établi en 2023 une dose sûre pour une forme voisine (6 000 mg/kg d\'aliment humide)', chat: 'l\'EFSA n\'a pas pu conclure en 2022, faute de données, puis a établi en 2023 une dose sûre pour une forme voisine (750 mg/kg d\'aliment humide)' }, sources: { chien: 'efsaCarraghenane2023', chat: 'efsaCarraghenane2023' } },
+      e210: { name: 'Acide benzoïque', classe: 'espece', especes: ['chat'], source: 'benzoateChat' },
+      e211: { name: 'Benzoate de sodium', classe: 'espece', especes: ['chat'], source: 'benzoateChat' },
+      e320: { name: 'BHA', classe: 'evalue', especes: ['chien', 'chat'], source: 'efsaBhaAnimaux', texte: { chien: 'jugé sûr par l\'EFSA jusqu\'à 150 mg/kg d\'aliment', chat: 'jugé sûr par l\'EFSA jusqu\'à 150 mg/kg d\'aliment (avis de 2021)' }, sources: { chat: 'efsaBhaChat' } },
+      e102: { name: 'Tartrazine', classe: 'evalue', especes: ['chien', 'chat'], source: 'efsaTartrazine' },
+      e110: { name: 'Jaune orangé S', classe: 'evalue', especes: ['chien', 'chat'], source: 'efsaE110' },
+      e124: { name: 'Ponceau 4R', classe: 'evalue', especes: ['chien', 'chat'], source: 'efsaE124' },
+      e129: { name: 'Rouge allura AC', classe: 'evalue', especes: ['chien', 'chat'], source: 'efsaE129' },
+      e200: { name: 'Acide sorbique', classe: 'evalue', especes: ['chien', 'chat'], source: 'efsaSorbate' },
+      e202: { name: 'Sorbate de potassium', classe: 'evalue', especes: ['chien', 'chat'], source: 'efsaSorbate' },
     },
-    // Additifs dont l'usage n'est pas autorisé dans l'UE en alimentation animale → score plafonné (caps.banned)
+    // Additifs dont l'autorisation est refusée dans l'UE en alimentation animale → score plafonné (caps.banned)
     bannedEU: {
       e324: { name: 'Éthoxyquine', source: 'ethoxyquine' },
+      e171: { name: 'Dioxyde de titane', source: 'tio2Animaux' },
     },
     textAliases: {
       'bha': 'e320', 'bht': 'e321', 'éthoxyquine': 'e324', 'ethoxyquine': 'e324', 'ethoxyquin': 'e324',
@@ -761,6 +798,10 @@ export default {
   },
 
   // Points de vigilance : information sourcée affichée sur la fiche, sans aucun effet sur le score
+  // Compatibilité « à vérifier » propre à l'espèce de l'animal, sans effet sur le score
+  verifEspece: {
+    chat: { words: ['huile essentielle', 'huiles essentielles', 'essential oil', 'essential oils'], source: 'aspca', text: 'Contient une huile essentielle. Certaines sont signalées comme mal tolérées par le chat ({source}) : demandez l\'avis de votre vétérinaire avant de l\'utiliser sur {name}.' },
+  },
   vigilance: {
     chien: [
       // L'extrait n'est pas le fruit : les intoxications publiées concernent des raisins mangés entiers (raisinChien)
@@ -783,6 +824,9 @@ export default {
     // Termes qui regroupent plusieurs ingrédients sans les nommer : la composition n'est pas complète
     vagues: ['base lavante', 'base lavante douce', 'base lactée', 'base lactée nettoyante', 'base aqueuse', 'base aqueuse nettoyante', 'agents conditionneurs', 'agents nettoyants', 'agents nettoyants doux', 'agents lavants', 'tensioactifs doux', 'excipient', 'excipients', 'conservateurs', 'émulsifiant d\'origine végétale', 'émulsifiants', 'actifs végétaux'],
     source: { adaptation: 'codeConso', transparence: 'codeConso' },
+    // Part minimale d'ingrédients dont la fonction et les risques connus peuvent être évalués ; en dessous, pas de note
+    partEvaluableMin: 0.3,
+    nonEvaluables: ['s-vague', 's-plante', 's-eau', 's-hydrolat', 's-miel', 's-arome'],
   },
   biocideWords: ['biocide', 'insecticide', 'tp18', 'tp19', 'répulsif', 'anti-puces', 'antiparasitaire externe'],
   biocideSource: 'biocides',
@@ -808,19 +852,21 @@ export default {
   // Jouets et accessoires
   toys: {
     badMaterials: [
-      { words: ['pvc', 'vinyle', 'vinyl'], label: 'PVC', penalty: 20, d: 'Le PVC souple peut contenir des phtalates', source: 'phtalates' },
-      { words: ['phtalate', 'phtalates', 'phthalate', 'phthalates'], label: 'Phtalates', penalty: 20, d: 'Plastifiants restreints par REACH', source: 'phtalates' },
-      { words: ['bisphénol', 'bisphenol', 'bpa'], label: 'Bisphénol A', penalty: 20, d: 'Substance extrêmement préoccupante selon l\'ECHA', source: 'bisphenol' },
+      { words: ['pvc', 'vinyle', 'vinyl'], label: 'PVC', d: 'Le PVC souple peut contenir des phtalates', source: 'phtalates' },
+      { words: ['phtalate', 'phtalates', 'phthalate', 'phthalates'], label: 'Phtalates', d: 'Plastifiants restreints par REACH', source: 'phtalates' },
+      { words: ['bisphénol', 'bisphenol', 'bpa'], label: 'Bisphénol A', d: 'Substance extrêmement préoccupante selon l\'ECHA', source: 'bisphenol' },
     ],
     // Couture d'un collier ou d'une laisse : ce n'est pas un fil libre qu'un animal peut avaler
     physicalExcept: ['fil de couture', 'fils de couture', 'sewing thread'],
     materialsExcept: ['simili cuir', 'similicuir', 'cuir synthétique', 'cuir vegan', 'faux cuir', 'imitation cuir'],
     freeClaims: ['sans phtalate', 'sans phtalates', 'sans bpa', 'sans bisphénol', 'bpa free', 'phthalate free'],
     materials: ['caoutchouc naturel', 'coton', 'bois', 'chanvre', 'jute', 'sisal', 'laine', 'feutre', 'tpr', 'nylon', 'polyamide', 'carton', 'papier kraft', 'silicone', 'acier inoxydable', 'inox', 'bambou', 'polyester', 'caoutchouc', 'cuir', 'pvc', 'vinyle', 'polypropylène', 'céramique', 'rubber', 'cotton', 'wood', 'stainless steel'],
+    // Pièces citées dans la composition : information, sans jugement
+    piecesCitees: ['rivet', 'rivets', 'visserie', 'vis', 'grelot', 'boucle', 'boucles', 'anneau', 'mousqueton', 'aimant', 'aimant de fermeture'],
     physicalRisks: [
-      { words: ['ficelle', 'fil', 'fils', 'plume', 'plumes', 'élastique', 'grelot', 'clochette', 'string', 'feather', 'feathers'], label: 'Petites pièces ou fils', penalty: 15, d: 'Risque d\'ingestion de corps étrangers : jeu à surveiller', source: 'corpsEtrangers' },
+      { words: ['pile bouton', 'piles bouton'], label: 'Pile bouton', d: 'Petite pièce à garder hors de portée : risque d\'ingestion de corps étranger', source: 'corpsEtrangers' },
+      { words: ['ficelle', 'fil', 'fils', 'plume', 'plumes', 'élastique', 'grelot', 'clochette', 'string', 'feather', 'feathers'], label: 'Petites pièces ou fils', d: 'Risque d\'ingestion de corps étrangers : jeu à surveiller', source: 'corpsEtrangers' },
     ],
-    transparence: { declared: 20, missing: 5 },
   },
 
   // Informations environnementales : FAITS déclarés uniquement, aucune note ni allégation générique

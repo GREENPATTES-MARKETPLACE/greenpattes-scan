@@ -1,0 +1,98 @@
+// Outils de texte partagés par le moteur de notation et la lecture de la composition (aucune valeur de la méthode ici).
+// ---------- Outils texte ----------
+export function norm(s) {
+  return String(s || '')
+    .toLowerCase()
+    .replace(/œ/g, 'oe')
+    .replace(/æ/g, 'ae')
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/[’`]/g, "'")
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+export const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const reCache = new Map();
+function wordRe(word) {
+  const w = norm(word);
+  if (!reCache.has(w)) reCache.set(w, new RegExp(`(^|[^a-z0-9])${escapeRe(w)}(?:s|x|es)?(?=$|[^a-z0-9])`));
+  return reCache.get(w);
+}
+const reCacheG = new Map();
+/** Retire toutes les occurrences d'un mot entier. */
+export function removeWord(text, word) {
+  const w = norm(word);
+  if (!reCacheG.has(w)) reCacheG.set(w, new RegExp(`(^|[^a-z0-9])${escapeRe(w)}(?:s|x|es)?(?=$|[^a-z0-9])`, 'g'));
+  return text.replace(reCacheG.get(w), '$1 ');
+}
+/** Vrai si le mot (ou l'expression) apparaît comme mot entier dans le texte normalisé. */
+export function hasWord(text, word) { return wordRe(word).test(text); }
+export function findWords(text, words = []) {
+  const found = words.filter((w) => hasWord(text, w));
+  // Retire les mots déjà contenus dans une expression plus longue trouvée (« sous-produits animaux » dans « viandes et sous-produits animaux »)
+  return found.filter((w) => !found.some((o) => o !== w && norm(o).length > norm(w).length && hasWord(norm(o), w)));
+}
+/** Retire les mentions parasites avant la liste (« Composition : », « Ingrédients : ») et les astérisques. */
+export function cleanIngredientsText(text) {
+  let t = String(text || '').replace(/\*/g, '').replace(/\s+/g, ' ').trim();
+  const m = t.match(/^(.{0,120}?)(composition|ingr[ée]dients?|ingredients|zusammensetzung)\s*:\s*/i);
+  if (m) t = t.slice(m[0].length);
+  return t;
+}
+
+export function splitIngredients(text) {
+  if (!text) return [];
+  text = cleanIngredientsText(text);
+  const out = [];
+  let depth = 0, cur = '';
+  const str = String(text);
+  for (let i = 0; i < str.length; i++) {
+    const ch = str[i];
+    if (ch === '(' || ch === '[') depth++;
+    if (ch === ')' || ch === ']') depth = Math.max(0, depth - 1);
+    const decimal = ch === ',' && /\d/.test(str[i - 1] || '') && /\d/.test(str[i + 1] || '');
+    if ((ch === ',' || ch === ';') && depth === 0 && !decimal) { out.push(cur); cur = ''; } else cur += ch;
+  }
+  out.push(cur);
+  return out.map((s) => s.trim().replace(/\.$/, '')).filter(Boolean).map((t) => {
+    const m = t.match(/(\d+(?:[.,]\d+)?)\s*%/);
+    return { text: t, percent: m ? parseFloat(m[1].replace(',', '.')) : undefined };
+  });
+}
+
+
+const DEBUT_RECETTE = "(?:au|aux|à la|à l[’']|a la|[ée]minc[ée]s?|effil[ée]s?|bouch[ée]es|terrine|mousse|en gel[ée]e|en sauce)(?=[ ’'a-zà-ÿ])";
+/**
+ * Texte d'étiquette remis en liste : un ingrédient par ligne, points utilisés comme virgules, titres de recettes
+ * (« Émincés en sauce au bœuf : ») retirés, additifs collés au dernier ingrédient (« huile de lin 3a671 vitamine D3 ») coupés.
+ * Renvoie { liste, suite, recettes } ; `suite` est ce qui a été coupé (additifs).
+ */
+export function remettreEnListe(texte) {
+  let t = String(texte || '').normalize('NFC').replace(/_/g, '').replace(/\r/g, '\n').replace(/\n[ \t]*\n+/g, '\n');
+  const lignes = t.split('\n').map((l) => l.trim()).filter(Boolean);
+  const titre = new RegExp(`^${DEBUT_RECETTE}[^,:%(]{0,70}$`, 'i');
+  if (lignes.length >= 5 && lignes.filter((l) => !/,(?!\d)/.test(l)).length / lignes.length >= 0.6 && !lignes.some((l) => titre.test(l))) t = lignes.map((l) => l.replace(/[.,;]$/, '')).join(', ');
+  else t = lignes.map((l) => (titre.test(l) ? `. ${l} : ` : l)).join(lignes.length > 1 ? ' \u2028' : ' ');
+  let recettes = 0;
+  t = t.replace(new RegExp(`(^|[.;\\u2028]\\s*)\\s*${DEBUT_RECETTE}[^:%(]{0,110}:\\s*`, 'gi'), (m, avant) => { recettes += 1; return avant ? ', ' : ''; }).replace(/\u2028/g, ' ');
+  // « céréales. huiles et graisses. » : le point sépare
+  t = t.replace(/(^|[\s,(])(incl|env|min|max|ca|dont|n|no|vit)\.\s/gi, '$1$2 ').replace(/([^\d\s.])\s*\.\s+(?=[a-zà-ÿœ\d*])/g, '$1, ').replace(/%(?=[A-ZÀ-Ý][a-zà-ÿ])/g, '%, ');
+  const coupe = t.search(/[\s,.;(]+(?:\d[a-e]\d{3}[a-z]*\b|vit(?:amin[ea]?s?)?\.? ?[abcdek]\d{0,2}\s*(?:\([^)]*\)\s*)?:?\s*\d[\d\s.,]*\s*(?:ui|u\.i|iu|mg|g\b|µg))/i);
+  let suite = '';
+  if (coupe > 0 && !/additi/i.test(t.slice(0, coupe))) { suite = t.slice(coupe); t = t.slice(0, coupe); }
+  return { liste: t.replace(/\s+/g, ' ').trim(), suite, recettes };
+}
+
+/** Numéros E écrits sur l'étiquette. « Vitamine E 300 mg » n'est pas l'additif E300. */
+export function numerosE(texteNormalise) {
+  const codes = new Set();
+  for (const m of String(texteNormalise).matchAll(/(^|[^a-z0-9])e( ?)(\d{3,4}[a-z]?)(?=$|[^a-z0-9])/g)) {
+    const avant = texteNormalise.slice(Math.max(0, m.index - 14), m.index + m[1].length);
+    const apres = texteNormalise.slice(m.index + m[0].length, m.index + m[0].length + 6);
+    if (/vit(amin[ea]?s?)?\.?[\s:,]*$/.test(avant)) continue;
+    if (m[2] && /^\s*(mg|ui|u\.i|iu|g\b|µg|ppm|%)/.test(apres)) continue;
+    codes.add(`e${m[3]}`);
+  }
+  return codes;
+}

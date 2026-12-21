@@ -57,8 +57,8 @@ export function detailFamille(k, p) {
   if (!f) return '';
   const cat = categorieFamille(k, p?.species);
   const criteres = f.criteria.map((c) => `<li><span class="crit-nom">${esc(c.label)}</span><span class="crit-barre" aria-hidden="true"><i style="width:${c.max}%"></i></span><span class="crit-max">${c.max}&nbsp;pts</span></li>`).join('');
-  return `<h3>${esc(f.label)} : ce qui compte dans la note</h3>
-    <ul class="crit-liste">${criteres}</ul>
+  return `<h3>${esc(f.label)} : ${f.sansNote ? 'matériaux, sans note' : 'ce qui compte dans la note'}</h3>
+    ${criteres ? `<ul class="crit-liste">${criteres}</ul>` : ''}
     ${f.resume ? `<p class="sous">${esc(f.resume)}</p>` : ''}
     <div class="famille-liens">${cat ? `<a class="lien-secondaire" href="#/classements?c=${cat.id}">Voir le classement : ${esc(cat.libelle.toLowerCase())}</a>` : ''}<a class="lien-secondaire" href="#/methode">Toute la méthode</a></div>`;
 }

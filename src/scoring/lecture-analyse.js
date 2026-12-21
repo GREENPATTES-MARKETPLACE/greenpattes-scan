@@ -62,6 +62,8 @@ export function lireAnalyse(texte, rules) {
     if (a) return rendre(m.index, fin, a);
   }
   for (const m of p.matchAll(autour(R.libelles.protein))) {
+    // « extraits de protéines végétales, protéines 22 % » : la première est un ingrédient
+    if (new RegExp(`^\\s*(?:${R.origines})\\b`).test(p.slice(m.index + m[0].length))) continue;
     const fin = couper(m.index, m.index + m[0].length);
     const a = lireSegment(p.slice(m.index, fin), R);
     if (a && Object.keys(a).length >= R.libellesSansIntitule) return rendre(m.index, fin, a);

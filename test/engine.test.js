@@ -44,9 +44,10 @@ test('alimentation : un aliment complet correct obtient une note élevée et sou
   assert.equal(r.status, 'scored');
   assert.ok(r.score >= 75, `score attendu ≥ 75, obtenu ${r.score}`);
   assert.equal(r.level.label, 'Excellent');
-  assert.deepEqual(r.criteria.map((c) => c.max), [50, 30, 20]);
-  assert.equal(r.criteria.reduce((s, c) => s + c.points, 0), r.score);
-  assert.match(r.mentions.methode, /Méthode publique et sourcée, version 1\.0-provisoire — Ne remplace pas l'avis d'un vétérinaire/);
+  assert.deepEqual(r.criteria.map((c) => c.max), [30, 50, 20]);
+  const comptes = r.criteria.filter((c) => c.evalue); // un critère non renseigné n'est pas compté
+  assert.equal(Math.round((comptes.reduce((s, c) => s + c.points, 0) / comptes.reduce((s, c) => s + c.max, 0)) * 100), r.score);
+  assert.match(r.mentions.methode, /Méthode publique et sourcée, version 2\.0-provisoire — Ne remplace pas l'avis d'un vétérinaire/);
   assert.match(r.mentions.odbl, /contributeurs Open Pet Food Facts/);
   assert.match(r.scoreLine, /^Score Santé : \d+\/100 selon la méthode GREENPATTES Scan, version/);
 });
@@ -109,12 +110,12 @@ test('règle 5 : données insuffisantes → « En cours d\'analyse », pas de no
   assert.equal(r2.status, 'insufficient');
 });
 
-test('additifs : classés « à surveiller » avec source, jamais qualifiés de toxiques', () => {
+test('additifs : évaluations de l\'EFSA pour les animaux, avec source, jamais qualifiés de toxiques', () => {
   const r = analyze({ ...croquettesChat, ingredientsText: croquettesChat.ingredientsText + ', BHA, E321' }, profilChat);
   const add = r.criteria.find((c) => c.id === 'additifs');
-  assert.equal(add.points, 20 - 2 * rules.additives.classes.surveiller.penalty);
+  assert.equal(add.points, 20 - rules.additives.classes.nonetabli.penalty); // BHT ; le BHA est affiché sans effet
   for (const n of add.notes.filter((x) => x.type === 'moins')) {
-    assert.match(n.text, /classé à surveiller/);
+    assert.match(n.text, /non établie par l'EFSA/);
     assert.doesNotMatch(n.text, /toxique/i);
     assert.ok(n.source);
   }
@@ -130,7 +131,7 @@ test('alimentation : herbivore — foin en premier valorisé, muesli pénalisé,
 
 test('alimentation : taurine non déclarée pour un aliment complet chat', () => {
   const r = analyze({ ...croquettesChat, ingredientsText: 'Poulet 30 %, riz, graisse de poulet' }, profilChat);
-  assert.ok(r.weaknesses.some((w) => /Taurine/.test(w.text) && w.source));
+  assert.ok(r.infos.some((w) => /Taurine/.test(w.text) && w.source)); // information, sans effet sur la note
 });
 
 test('friandises : sucres et sel pénalisés', () => {
@@ -166,11 +167,11 @@ test('litières : agglomérante déconseillée pour le lapin, résineux pour les
 test('jouets : matériaux et petites pièces', () => {
   const r = analyze({ name: 'Jouet souris en peluche avec plumes et grelot pour chat', description: 'Polyester, PVC' });
   assert.equal(r.family, 'jouets');
-  assert.ok(r.weaknesses.some((w) => /PVC/.test(w.text)));
-  assert.ok(r.weaknesses.some((w) => /Petites pièces/.test(w.text)));
+  assert.equal(r.score, null); // aucune source vétérinaire ne permet une note de santé
+  assert.ok(r.constats.some((w) => /PVC/.test(w.text) && w.source));
+  assert.ok(r.constats.some((w) => /Petites pièces/.test(w.text) && w.source));
   const ok = analyze({ name: 'Balle en caoutchouc naturel pour chien', description: 'Sans BPA ni phtalates' });
-  assert.ok(ok.score > r.score);
-  assert.ok(!ok.weaknesses.some((w) => /Bisphénol|Phtalates/.test(w.text)));
+  assert.ok(!ok.constats.some((w) => /Bisphénol|Phtalates/.test(w.text)));
 });
 
 test('profil : allergie et âge minimum', () => {
@@ -239,7 +240,7 @@ test('méthode : version provisoire, niveaux et plafonds du cahier des charges, 
   assert.deepEqual(rules.caps, { toxic: 10, banned: 24 });
   assert.ok(!('impact' in rules), 'aucun bloc de note environnementale');
   assert.doesNotMatch(JSON.stringify(rules), /comité vétérinaire|grades/i);
-  const sums = Object.values(rules.families).map((f) => f.criteria.reduce((s, c) => s + c.max, 0));
+  const sums = Object.values(rules.families).filter((f) => !f.sansNote).map((f) => f.criteria.reduce((s, c) => s + c.max, 0));
   assert.ok(sums.every((s) => s === 100));
 });
 
@@ -289,9 +290,9 @@ test('relecture : notes plus justes pour muesli, graines, cobaye sans vitamine C
 // Corrections issues de la deuxième relecture (vrais produits)
 test('relecture 2 : pluriels et viandes courantes reconnus comme premier ingrédient', () => {
   const a = analyze({ name: 'Croquettes pour chat', ingredientsText: 'Sardines entières crues (28%), maquereau, foie', analysis: { protein: 38, fat: 18 } });
-  assert.ok(a.strengths.some((n) => /Premier ingrédient adapté/.test(n.text)));
+  assert.ok(a.strengths.some((n) => /convient au régime de l'espèce/.test(n.text)));
   const b = analyze({ name: 'Treats for dogs', categoriesTags: ['en:dog-treats'], ingredientsText: 'Pork, wheat flour, sugar', analysis: { protein: 20, fat: 10 } });
-  assert.ok(b.strengths.some((n) => /Premier ingrédient adapté/.test(n.text)));
+  assert.ok(b.strengths.some((n) => /convient au régime de l'espèce/.test(n.text)));
   assert.ok(b.weaknesses.some((n) => /Sucres ajoutés : sucre/.test(n.text)), 'mot anglais traduit');
 });
 
@@ -318,7 +319,7 @@ test('relecture 2 : analyse invraisemblable → pas de note, donnée manquante e
 
 test('relecture 2 : mentions parasites retirées de la liste d\'ingrédients', () => {
   const r = analyze({ name: 'Pâtée pour chien', ingredientsText: 'Aliment complémentaire pour chiens adultes. Composition : Céréales*, viandes', analysis: { protein: 8, fat: 5, moisture: 80 } });
-  assert.ok(r.weaknesses.some((n) => /Premier ingrédient peu adapté au régime de l'espèce : Céréales$/.test(n.text)), JSON.stringify(r.weaknesses.map((w) => w.text)));
+  assert.ok(r.infos.some((n) => /n'est pas d'origine animale : Céréales\./.test(n.text)), JSON.stringify(r.infos.map((w) => w.text)));
 });
 
 test('profil : stade de vie (chaton, senior)', () => {
