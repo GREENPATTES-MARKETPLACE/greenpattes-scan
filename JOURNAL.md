@@ -1290,3 +1290,27 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Rien de nouveau (récapitulatif dans l'entrée du 17/12, 17 h 35).
 - Déploiement GitHub Pages du commit 4d3a963 : réussi.
 - **Non vérifié** : l'effet des nouvelles règles sur les produits du catalogue greenpattes.com (le fichier publié n'est pas lisible depuis la séance). À faire à la prochaine séance : afficher dans le journal du déploiement le nombre de produits du catalogue notés et la liste de ceux qui passent sans note.
+
+## 21 décembre 2026, 10 h 00 (séance programmée de 9 h 47) — Alertes « chien et chat » corrigées, premier audit du catalogue GREENPATTES
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Phase A : il ne reste que le rapport final du 31/12.
+### Constat
+- **Défaut de sécurité** : pour un produit annoncé « chien et chat », seules les substances signalées pour le chien étaient cherchées. Un shampooing à l'huile essentielle d'eucalyptus affichait « Aucune incompatibilité » pour un chat.
+- **Mise à jour nocturne du catalogue annulée** le 21/12 : l'envoi de code de la séance de 3 h 49 l'a interrompue. Le catalogue en ligne reste celui du 20/12.
+- **Audit du catalogue** (contrôle laissé à faire à 7 h 12) : 406 produits notés sur 462, **tous « Excellent »**. Erreurs trouvées : shampoings, sprays et pipettes insectifuges classés « jouets », bacs classés « litières », doublons, kits notés comme un seul produit, « base lavante douce » prise pour une composition complète, couture d'un collier comptée comme un fil à avaler, simili cuir lu comme du cuir.
+### Fait
+- Produits annoncés pour plusieurs espèces : les substances signalées pour chacune alertent et plafonnent la note. L'alerte apparaît aussi dans « Ne convient pas à … » et dans les listes ; l'huile essentielle est nommée. « Chiot et chaton » et « chien, chat et cheval » reconnus.
+- Toutes les erreurs de l'audit ci-dessus corrigées, mêmes règles pour tous les produits. Kits et insectifuges : pas de note. Page Méthode et historique de la méthode complétés.
+- Déploiement : un envoi n'interrompt plus la lecture nocturne (avancée à 0 h 37 UTC) ; audit du catalogue affiché dans chaque journal de déploiement (`scripts/audit-catalogue.mjs`) ; classement et doublons revus sans relire la boutique (`catalogue.mjs --revoir`).
+- Fiche : texte propre aux kits, phrases adaptées à la famille, encart « Score plafonné » aéré.
+### Vérifié
+- 227 tests (8 nouveaux), build sans avertissement, vocabulaire conforme (48 fichiers), `npm run a11y` : 0 problème. Captures 390 et 1280 px sans débordement ni erreur JavaScript.
+- 559 fiches réelles des bases ouvertes comparées avant/après : aucune note ne change, 2 alertes manquantes apparaissent (ail ou oignon, produits chien et chat).
+- Déploiement du commit 4946eb8 réussi. Catalogue après correction : 458 produits, 414 notés, 37 sans note, 7 non notables.
+- **Non vérifié** : la lecture nocturne avec le nouvel horaire (à contrôler demain) ; le site déployé n'est pas joignable depuis la séance.
+### Décisions
+- Points et seuils des grilles inchangés, version toujours « 1.0-provisoire ».
+- **Je n'ai pas changé la grille des accessoires et des soins sans l'accord de Chloé**, comme le 17/12 : c'est un choix de méthode.
+### Prochaine tâche
+- Contrôler la lecture nocturne du catalogue ; appliquer la décision de Chloé ci-dessous ; finition. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- [ ] **Décider pour les accessoires et les soins** (complète la question du 17/12, 11 h 27). Les 414 produits GREENPATTES notés sont tous « Excellent », dont 393 à 100/100 : 373 accessoires et jouets (surtout laisses, colliers, harnais) et 17 soins (dont 12 fleurs de Bach). La grille ne cherche que quelques matériaux et risques, elle ne peut donc presque pas les départager. Risque : une appli qui semble favoriser la boutique. **Proposition de Fred** : plus de score pour les accessoires (laisses, colliers, harnais, couchage…), seulement une fiche avec matériaux et alertes ; pas de score pour les soins dont aucun ingrédient n'est évaluable. Même règle pour toutes les marques. Répondre « d'accord » suffit.
