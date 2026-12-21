@@ -59,3 +59,15 @@ test('« céréales (4 % maïs, 4 % blé) » : les 4 % ne sont pas la part des c
   const r = analyze(p('Céréales (4% maïs, 4% blé, 4% riz), poulet 10 %'), null);
   assert.equal(r.composition.premier.percent, undefined);
 });
+
+test('graisses au-dessus du minimum : information neutre, jamais une qualité ; dites à un animal en surpoids', () => {
+  const r = analyze(p('Poulet 30 %, riz'), { name: 'Mina', species: 'chat', ageMonths: 40, silhouette: 'surpoids' });
+  const x = pointsFiche(r);
+  assert.ok(!titres(x.qualites).some((t) => /graisses/i.test(t)));
+  const g = x.infos.find((i) => i.titre === 'Graisses');
+  assert.match(g.texte, /énergie/); assert.ok(g.source.url);
+  assert.ok(titres(x.qualites).includes('Assez de protéines'));
+  assert.ok(r.pourAnimal.lignes.some((l) => l.etat === 'verif' && /poids en trop/.test(l.texte)));
+  const maigre = pointsFiche(analyze(p('Poulet 30 %, riz', { analysis: { protein: 34, fat: 4, moisture: 8 } }), null));
+  assert.ok(titres(maigre.vigilances).includes('Graisses')); // sous le minimum : point de vigilance
+});

@@ -1493,3 +1493,10 @@ Aucune nouvelle demande de Chloé (journal, backlog, tickets du dépôt). Phase 
 ### À faire par Chloé
 - [ ] Envoyer une capture de la fiche Yuka si un détail lui manque.
 - [ ] Dire si elle garde le comparateur, « Disponible sur GREENPATTES » et les alternatives sur la fiche.
+
+## 21 décembre 2026, soir — Question de Chloé : pourquoi « Graisses » en vert ?
+- Elle a raison : la FEDIAF ne publie qu'un minimum. Le dépasser n'est pas une qualité. Les graisses passent dans « Bon à savoir » (gris), avec l'énergie qu'elles apportent (NRC 2006). Sous le minimum : toujours un point de vigilance. Les notes ne changent pas.
+- Protéines : « Assez de protéines », avec le minimum affiché.
+- Animal en surpoids (profil) : une ligne « À vérifier » sur les graisses et la quantité.
+- 287 tests, build, vocabulaire et accessibilité contrôlés, captures 390 et 1280 px.
+- Question ouverte pour le vétérinaire qui relira la méthode : faut-il enlever des points à partir d'un certain taux de graisses, et avec quelle source ?

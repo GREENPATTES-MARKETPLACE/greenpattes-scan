@@ -88,6 +88,9 @@ export function analyserPourAnimal(r, profil, rules, sources) {
   // 6. Poids annoncé sur l'étiquette
   for (const l of de('poids')) ajoute(etatDe(l), T.poids, l.text, l.source);
 
+  // Surpoids : les graisses et la quantité comptent, même quand le minimum est couvert
+  if (profil.silhouette === 'surpoids' && r.family === 'alimentation' && convientEspece && Number.isFinite(r.nutriments?.fat)) ajoute('verif', T.poids, fill(T.poidsGraisses, { ...v, g: pct(r.nutriments.fat) }), src('nrc2006'));
+
   // 7. Santé, sensibilités, mode de vie
   const autres = lignes.filter((l) => !['espece', 'substance', 'allergie', 'age', 'poids'].includes(l.sujet) && l.type !== 'ok');
   // Plusieurs remarques sur sa santé : une seule rubrique

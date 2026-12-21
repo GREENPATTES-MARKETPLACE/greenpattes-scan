@@ -23,7 +23,7 @@ const DESSINS = {
 const dessin = (p) => {
   const t = p.titre;
   if (p.alerte) return icones.alerte;
-  if (/^Protéines/.test(t)) return DESSINS.proteines;
+  if (/protéines/i.test(t)) return DESSINS.proteines;
   if (/^Graisses/.test(t)) return DESSINS.graisses;
   if (/^Fibres|fibres longues/.test(t)) return DESSINS.fibres;
   if (/^parfum|huiles? essentielle/i.test(t)) return DESSINS.graisses;
