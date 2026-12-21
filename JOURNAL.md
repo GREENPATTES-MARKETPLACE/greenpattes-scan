@@ -1397,3 +1397,4 @@ Aucune nouvelle demande de Chloé (journal, backlog, tickets du dépôt). Phase 
 - Contrôler la lecture nocturne du catalogue et les origines par ingrédient ; retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
 ### À faire par Chloé
 - Rien de nouveau : les questions de l'entrée précédente restent ouvertes.
+- Déploiement GitHub Pages du commit 918856b : réussi.
