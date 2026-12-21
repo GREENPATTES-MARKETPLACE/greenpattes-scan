@@ -83,6 +83,8 @@ export const sources = {
   carlotti2005: { court: 'Carlotti et Gatto (2005)', titre: 'Carlotti D.N., Gatto H., « The art of shampoos in canine and feline dermatology », J. Hell. Vet. Med. Soc. 56 (2005) 162-173', url: 'https://doi.org/10.12681/jhvms.15080' },
   dermatoUmn: { court: 'Université du Minnesota', titre: 'Université du Minnesota, Small and Large Animal Dermatology Handbook, « Contact Dermatitis »', url: 'https://open.lib.umn.edu/animaldermatology/chapter/contact-allergy-small-and-large-animals' },
   vcaSoins: { court: 'VCA (cliniques vétérinaires)', titre: 'VCA Animal Hospitals, « Personal Care Products and Your Pet »', url: 'https://vcahospitals.com/know-your-pet/personal-care-products-and-your-pet' },
+  vcaSaule: { court: 'VCA (cliniques vétérinaires)', titre: 'VCA Animal Hospitals, « White Willow Bark » (2026) : l\'écorce de saule blanc (Salix alba) est la source dont l\'aspirine a été tirée', url: 'https://vcahospitals.com/know-your-pet/white-willow-bark' },
+  vcaSalicylesChat: { court: 'VCA (cliniques vétérinaires)', titre: 'VCA Animal Hospitals, fiche « aspirine chez le chat » de R. Schmid, A. Brutlag et R. Gollakner, mise à jour le 26 juin 2026 : le chat est particulièrement sensible à l\'aspirine et aux salicylés', url: 'https://vcahospitals.com/know-your-pet/aspirin-poisoning-in-cats' },
   pdsaHuiles: { court: 'PDSA (vétérinaires)', titre: 'PDSA, association vétérinaire britannique, « Are essential oils toxic to cats? »', url: 'https://pdsa.org.uk/cats-and-essential-oils-advice' },
   aspcaAliments: { court: 'ASPCA (antipoison animal)', titre: 'ASPCA Poison Control, « People Foods to Avoid Feeding Your Pets »', url: 'https://www.aspca.org/pet-care/aspca-poison-control/people-foods-avoid-feeding-your-pets' },
   avma: { court: 'AVMA (vétérinaires américains)', titre: 'American Veterinary Medical Association, « Household hazards »', url: 'https://www.avma.org/resources-tools/pet-owners/petcare/household-hazards' },
@@ -107,7 +109,7 @@ export const sources = {
 };
 
 export default {
-  version: '2.7-provisoire',
+  version: '2.8-provisoire',
   date: '2026-12-21',
   provisional: true,
   provisionalNotice: 'Méthode provisoire, publique et sourcée : elle peut évoluer. Elle ne remplace pas l\'avis d\'un vétérinaire.',
@@ -123,6 +125,7 @@ export default {
     { version: '2.5-provisoire', date: '2026-12-21', note: 'Parfums d\'ambiance : pas de note, car nous n\'avons pas de source pour juger un produit vaporisé dans la pièce. Consignes d\'emballage mal séparées de la recette : elles ne sont plus comptées comme des ingrédients. Un aliment rangé par erreur avec des accessoires est de nouveau lu comme un aliment.' },
     { version: '2.6-provisoire', date: '2026-12-21', note: 'Curseurs des protéines et des graisses pour le chien et le chat. Aucune note ne change.' },
     { version: '2.7-provisoire', date: '2026-12-21', note: 'Savon ou shampoing dont la liste ne cite rien qui lave : pas de note, car la liste est sans doute incomplète. Bâtonnets à mâcher et crèmes à lécher : jugés comme des friandises, et non comme des repas.' },
+    { version: '2.8-provisoire', date: '2026-12-21', note: 'Écorce de saule reconnue : un point « à vérifier » pour le chat, car elle contient de quoi faire de l\'aspirine et le chat y est très sensible. Aucune note ne change.' },
   ],
 
   mentions: {
@@ -975,6 +978,10 @@ export default {
     chat: { words: ['huile essentielle', 'huiles essentielles', 'essential oil', 'essential oils'], source: 'pdsaHuiles', text: 'Contient une huile essentielle. La plupart sont toxiques pour le chat, selon {source} : demandez l\'avis de votre vétérinaire avant de l\'utiliser sur {name}.', plusieurs: 'Contient des huiles essentielles. La plupart sont toxiques pour le chat, selon {source} : demandez l\'avis de votre vétérinaire avant de l\'utiliser sur {name}.', autres: 'Contient aussi une autre huile essentielle, ou plusieurs. La plupart sont toxiques pour le chat, selon {source} : demandez l\'avis de votre vétérinaire avant de l\'utiliser sur {name}.' },
   },
   vigilance: {
+    chat: [
+      // Le saule contient de la salicine, d'où l'on a tiré l'aspirine (vcaSaule). Pas de dose connue dans les produits : information, pas de pénalité
+      { words: ['écorce de saule', 'ecorce de saule', 'saule blanc', 'salix alba', 'willow bark', 'weidenrinde'], text: 'Contient de l\'écorce de saule. C\'est d\'elle qu\'on a tiré l\'aspirine. Le chat est très sensible à l\'aspirine et aux substances de sa famille, selon {source}. La dose n\'est pas connue : demandez l\'avis de votre vétérinaire. Information sans effet sur le score.', source: 'vcaSalicylesChat' },
+    ],
     chien: [
       // L'extrait n'est pas le fruit : les intoxications publiées concernent des raisins mangés entiers (raisinChien)
       { words: EXTRAITS_RAISIN, text: 'Contient un extrait de raisin (et non le fruit). Pour cet extrait utilisé comme arôme, l\'{source} n\'a pas pu établir de teneur sans risque pour le chien. Il est autorisé pour les autres espèces. Information sans effet sur le score.', source: 'extraitRaisin' },

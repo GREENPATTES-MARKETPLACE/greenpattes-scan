@@ -22,7 +22,7 @@ export const INTERDITS = [
 
 // Noms propres ou adresses de sources qui contiennent un mot de la liste sans être une allégation
 // (titres exacts de publications scientifiques citées en source, jamais utilisés comme qualificatif d'un produit)
-const AUTORISES = ['aspca poison control', 'aspca-poison-control', 'animal poison control', 'animal-poison-control', 'pet poison helpline', 'allium species poisoning in dogs and cats', 'experimental benzoic acid poisoning in the cat'];
+const AUTORISES = ['aspca poison control', 'aspca-poison-control', 'animal poison control', 'animal-poison-control', 'pet poison helpline', 'allium species poisoning in dogs and cats', 'experimental benzoic acid poisoning in the cat', 'aspirin-poisoning-in-cats'];
 
 const RACINES = ['src', 'index.html', 'public'];
 const EXTENSIONS = new Set(['.js', '.mjs', '.html', '.css', '.json', '.webmanifest', '.md', '.txt', '.svg']);
