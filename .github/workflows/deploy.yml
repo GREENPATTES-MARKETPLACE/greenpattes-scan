@@ -5,7 +5,9 @@ on:
     branches: [main]
   workflow_dispatch:
   schedule:
-    - cron: '17 2 * * *' # chaque nuit : rappels RappelConso et catalogue GREENPATTES à jour
+    # Chaque nuit : rappels RappelConso et catalogue GREENPATTES à jour. Heure choisie entre deux séances
+    # de développement (GitHub lance souvent ces tâches avec 40 à 50 minutes de retard).
+    - cron: '37 0 * * *'
 
 permissions:
   contents: read
@@ -14,7 +16,9 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  # Un envoi de code attend la fin du déploiement en cours : il ne doit jamais interrompre
+  # la lecture nocturne du catalogue (arrivé le 21/12).
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -48,6 +52,9 @@ jobs:
         run: node scripts/catalogue.mjs
         continue-on-error: true
         timeout-minutes: 30
+      - name: Audit du catalogue (produits notés, sans note, à vérifier)
+        run: node scripts/audit-catalogue.mjs --detail
+        continue-on-error: true
       - name: Build
         run: npm run build
       - uses: actions/configure-pages@v5
