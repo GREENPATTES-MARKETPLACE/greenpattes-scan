@@ -40,3 +40,11 @@ export function nouvelleListeAcceptable(nbAncien, nbNouveau, part = 0.5) {
   if (!nbAncien) return true;
   return nbNouveau >= Math.ceil(nbAncien * part);
 }
+
+/**
+ * Le fichier publié a-t-il déjà été lu aujourd'hui (date UTC) ? Sert aux lectures de rattrapage de la nuit :
+ * si la première lecture a abouti, la boutique n'est pas parcourue une seconde fois.
+ */
+export function dejaLuAujourdhui(maj, maintenant = new Date()) {
+  return typeof maj === 'string' && maj === maintenant.toISOString().slice(0, 10);
+}

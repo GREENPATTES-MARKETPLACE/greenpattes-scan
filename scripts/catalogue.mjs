@@ -4,7 +4,7 @@
 // l'appli les note alors avec exactement les mêmes règles que tous les autres produits.
 // Politesse : une requête à la fois, pause entre deux pages, identifiant clair. Aucune commande, aucun compte.
 import { writeFileSync, mkdirSync } from 'node:fs';
-import { lirePrecedent, nouvelleListeAcceptable } from './donnees-publiees.mjs';
+import { lirePrecedent, nouvelleListeAcceptable, dejaLuAujourdhui } from './donnees-publiees.mjs';
 
 const SITE = 'https://greenpattes.com';
 const SORTIE = 'public/greenpattes.json';
@@ -160,6 +160,9 @@ if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop()
     console.log(`Catalogue du ${d.maj} revu sans lire la boutique : ${produits.length} produits (${d.produits.length - produits.length} doublons retirés)`);
     writeFileSync(SORTIE, JSON.stringify({ ...d, produits }));
   }
+} else if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop()) && process.argv.includes('--si-ancien') && dejaLuAujourdhui(lirePrecedent(SORTIE)?.maj)) {
+  // Lecture de rattrapage : la boutique a déjà été lue aujourd'hui, on ne la parcourt pas une seconde fois
+  console.log(`Catalogue déjà lu aujourd'hui (${lirePrecedent(SORTIE).maj}) : boutique non relue.`);
 } else if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop())) {
   principal().catch((e) => {
     console.log(`::warning::Catalogue GREENPATTES non mis à jour : ${e.message}`);

@@ -5,9 +5,11 @@ on:
     branches: [main]
   workflow_dispatch:
   schedule:
-    # Chaque nuit : rappels RappelConso et catalogue GREENPATTES à jour. Heure choisie entre deux séances
-    # de développement (GitHub lance souvent ces tâches avec 40 à 50 minutes de retard).
+    # Chaque nuit : rappels RappelConso et catalogue GREENPATTES à jour (GitHub lance souvent ces tâches avec
+    # 40 à 50 minutes de retard). Seconde heure de rattrapage : une tâche en attente peut être remplacée par
+    # un envoi de code (le 21/12, la lecture a été annulée ainsi). Elle ne relit pas la boutique si c'est déjà fait.
     - cron: '37 0 * * *'
+    - cron: '17 3 * * *'
 
 permissions:
   contents: read
@@ -47,10 +49,15 @@ jobs:
         run: node scripts/rappels.mjs --diagnostic
         continue-on-error: true
       - name: Catalogue public de greenpattes.com (lecture seule, la nuit seulement)
-        # La boutique est en production : elle n'est parcourue que la nuit (ou à la demande) ;
-        # les autres déploiements reprennent le catalogue déjà publié.
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
-        run: node scripts/catalogue.mjs
+        # La boutique est en production : elle n'est parcourue que la nuit (ou à la demande), une fois par jour.
+        # Un envoi de code de nuit (avant 5 h UTC) rattrape une lecture nocturne annulée. Le jour, les déploiements
+        # reprennent le catalogue déjà publié.
+        env:
+          EVENEMENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENEMENT" = workflow_dispatch ]; then node scripts/catalogue.mjs
+          elif [ "$EVENEMENT" = schedule ] || [ "$(date -u +%H)" -lt 5 ]; then node scripts/catalogue.mjs --si-ancien
+          else echo "Journée : catalogue déjà publié repris, boutique non lue."; fi
         continue-on-error: true
         timeout-minutes: 30
       - name: Catalogue déjà lu revu avec les règles de classement actuelles (sans lire la boutique)

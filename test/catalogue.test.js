@@ -39,3 +39,12 @@ test('page produit : code-barres, marque, prix, espèce, famille, constituants e
   assert.equal(r.status, 'scored'); // noté avec les mêmes règles que tous les produits
   assert.equal(r.species, 'chien');
 });
+
+test('lecture de rattrapage : la boutique n\'est pas relue si le catalogue publié date d\'aujourd\'hui', async () => {
+  const { dejaLuAujourdhui } = await import('../scripts/donnees-publiees.mjs');
+  const nuit = new Date('2026-12-22T03:40:00Z');
+  assert.equal(dejaLuAujourdhui('2026-12-22', nuit), true);
+  assert.equal(dejaLuAujourdhui('2026-12-21', nuit), false);
+  assert.equal(dejaLuAujourdhui(null, nuit), false);
+  assert.equal(dejaLuAujourdhui(undefined, nuit), false);
+});
