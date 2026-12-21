@@ -31,6 +31,8 @@ const motifs = INTERDITS.map((m) => ({ m, re: new RegExp(`(^|[^\\p{L}\\p{N}])${e
 function fichiers(chemin) {
   let st;
   try { st = statSync(chemin); } catch { return []; }
+  // Étiquettes recopiées des bases ouvertes et rappels officiels : ce ne sont pas des textes de l'appli
+  if (/public\/(classements|rappels\.json|greenpattes\.json)/.test(chemin.split('\\').join('/'))) return [];
   if (st.isFile()) return EXTENSIONS.has(extname(chemin)) ? [chemin] : [];
   return readdirSync(chemin).flatMap((f) => fichiers(join(chemin, f)));
 }

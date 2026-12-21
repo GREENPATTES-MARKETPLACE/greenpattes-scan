@@ -1434,3 +1434,17 @@ Aucune nouvelle demande de Chloé (journal, backlog, tickets du dépôt). Phase 
 ### Vérifié
 - Même téléphone lent simulé, réseau lent : ouverture 0,3 s, premier rayon 1,7 s, changement de sous-rayon 0,1 à 0,7 s. Retour d'une fiche : même filtre et même place.
 - 267 tests, build sans avertissement, vocabulaire conforme, accessibilité, captures 390 et 1280 px. Pas de relecture indépendante de cette refonte.
+
+## 21 décembre 2026, soir — Demande de Chloé : e-mail en cas de rappel officiel (Premium)
+### Fait
+- L'alerte dans l'appli reste gratuite pour tous. Les abonnés Premium reçoivent en plus un e-mail (Brevo), une seule fois par rappel, avec la fiche officielle et de quoi l'arrêter.
+- Fonctions Supabase `rappels-suivi` (liste des produits de l'abonné) et `rappels-envoi` (appelée chaque nuit après la mise en ligne de la liste officielle), migration `rappels_email`. Case « M'envoyer aussi un e-mail » dans Alertes de rappel. Coupée : la liste est effacée du serveur.
+- Page Premium, aide, CGU, CGV, confidentialité, cahier des charges mis à jour.
+### Vérifié
+- 6 tests avec des doublures (abonné, non abonné, abonnement terminé, échec de Brevo, arrêt, compte de démonstration), `deno check`, 273 tests au total, écran testé avec un serveur simulé en 390 et 1280 px.
+- **Pas encore en service** : aucun vrai e-mail n'est parti. Il faut les secrets ci-dessous.
+### Décision
+- Case cochée par défaut pour les abonnés : c'est un service compris dans l'abonnement, pas une publicité.
+- Aucun e-mail aux comptes de démonstration (adresse non vérifiée), sauf l'adresse mise dans `RAPPELS_DEMO` pour un essai.
+### À faire par Chloé
+- [ ] Les mêmes secrets que pour Premium et l'ajout de produits : `docs/premium-stripe.md` (GitHub et Stripe) puis `BREVO_CLE` (`docs/ajout-produits.md`). Rien de plus pour l'e-mail de rappel.

@@ -46,7 +46,6 @@ test('catalogue : gamelle et sac à friandises sont des accessoires, mastication
 
 test('rappels officiels : ouverts à tous, jamais présentés comme un avantage Premium', () => {
   for (const f of ['src/ecrans/rappels.js', 'src/ecrans/premium.js']) assert.doesNotMatch(readFileSync(f, 'utf8'), /Alertes de rappel de produits|font partie de Premium/);
-  assert.doesNotMatch(readFileSync('src/ecrans/rappels.js', 'utf8'), /estPremium/);
   const cgv = readFileSync('src/ecrans/legal.js', 'utf8');
   assert.doesNotMatch(cgv, /<li>les alertes de rappel/);
   const d = { rappels: { 1: { titre: 'A', lien: 'x', date: '2026-01-01' }, 2: { titre: 'A', lien: 'x', date: '2026-01-01' }, 3: { titre: 'B', lien: 'y', date: '2026-06-01' } } };

@@ -13,6 +13,7 @@ import { barreNavigation, barreHaut, menuOptions } from './ui.js';
 import logoBlanc from './logo-blanc.svg';
 import { intro } from './ecrans/intro.js';
 import { pageFavoris } from './ecrans/favoris.js';
+import { envoyerSuivi } from './app/suivi-rappels.js';
 import { pageClassements } from './ecrans/classements.js';
 import { pageRecherche } from './ecrans/recherche.js';
 import { pageBesoins } from './ecrans/besoins.js';
@@ -166,7 +167,7 @@ function brancherMenu() {
 window.addEventListener('hashchange', afficher);
 afficher();
 // Statut Premium revérifié à chaque lancement (et au retour au premier plan)
-const verifierPremium = () => { if (estConnecte()) actualiserStatut().catch(() => {}); };
+const verifierPremium = () => { if (estConnecte()) actualiserStatut().then(envoyerSuivi).catch(() => {}); };
 verifierPremium();
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') verifierPremium(); });
 

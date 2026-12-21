@@ -30,7 +30,8 @@ Source : dossier projet « GREENPATTES Scan » de Chloé (Bureau GREENPATTES). C
 | Profils d'animaux | 1 | Illimités |
 | Fiche, alertes, alternatives, recherche | Oui | Oui |
 | Comparateur | Non | Oui |
-| Alertes de rappel (RappelConso) | Oui | Oui (gratuit pour tous depuis le 21/12, décision de Chloé) |
+| Alertes de rappel dans l'appli (RappelConso) | Oui | Oui |
+| E-mail en cas de rappel officiel | Non | Oui |
 | Historique et favoris | 30 derniers scans | Illimités, synchronisés |
 
 ~~Au lancement du 4 janvier, le Premium et l'ajout par photos s'affichent « Bientôt »~~ → **Premium prêt pour le 31/12** (décision du 17/12) ; l'analyse photo et l'ajout par photos restent « Bientôt ».
@@ -90,4 +91,4 @@ Informations environnementales (factuelles, sans note) : emballage déclaré (re
 - Fiche adaptée à l'animal enregistré, avec une analyse spécialement pour lui.
 - Appliqué ainsi : l'origine et les matières sont des informations, sans effet sur la note (origine presque toujours absente des fiches ; pas de note environnementale, voir `cadre-juridique.md`). Huile essentielle déconseillée au chat par le PDSA, sans dose indiquée : 49/100 au plus (la règle 1, à 10, reste pour les autres substances signalées).
 - Classements : tous les rayons, avec les titres du menu de greenpattes.com. Un appui sur un rayon ouvre sa liste. Les rayons sans note (accessoires, compléments, certains soins) sont rangés par ordre alphabétique, avec les matières.
-- Alertes de rappel officielles : gratuites pour tous, retirées des avantages Premium.
+- Alertes de rappel officielles dans l'appli : gratuites pour tous. **Premium : un e-mail en plus** (demande de Chloé, 21/12).

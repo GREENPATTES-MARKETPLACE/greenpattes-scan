@@ -13,7 +13,8 @@
 | Secret | Rôle | Obligatoire |
 | --- | --- | --- |
 | `VALIDATION_CLE` | Mot de passe de l'écran de validation : une longue phrase choisie par Chloé (20 caractères au moins), à saisir sur l'écran `#/validation` | Oui |
-| `BREVO_CLE` | Clé API Brevo (compte GREENPATTES) pour les e-mails aux contributeurs | Pour les e-mails |
+| `BREVO_CLE` | Clé API Brevo (compte GREENPATTES) pour les e-mails aux contributeurs et les e-mails de rappel officiel (Premium) | Pour les e-mails |
+| `RAPPELS_DEMO` | Pour essayer l'e-mail de rappel avant l'ouverture : l'adresse du compte de démonstration autorisé à en recevoir | Non |
 | `BREVO_EXPEDITEUR` | Adresse d'expédition validée dans Brevo (par défaut contact@greenpattes.com) | Non |
 | `IA_CLE` | Clé de l'IA de vision qui lit les étiquettes (le code utilise l'API Claude d'Anthropic ; quelques centimes par produit) | Non (sans elle : saisie à la main) |
 | `IA_MODELE` | Modèle d'IA à utiliser (par défaut claude-haiku-5-5) | Non |

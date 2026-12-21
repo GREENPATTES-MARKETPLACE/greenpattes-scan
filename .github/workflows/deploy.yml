@@ -79,3 +79,11 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+      - name: E-mails de rappel aux abonnés Premium (nouvelle liste officielle en ligne)
+        # Sans effet tant que les fonctions Supabase ne sont pas déployées. Un rappel n'est envoyé qu'une fois par compte.
+        if: github.event_name == 'schedule'
+        continue-on-error: true
+        run: |
+          sleep 60
+          code=$(curl -s -o /tmp/r.json -w '%{http_code}' -X POST -H 'Content-Type: application/json' -d '{}' https://lccrgjnncdzarxyfuxgi.supabase.co/functions/v1/rappels-envoi)
+          echo "rappels-envoi : $code $(head -c 200 /tmp/r.json)"

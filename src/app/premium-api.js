@@ -33,7 +33,7 @@ function compte() {
   return estDemo() ? { email: s.client?.email, demo: true } : { jeton: s.jeton };
 }
 
-async function appeler(fonction, corps) {
+export async function appeler(fonction, corps) {
   let r;
   try {
     r = await fetch(`${SUPABASE_URL}/functions/v1/${fonction}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...corps, compte: compte() }) });

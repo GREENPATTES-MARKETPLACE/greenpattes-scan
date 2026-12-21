@@ -23,3 +23,9 @@ verify_jwt = false
 
 [functions.produit-publie]
 verify_jwt = false
+
+[functions.rappels-suivi]
+verify_jwt = false
+
+[functions.rappels-envoi]
+verify_jwt = false
