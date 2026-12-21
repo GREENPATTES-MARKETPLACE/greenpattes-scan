@@ -1314,3 +1314,33 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Contrôler la lecture nocturne du catalogue ; appliquer la décision de Chloé ci-dessous ; finition. Relecture finale le 30/12, rapport le 31/12.
 ### À faire par Chloé
 - [ ] **Décider pour les accessoires et les soins** (complète la question du 17/12, 11 h 27). Les 414 produits GREENPATTES notés sont tous « Excellent », dont 393 à 100/100 : 373 accessoires et jouets (surtout laisses, colliers, harnais) et 17 soins (dont 12 fleurs de Bach). La grille ne cherche que quelques matériaux et risques, elle ne peut donc presque pas les départager. Risque : une appli qui semble favoriser la boutique. **Proposition de Fred** : plus de score pour les accessoires (laisses, colliers, harnais, couchage…), seulement une fiche avec matériaux et alertes ; pas de score pour les soins dont aucun ingrédient n'est évaluable. Même règle pour toutes les marques. Répondre « d'accord » suffit.
+
+## 21 décembre 2026, 10 h 56 — Demande de Chloé : composition expliquée, notation plus précise, allégations
+### Demandes de Chloé (21/12, dans la conversation)
+- « La méthode de notation est encore trop superficielle » : s'appuyer sur des recherches vétérinaires fiables, toujours avec les sources, et analyser la composition plus précisément.
+- Récapitulatif des ingrédients, et à quoi servent les substances ajoutées. Plus transparent, plus facile à comprendre.
+- **Consigne permanente** : toujours faire attention aux allégations réglementaires pour les produits pour animaux (ajoutée à `CLAUDE.md` et `docs/cadre-juridique.md`).
+### Fait
+- **« Composition expliquée » sur chaque fiche** : récapitulatif (nombre d'ingrédients, le plus présent, ingrédients indiqués par catégorie, substances ajoutées), puis chaque ingrédient à toucher (ce que c'est, à quoi ça sert, source). Substances ajoutées regroupées par fonction. Glossaire : `src/scoring/ingredients.js` ; lecture : `src/scoring/composition.js`.
+- **Méthode 2.0-provisoire** : composition 50 points (30 avant), nutrition 30, additifs 20.
+  - Précision des noms, les premiers ingrédients comptant davantage. Étiquette presque sans nom : 74/100 au plus.
+  - Chien et chat : seuls les minimums FEDIAF 2025 comptent (adulte ou croissance). Fibres, cendres et glucides sont affichés sans effet : l'ancienne méthode les pénalisait en citant la FEDIAF, dont les tableaux lus ne fixent pas de limite.
+  - Additifs jugés sur les avis EFSA pour les animaux. Tartrazine, E110, E124, E129, sorbates et BHA ne sont plus pénalisés pour le chien et le chat (jugés sûrs aux doses évaluées). Dioxyde de titane : autorisation refusée dans l'UE, note plafonnée. BHT : sécurité non établie, 6 points en moins.
+  - Critère sans information : non compté.
+  - Chien : un premier ingrédient végétal n'est plus un reproche (aucune source).
+- **Accessoires et jouets : plus de note**, seulement les matériaux et points à vérifier. **Soins sans assez d'ingrédients évaluables : pas de note.** C'est la proposition du matin ; je l'ai appliquée parce que Chloé demande une note fondée sur des recherches vétérinaires et qu'aucune ne permet de noter une laisse. À confirmer par elle.
+- Chat et huile essentielle : « À vérifier » au lieu de « Rien à signaler ».
+### Vérifié
+- Sources lues une par une le 21/12. Certaines définitions européennes l'ont été dans leur version britannique (legislation.gov.uk), EUR-Lex étant illisible depuis la séance.
+- Relecture indépendante (449 fiches) : 42 points, puis contre-vérification : 14 restants. Les plus graves sont corrigés et couverts par des tests ; la dernière série de corrections n'a pas été relue par le testeur.
+- Sur l'échantillon de 458 fiches : 214 notées, 107 « Excellent » (170 avant), 94 « Bon » (40 avant), 12 « Médiocre », 1 « Mauvais ». 94 % des ingrédients lus sont expliqués.
+- 241 tests, build sans avertissement, vocabulaire conforme, `npm run a11y` : 0 problème, captures 390 et 1280 px. Déploiement du commit 3ddfcfb réussi.
+### Limites connues
+- Ingrédients en norvégien, croate ou portugais non expliqués ; étiquettes très mal saisies encore imparfaites.
+- Croquettes riches en céréales toujours bien notées : aucune limite publiée pour les glucides.
+- Catalogue GREENPATTES : 20 produits notés sur 458, tous « Excellent » ; 402 accessoires et 19 soins sans note.
+### Prochaine tâche
+- Retours de Chloé sur « Composition expliquée » ; contrôle de la lecture nocturne du catalogue. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- [ ] Confirmer : plus de note pour les accessoires, ni pour les soins sans assez d'ingrédients évaluables (remplace la question du matin).
+- [ ] Faire vérifier certains **noms de produits de greenpattes.com** au regard des allégations : « Complément immunité – défenses naturelles », « Complément articulation », « Fleurs de Bach Boulimie », « Baume réparateur peau abîmée ». Je n'ai lu que les noms, pas les pages.
