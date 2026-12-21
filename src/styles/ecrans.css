@@ -794,6 +794,7 @@ div.point { padding: 8px 0; }
 .point-rond { flex: none; width: 13px; height: 13px; border-radius: 50%; }
 .points-vert .point-rond { background: #00B894; }
 .points-rouge .point-rond { background: #D63B3B; }
+.points-rouge .point-rond.leger { background: #E67E22; }
 .point .chevron { flex: none; display: grid; color: var(--texte-doux); transition: transform .15s; }
 .point .chevron svg { width: 16px; height: 16px; }
 .point[open] > summary .chevron { transform: rotate(90deg); }
@@ -865,6 +866,7 @@ div.point { padding: 8px 0; }
 .curseur-bornes span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
 .curseur-bornes .gauche { transform: translateX(-92%); }
 .curseur-bornes .droite { transform: translateX(-8%); }
+.curseur-note { display: block; margin-top: 6px; font-size: 13px; color: var(--texte-doux); }
 .curseur-legende { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 4px; font-size: 13px; color: var(--texte-doux); }
 .curseur-legende span { display: inline-flex; align-items: center; gap: 5px; }
 .curseur-legende i { width: 9px; height: 9px; border-radius: 50%; }

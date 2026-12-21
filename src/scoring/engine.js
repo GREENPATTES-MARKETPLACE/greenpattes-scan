@@ -385,6 +385,7 @@ function scoreNutrition(p, speciesId, max, rules, sources, ctx) {
     const v = fr(Math.round(values[k] * 10) / 10);
     const age = croissance ? ' pour un jeune animal' : '';
     const curseur = ctx.complementary ? undefined : curseurDe(k, values[k], ref, speciesId, croissance, rules);
+    if (curseur) curseur.etiquette = p.analysis[k];
     const ligne = { titre: label, valeur: `${v} %`, curseur };
     const repere = k === 'fat' && !croissance ? rules.nutrition.curseurs.fat.repere[speciesId] : null;
     const zone = repere ? fill(Number(values[k].toFixed(6)) > repere ? rules.texts.graissesGras : rules.texts.graissesModere, { repere: fr(repere), article: speciesId === 'chien' ? 'un chien' : 'un chat' }) : '';
@@ -397,7 +398,7 @@ function scoreNutrition(p, speciesId, max, rules, sources, ctx) {
         : values[k] < ref[k][1] ? (ref[k][2] >= 100 ? `C'est assez pour ${croissance ? 'un jeune déjà bien grandi' : 'un animal actif'} (${fr(ref[k][0])} %), mais sous le minimum conseillé pour ${croissance ? 'un très jeune animal' : 'un animal calme, qui mange moins'} (${fr(ref[k][1])} %).` : `C'est un peu en dessous des repères conseillés (${fr(ref[k][1])} à ${fr(ref[k][2])} %).`)
           : `C'est au-dessus des repères conseillés (${fr(ref[k][1])} à ${fr(ref[k][2])} %).`;
       const court = values[k] < ref[k][0] ? 'En dessous du minimum conseillé' : values[k] < ref[k][1] ? (ref[k][2] >= 100 ? `Un peu juste pour ${croissance ? 'un très jeune animal' : 'un animal calme'}` : 'Un peu en dessous des repères') : 'Au-dessus des repères conseillés';
-      notes.push({ type: 'moins', cle: 'nutrition', ...ligne, court, text: `${label} : ${v} % hors eau. ${ecart}`, source: src(rules, sources, ref.source) });
+      notes.push({ type: 'moins', cle: 'nutrition', leger: values[k] >= ref[k][0], ...ligne, court, text: `${label} : ${v} % hors eau. ${ecart}`, source: src(rules, sources, ref.source) });
     }
   }
   const infos = (ref.infos || []).filter((k) => values[k] !== undefined).map((k) => `${rules.nutrition.nutrientLabels[k].toLowerCase()} ${values[k].toFixed(0)} %`);
@@ -421,6 +422,8 @@ function firstIngredientCheck(p, speciesId, rules) {
   return { ok: hasAny(first, good), first, diet };
 }
 
+const good0 = (rules, diet) => rules.firstIngredientGood[diet] || [];
+
 function scoreComposition(p, speciesId, max, grid, rules, sources, ctx) {
   let pts = 0;
   const notes = [];
@@ -437,6 +440,8 @@ function scoreComposition(p, speciesId, max, grid, rules, sources, ctx) {
     pts += grid.firstIngredient * (c.firstIngredientPart?.[speciesId] || 0);
     // Chien : aucune source ne fixe un premier ingrédient animal ; c'est une information, pas un reproche
     if (c.firstIngredientPart?.[speciesId] === 1) notes.push({ type: 'info', text: `Le premier ingrédient, donc le plus présent, n'est pas d'origine animale : ${premier}. Information sans effet sur la note du chien.` });
+    // Carnivore strict, liste entièrement lue et rien d'animal dedans : dit clairement
+    else if (fi.diet === 'carnivore' && L?.lignes.length && L.partReconnue === 1 && !L.lignes.some((l) => l.groupe === 'animal') && !hasAny(p._ing, [...good0(rules, fi.diet), 'animal', 'animale', 'animales', 'animaux'])) notes.push({ type: 'moins', titre: 'Aucun ingrédient animal', court: 'Dans la liste, tout vient de plantes ou de minéraux', text: `Nous n'avons trouvé aucun ingrédient d'origine animale dans la liste. ${speciesId === 'chat' ? 'Le chat' : 'Cet animal'} est un carnivore strict : parlez-en à votre vétérinaire avant de choisir cet aliment.`, source: src(rules, sources, rules.firstIngredientSource[fi.diet] || c.source.firstIngredient) });
     else notes.push({ type: 'moins', titre: fi.diet === 'herbivore' ? 'Pas de fibres longues en premier' : 'Pas d\'ingrédient animal en premier', court: premier, text: fi.diet === 'herbivore' ? `Le premier ingrédient, donc le plus présent, n'est pas une source de fibres longues : ${premier}` : `Le premier ingrédient, donc le plus présent, n'est pas d'origine animale : ${premier}`, source: src(rules, sources, rules.firstIngredientSource[fi.diet] || c.source.firstIngredient) });
   }
   // 2. Précision des noms : part des ingrédients nommés, les premiers de la liste comptant davantage
@@ -532,7 +537,10 @@ function scoreCare(p, speciesId, family, rules, sources) {
   // Ingrédients à risque
   const n1 = risquesDuSoin(p, rules, sources);
   const pts = crit[0].max - n1.reduce((s, n) => s + n.retrait, 0);
+  // Ce que l'appli ne connaît pas est dit, sans enlever de points au produit
+  const inconnus = (p._lecture?.lignes || []).filter((l) => !l.reconnu).map((l) => `« ${l.nom} »`);
   if (!n1.length) n1.push({ type: 'plus', titre: 'Ingrédients', court: 'Aucun de notre liste à surveiller', text: 'Aucun ingrédient de notre liste à surveiller' });
+  if (inconnus.length) n1.push({ type: 'info', titre: inconnus.length > 1 ? `${inconnus.length} ingrédients que nous ne connaissons pas` : 'Un ingrédient que nous ne connaissons pas', court: 'La note ne dit rien sur ce point', text: fill(rules.texts.ingredientInconnu, { liste: inconnus.join(', ') }) });
   out.risques = { points: clamp(pts, 0, crit[0].max), notes: n1 };
   // Adaptation
   const C = rules.care;
@@ -712,9 +720,13 @@ function compatibility(p, profile, targetSpecies, rules, sources, { verdict = tr
       lines.push({ sujet: 'substance', type: 'alerte', text: texte, source: t.source });
     }
   }
+  // Point de vigilance de l'espèce (extrait de raisin et chien) : jamais « rien à signaler » non plus
+  if (profile.species) for (const x of vigilances(p, profile.species, rules, sources)) lines.push({ sujet: 'substance', type: 'verif', text: x.text, source: x.source });
   // Huiles essentielles et chat : jamais « rien à signaler »
   const V = rules.verifEspece?.[profile.species];
-  if (V && !lines.some((l) => l.source?.key === V.source) && hasAny(p._ing, V.words)) lines.push({ sujet: 'substance', type: 'verif', text: fill(V.text, { name, source: src(rules, sources, V.source).court }), source: src(rules, sources, V.source) });
+  const nommee = V && lines.some((l) => l.source?.key === V.source);
+  const huiles = (p._lecture?.lignes || []).filter((l) => l.id === 's-ess').length;
+  if (V && (!nommee || huiles > 1) && hasAny(p._ing, V.words)) lines.push({ sujet: 'substance', type: 'verif', text: fill(nommee ? V.autres : huiles > 1 ? V.plusieurs : V.text, { name, source: src(rules, sources, V.source).court }), source: src(rules, sources, V.source) });
   // Allergies : présence nommée → alerte ; origine non précisée ou composition inconnue → à vérifier
   const lisible = p._ingRaw && !ingredientsIllisibles(p);
   const autreEspece = targetSpecies && profile.species && targetSpecies !== profile.species; // déjà « Non adapté » : pas de « à vérifier » en plus
@@ -732,7 +744,7 @@ function compatibility(p, profile, targetSpecies, rules, sources, { verdict = tr
       if (['alimentation', 'friandises'].includes(p.family)) lines.push({ sujet: 'allergie', allergene: a, type: 'verif', text: fill(rules.texts.allergenUnknown, { allergen: al.label, name }) });
       continue;
     }
-    const vagues = al.vague ? findWords(p._ing, rules.allergenVague?.[al.vague] || []) : [];
+    const vagues = al.vague ? findWords((rules.allergenVagueSauf || []).reduce((t, m) => removeWord(t, m), p._ing), rules.allergenVague?.[al.vague] || []) : [];
     if (vagues.length) lines.push({ sujet: 'allergie', allergene: a, type: 'verif', text: fill(rules.texts.allergenVague, { words: fr(vagues, rules), allergen: al.label, name }) });
   }
   const min = minAgeMonths(p, rules);
@@ -868,8 +880,21 @@ export function statutCourt(r) {
   if (m.includes('sansNote')) return 'Accessoire, sans note';
   if (m.includes('lot')) return 'Lot, non noté';
   if (m.includes('complement')) return 'Aliment complémentaire, sans note';
-  if (m.includes('ambiance') || (m.length === 1 && m[0] === 'soin')) return 'Soin, sans note';
+  if (m.includes('ambiance') || (m.length === 1 && ['soin', 'lavant'].includes(m[0]))) return 'Soin, sans note';
   return 'Infos manquantes';
+}
+
+/** Mélanges que l'étiquette d'un soin ne détaille pas (« base lavante », « conservateur »), chacun cité une fois. */
+function melangesDe(p, lecture, rules) {
+  const vus = [...new Set([...findWords(p._ing, rules.care.vagues), ...(p.melange ? [p.melange] : [])])];
+  for (const l of lecture.categories) { const n = l.nom.toLowerCase(); if (!vus.some((v) => norm(n).includes(norm(v)) || norm(v).includes(norm(n)))) vus.push(n); }
+  return vus;
+}
+
+/** Savon ou shampoing dont la liste ne cite rien qui lave : il manque sans doute des ingrédients. */
+function lavantAbsent(p, lecture, rules) {
+  const L = rules.care.lavant; const nom = norm(p.name);
+  return hasAny(nom, L.noms) && !hasAny(nom, L.sauf) && !hasAny(p._ing, L.mots) && !lecture.lignes.some((l) => L.ids.includes(l.id) || !l.reconnu);
 }
 
 function analyser(product, profile, rules, sources) {
@@ -900,8 +925,8 @@ function analyser(product, profile, rules, sources) {
     mentions: { methode: fill(rules.mentions.methode, { version: rules.version }), odbl: rules.mentions.odbl },
     environment: environmentFacts(p, rules),
     composition: lecture,
-    melanges: family === 'soins' ? [...new Set([...findWords(p._ing, rules.care.vagues), ...(p.melange ? [p.melange] : [])])] : [],
-    risquesSoin: family === 'soins' ? rules.careRisks.filter((x) => x.animal && hasAny(p._ing, x.words)).map((x) => ({ quoi: x.animal, d: x.d, source: src(rules, sources, x.source) })) : [],
+    melanges: family === 'soins' ? melangesDe(p, lecture, rules) : [],
+    risquesSoin: family === 'soins' ? rules.careRisks.filter((x) => x.animal && hasAny(p._ing, x.words)).map((x) => ({ quoi: x.animaux && lecture.lignes.filter((l) => l.id === 's-ess').length > 1 ? x.animaux : x.animal, d: x.d, source: src(rules, sources, x.source) })) : [],
     origine: origineDe(p, rules),
     stade: stadeDeVie(p, family, rules),
     complementaire: hasAny(p._all, rules.complementaryWords),
@@ -980,6 +1005,7 @@ function analyser(product, profile, rules, sources) {
     const melange = p.melange || (rules.care.vagues && hasAny(p._ing, rules.care.vagues)) || lecture.categories.length || hasAny(p._ing, rules.care.nonNotables);
     if (!toxicHit && melange) missing.push('soin');
     else if (!toxicHit && !rules.careRisks.some((x) => hasAny(p._ing, x.words)) && evaluables / Math.max(lecture.lignes.length, 1) < rules.care.partEvaluableMin) missing.push('soin');
+    else if (!toxicHit && lavantAbsent(p, lecture, rules)) missing.push('lavant');
   }
   // Parfum pour la pièce : ni appliqué sur l'animal, ni avalé, la grille des soins ne s'y applique pas
   if (family === 'soins' && hasAny(`${p._name} ${p._desc}`, rules.care.ambiance)) missing.splice(0, missing.length, 'ambiance');

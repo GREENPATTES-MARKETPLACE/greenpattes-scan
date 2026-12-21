@@ -45,7 +45,7 @@ function pageMenu(params) {
   const choisi = MENU.find((a) => a.id === params.get('e')) || animalDuMenu(actif?.species) || MENU[0];
   const sansRayon = actif?.species && !animalDuMenu(actif.species) ? `<p class="sous intro-classement">Il n'y a pas encore de rayon pour les ${esc(rules.pluriels[actif.species])}. Vous pouvez scanner les produits de ${esc(actif.name)}.</p>` : '';
   const pucesHtml = (id) => MENU.map((a) => `<button type="button" class="puce-cat${a.id === id ? ' active' : ''}" data-animal="${a.id}" aria-pressed="${a.id === id}">${illusEspece(a.id, 26, a.id === id ? '#A4E6C3' : '#E1F5EC')}<span>${esc(a.libelle)}</span></button>`).join('');
-  const rayonsHtml = (a) => a.rayons.map((r) => `<li><a class="carte rayon" href="#/classements?c=${r.sous[0].id}" data-rayon="${r.id}"><span class="rayon-icone">${iconesFamilles[r.icone]}</span><span class="rayon-texte"><strong>${esc(r.libelle)}</strong><small>${esc(r.resume)}</small></span>${icones.chevron}</a></li>`).join('');
+  const rayonsHtml = (a) => a.rayons.map((r) => `<li><a class="carte rayon" href="#/classements?c=${(r.sous.find((s) => s.id === `${actif?.species}-alimentation`) || r.sous[0]).id}" data-rayon="${r.id}"><span class="rayon-icone">${iconesFamilles[r.icone]}</span><span class="rayon-texte"><strong>${esc(r.libelle)}</strong><small>${esc(r.resume)}</small></span>${icones.chevron}</a></li>`).join('');
   return {
     titre: 'Classements',
     onglet: null,
@@ -95,7 +95,7 @@ const pourquoiSansNote = (liste) => {
   const a = (...mots) => liste.some((p) => mots.some((m) => String(p.statut).startsWith(m)));
   return [a('Accessoire') ? 'Les accessoires n\'ont pas de note : la fiche explique leurs matières.' : '',
     a('Aliment complémentaire') ? 'Ces aliments complémentaires (huiles, levures, plantes…) n\'ont pas de note : la fiche explique leur composition.' : '',
-    a('Soin', 'Infos', 'Lot') ? 'Pour les soins sans note, l\'étiquette n\'en dit pas assez.' : '',
+    a('Soin', 'Infos', 'Lot') ? 'Pour les soins sans note, l\'étiquette n\'en dit pas assez, ou nous n\'avons pas assez de sources.' : '',
     a('Médicament', 'Antiparasitaire') ? 'Les antiparasitaires ne sont jamais notés.' : ''].filter(Boolean).join(' ');
 };
 const choix = (nom, libelle, options, valeur) => `<label class="choix"><span>${libelle}</span><select data-choix="${nom}">${options.map(([v, t]) => `<option value="${esc(v)}"${v === valeur ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`;

@@ -11,7 +11,7 @@ const soin = (name, ingredientsText) => ({ source: 'opff', brand: 'X', categorie
 const alerte = (r) => r.compatibility.filter((c) => c.type === 'alerte').map((c) => c.text).join(' ');
 
 test('« chien et chat » : une substance signalée pour le chat compte et alerte, quel que soit le profil', () => {
-  const p = soin('Shampooing pour chien et chat', "Eau, Huile essentielle d'eucalyptus, Glycérine, Miel");
+  const p = soin('Shampooing pour chien et chat', "Eau, Decyl glucoside, Huile essentielle d'eucalyptus, Glycérine, Miel");
   const r = analyze(p, null);
   assert.equal(r.score, rules.caps.doseInconnue); // le PDSA juge le risque faible en très petite quantité ; la dose n'est pas donnée
   assert.match(r.alerts.find((a) => a.type === 'toxique').text, /risque est faible quand il y en a très peu/);
@@ -60,7 +60,7 @@ test('lot de plusieurs produits : pas de note ; « kitten » n’est pas un kit'
   const r = analyze(soin('Kit pelage pour chien', 'Huile de saumon 200 ml, Complément 200 ml, Brosse en hêtre'), null);
   assert.equal(r.status, 'insufficient');
   assert.ok(r.missing.includes('lot'));
-  assert.equal(analyze(soin('Kitten shampoo for cats', 'Eau, Glycérine, Miel'), null).status, 'scored');
+  assert.equal(analyze(soin('Kitten shampoo for cats', 'Eau, Decyl glucoside, Glycérine, Miel'), null).status, 'scored');
 });
 
 test('insectifuge : jamais noté', () => {

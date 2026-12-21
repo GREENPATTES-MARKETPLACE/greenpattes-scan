@@ -74,6 +74,7 @@ function sansNoteTexte(produit, r) {
   if (m.includes('lot')) return rules.texts.lot;
   if (m.includes('complement')) return rules.texts.complement;
   if (m.includes('ambiance')) return rules.texts.ambiance;
+  if (m.length === 1 && m[0] === 'lavant') return rules.texts.soinLavant;
   if (m.length === 1 && m[0] === 'soin') return r.melanges.length ? rules.texts.soinMelange.replace('{liste}', r.melanges.map((x) => `« ${x} »`).join(', ')) : rules.texts.soinSansNote;
   return r.missingText || '';
 }

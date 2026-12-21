@@ -50,7 +50,7 @@ const sansTitre = (texte, titre) => (texte.startsWith(`${titre} : `) ? majuscule
 function point(n, plus = {}) {
   const t = n.titre ? { titre: n.titre, court: n.court } : couper(n.text);
   // Une qualité sans source n'a rien de plus à dire : pas de détail vide de sens à ouvrir
-  return { ...t, valeur: n.valeur, curseur: n.curseur, texte: n.type === 'plus' && !n.source ? '' : sansTitre(n.text, t.titre), source: n.source, ...plus };
+  return { ...t, valeur: n.valeur, curseur: n.curseur, leger: n.leger, texte: n.type === 'plus' && !n.source ? '' : sansTitre(n.text, t.titre), source: n.source, ...plus };
 }
 const feminin = (t) => /^(huile|perméthrine|noix)/i.test(t);
 
@@ -83,7 +83,7 @@ export function pointsFiche(r) {
     }
     vigilances.push(point(n, { texte: `${sansTitre(n.text, n.titre)}${n.cle === 'noms' ? limite('noms') : ''}${/refusé en Europe/i.test(n.court || '') ? limite('interdit') : ''}` }));
   }
-  for (const c of r.criteria || []) if (!c.evalue && c.id === 'additifs') vigilances.push({ titre: 'Substances ajoutées non indiquées', court: P?.cause === 'additifs' ? `La note est limitée à ${P.score}/100` : 'La fiche n\'en parle pas', texte: `${c.notes[0]?.text || ''}${limite('additifs')}` });
+  for (const c of r.criteria || []) if (!c.evalue && c.id === 'additifs') (r.composition?.premier?.percent >= 100 ? infos : vigilances).push({ titre: 'Substances ajoutées non indiquées', court: P?.cause === 'additifs' ? `La note est limitée à ${P.score}/100` : 'La fiche n\'en parle pas', texte: `${c.notes[0]?.text || ''}${limite('additifs')}` });
   return { qualites, vigilances, infos };
 }
 
@@ -102,6 +102,7 @@ export function curseurHtml(c, titre) {
     <span class="curseur-barre">${zones.map((z) => `<i class="c-${z.ton}${z.ici ? ' ici' : ''}" style="width:${z.l}%"></i>`).join('')}<b style="left:${x}%"></b></span>
     <span class="curseur-bornes">${bornes.map((z, i) => `<span style="left:${pos(z.a)}%"${serre ? ` class="${i ? 'droite' : 'gauche'}"` : ''}>${nb(z.a)}&nbsp;%</span>`).join('')}</span>
     <span class="curseur-legende">${zones.map((z) => `<span${z.ici ? ' class="ici"' : ''}><i class="c-${z.ton}"></i>${esc(z.nom)}</span>`).join('')}</span>
+    <span class="curseur-note">Calculé hors eau, pour comparer les produits.${Number.isFinite(c.etiquette) && Math.abs(c.etiquette - c.valeur) >= 0.1 ? ` Sur l'étiquette : ${nb(c.etiquette)} %.` : ''}</span>
   </div>`;
 }
 
@@ -109,7 +110,7 @@ export function curseurHtml(c, titre) {
 export function lignePoint(p, ton) {
   const corps = `<span class="point-icone">${p.icone ? DESSINS[p.icone] : dessin(p)}</span>
     <span class="point-texte"><strong>${esc(p.titre)}</strong>${p.court ? `<small>${esc(majuscule(p.court))}</small>` : ''}</span>
-    ${p.valeur ? `<span class="point-valeur">${esc(p.valeur)}</span>` : ''}${ton ? `<i class="point-rond" aria-hidden="true"></i>` : ''}`;
+    ${p.valeur ? `<span class="point-valeur">${esc(p.valeur)}</span>` : ''}${ton ? `<i class="point-rond${p.leger ? ' leger' : ''}" aria-hidden="true"></i>` : ''}`;
   const detail = p.html || (p.texte || p.source ? `<p>${esc(p.texte || '')}</p>${lienSource(p.source)}` : '');
   return `<li>${detail ? `<details class="point"><summary>${corps}<span class="chevron">${icones.chevron}</span></summary><div class="point-detail">${detail}</div></details>` : `<div class="point">${corps}</div>`}${curseurHtml(p.curseur, p.titre)}</li>`;
 }

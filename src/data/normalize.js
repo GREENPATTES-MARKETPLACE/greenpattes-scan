@@ -24,6 +24,8 @@ export function formatQuantite(q) {
 // Marques dont l'écriture officielle est en capitales : laissées telles quelles
 const MARQUES_CAPITALES = new Set(['GREENPATTES', 'IAMS', 'AATU']);
 
+const MARQUES_DEUX_MOTS = ['Royal Canin', 'Edgard & Cooper', 'Edgard Cooper', 'Purina One', 'Purina Pro Plan', 'Hill\'s Science Plan', 'Hill\'s Prescription Diet', 'Perfect Fit', 'Almo Nature', 'Happy Dog', 'Happy Cat', 'Lily\'s Kitchen'];
+
 /** Marque lisible : « edgard cooper » → « Edgard Cooper », « CARREFOUR FRANCE » → « Carrefour France » ; un simple numéro n'est pas une marque. */
 export function cleanBrand(b) {
   const t = decode(b).split(',')[0].replace(/\s+/g, ' ').trim();
@@ -49,7 +51,9 @@ export function nomEtMarque(p, { garderPoids = false } = {}) {
   // (« Medium-Maxi >10kg » : c'est le poids du chien, pas celui du paquet, il reste)
   const sansPoids = garderPoids || /[<>+]\s*\d+(?:[.,]\d+)?\s?kg\s*$/i.test(brut) ? brut : brut.replace(/[\s\-–—,(]*\d+(?:[.,]\d+)?\s?(?:kg|g|gr|ml|cl|l|litres?)\)?\s*$/i, '').trim();
   const nom = sansPoids.replace(/[^a-zà-ÿ]/gi, '').length >= 3 ? sansPoids : brut;
-  const marque = cleanBrand(p?.brand || '');
+  // Marque relevée par nous sur le site du fabricant : gardée telle quelle. Marque en deux mots coupée par la base (« Royal » + « Royal Canin - … ») : complétée
+  const lue = p?.source === 'releve' ? p.brand || '' : cleanBrand(p?.brand || '');
+  const marque = MARQUES_DEUX_MOTS.find((m) => pli(m).startsWith(`${pli(lue)} `) && pli(nom).startsWith(pli(m))) || lue;
   if (!marque) return { nom, marque: '' };
   if (pli(nom) === pli(marque)) return { nom, marque: '' };
   if (pli(nom).startsWith(pli(marque))) {

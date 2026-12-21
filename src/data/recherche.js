@@ -139,7 +139,7 @@ export function produitsLocaux(texte, copies = produitsEnCache()) {
  */
 const PAGE_RECHERCHE = 24;
 // Mots de l'utilisateur et étiquettes anglaises des bases ouvertes
-const SYNONYMES = { chien: ['dog'], chiens: ['dog'], chat: ['cat'], chats: ['cat'], croquette: ['dry'], croquettes: ['dry', 'croquette'], patee: ['wet'], patees: ['wet', 'patee'], litiere: ['litter'], litieres: ['litter', 'litiere'], friandise: ['treat'], friandises: ['treat', 'friandise'] };
+const SYNONYMES = { chien: ['dog'], chiens: ['dog'], chat: ['cat'], chats: ['cat'], croquette: ['dry'], croquettes: ['dry', 'croquette'], patee: ['wet'], patees: ['wet', 'patee'], litiere: ['litter'], litieres: ['litter', 'litiere'], friandise: ['treat'], friandises: ['treat', 'friandise'], shampoing: ['shampooing', 'shampoo'], shampooing: ['shampoing', 'shampoo'], shampoings: ['shampoing', 'shampooing', 'shampoo'], shampooings: ['shampoing', 'shampooing', 'shampoo'] };
 const VIDES = new Set(['pour', 'au', 'aux', 'de', 'la', 'le', 'les', 'des', 'du', 'et', 'avec']);
 /** Tous les mots de la requête sont-ils dans ce texte ? Mot entier ou début de mot (« chat » ne trouve pas « achat »). */
 export function motsPresents(requete, texte) {
@@ -167,7 +167,7 @@ export async function rechercher(texte, profil = null) {
   const horsLigne = !ok.length;
   const locaux = horsLigne ? requetes.flatMap((q) => produitsLocaux(q)).map((p) => avecCompat(noterProduit(p), p, profil)) : [];
   if (horsLigne && !gp.length && !locaux.length) throw new Error('hors-ligne');
-  const releves = (await produitsReleves()).filter((p) => requetes.some((q) => { const m = sansAccent(q).split(/[^a-z0-9]+/).filter((x) => x.length > 1); return m.length && m.every((x) => sansAccent(`${p.brand} ${p.name}`).includes(x)); })).map((p) => avecCompat(noterProduit(p), p, profil));
+  const releves = (await produitsReleves()).filter((p) => requetes.some((q) => motsPresents(q, `${p.brand} ${p.name} ${p.categories} ${(p.especes || []).join(' ')}`))).map((p) => avecCompat(noterProduit(p), p, profil));
   // Produits notés des classements, déjà préparés : les bases ouvertes n'envoient qu'une page de résultats
   const classes = (await Promise.all(CATEGORIES.map((c) => listePreparee(c.id)))).flatMap((l) => l || []).map(({ p }) => p)
     .filter((p) => requetes.some((q) => motsPresents(q, `${p.brand || ''} ${p.name} ${p.categories || ''} ${(p.categoriesTags || []).join(' ')}`))).map((p) => avecCompat(noterProduit(p), p, profil));

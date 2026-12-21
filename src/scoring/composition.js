@@ -58,7 +58,7 @@ const couper = (t, max) => (t.length > max ? `${t.slice(0, max).replace(/\s+\S*$
 const PC = /(\d+(?:[.,]\d+)?)\s*[%℅]/;
 const nb = (x) => parseFloat(String(x).replace(',', '.'));
 // Phrases d'emballage, constituants et répartitions du paquet : jamais des ingrédients
-const PAS_INGREDIENT = /^(www\.|servir |biologique$|\d?peche durable|mode d.{0,3}emploi)|^((contains?|contient) )?(no |sans |without |ohne |aucun)|^(proteines?( brutes?)? ?:? ?\d|(protein|fettgehalt|roh(asche|faser|fett|protein)|feuchtigkeit|calcium|phosphor)\b[^a-z]*\d|(taux d')?humidite|vitamines? ui|matieres? (grasses|inorganiques?|minerales? ?:? ?\d)|cendres|(cellulose|fibres?) brutes?|teneur|conformes? a la|adjuvants?$|constituants?|masse volumique|energie|omega|a (utiliser|consommer|conserver)|conserver|voir |peut contenir|kann spuren|may contain|ration|pour un |poids|par kg|lot\b|fabrique|ingredients? (naturel|d'origine)|(sech|deshydrat|entier|frais|fraiche)[a-z]*$|mg\/kg|pauvre en|(de |des )?(biscuits|croquettes|coeurs|carres|poissons|batonnets|morceaux|etoiles?)( [a-z]+)? (au |aux |a la |a l')|des (biscuits|croquettes)|aliment (complet|complementaire))/;
+const PAS_INGREDIENT = /^(www\.|servir |biologique$|\d?peche durable|mode d.{0,3}emploi)|^((contains?|contient) )?(no |sans |without |ohne |aucun)|^(proteines?( brutes?)? ?:? ?\d|(protein|fettgehalt|roh(asche|faser|fett|protein)|feuchtigkeit|calcium|phosphor)\b[^a-z]*\d|(taux d')?humidite|vitamines? ui|matieres? (grasses|inorganiques?|minerales? ?:? ?\d)|cendres|(cellulose|fibres?) brutes?|teneur|conformes? a la|adjuvants?$|constituants?|masse volumique|energie|omega|a (utiliser|consommer|conserver)|conserver|voir |peut contenir|kann spuren|may contain|ration|pour un |poids|par kg|lot\b|fabrique|tableau \d|granulometrie|consultez|(minimum|maximum)$|\(?(i|mn|zn|se|cu|fe|co) ?: ?\d|ingredients? (naturel|d'origine)|(sech|deshydrat|entier|frais|fraiche)[a-z]*$|mg\/kg|pauvre en|(de |des )?(biscuits|croquettes|coeurs|carres|poissons|batonnets|morceaux|etoiles?)( [a-z]+)? (au |aux |a la |a l')|des (biscuits|croquettes)|aliment (complet|complementaire))/;
 
 /** Texte d'un ingrédient ramené au français pour les catégories d'étiquetage étrangères, orthographe unifiée. */
 function preparer(texte, rules) {
@@ -107,8 +107,10 @@ export function lireComposition(p, famille, espece, rules, sources = {}) {
   const litiere = famille === 'litieres';
   const brut = String(p.ingredientsText || (p.ingredients || []).map((i) => i.text || i).join(', '));
   const { liste, suite, recettes } = remettreEnListe(brut);
+  // Litière : la fiche technique est parfois collée à la matière (« 88% bois résineuxPouvoir absorbant… »)
+  const technique = litiere ? brut.search(/pouvoir absorbant|masse volumique|granulom[ée]trie|poids net|(?<![a-z])pH ?:/i) : -1;
   const sep = separerAdditifs(liste, rules);
-  const compo = listeSeule(brut, rules).replace(/\s\*[^,;]{3,80}$/g, '').replace(/[\s.*]*ingr[ée]dients? (d['’]origine|naturels?).*$/i, '');
+  const compo = listeSeule(technique > 0 ? brut.slice(0, technique) : brut, rules).replace(/\s\*[^,;]{3,80}$/g, '').replace(/[\s.*]*ingr[ée]dients? (d['’]origine|naturels?).*$/i, '');
   const annonceFleurs = soin && fleursAnglais.annonce.test(norm(`${p.name || ''} ${brut}`));
   const vus = new Set();
   const lignes = [];

@@ -40,6 +40,8 @@ export function analyserPourAnimal(r, profil, rules, sources) {
     if (!listeEspece.length) ajoute('inconnu', T.substances, fill(T.substancesSansListe, v));
     else if (!fiable) ajoute('inconnu', T.substances, r.composition.partReconnue >= rules.composition.lecture.partFiable ? T.substancesMelange : T.substancesPartiel);
     else if (inconnus.length) ajoute('inconnu', T.substances, fill(T.substancesSauf, v));
+    else if (r.family === 'soins' && r.missing?.some((m) => ['soin', 'lavant'].includes(m))) ajoute('inconnu', T.substances, fill(T.substancesSoin, v));
+    else if (r.family === 'litieres' && r.composition.pourcentages === r.composition.lignes.length && r.composition.partDeclaree < 95) ajoute('inconnu', T.substances, fill(T.resteInconnu, { reste: Math.round(100 - r.composition.partDeclaree) }));
     else if (r.composition.lignes.some((l) => rules.care.sansAvis.includes(l.id))) ajoute('inconnu', T.substances, fill(T.substancesFleurs, v));
     else if (!r.risquesSoin?.length) ajoute('ok', T.substances, fill(cherche.length <= 3 ? T.substancesListeCourte : T.substancesOk, { ...v, liste: cherche.join(', ') }));
   } else if (r.family !== 'jouets') ajoute('inconnu', T.substances, T.substancesInconnues);
@@ -71,11 +73,15 @@ export function analyserPourAnimal(r, profil, rules, sources) {
     const jeune = profil.ageMonths <= rules.lifeStages.young.maxMonths;
     const calme = profil.activiteChien === 'calme' || profil.habitatChat === 'interieur' || profil.neutered === true || String(profil.sterilise) === 'true' || profil.silhouette === 'surpoids';
     const tresJeune = profil.ageMonths <= rules.lifeStages.young.tresJeuneMaxMois;
-    const pr = (jeune ? ref.jeune.protein : ref.protein)[(jeune ? tresJeune : calme) ? 1 : 0];
+    // Ni calme ni actif d'après le profil : repère le plus prudent, comme pour la note
+    const actif = !calme && (['normale', 'sport'].includes(profil.activiteChien) || ['exterieur', 'mixte'].includes(profil.habitatChat));
+    const pr = (jeune ? ref.jeune.protein : ref.protein)[(jeune ? tresJeune : !actif) ? 1 : 0];
     const gr = (jeune ? ref.jeune.fat : ref.fat)[0];
-    const qui = tresJeune ? T.quiTresJeune[profil.species] : jeune ? T.quiJeune[profil.species] : calme ? T.quiCalme[profil.species] : T.quiAdulte[profil.species];
+    const qui = tresJeune ? T.quiTresJeune[profil.species] : jeune ? T.quiJeune[profil.species] : calme ? T.quiCalme[profil.species] : !actif ? T.quiCalme[profil.species] : T.quiAdulte[profil.species];
     const bas = [r.nutriments.protein < pr ? 'protéines' : '', r.nutriments.fat < gr ? 'graisses' : ''].filter(Boolean);
-    ajoute(bas.length ? 'attention' : 'ok', T.nutrition, fill(bas.length ? T.nutritionBas : T.nutritionOk, { ...v, qui, bas: bas.join(' et '), p: pct(r.nutriments.protein), pm: pct(pr), g: pct(r.nutriments.fat), gm: pct(gr) }), src('fediaf'));
+    // Entre le minimum d'un animal actif et celui d'un animal calme : « un peu juste », comme sur le curseur, pas une alerte
+    const juste = !jeune && bas.length === 1 && bas[0] === 'protéines' && r.nutriments.protein >= ref.protein[0];
+    ajoute(juste ? 'verif' : bas.length ? 'attention' : 'ok', T.nutrition, fill(juste ? (calme ? T.nutritionJuste : T.nutritionJusteInconnu) : bas.length ? T.nutritionBas : T.nutritionOk, { ...v, qui, bas: bas.join(' et '), p: pct(r.nutriments.protein), pm: pct(pr), g: pct(r.nutriments.fat), gm: pct(gr) }), src('fediaf'));
   }
 
   if (r.supplement) ajoute('inconnu', T.complement, fill(T.complementAvis, v));
@@ -117,7 +123,7 @@ export function analyserPourAnimal(r, profil, rules, sources) {
   // Une question restée sans réponse interdit le « rien de gênant » (sauf la taille d'un accessoire, jamais connue)
   const sansReponse = out.some((x) => x.etat === 'inconnu' && x.titre !== T.taille);
   // Une note basse ou un point de vigilance interdit aussi « rien de gênant » : l'encadré renvoie alors plus bas
-  const aLire = Boolean(r.plafond) || (r.weaknesses || []).some((n) => !(n.cle === 'noms' && r.composition?.precisionReconnue >= rules.composition.lecture.precisionBonne)) || (r.constats || []).some((n) => n.type === 'moins');
+  const aLire = Boolean(r.plafond) || (r.weaknesses || []).some((n) => !(n.cle === 'noms' && r.composition?.precisionReconnue >= rules.composition.lecture.precisionBonne)) || (r.constats || []).some((n) => n.type === 'moins') || (r.criteria || []).some((c) => c.id === 'additifs' && !c.evalue && !(r.composition?.premier?.percent >= 100));
   const verdict = etats.has('attention') ? 'attention' : etats.has('verif') ? 'verif' : sansReponse ? 'partiel' : aLire ? 'lire' : 'ok';
   return { nom, verdict, titre: fill(T.verdict[verdict], v), lignes: out };
 }

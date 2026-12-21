@@ -22,11 +22,13 @@ const illisible = (r) => r.missing?.some((m) => ['unreadable', 'notPet', 'sansNo
 function lignesAnimal(lignes) {
   const ordre = ['attention', 'verif', 'inconnu', 'info'];
   // Les remarques d'une même rubrique se suivent, la rubrique la plus importante d'abord
-  const rang = (x) => ordre.indexOf(x.etat);
+  const rang = (x) => (x.etat === 'ok' ? ordre.length : ordre.indexOf(x.etat));
   const rubrique = (x) => Math.min(...lignes.filter((y) => y.titre === x.titre && y.etat !== 'ok').map(rang));
   const premiere = (x) => lignes.findIndex((y) => y.titre === x.titre);
-  const aLire = lignes.filter((x) => x.etat !== 'ok').sort((x, y) => rubrique(x) - rubrique(y) || premiere(x) - premiere(y) || rang(x) - rang(y));
-  const bien = lignes.filter((x) => x.etat === 'ok');
+  // « Pas de blé » reste à côté de « Contient du poisson » : une même rubrique n'est pas à la fois à lire et « rien à signaler »
+  const ouvertes = new Set(lignes.filter((x) => x.etat !== 'ok').map((x) => x.titre));
+  const aLire = lignes.filter((x) => ouvertes.has(x.titre)).sort((x, y) => rubrique(x) - rubrique(y) || premiere(x) - premiere(y) || rang(x) - rang(y));
+  const bien = lignes.filter((x) => !ouvertes.has(x.titre));
   const liste = (l) => `<ul class="lignes-etat">${l.map((x, i) => (i && l[i - 1].titre === x.titre ? ligne({ ...x, titre: '' }) : ligne(x))).join('')}</ul>`;
   if (!aLire.length || bien.length < 2) return liste([...aLire, ...bien]);
   return `${liste(aLire)}<details class="animal-bien"><summary>${icone('ok')}<span><strong>Vérifié, rien à signaler</strong><small>${esc(bien.map((x, i) => (i ? x.titre.toLowerCase() : x.titre)).join(', '))}</small></span><span class="chevron">${icones.chevron}</span></summary>${liste(bien)}</details>`;
@@ -154,7 +156,7 @@ export function fiabilite(r, produit) {
   if (r.family !== 'jouets') {
     const lus = c?.lignes.filter((l) => l.reconnu).length || 0;
     if (!n || illisible(r)) L.push({ etat: 'inconnu', titre: 'Ingrédients', texte: 'La liste manque ou n\'a pas pu être lue.' });
-    else L.push({ etat: r.family === 'soins' && (c.categories.length || r.melanges.length) ? 'verif' : lus === n && !c.categories.length ? 'ok' : lus / n >= rules.composition.lecture.precisionBonne ? 'info' : 'verif', titre: 'Ingrédients', texte: c.categories.length ? `${lus} sur ${n} ont été lus, dont ${c.categories.length} sous un nom général : on ne sait pas exactement ce qu'il y a dedans.` : lus === n ? `Les ${n} ont été lus et compris.`.replace('Les 1 ont été lus et compris', 'Le seul indiqué a été lu et compris') : `${lus} sur ${n} ont été compris.` });
+    else L.push({ etat: r.family === 'soins' && (c.categories.length || r.melanges.length || r.missing?.some((m) => ['soin', 'lavant'].includes(m))) ? 'verif' : lus === n && !c.categories.length ? 'ok' : lus / n >= rules.composition.lecture.precisionBonne ? 'info' : 'verif', titre: 'Ingrédients', texte: c.categories.length ? `${lus} sur ${n} ont été lus, dont ${c.categories.length} sous un nom général : on ne sait pas exactement ce qu'il y a dedans.` : r.family === 'soins' && r.melanges.length ? `${lus} sur ${n} ont été lus, mais l'étiquette ne détaille pas : ${r.melanges.map((x) => `« ${x} »`).join(', ')}.` : r.missing?.includes('soin') ? `${lus} sur ${n} ont été lus, mais nous n'avons pas de sources sérieuses pour évaluer la plupart d'entre eux.` : r.missing?.includes('lavant') ? 'La liste ne dit pas ce qui lave : il manque sans doute des ingrédients.' : lus === n ? `Les ${n} ont été lus et compris.`.replace('Les 1 ont été lus et compris', 'Le seul indiqué a été lu et compris') : `${lus} sur ${n} ont été compris.` });
   }
   if (r.family === 'alimentation' && !r.supplement) L.push(r.nutriments ? { etat: r.nutriments.eauSupposee ? 'info' : 'ok', titre: 'Protéines et graisses', texte: r.nutriments.eauSupposee ? 'Les chiffres sont là, mais pas la quantité d\'eau : nous l\'avons estimée.' : 'Les chiffres sont sur la fiche.' } : { etat: 'inconnu', titre: 'Protéines et graisses', texte: 'Les chiffres manquent ou ne peuvent pas être utilisés.' });
   if (['alimentation', 'friandises'].includes(r.family)) L.push(c?.additifsConnus ? { etat: 'ok', titre: 'Substances ajoutées', texte: 'La fiche en parle.' } : { etat: 'inconnu', titre: 'Substances ajoutées', texte: 'La fiche n\'en parle pas.' });

@@ -107,14 +107,14 @@ export const sources = {
 };
 
 export default {
-  version: '2.6-provisoire',
+  version: '2.7-provisoire',
   date: '2026-12-21',
   provisional: true,
   provisionalNotice: 'Méthode provisoire, publique et sourcée : elle peut évoluer. Elle ne remplace pas l\'avis d\'un vétérinaire.',
   changelog: [
     { version: '1.0-provisoire', date: '2026-12-16', note: 'Première version publique : sources règle par règle, informations environnementales factuelles sans note.' },
-    { version: '1.0-provisoire', date: '2026-12-21', note: 'Extrait de raisin distingué du fruit (information sans effet sur le score). Premier ingrédient non reconnu ou humidité inconnue : pas de note. Mêmes catégories d\'ingrédients reconnues en six langues.' },
-    { version: '1.0-provisoire', date: '2026-12-21', note: 'Produit annoncé pour deux espèces (« chien et chat ») : les substances signalées pour l\'une ou l\'autre comptent. Soins : une « base lavante » ou des « agents » non détaillés ne sont plus une composition complète. Accessoires : une couture n\'est plus comptée comme un fil à avaler, le simili cuir n\'est plus lu comme du cuir. Lots de produits différents et insectifuges : pas de note.' },
+    { version: '1.0-provisoire, 1re mise à jour', date: '2026-12-21', note: 'Extrait de raisin distingué du fruit (information sans effet sur le score). Premier ingrédient non reconnu ou humidité inconnue : pas de note. Mêmes catégories d\'ingrédients reconnues en six langues.' },
+    { version: '1.0-provisoire, 2e mise à jour', date: '2026-12-21', note: 'Produit annoncé pour deux espèces (« chien et chat ») : les substances signalées pour l\'une ou l\'autre comptent. Soins : une « base lavante » ou des « agents » non détaillés ne sont plus une composition complète. Accessoires : une couture n\'est plus comptée comme un fil à avaler, le simili cuir n\'est plus lu comme du cuir. Lots de produits différents et insectifuges : pas de note.' },
     { version: '2.0-provisoire', date: '2026-12-21', note: 'Composition lue ingrédient par ingrédient et comptée pour 50 points sur 100. Précision des noms pondérée par la place dans la liste. Nutrition du chien et du chat : seuls les minimums publiés par la FEDIAF comptent, selon l\'âge. Fibres, cendres et glucides sont affichés sans effet sur la note, car aucune limite n\'est publiée. Additifs jugés sur les avis de l\'EFSA propres aux animaux. Additifs non renseignés : critère non compté. Étiquette presque sans nom d\'ingrédient : 74/100 au plus. Jouets, accessoires et soins sans ingrédient évaluable : pas de note.' },
     { version: '2.1-provisoire', date: '2026-12-21', note: 'Fiche muette sur les substances ajoutées : 74/100 au plus. Huile essentielle déconseillée au chat par le PDSA, à dose inconnue : 49/100 au plus au lieu de 10. Soin contenant un mélange non détaillé : pas de note. Sources revérifiées une par une. Friandises : recette 60, sucre 20, substances ajoutées 20. Le sel et les graisses n\'enlèvent plus de points. Huiles essentielles à éviter chez le chat : liste du PDSA. Goudron chez le chat et oxyde de zinc signalés. Moins de 60 % des ingrédients compris : pas de note. Accessoires : matières expliquées. Origine affichée. Analyse propre à l\'animal enregistré.' },
     { version: '2.2-provisoire', date: '2026-12-21', note: 'Aliments complémentaires donnés en petite quantité (huile de saumon, levure de bière, plantes…) : pas de note, car les repères de protéines et de graisses sont faits pour les repas.' },
@@ -122,6 +122,7 @@ export default {
     { version: '2.4-provisoire', date: '2026-12-21', note: 'Un aliment sous un minimum conseillé ne dépasse plus 74/100. Produit pour deux espèces : la plus exigeante compte. Lapin, rongeurs, furet, perroquets et cheval : seul le minimum retire des points. Poissons, reptiles et autres oiseaux : protéines et graisses exclues du calcul, faute de repère assez sûr. Litière végétale agglomérante : plus signalée comme poussiéreuse. Huile essentielle d\'arbre à thé vendue pure : 10/100 au plus.' },
     { version: '2.5-provisoire', date: '2026-12-21', note: 'Parfums d\'ambiance : pas de note, car nous n\'avons pas de source pour juger un produit vaporisé dans la pièce. Consignes d\'emballage mal séparées de la recette : elles ne sont plus comptées comme des ingrédients. Un aliment rangé par erreur avec des accessoires est de nouveau lu comme un aliment.' },
     { version: '2.6-provisoire', date: '2026-12-21', note: 'Curseurs des protéines et des graisses pour le chien et le chat. Aucune note ne change.' },
+    { version: '2.7-provisoire', date: '2026-12-21', note: 'Savon ou shampoing dont la liste ne cite rien qui lave : pas de note, car la liste est sans doute incomplète. Bâtonnets à mâcher et crèmes à lécher : jugés comme des friandises, et non comme des repas.' },
   ],
 
   mentions: {
@@ -228,6 +229,7 @@ export default {
       autreEspece: 'L\'alerte de cette fiche concerne {article}, pas {nom}. Elle limite la note, car le produit est aussi vendu pour cet animal.',
       complement: 'En plus de ses repas', complementAvis: 'L\'appli ne peut pas dire si cet aliment complémentaire est utile à {nom}, ni en quelle quantité. Demandez à votre vétérinaire avant de le donner.',
       risqueSoin: 'Contient {quoi}. {d}',
+      substancesSoin: 'Rien de notre liste à éviter pour les {pluriel} n\'apparaît, mais nous n\'avons pas assez de sources pour évaluer ce produit.', resteInconnu: 'La fiche ne dit pas de quoi est fait le reste du produit ({reste} %). Regardez l\'emballage.',
       substancesMelange: 'L\'étiquette ne détaille pas un mélange : nous ne pouvons pas vous rassurer sur ce point.',
       substancesPartiel: 'Une partie des ingrédients n\'a pas pu être lue : nous ne pouvons pas vous rassurer sur ce point.', substancesInconnues: 'La liste des ingrédients manque : impossible à vérifier.',
       allergies: 'Ses allergies', allergieAbsente: 'Pas trouvé dans la liste des ingrédients : {liste}.',
@@ -236,6 +238,8 @@ export default {
       nutrition: 'Ses besoins en protéines et en graisses',
       agePetit: '{nom} est en pleine croissance : l\'étiquette ne dit pas si ce produit est fait pour les jeunes. Vérifiez sur l\'emballage.',
       nutritionOk: 'Protéines : {p} hors eau (minimum conseillé pour {qui} : {pm}). Graisses : {g} (minimum : {gm}).',
+      nutritionJuste: 'Assez de protéines pour un animal actif, mais un peu juste pour {qui}. Protéines : {p} hors eau (minimum conseillé : {pm}). Graisses : {g} (minimum : {gm}).',
+      nutritionJusteInconnu: 'Assez de protéines pour un animal actif, mais un peu juste pour {qui}. Le profil de {nom} ne dit pas comment il vit : complétez-le pour une réponse précise. Protéines : {p} hors eau (minimum conseillé : {pm}). Graisses : {g} (minimum : {gm}).',
       nutritionBas: 'Pas assez de {bas} pour {qui}. Protéines : {p} hors eau (minimum conseillé : {pm}). Graisses : {g} (minimum : {gm}).',
       quiTresJeune: { chien: 'un chiot de moins de 14 semaines', chat: 'un chaton' }, quiJeune: { chien: 'un chiot de plus de 14 semaines', chat: 'un chaton' }, quiCalme: { chien: 'un chien calme', chat: 'un chat calme, stérilisé ou d\'intérieur' }, quiAdulte: { chien: 'un chien adulte actif', chat: 'un chat adulte actif' },
       besoins: 'Ses besoins', poidsGraisses: '{nom} a un peu de poids en trop, d\'après son profil. Cet aliment contient {g} de graisses hors eau, et les graisses apportent beaucoup d\'énergie.{repere} Demandez à votre vétérinaire la bonne quantité.', poidsSterilise: '{nom} est stérilisé, d\'après son profil. Un animal stérilisé prend plus facilement du poids. Cet aliment contient {g} de graisses hors eau.{repere} Ce qui compte surtout, c\'est la bonne quantité.', poids: 'Son poids', sante: 'Sa santé et son mode de vie',
@@ -270,13 +274,14 @@ export default {
     toxicProfile: 'Pour {name} : contient {substance}, substance signalée comme toxique pour {article} par {source}.',
     allergenVague: 'L\'étiquette ne dit pas tout (« {words} ») : il peut y avoir {allergen}, signalé comme allergie dans le profil de {name}. Demandez au fabricant.',
     allergenUnknown: 'Composition non disponible : impossible de vérifier s\'il contient {allergen}, signalé comme allergie dans le profil de {name}.',
-    missing: { ambiance: 'un parfum pour la pièce ne se compare pas à un soin', lecture: 'trop d\'ingrédients que l\'appli n\'arrive pas à lire ou à comprendre : une note ne serait pas fiable', soin: 'trop peu d\'ingrédients que nous savons évaluer', complement: 'un aliment complémentaire donné en petite quantité ne se compare pas à un repas', lot: 'plusieurs produits différents : chacun est à analyser à part', moisture: 'la quantité d\'eau n\'est pas indiquée : impossible de comparer les protéines', mainIngredient: 'nous ne savons pas évaluer le premier ingrédient pour cet animal', unreadable: 'la liste des ingrédients est illisible', ingredients: 'la liste des ingrédients manque', analysis: 'les taux de protéines et de graisses manquent', species: 'on ne sait pas pour quel animal il est fait', material: 'la matière n\'est pas indiquée, ou trop vague (« plastique » seul, par exemple)', implausible: 'les chiffres indiqués sont impossibles (sans doute une erreur de saisie)' },
+    missing: { lavant: 'la liste ne dit pas ce qui lave, elle est sans doute incomplète', ambiance: 'un parfum pour la pièce ne se compare pas à un soin', lecture: 'trop d\'ingrédients que l\'appli n\'arrive pas à lire ou à comprendre : une note ne serait pas fiable', soin: 'trop peu d\'ingrédients que nous savons évaluer', complement: 'un aliment complémentaire donné en petite quantité ne se compare pas à un repas', lot: 'plusieurs produits différents : chacun est à analyser à part', moisture: 'la quantité d\'eau n\'est pas indiquée : impossible de comparer les protéines', mainIngredient: 'nous ne savons pas évaluer le premier ingrédient pour cet animal', unreadable: 'la liste des ingrédients est illisible', ingredients: 'la liste des ingrédients manque', analysis: 'les taux de protéines et de graisses manquent', species: 'on ne sait pas pour quel animal il est fait', material: 'la matière n\'est pas indiquée, ou trop vague (« plastique » seul, par exemple)', implausible: 'les chiffres indiqués sont impossibles (sans doute une erreur de saisie)' },
     complement: 'Cet aliment complémentaire se donne en petite quantité, en plus des repas. Nos repères sont faits pour les repas : ils ne permettent pas de le noter. L\'appli ne vérifie pas les effets annoncés.',
     lot: 'Ce lot réunit des produits différents (aliment, soin, accessoire…) : aucune note unique n\'aurait de sens. Consultez la fiche de chaque produit.',
     sansNote: 'Nous n\'avons trouvé aucune étude vétérinaire pour noter un accessoire. Nous vous expliquons plutôt ses matières.',
     ambiance: 'Ce produit parfume la pièce, il ne s\'applique pas sur l\'animal. Nous n\'avons pas de source sérieuse pour le noter. L\'appli ne vérifie pas les effets annoncés.',
     pvcNonCite: 'La fiche ne cite ni PVC, ni phtalates, ni bisphénol parmi les matières. Ce n\'est pas une analyse en laboratoire : en cas de doute, demandez au vendeur.',
     soinMelange: 'L\'étiquette ne dit pas ce que contient : {liste}. Nous ne pouvons donc pas donner de note fiable. L\'appli ne vérifie pas les effets annoncés.',
+    soinLavant: 'La liste des ingrédients ne dit pas ce qui lave : elle est sans doute incomplète. Nous préférons ne pas donner de note.', ingredientInconnu: 'Nous ne connaissons pas encore : {liste}. La note ne dit donc rien sur ce point.',
     soinSansNote: 'Trop peu d\'ingrédients de ce soin peuvent être évalués avec des sources sérieuses. Nous préférons ne pas donner de note. L\'appli ne vérifie pas les effets annoncés.',
     additifsInconnus: 'La fiche n\'en parle pas. Regardez l\'emballage.', limite: 'La note est donc limitée à {cap}/100. Sans cela, elle serait de {sum}/100.',
     additifEvalue: '{name} ({code}) : {avis}. L\'étiquette ne donne pas toujours la dose.',
@@ -482,7 +487,7 @@ export default {
     friandises: ['treat', 'snack', 'chew', 'biscuit'],
   },
   familyWords: {
-    friandises: ['friandise', 'friandises', 'treat', 'treats', 'snack', 'snacks', 'bâtonnet', 'bâtonnets', 'biscuit', 'biscuits', 'os à mâcher', 'à mâcher', 'récompense', 'récompenses', 'stick', 'sticks', 'dental', 'dentastix', 'trachée', 'trachées', 'oreille de porc', 'oreilles de porc', 'oreilles de lapin', 'nerf de bœuf', 'nerfs de bœuf', 'nerf de boeuf', 'tendon', 'tendons', 'sabot', 'sabots', 'peau de buffle', 'museau de bœuf', 'chew', 'chews', 'kauknochen', 'kausnack', 'staafjes', 'runderstaafjes', 'baguette', 'baguettes', 'kräcker', 'kracker', 'cracker', 'crackers', 'knabberstange', 'knabberstangen', 'drops'], // baguettes, Kräcker, drops : bâtonnets et bonbons pour rongeurs, lapins et oiseaux (18/12)
+    friandises: ['friandise', 'friandises', 'treat', 'treats', 'snack', 'snacks', 'bâtonnet', 'bâtonnets', 'biscuit', 'biscuits', 'os à mâcher', 'à mâcher', 'récompense', 'récompenses', 'stick', 'sticks', 'dental', 'dentastix', 'dentalife', 'catisfactions', 'dreamies', 'lick', 'crème à lécher', 'trachée', 'trachées', 'oreille de porc', 'oreilles de porc', 'oreilles de lapin', 'nerf de bœuf', 'nerfs de bœuf', 'nerf de boeuf', 'tendon', 'tendons', 'sabot', 'sabots', 'peau de buffle', 'museau de bœuf', 'chew', 'chews', 'kauknochen', 'kausnack', 'staafjes', 'runderstaafjes', 'baguette', 'baguettes', 'kräcker', 'kracker', 'cracker', 'crackers', 'knabberstange', 'knabberstangen', 'drops'], // baguettes, Kräcker, drops : bâtonnets et bonbons pour rongeurs, lapins et oiseaux (18/12)
     soins: ['shampoing', 'shampooing', 'shampoo', 'lotion', 'spray', 'dentifrice', 'nettoyant auriculaire', 'pelage', 'répulsif', 'anti-puces', 'antiparasitaire', 'pipette', 'pipettes', 'baume', 'nettoyant', 'lingettes', 'soin des coussinets'],
     litieres: ['litière', 'litter', 'substrat', 'copeaux', 'paillage', 'granulés de bois', 'sable pour chinchilla'],
     jouets: ['jouet', 'jouets', 'toy', 'toys', 'balle', 'peluche', 'griffoir', 'corde à mâcher', 'canne à pêche', 'plumeau', 'canne à chat', 'tunnel', 'grattoir', 'arbre à chat', 'gamelle', 'laisse', 'harnais', 'panier', 'coussin', 'accessoire', 'accessoires'],
@@ -767,17 +772,24 @@ export default {
     cereale: ['céréales', 'cereales', 'cereals', 'getreide', 'granen', 'cereali', 'gluten', 'amidon', 'extraits de protéines végétales', 'protéines végétales', 'protéines végétales hydrolysées', 'vegetable protein extracts', 'vegetable protein', 'sous-produits d\'origine végétale', 'sous-produits végétaux', 'derivatives of vegetable origin', 'vegetable derivatives', 'vegetable by-products', 'pflanzliche nebenerzeugnisse', 'plantaardige bijproducten', 'produits de boulangerie', 'bakery products'],
     vegetal: ['extraits de protéines végétales', 'protéines végétales', 'protéines végétales hydrolysées', 'vegetable protein extracts', 'vegetable protein', 'pflanzliche eiweißextrakte', 'plantaardige eiwitextracten', 'sous-produits d\'origine végétale', 'sous-produits végétaux', 'derivatives of vegetable origin', 'vegetable derivatives', 'vegetable by-products', 'pflanzliche nebenerzeugnisse', 'plantaardige bijproducten', 'huiles et graisses', 'oils and fats', 'huile végétale', 'huiles végétales', 'graisses végétales', 'vegetable oil', 'lécithine', 'produits de boulangerie', 'bakery products'],
   },
+  // Origine précisée : « gluten de maïs » n'est pas un « gluten » d'origine inconnue
+  allergenVagueSauf: ['huiles et graisses brutes', 'gluten de maïs', 'gluten de riz', 'corn gluten', 'maize gluten', 'amidon de maïs', 'amidon de pois', 'amidon de riz', 'amidon de pomme de terre', 'amidon de pommes de terre', 'amidon de tapioca', 'amidon de manioc', 'pea starch', 'potato starch'],
   allergens: {
     // « Volaille » peut désigner du poulet, de la dinde ou du canard : à vérifier (pas d'affirmation)
-    poulet: { label: 'du poulet', words: ['poulet', 'poulets', 'chicken', 'huhn', 'hühner', 'hühnchen', 'hähnchen', 'hühnerfleisch', 'hühnerherzen', 'hühnerleber', 'hühnermagen', 'hühnerhälse', 'pollo', 'frango', 'kip', 'kippenvlees'], vague: 'volaille' },
-    boeuf: { label: 'du bœuf', words: ['bœuf', 'boeuf', 'beef', 'rind', 'rindfleisch', 'rinderherz', 'rinderleber', 'manzo', 'vacuno', 'ternera', 'rund', 'rundvlees'], vague: 'viande' },
-    porc: { label: 'du porc', words: ['porc', 'pork', 'schwein', 'schweinefleisch', 'maiale', 'suino', 'cerdo', 'varken', 'varkensvlees'], vague: 'viande' },
-    agneau: { label: 'de l\'agneau', words: ['agneau', 'lamb', 'mouton', 'lamm', 'lammfleisch', 'agnello', 'cordero', 'lamsvlees'], vague: 'viande' },
-    poisson: { label: 'du poisson', words: ['poisson', 'poissons', 'saumon', 'thon', 'truite', 'hareng', 'sardine', 'cabillaud', 'fish', 'salmon', 'tuna', 'fisch', 'lachs', 'thunfisch', 'hering', 'forelle', 'pesce', 'salmone', 'tonno', 'pescado', 'salmón', 'atún', 'zalm', 'tonijn'], vague: 'animal' },
+    poulet: { label: 'du poulet', words: ['poulet', 'poulets', 'chicken', 'huhn', 'hühner', 'hühnchen', 'hähnchen', 'hühnerfleisch', 'hühnerherzen', 'hühnerleber', 'hühnermagen', 'hühnerhälse', 'pollo', 'frango', 'kip', 'kippenvlees', 'poule', 'coq', 'poularde', 'chapon', 'piletina'], vague: 'volaille' },
+    boeuf: { label: 'du bœuf', words: ['bœuf', 'boeuf', 'beef', 'rind', 'rindfleisch', 'rinderherz', 'rinderleber', 'manzo', 'vacuno', 'ternera', 'rund', 'rundvlees', 'bovin', 'bovine', 'veau', 'veal', 'kalb', 'génisse'], vague: 'viande' },
+    porc: { label: 'du porc', words: ['porc', 'pork', 'schwein', 'schweinefleisch', 'maiale', 'suino', 'cerdo', 'varken', 'varkensvlees', 'porcin', 'porcine', 'cochon', 'jambon', 'lard', 'saindoux', 'bacon', 'ham'], vague: 'viande' },
+    agneau: { label: 'de l\'agneau', words: ['agneau', 'lamb', 'mouton', 'lamm', 'lammfleisch', 'agnello', 'cordero', 'lamsvlees', 'ovin', 'ovine', 'brebis', 'mutton', 'schaf'], vague: 'viande' },
+    poisson: { label: 'du poisson', words: ['poisson', 'poissons', 'saumon', 'thon', 'truite', 'hareng', 'sardine', 'cabillaud', 'fish', 'salmon', 'tuna', 'fisch', 'lachs', 'thunfisch', 'hering', 'forelle', 'pesce', 'salmone', 'tonno', 'pescado', 'salmón', 'atún', 'zalm', 'tonijn', 'vis',
+      // Espèces citées par leur nom : l'étiquette n'écrit pas toujours « poisson » (relecture du 21/12/2026)
+      'maquereau', 'maquereaux', 'lieu noir', 'lieu jaune', 'lieu d\'alaska', 'colin', 'merlu', 'merlan', 'lotte', 'baudroie', 'sprat', 'limande', 'sole', 'plie', 'carrelet', 'flétan', 'turbot', 'corégone', 'anchois', 'goberge', 'sébaste', 'morue', 'églefin', 'aiglefin', 'haddock', 'lingue', 'dorade', 'daurade', 'tilapia', 'panga', 'pangasius', 'carpe', 'brochet', 'silure', 'sandre', 'perche du nil', 'loup de mer', 'capelan', 'éperlan', 'espadon', 'anguille', 'chinchard', 'omble', 'hoki', 'rouget', 'raie', 'bonite', 'menhaden', 'surimi', 'pisson',
+      'mackerel', 'herring', 'anchovy', 'anchovies', 'whitefish', 'white fish', 'trout', 'cod', 'pollock', 'pollack', 'halibut', 'flounder', 'plaice', 'hake', 'whiting', 'catfish', 'carp', 'monkfish', 'redfish', 'capelin', 'makrele', 'kabeljau', 'dorsch', 'seelachs', 'scholle', 'sprotte', 'sardelle', 'weißfisch', 'merluza', 'bacalao', 'merluzzo', 'sgombro', 'haring', 'makreel', 'kabeljauw'], vague: 'animal' },
     oeuf: { label: 'de l\'œuf', words: ['ceuf', 'ceufs', 'œuf', 'oeuf', 'œufs', 'oeufs', 'egg', 'eggs', 'eier', 'vollei', 'eipulver', 'uovo', 'uova', 'huevo', 'eieren'], vague: 'oeufs' },
-    lait: { label: 'du lait', words: ['lait', 'lactosérum', 'fromage', 'milk', 'whey', 'cheese', 'produits laitiers', 'milch', 'käse', 'molke', 'latte', 'formaggio', 'leche', 'queso', 'melk', 'kaas'], vague: 'laitier' },
-    ble: { label: 'du blé', words: ['blé', 'ble', 'wheat', 'gluten de blé', 'farine de blé', 'weizen', 'frumento', 'trigo', 'tarwe'], vague: 'cereale' },
-    mais: { label: 'du maïs', words: ['maïs', 'mais', 'corn', 'maize'], vague: 'cereale' },
+    lait: { label: 'du lait', words: ['lait', 'lactosérum', 'fromage', 'milk', 'whey', 'cheese', 'produits laitiers', 'milch', 'käse', 'molke', 'latte', 'formaggio', 'leche', 'queso', 'melk', 'kaas', 'petit-lait', 'caséine', 'caséinate', 'casein', 'yaourt', 'yoghourt', 'yogurt', 'yoghurt', 'babeurre'], vague: 'laitier' },
+    ble: { label: 'du blé', words: ['blé', 'ble', 'wheat', 'gluten de blé', 'farine de blé', 'weizen', 'frumento', 'trigo', 'tarwe',
+      // Le froment est le blé tendre. L'épeautre et le blé de Khorasan (kamut) sont des blés (règlement (UE) n° 1169/2011, annexe II)
+      'froment', 'épeautre', 'petit épeautre', 'kamut', 'khorasan', 'boulgour', 'spelt', 'dinkel', 'farro'], vague: 'cereale' },
+    mais: { label: 'du maïs', words: ['maïs', 'mais', 'mai\'s', 'corn', 'maize'], vague: 'cereale' },
     soja: { label: 'du soja', words: ['soja', 'soy', 'soya', 'soia'], vague: 'vegetal' },
   },
 
@@ -954,7 +966,7 @@ export default {
   // Points de vigilance : information sourcée affichée sur la fiche, sans aucun effet sur le score
   // Compatibilité « à vérifier » propre à l'espèce de l'animal, sans effet sur le score
   verifEspece: {
-    chat: { words: ['huile essentielle', 'huiles essentielles', 'essential oil', 'essential oils'], source: 'pdsaHuiles', text: 'Contient une huile essentielle. La plupart sont toxiques pour le chat, selon {source} : demandez l\'avis de votre vétérinaire avant de l\'utiliser sur {name}.' },
+    chat: { words: ['huile essentielle', 'huiles essentielles', 'essential oil', 'essential oils'], source: 'pdsaHuiles', text: 'Contient une huile essentielle. La plupart sont toxiques pour le chat, selon {source} : demandez l\'avis de votre vétérinaire avant de l\'utiliser sur {name}.', plusieurs: 'Contient des huiles essentielles. La plupart sont toxiques pour le chat, selon {source} : demandez l\'avis de votre vétérinaire avant de l\'utiliser sur {name}.', autres: 'Contient aussi une autre huile essentielle, ou plusieurs. La plupart sont toxiques pour le chat, selon {source} : demandez l\'avis de votre vétérinaire avant de l\'utiliser sur {name}.' },
   },
   vigilance: {
     chien: [
@@ -970,7 +982,7 @@ export default {
     { words: ['parfum', 'fragrance', 'parfumé', 'linalool', 'limonene', 'citronellol', 'geraniol'], label: 'Parfum', penalty: 10, d: 'Les parfums donnent des allergies de peau chez l\'humain. Chez l\'animal, c\'est encore peu étudié. Les shampoings font partie des causes possibles d\'allergie.', source: 'dermatoUmn' },
     { words: ['sodium lauryl sulfate', 'laurylsulfate de sodium', 'laurylsulfate'], label: 'Laurylsulfate de sodium (produit lavant)', penalty: 8, d: 'Classé irritant pour la peau et les yeux chez l\'humain. Avalé, il peut déranger le ventre de l\'animal.', source: 'vcaSoins' },
     { words: ['propylparaben', 'butylparaben', 'isopropylparaben', 'isobutylparaben', 'phenylparaben', 'benzylparaben', 'pentylparaben'], label: 'Certains parabènes', penalty: 6, d: 'Conservateurs limités ou interdits dans les produits de beauté pour humains en Europe.', source: 'parabenes' },
-    { animal: 'une huile essentielle', words: ['huile essentielle', 'huiles essentielles', 'essential oil'], label: 'Huile essentielle', penalty: 8, court: 'Certaines sont toxiques pour les animaux', d: 'Très concentrée. Certaines sont toxiques pour les animaux, surtout le chat.', source: 'pdsaHuiles' },
+    { animal: 'une huile essentielle', animaux: 'des huiles essentielles', words: ['huile essentielle', 'huiles essentielles', 'essential oil'], label: 'Huile essentielle', penalty: 8, court: 'Certaines sont toxiques pour les animaux', d: 'Très concentrée. Certaines sont toxiques pour les animaux, surtout le chat.', source: 'pdsaHuiles' },
     { animal: 'de l\'oxyde de zinc', words: ['oxyde de zinc', 'zinc oxide'], label: 'Oxyde de zinc', penalty: 8, d: 'Si l\'animal se lèche et en avale, il peut avoir des troubles digestifs ou une anémie.', source: 'vcaSoins' },
   ],
   care: {
@@ -983,6 +995,8 @@ export default {
     source: { adaptation: 'codeConso', transparence: 'codeConso' },
     // Part minimale d'ingrédients dont la fonction et les risques connus peuvent être évalués ; en dessous, pas de note
     partEvaluableMin: 0.3,
+    // Savon ou shampoing : la liste doit citer ce qui lave (savon, soude, potasse, tensioactif), sinon il manque un ingrédient
+    lavant: { noms: ['savon', 'shampoing', 'shampooing', 'shampoo'], ids: ['s-savon', 's-soude', 's-tensio', 's-sls', 's-vague'], mots: ['saponification', 'saponifié', 'saponifiée', 'potasse', 'potassium hydroxide', 'sodium hydroxide', 'hydroxyde de sodium', 'hydroxyde de potassium', 'olivate', 'cocoate', 'sulfate', 'sulfonate', 'sulfosuccinate', 'sarcosinate', 'taurate', 'shikakai', 'shikakaï', 'saponaire', 'rhassoul', 'ghassoul', 'noix de lavage', 'bicarbonate'], sauf: ['sec', 'poudre', 'dry', 'support', 'porte-savon', 'boîte'] },
     ambiance: ['parfum d\'ambiance', 'spray d\'ambiance', 'brume d\'ambiance', 'diffuseur', 'diffuseurs', 'désodorisant', 'home fragrance', 'room spray'],
     sansAvis: ['s-fleurs'], // jamais « rien de gênant » : l'appli n'a aucune source pour en juger
     nonEvaluables: ['s-fleurs', 's-ail', 's-vague', 's-plante', 's-eau', 's-hydrolat', 's-miel', 's-arome'],
