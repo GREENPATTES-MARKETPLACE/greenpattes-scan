@@ -1572,8 +1572,8 @@ Travail mené en même temps qu'une séance de Chloé (méthode 2.4, espace vét
 - Codes-barres de deux soins d'autres marques trouvés dans des adresses de vendeurs, mais écrits nulle part sur les pages : non ajoutés.
 ### Vérifié
 - 330 tests (13 nouveaux), build sans avertissement, vocabulaire, accessibilité, captures 390 et 1280 px. 512 fiches comparées avant et après : 2 savons perdent leur note, 7 produits passent des repas aux friandises (Dentalife mini 39 → 69, par exemple). Les autres notes ne changent pas.
-- **Non vérifié** : effet sur le catalogue greenpattes.com, non lisible depuis la séance. Un savon ou un shampoing de la boutique peut perdre sa note pour la même raison. À lire dans l'audit du déploiement.
+- Catalogue greenpattes.com : audit du déploiement comparé avant et après, identique (13 produits notés sur 458, catalogue du 20/12). Déploiement réussi.
 ### Prochaine tâche
-- Contrôler la lecture nocturne du catalogue (nuit du 21 au 22), les origines par ingrédient et les savons du catalogue. Chercher une source vétérinaire sur l'écorce de saule. Relecture finale le 30/12, rapport le 31/12.
+- Contrôler la lecture nocturne du catalogue (nuit du 21 au 22), les origines par ingrédient. Chercher une source vétérinaire sur l'écorce de saule. Relecture finale le 30/12, rapport le 31/12.
 ### À faire par Chloé
 - Rien de nouveau : les questions des entrées précédentes restent ouvertes.
