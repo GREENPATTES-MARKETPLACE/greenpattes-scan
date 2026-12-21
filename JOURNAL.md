@@ -1288,3 +1288,5 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Corrections demandées par Chloé, puis finition. Relecture finale le 30/12, rapport le 31/12.
 ### À faire par Chloé
 - Rien de nouveau (récapitulatif dans l'entrée du 17/12, 17 h 35).
+- Déploiement GitHub Pages du commit 4d3a963 : réussi.
+- **Non vérifié** : l'effet des nouvelles règles sur les produits du catalogue greenpattes.com (le fichier publié n'est pas lisible depuis la séance). À faire à la prochaine séance : afficher dans le journal du déploiement le nombre de produits du catalogue notés et la liste de ceux qui passent sans note.
