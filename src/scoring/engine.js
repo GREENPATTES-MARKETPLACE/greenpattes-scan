@@ -133,6 +133,7 @@ export function detectSpecies(p, rules = defaultRules) {
       const nw = norm(w);
       if (new RegExp(`(pour|for|special|spécial) (les |le |la |l'|votre |vos |jeunes |petits )?${escapeRe(nw)}(?=$|[^a-z0-9])`).test(text)) s += 3;
       else if (new RegExp(`(au|aux|a la|avec|with|saveur|gout) ${escapeRe(nw)}(?=$|[^a-z0-9])`).test(text)) s += 0; // saveur, pas espèce
+      else if ((sp.ambigus || []).includes(w)) s += 0; // aussi un ingrédient (« Chicken & Ocean Fish ») : compte seulement après « pour »
       else if (hasWord(text, nw)) s += 1;
     }
     if (s > bestScore) { best = id; bestScore = s; }

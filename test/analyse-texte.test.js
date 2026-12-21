@@ -76,6 +76,8 @@ test('espèce : gamme d\'une seule espèce, texte « pour chats », catégorie c
   assert.equal(espece({ name: 'Menu', ingredientsText: 'Aliment pour chiens et pour chats. Poulet' }), null);
   assert.equal(espece({ name: 'Grandes perruches', description: 'Aliment complet pour grandes perruches et perroquets.', categoriesTags: ['en:cat-food'] }), 'oiseau');
   assert.equal(espece({ name: 'Mousse au lapin', description: 'Aliment complet', categoriesTags: ['en:cat-food'] }), 'chat');
+  assert.equal(espece({ name: 'Chicken & Ocean Fish', categoriesTags: ['en:pet-food'] }), null, 'poisson : ingrédient, pas espèce');
+  assert.equal(espece({ name: 'Goldfish flocons', description: 'Aliment complet pour poissons rouges' }), 'poisson');
   assert.equal(espece({ name: 'Cesar', brand: 'Cesar', source: 'opf' }), null);
 });
 

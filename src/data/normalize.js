@@ -69,8 +69,8 @@ const MENTIONS_PARASITES = [
   /\bveterinary approved\b/gi,
   /[ée]labor[ée]e?s? sous contr[ôo]le v[ée]t[ée]rinaire\b\.?/gi,
 ];
-/** Consigne interne laissée à la place du nom (« NE PAS UTILISER / TRADUIRE CETTE TRAME TEXTE ») : pas un nom. */
-export const nomInutilisable = (n) => /^\s*ne pas utiliser\b.*\btrame\b/i.test(String(n || ''));
+/** Consigne interne laissée à la place du nom (« NE PAS UTILISER / TRADUIRE CETTE TRAME TEXTE ») ou message d'attente recopié : pas un nom. */
+export const nomInutilisable = (n) => /^\s*(?:ne pas utiliser\b.*\btrame\b|caricamento in corso|loading\b)/i.test(String(n || ''));
 
 export function cleanName(n) {
   let t = decode(n).replace(/\s+/g, ' ').trim();

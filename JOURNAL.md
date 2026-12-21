@@ -1258,3 +1258,4 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Corrections demandées par Chloé, puis finition. Relecture finale le 30/12, rapport le 31/12.
 ### À faire par Chloé
 - Rien de nouveau (récapitulatif dans l'entrée du 17/12, 17 h 35).
+- **Contrôle sur un second échantillon** (398 fiches de 7 autres pays, jamais vues pendant le développement) : 166 notées au lieu de 88. Corrigé au passage : « Chicken & Ocean Fish » pris pour un aliment pour poissons (« fish » et « poissons » ne comptent plus que précédés de « pour »), noms « Caricamento in corso… » ignorés, ail, oignon, poireau et chocolat reconnus aussi sur les étiquettes en anglais, allemand, néerlandais ou italien (mêmes substances, mêmes sources).
