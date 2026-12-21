@@ -1554,3 +1554,26 @@ Travail mené en même temps qu'une séance de Chloé (méthode 2.4, espace vét
 - Contrôler la lecture nocturne du catalogue (nuit du 21 au 22) et les origines par ingrédient. Relecture finale le 30/12, rapport le 31/12.
 ### À faire par Chloé
 - [ ] Dire si « protéines animales » et « graisses animales » doivent compter comme des noms flous dans la note. Proposition de Fred : oui.
+
+## 21 décembre 2026, 19 h 23 (séance programmée de 18 h 47) — Relecture indépendante des classements, des soins d'autres marques et des curseurs
+### Constat
+- 20 points trouvés par le relecteur, dont 1 bloquant. Contre-vérification : 16 corrigés, 3 partiels, 6 points nouveaux dont 2 importants. Le reste est corrigé, puis revérifié par moi et non par le relecteur.
+### Fait
+- **Allergie au poisson (bloquant)** : maquereau, lotte, lieu noir, merlu, limande, sprat… n'étaient pas reconnus, et l'appli disait « Rien de gênant ». Corrigé. Froment et épeautre sont maintenant lus comme du blé, veau comme du bœuf, saindoux comme du porc, lactose comme du lait. « Jambon de poulet », blé noir et lait de coco ne déclenchent pas de fausse alerte.
+- **Protéines** : quand le profil ne dit pas comment vit l'animal, l'analyse prend le repère prudent, comme la note. Fini le « rien à signaler » en haut et « un peu juste » en bas.
+- **Extrait de raisin** : signalé « à vérifier » dans l'analyse d'un chien.
+- **Méthode 2.7** : un savon ou un shampoing dont la liste ne cite rien qui lave n'a plus de note. Bâtonnets à mâcher et crèmes à lécher jugés comme des friandises.
+- **Curseurs** : le chiffre de l'étiquette est rappelé (« Calculé hors eau. Sur l'étiquette : 27 % »).
+- Un ingrédient inconnu dans un soin est écrit sur la fiche, sans enlever de points. Chat : « Aucun ingrédient animal » est dit clairement. Marque « Royal Canin » entière. Recherche « shampoing chat » complète. Profil lapin : le rayon s'ouvre sur les aliments pour lapin. Moins de morceaux d'étiquette pris pour des ingrédients.
+### Décisions
+- Un ingrédient que l'appli ne connaît pas ne fait pas baisser la note : c'est notre limite, pas un défaut du produit.
+- « Un peu juste » a une pastille orange et non rouge, comme sur le curseur.
+- L'écorce de saule reste « inconnue » : elle contient des salicylés, et je n'ai pas encore de source vétérinaire pour en parler. L'appli ne rassure donc pas.
+- Codes-barres de deux soins d'autres marques trouvés dans des adresses de vendeurs, mais écrits nulle part sur les pages : non ajoutés.
+### Vérifié
+- 330 tests (13 nouveaux), build sans avertissement, vocabulaire, accessibilité, captures 390 et 1280 px. 512 fiches comparées avant et après : 2 savons perdent leur note, 7 produits passent des repas aux friandises (Dentalife mini 39 → 69, par exemple). Les autres notes ne changent pas.
+- **Non vérifié** : effet sur le catalogue greenpattes.com, non lisible depuis la séance. Un savon ou un shampoing de la boutique peut perdre sa note pour la même raison. À lire dans l'audit du déploiement.
+### Prochaine tâche
+- Contrôler la lecture nocturne du catalogue (nuit du 21 au 22), les origines par ingrédient et les savons du catalogue. Chercher une source vétérinaire sur l'écorce de saule. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau : les questions des entrées précédentes restent ouvertes.

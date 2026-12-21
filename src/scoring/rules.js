@@ -229,7 +229,7 @@ export default {
       autreEspece: 'L\'alerte de cette fiche concerne {article}, pas {nom}. Elle limite la note, car le produit est aussi vendu pour cet animal.',
       complement: 'En plus de ses repas', complementAvis: 'L\'appli ne peut pas dire si cet aliment complémentaire est utile à {nom}, ni en quelle quantité. Demandez à votre vétérinaire avant de le donner.',
       risqueSoin: 'Contient {quoi}. {d}',
-      substancesSoin: 'Rien de notre liste à éviter pour les {pluriel} n\'apparaît, mais nous n\'avons pas assez de sources pour évaluer ce produit.', resteInconnu: 'La fiche ne dit pas de quoi est fait le reste du produit ({reste} %). Regardez l\'emballage.',
+      substancesSoin: 'Rien de notre liste à éviter pour les {pluriel} n\'apparaît, mais nous n\'avons pas assez de sources pour évaluer ce produit.', substancesLavant: 'Rien de notre liste à éviter pour les {pluriel} n\'apparaît, mais la liste des ingrédients est sans doute incomplète.', litiereMatiere: 'La fiche donne la matière, mais pas la liste complète des ingrédients. Regardez l\'emballage.', quiAdulteTous: { chien: 'un chien adulte', chat: 'un chat adulte' }, resteInconnu: 'La fiche ne dit pas de quoi est fait le reste du produit ({reste} %). Regardez l\'emballage.',
       substancesMelange: 'L\'étiquette ne détaille pas un mélange : nous ne pouvons pas vous rassurer sur ce point.',
       substancesPartiel: 'Une partie des ingrédients n\'a pas pu être lue : nous ne pouvons pas vous rassurer sur ce point.', substancesInconnues: 'La liste des ingrédients manque : impossible à vérifier.',
       allergies: 'Ses allergies', allergieAbsente: 'Pas trouvé dans la liste des ingrédients : {liste}.',
@@ -774,6 +774,12 @@ export default {
   },
   // Origine précisée : « gluten de maïs » n'est pas un « gluten » d'origine inconnue
   allergenVagueSauf: ['huiles et graisses brutes', 'gluten de maïs', 'gluten de riz', 'corn gluten', 'maize gluten', 'amidon de maïs', 'amidon de pois', 'amidon de riz', 'amidon de pomme de terre', 'amidon de pommes de terre', 'amidon de tapioca', 'amidon de manioc', 'pea starch', 'potato starch'],
+  // Expressions retirées avant de chercher un allergène : le mot y désigne autre chose (« jambon de poulet » n'est pas du porc, le blé noir est du sarrasin)
+  allergensExcept: {
+    porc: ['jambon de poulet', 'jambon de dinde', 'jambon de volaille', 'chicken ham', 'turkey ham', 'lard de dinde'],
+    ble: ['blé noir'],
+    lait: ['lait de coco', 'lait d\'amande', 'lait de soja', 'lait d\'avoine', 'lait de riz', 'lait végétal', 'coconut milk', 'beurre de karité', 'beurre de cacao', 'beurre de cacahuète', 'beurre de cacahuètes', 'beurre de coco', 'beurre de mangue'],
+  },
   allergens: {
     // « Volaille » peut désigner du poulet, de la dinde ou du canard : à vérifier (pas d'affirmation)
     poulet: { label: 'du poulet', words: ['poulet', 'poulets', 'chicken', 'huhn', 'hühner', 'hühnchen', 'hähnchen', 'hühnerfleisch', 'hühnerherzen', 'hühnerleber', 'hühnermagen', 'hühnerhälse', 'pollo', 'frango', 'kip', 'kippenvlees', 'poule', 'coq', 'poularde', 'chapon', 'piletina'], vague: 'volaille' },
@@ -785,7 +791,7 @@ export default {
       'maquereau', 'maquereaux', 'lieu noir', 'lieu jaune', 'lieu d\'alaska', 'colin', 'merlu', 'merlan', 'lotte', 'baudroie', 'sprat', 'limande', 'sole', 'plie', 'carrelet', 'flétan', 'turbot', 'corégone', 'anchois', 'goberge', 'sébaste', 'morue', 'églefin', 'aiglefin', 'haddock', 'lingue', 'dorade', 'daurade', 'tilapia', 'panga', 'pangasius', 'carpe', 'brochet', 'silure', 'sandre', 'perche du nil', 'loup de mer', 'capelan', 'éperlan', 'espadon', 'anguille', 'chinchard', 'omble', 'hoki', 'rouget', 'raie', 'bonite', 'menhaden', 'surimi', 'pisson',
       'mackerel', 'herring', 'anchovy', 'anchovies', 'whitefish', 'white fish', 'trout', 'cod', 'pollock', 'pollack', 'halibut', 'flounder', 'plaice', 'hake', 'whiting', 'catfish', 'carp', 'monkfish', 'redfish', 'capelin', 'makrele', 'kabeljau', 'dorsch', 'seelachs', 'scholle', 'sprotte', 'sardelle', 'weißfisch', 'merluza', 'bacalao', 'merluzzo', 'sgombro', 'haring', 'makreel', 'kabeljauw'], vague: 'animal' },
     oeuf: { label: 'de l\'œuf', words: ['ceuf', 'ceufs', 'œuf', 'oeuf', 'œufs', 'oeufs', 'egg', 'eggs', 'eier', 'vollei', 'eipulver', 'uovo', 'uova', 'huevo', 'eieren'], vague: 'oeufs' },
-    lait: { label: 'du lait', words: ['lait', 'lactosérum', 'fromage', 'milk', 'whey', 'cheese', 'produits laitiers', 'milch', 'käse', 'molke', 'latte', 'formaggio', 'leche', 'queso', 'melk', 'kaas', 'petit-lait', 'caséine', 'caséinate', 'casein', 'yaourt', 'yoghourt', 'yogurt', 'yoghurt', 'babeurre'], vague: 'laitier' },
+    lait: { label: 'du lait', words: ['lait', 'lactosérum', 'fromage', 'milk', 'whey', 'cheese', 'produits laitiers', 'milch', 'käse', 'molke', 'latte', 'formaggio', 'leche', 'queso', 'melk', 'kaas', 'petit-lait', 'caséine', 'caséinate', 'casein', 'yaourt', 'yoghourt', 'yogurt', 'yoghurt', 'babeurre', 'beurre', 'lactose', 'crème fraîche', 'crème de lait'], vague: 'laitier' },
     ble: { label: 'du blé', words: ['blé', 'ble', 'wheat', 'gluten de blé', 'farine de blé', 'weizen', 'frumento', 'trigo', 'tarwe',
       // Le froment est le blé tendre. L'épeautre et le blé de Khorasan (kamut) sont des blés (règlement (UE) n° 1169/2011, annexe II)
       'froment', 'épeautre', 'petit épeautre', 'kamut', 'khorasan', 'boulgour', 'spelt', 'dinkel', 'farro'], vague: 'cereale' },

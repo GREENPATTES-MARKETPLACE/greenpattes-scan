@@ -40,11 +40,11 @@ export function analyserPourAnimal(r, profil, rules, sources) {
     if (!listeEspece.length) ajoute('inconnu', T.substances, fill(T.substancesSansListe, v));
     else if (!fiable) ajoute('inconnu', T.substances, r.composition.partReconnue >= rules.composition.lecture.partFiable ? T.substancesMelange : T.substancesPartiel);
     else if (inconnus.length) ajoute('inconnu', T.substances, fill(T.substancesSauf, v));
-    else if (r.family === 'soins' && r.missing?.some((m) => ['soin', 'lavant'].includes(m))) ajoute('inconnu', T.substances, fill(T.substancesSoin, v));
+    else if (r.family === 'soins' && r.missing?.some((m) => ['soin', 'lavant'].includes(m))) ajoute('inconnu', T.substances, fill(r.missing.includes('lavant') ? T.substancesLavant : T.substancesSoin, v));
     else if (r.family === 'litieres' && r.composition.pourcentages === r.composition.lignes.length && r.composition.partDeclaree < 95) ajoute('inconnu', T.substances, fill(T.resteInconnu, { reste: Math.round(100 - r.composition.partDeclaree) }));
     else if (r.composition.lignes.some((l) => rules.care.sansAvis.includes(l.id))) ajoute('inconnu', T.substances, fill(T.substancesFleurs, v));
     else if (!r.risquesSoin?.length) ajoute('ok', T.substances, fill(cherche.length <= 3 ? T.substancesListeCourte : T.substancesOk, { ...v, liste: cherche.join(', ') }));
-  } else if (r.family !== 'jouets') ajoute('inconnu', T.substances, T.substancesInconnues);
+  } else if (r.family !== 'jouets') ajoute('inconnu', T.substances, r.family === 'litieres' && r.status === 'scored' ? T.litiereMatiere : T.substancesInconnues);
 
   // Soins : substances à connaître si l'animal se lèche, même quand elles ne sont pas sur sa liste
   if (!de('substance').length && !autreEspece) for (const x of r.risquesSoin || []) ajoute('verif', T.substances, fill(T.risqueSoin, x), x.source);
@@ -78,10 +78,11 @@ export function analyserPourAnimal(r, profil, rules, sources) {
     const pr = (jeune ? ref.jeune.protein : ref.protein)[(jeune ? tresJeune : !actif) ? 1 : 0];
     const gr = (jeune ? ref.jeune.fat : ref.fat)[0];
     const qui = tresJeune ? T.quiTresJeune[profil.species] : jeune ? T.quiJeune[profil.species] : calme ? T.quiCalme[profil.species] : !actif ? T.quiCalme[profil.species] : T.quiAdulte[profil.species];
+    const quiBas = !jeune && r.nutriments.protein >= pr ? T.quiAdulteTous[profil.species] : qui; // graisses : même minimum pour tous les adultes
     const bas = [r.nutriments.protein < pr ? 'protéines' : '', r.nutriments.fat < gr ? 'graisses' : ''].filter(Boolean);
     // Entre le minimum d'un animal actif et celui d'un animal calme : « un peu juste », comme sur le curseur, pas une alerte
     const juste = !jeune && bas.length === 1 && bas[0] === 'protéines' && r.nutriments.protein >= ref.protein[0];
-    ajoute(juste ? 'verif' : bas.length ? 'attention' : 'ok', T.nutrition, fill(juste ? (calme ? T.nutritionJuste : T.nutritionJusteInconnu) : bas.length ? T.nutritionBas : T.nutritionOk, { ...v, qui, bas: bas.join(' et '), p: pct(r.nutriments.protein), pm: pct(pr), g: pct(r.nutriments.fat), gm: pct(gr) }), src('fediaf'));
+    ajoute(juste ? 'verif' : bas.length ? 'attention' : 'ok', T.nutrition, fill(juste ? (calme ? T.nutritionJuste : T.nutritionJusteInconnu) : bas.length ? T.nutritionBas : T.nutritionOk, { ...v, qui: bas.length ? quiBas : qui, bas: bas.join(' et '), p: pct(r.nutriments.protein), pm: pct(pr), g: pct(r.nutriments.fat), gm: pct(gr) }), src('fediaf'));
   }
 
   if (r.supplement) ajoute('inconnu', T.complement, fill(T.complementAvis, v));

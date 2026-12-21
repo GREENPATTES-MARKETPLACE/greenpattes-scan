@@ -392,7 +392,7 @@ function scoreNutrition(p, speciesId, max, rules, sources, ctx) {
     // Graisses : le minimum est couvert, mais plus il y en a, plus l'aliment est riche en énergie. Ce n'est donc pas une « qualité »
     // (remarque de Chloé, 21/12/2026) : information neutre, sans effet sur la note faute de maximum publié.
     if (s >= 1 && k === 'fat' && ref[k][2] >= 100) notes.push({ type: 'info', ...ligne, court: repere && Number(values[k].toFixed(6)) > repere ? 'À surveiller s\'il grossit facilement' : repere ? 'Quantité modérée' : `Le minimum conseillé est couvert (${fr(ref[k][1])} %)`, text: fill(rules.texts.graisses, { v, min: fr(ref[k][1]), zone }).replace('  ', ' '), source: src(rules, sources, repere ? 'tollObesite' : 'nrc2006') });
-    else if (s >= 1) notes.push({ type: 'plus', ...ligne, ...(ref[k][2] >= 100 ? { titre: `Assez de ${label.toLowerCase()}` } : {}), court: ref[k][2] >= 100 ? `Minimum conseillé : ${fr(ref[k][1])} %` : 'Dans les repères conseillés', text: ref[k][2] >= 100 ? `${label} : ${v} % hors eau. C'est au-dessus du minimum conseillé${age} (${fr(ref[k][1])} %)${ref[k][0] !== ref[k][1] ? `, même pour ${croissance ? 'un très jeune animal' : 'un animal calme, qui mange moins'}` : ''}.` : `${label} : ${v} % hors eau. C'est dans les repères conseillés (${fr(ref[k][1])} à ${fr(ref[k][2])} %).`, source: src(rules, sources, ref.source) });
+    else if (s >= 1) notes.push({ type: 'plus', ...ligne, ...(ref[k][2] >= 100 ? { titre: `Assez de ${label.toLowerCase()}` } : {}), court: ref[k][2] >= 100 ? `Minimum conseillé${croissance && ref[k][0] !== ref[k][1] ? ' pour un très jeune animal' : ''} : ${fr(ref[k][1])} %` : 'Dans les repères conseillés', text: ref[k][2] >= 100 ? `${label} : ${v} % hors eau. C'est au-dessus du minimum conseillé${age} (${fr(ref[k][1])} %)${ref[k][0] !== ref[k][1] ? `, même pour ${croissance ? 'un très jeune animal' : 'un animal calme, qui mange moins'}` : ''}.` : `${label} : ${v} % hors eau. C'est dans les repères conseillés (${fr(ref[k][1])} à ${fr(ref[k][2])} %).`, source: src(rules, sources, ref.source) });
     else {
       const ecart = values[k] < ref[k][0] ? `C'est en dessous du minimum conseillé${age} (${fr(ref[k][0])} %).`
         : values[k] < ref[k][1] ? (ref[k][2] >= 100 ? `C'est assez pour ${croissance ? 'un jeune déjà bien grandi' : 'un animal actif'} (${fr(ref[k][0])} %), mais sous le minimum conseillé pour ${croissance ? 'un très jeune animal' : 'un animal calme, qui mange moins'} (${fr(ref[k][1])} %).` : `C'est un peu en dessous des repères conseillés (${fr(ref[k][1])} à ${fr(ref[k][2])} %).`)
@@ -733,10 +733,12 @@ function compatibility(p, profile, targetSpecies, rules, sources, { verdict = tr
   for (const a of profile.allergies || []) {
     const al = rules.allergens[norm(a)] || rules.allergens[a];
     if (!al) continue;
+    const sauf = rules.allergensExcept?.[norm(a)] || [];
+    const propre = (t) => sauf.reduce((x, m) => removeWord(x, m), t);
     // Le nom compte aussi (« Training Treats Chicken & Beef ») ; « sans poulet » est ignoré
-    if ((lisible && hasAny(p._ing, al.words)) || hasAny(p._nameS || '', al.words)) {
+    if ((lisible && hasAny(propre(p._ing), al.words)) || hasAny(propre(p._nameS || ''), al.words)) {
       const recettes = p._lecture?.recettes || 0;
-      const visible = (p._lecture?.lignes || []).some((l) => hasAny(norm(`${l.nom} ${l.detail}`), al.words));
+      const visible = (p._lecture?.lignes || []).some((l) => hasAny(propre(norm(`${l.nom} ${l.detail}`)), al.words));
       lines.push({ sujet: 'allergie', allergene: a, type: 'alerte', text: recettes > 1 && !visible ? fill(rules.texts.allergenRecette, { allergen: al.label, name, n: recettes }) : fill(rules.texts.allergen, { allergen: al.label, name }) }); continue;
     }
     if (autreEspece) continue;

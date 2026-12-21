@@ -33,7 +33,7 @@ async function lireBases(precedent) {
         if (recus.length < 100) break;
       }
       res[cat.id] = lignes.filter((p) => p.code && (p.product_name || p.product_name_fr)).map((p) => compact(normalizeOff(p, cat.base)))
-        .filter((p) => { const r = analyze(p, null); return r.family === cat.famille && (!r.species || r.species === cat.espece); });
+        .filter((p) => { const r = analyze(p, null); return Boolean(rules.families[r.family]) && (!r.species || r.species === cat.espece); });
     } catch (e) { echecs.add(cat.id); console.log(`::warning::${cat.id} non lu : ${e.message}`); }
     const avant = precedent?.[cat.id] || [];
     if (!res[cat.id] || !nouvelleListeAcceptable(avant.length, res[cat.id].length)) res[cat.id] = avant;
@@ -50,7 +50,9 @@ const maj = relire ? new Date().toISOString().slice(0, 10) : ancien.maj;
 writeFileSync(BASES, JSON.stringify({ maj, bases }));
 const catalogue = (lirePrecedent('public/greenpattes.json')?.produits || []).map((p) => ({ ...p, code: idProduit(p) }));
 for (const cat of CATEGORIES) {
-  const items = construireClassement(cat, bases[cat.id] || [], catalogue).slice(0, MAX).map(({ l, p }) => ({ l: compact(l), p: compact(p) }));
+  // Toutes les fiches lues pour cet animal : une friandise rangée avec les repas par la base (« Dentalife mini ») rejoint les friandises
+  const vues = new Map(CATEGORIES.filter((c) => c.espece === cat.espece && c.base === cat.base).flatMap((c) => bases[c.id] || []).map((p) => [p.code, p]));
+  const items = construireClassement(cat, [...vues.values()], catalogue).slice(0, MAX).map(({ l, p }) => ({ l: compact(l), p: compact(p) }));
   // Liste vide alors que la base n'a pas pu être lue : pas de fichier, l'appli interrogera la base elle-même
   if (!items.length && echecs.has(cat.id)) { console.log(`${cat.id} : rien à publier`); continue; }
   writeFileSync(`${DOSSIER}/${cat.id}.json`, JSON.stringify({ v: rules.version, maj, items }));

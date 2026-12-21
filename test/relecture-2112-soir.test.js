@@ -88,3 +88,10 @@ test('marque en deux mots coupée par la base, marque relevée gardée telle que
   assert.equal(nomEtMarque({ source: 'releve', name: 'Ouaf, shampoing', brand: 'La Savonnerie des Flandres' }).marque, 'La Savonnerie des Flandres');
   assert.ok(motsPresents('shampoing chat', 'Shampooing pour chats, mousse'));
 });
+
+test('allergies : « jambon de poulet », blé noir et lait de coco ne sont pas du porc, du blé ni du lait', () => {
+  for (const [a, x] of [['porc', 'jambon de poulet'], ['ble', 'sarrasin (blé noir)'], ['lait', 'lait de coco'], ['lait', 'beurre de karité']]) assert.equal(allergie(aliment('Croquettes pour chien', `canard, ${x}, pois`), a).filter((l) => l.type === 'alerte').length, 0, x);
+  assert.equal(allergie(aliment('Poulet et jambon de poulet', 'poulet, riz'), 'porc').length, 0);
+  assert.equal(allergie(aliment('Croquettes pour chien', 'canard, jambon, pois'), 'porc')[0]?.type, 'alerte');
+  assert.equal(allergie(aliment('Croquettes pour chien', 'canard, lactose, pois'), 'lait')[0]?.type, 'alerte');
+});
