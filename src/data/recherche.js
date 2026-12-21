@@ -1,12 +1,13 @@
 // Recherche par nom et classements par catégorie, à partir des bases ouvertes.
 import { normalizeOff } from './normalize.js';
-import { analyze, statutCourt, usageAnnonce, findWords, norm, stadeDeVie, stadeConvient } from '../scoring/engine.js';
+import { analyze, statutCourt, usageAnnonce, findWords, norm, stadeDeVie, stadeConvient, annonceNac } from '../scoring/engine.js';
 import { lireAnalyse } from '../scoring/lecture-analyse.js';
 import rules from '../scoring/rules.js';
 import { lire, ecrire } from '../app/stockage.js';
 import { rechercherGreenpattes, produitsGreenpattes } from './greenpattes.js';
 import { corrigerRequete, sansAccent, VOCABULAIRE } from './correction.js';
 import { produitsEnCache } from './products.js';
+import { dansRayon } from './rayons.js';
 
 const BASES = {
   opff: 'https://world.openpetfoodfacts.org',
@@ -25,16 +26,17 @@ export const CATEGORIES = [
   { id: 'rongeur-alimentation', espece: 'rongeur', famille: 'alimentation', libelle: 'Aliments pour rongeurs', base: 'opff', tags: ['en:rodent-food'] },
   { id: 'oiseau-alimentation', espece: 'oiseau', famille: 'alimentation', libelle: 'Aliments pour oiseaux', base: 'opff', tags: ['en:bird-food'] },
   { id: 'poisson-alimentation', espece: 'poisson', famille: 'alimentation', libelle: 'Aliments pour poissons', base: 'opff', tags: ['en:fish-food'] },
+  { id: 'reptile-alimentation', espece: 'reptile', famille: 'alimentation', libelle: 'Aliments pour reptiles', base: 'opff', tags: ['en:reptile-food', 'en:turtle-food'] },
   { id: 'cheval-alimentation', espece: 'cheval', famille: 'alimentation', libelle: 'Aliments pour chevaux', base: 'opff', tags: ['en:horse-food'] },
 ];
 
 /**
  * Classement d'une famille pour l'espèce de l'animal actif (accueil) : celui de son espèce, sinon rien.
- * Sans animal renseigné : le premier classement de la famille (chat, puis chien). Jamais une autre espèce que la sienne.
+ * Sans animal renseigné : celui du chien (comme la page Classements), sinon le premier de la famille. Jamais une autre espèce que la sienne.
  */
 export function categorieFamille(famille, espece) {
   if (espece) return CATEGORIES.find((c) => c.famille === famille && c.espece === espece) || null;
-  return CATEGORIES.find((c) => c.famille === famille) || null;
+  return CATEGORIES.find((c) => c.famille === famille && c.espece === 'chien') || CATEGORIES.find((c) => c.famille === famille) || null;
 }
 
 // Nombre de pages de 100 produits lues pour un classement ou des alternatives (3 requêtes, sous la limite de 10 recherches par minute des bases ouvertes)
@@ -98,7 +100,7 @@ export function matieresLitiere(p) {
 
 function noterProduit(produit, r = analyze(produit, null)) {
   return {
-    detail: r.family === 'litieres' ? matieresLitiere(produit) : '',
+    detail: r.family === 'litieres' ? matieresLitiere(produit) : (r.matieres || []).map((m) => m.nom).slice(0, 3).join(', '),
     cle: cleDoublon(produit, r.family), code: produit.code, name: produit.name, brand: produit.brand, image: produit.image, species: r.species,
     score: r.score, color: r.level?.color, statut: statutCourt(r),
     famille: r.family, horsAnimal: !!r.missing?.includes('notPet'), stade: stadeDeVie(produit, r.family),
@@ -177,16 +179,16 @@ export function stadeDuFiltre(stade, age) {
   return !f || f.stades.includes(stade ?? 'aucun');
 }
 
-export async function classement(categorieId, profil = null, age = null) {
+export async function classement(categorieId, profil = null, age = null, format = null) {
   const cat = CATEGORIES.find((c) => c.id === categorieId) || CATEGORIES[0];
-  const cle = `gp-classement11-${cat.id}`; // -11 : fiches avec composition seulement (21/12)
+  const cle = `gp-classement12-${cat.id}`; // -12 : croquettes et pâtées séparées (21/12)
   const cache = lire(cle, null);
   // La méthode a changé depuis cette copie : notes recalculées, pour ne jamais afficher deux notes différentes d'un même produit
   if (cache?.items && cache.v !== rules.version) {
     cache.items = cache.items.map(({ l, p }) => ({ l: { ...noterProduit(p), ...(l.gp ? { gp: true } : {}) }, p })).filter(({ l }) => Number.isFinite(l.score)).sort(parScore);
   }
   const filtre = agesClassement(cat).some((a) => a.id === age) ? age : null;
-  const lignes = (items) => items.filter(({ l }) => !filtre || stadeDuFiltre(l.stade, filtre)).slice(0, 30).map(({ l, p }) => avecCompat(l, p, profil));
+  const lignes = (items) => items.filter(({ l, p }) => (!filtre || stadeDuFiltre(l.stade, filtre)) && (!format || formatAliment(p) === format)).slice(0, 30).map(({ l, p }) => avecCompat(l, p, profil));
   if (cache?.items && Date.now() - cache.t < 24 * 3600 * 1000) return lignes(cache.items);
   let produits;
   try {
@@ -207,11 +209,30 @@ export async function classement(categorieId, profil = null, age = null) {
     // Score seulement ; à égalité, ordre alphabétique (aucune préférence pour les produits vendus sur GREENPATTES)
     .sort(parScore);
   // Copie locale : les 30 premiers de la liste complète et de chaque filtre par âge (pas toute la catégorie)
-  const garder = new Set(tous.slice(0, 30));
-  for (const a of agesClassement(cat)) for (const it of tous.filter(({ l }) => stadeDuFiltre(l.stade, a.id)).slice(0, 30)) garder.add(it);
+  const garder = new Set();
+  for (const f of cat.famille === 'alimentation' ? [null, 'sec', 'humide'] : [null]) {
+    const duFormat = f ? tous.filter(({ p }) => formatAliment(p) === f) : tous;
+    for (const a of [{ id: null }, ...agesClassement(cat)]) for (const it of duFormat.filter(({ l }) => stadeDuFiltre(l.stade, a.id)).slice(0, 30)) garder.add(it);
+  }
   const items = tous.filter((it) => garder.has(it));
   ecrire(cle, { t: Date.now(), v: rules.version, items });
   return lignes(items);
+}
+
+/**
+ * Produits d'un rayon du catalogue greenpattes.com : { notes, sansNote }. Les notés par score, les autres
+ * (accessoires, soins, compléments sans note) par ordre alphabétique : aucun ordre de préférence.
+ */
+export async function produitsDuRayon(rayon, profil = null) {
+  const vus = new Set();
+  const lignes = (await produitsGreenpattes()).filter((p) => p.name)
+    .map((p) => ({ p, r: analyze(p, null) }))
+    .filter(({ p, r }) => dansRayon(p, rayon, [p.species, ...(r.alsoSpecies || []), ...(annonceNac(p, rayon.espece) ? [rayon.espece] : [])]))
+    .map(({ p, r }) => ({ p, l: { ...noterProduit(p, r), gp: true } }))
+    .filter(({ l }) => { const k = cleDe(l); return vus.has(k) ? false : vus.add(k); });
+  const alpha = (a, b) => String(a.l.name).localeCompare(String(b.l.name), 'fr');
+  const fin = (x) => x.map(({ l, p }) => avecCompat(l, p, profil));
+  return { notes: fin(lignes.filter(({ l }) => Number.isFinite(l.score)).sort(parScore)), sansNote: fin(lignes.filter(({ l }) => !Number.isFinite(l.score)).sort(alpha)) };
 }
 
 const parScore = (a, b) => b.l.score - a.l.score || String(a.l.name).localeCompare(String(b.l.name), 'fr');

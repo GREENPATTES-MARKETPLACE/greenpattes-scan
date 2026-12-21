@@ -731,3 +731,20 @@ button.puce-age[aria-pressed="true"] { background: var(--accent); border-color: 
 .etiq-petrole, .etiq-petrole-probable { background: #E1E3F0; color: #33396B; }
 .qui { margin: 10px 0; padding-left: 18px; font-size: 14px; line-height: 1.5; display: grid; gap: 4px; }
 .fiabilite .lien-fabricant { margin-top: 14px; }
+
+#classement .titre-section { margin: 14px 2px 6px; }
+#classement .intro-classement { margin-bottom: 10px; }
+/* Classements : menu des rayons (mêmes titres que greenpattes.com) */
+.rayons h2 { margin: 0 0 4px; }
+.rayons ul, .derniers-rappels { list-style: none; margin: 0; padding: 0; }
+.rayons li + li, .derniers-rappels li + li { border-top: 1px solid var(--bord); }
+.rayon { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 6px 0; color: var(--texte); text-decoration: none; font-weight: 500; }
+.rayon span { flex: 1; min-width: 0; }
+.rayon small { color: var(--texte-doux); font-size: 13.5px; font-weight: 400; white-space: nowrap; }
+.rayon svg { width: 18px; height: 18px; flex: none; color: var(--texte-doux); }
+.rayon-vide span { color: var(--texte-doux); }
+.chemin-rayon { margin: 4px 0 8px; font-size: 14px; }
+.derniers-rappels { margin-top: 8px; }
+.derniers-rappels a { display: block; padding: 10px 0; color: var(--texte); }
+.derniers-rappels strong { display: block; font-weight: 600; overflow-wrap: anywhere; }
+.derniers-rappels small { color: var(--texte-doux); font-size: 13.5px; }

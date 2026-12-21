@@ -224,7 +224,7 @@ export function fiche(params, code) {
         // Rappel officiel (RappelConso) : signalé à tous, en tête de fiche
         rappelPour(code).then((rp) => {
           if (!rp || !zone.isConnected) return;
-          marquerRappelVu(code);
+          marquerRappelVu(code, rp);
           zone.insertAdjacentHTML('afterbegin', rappelHtml(rp));
         });
         const zc = zone.querySelector('#zone-comparer');

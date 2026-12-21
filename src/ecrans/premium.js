@@ -13,7 +13,6 @@ const nomFormule = (f) => (f === 'annuel' ? 'annuelle' : f === 'mensuel' ? 'mens
 const ATOUTS = () => `<ul class="atouts">
   ${atout('Tous vos animaux', 'Un profil pour chacun, avec ses alertes et ses suggestions.')}
   ${atout('Comparateur', 'Deux ou trois produits côte à côte.')}
-  ${atout('Alertes de rappel de produits', 'Prévenu si un produit de vos favoris ou de votre historique fait l\'objet d\'un rappel officiel.')}
   ${atout('Historique et favoris illimités', 'Gardez tous vos scans, pas seulement les 30 derniers.')}
   ${atout('Recherche par nom', 'Retrouvez un produit sans le code-barres (offerte à tous pendant le lancement).')}
 </ul>`;
@@ -72,7 +71,7 @@ export function pagePremium(params = new URLSearchParams()) {
         <button class="bouton-principal bloc" type="submit" id="continuer"${s?.disponible === false ? ' disabled' : ''}>${s?.disponible === false ? 'Bientôt disponible' : 'Continuer'}</button>
         <p class="sous centre petit">Renouvellement automatique, résiliable à tout moment en 3 clics depuis Mon compte. Paiement sécurisé par Stripe.</p>
       </form>
-      <p class="note-locale">Les notes, alertes et classements sont exactement les mêmes pour tous, Premium ou non. <a href="#/legal/cgv">Conditions générales de vente Premium</a></p>
+      <p class="note-locale">Les notes, alertes, rappels officiels et classements sont exactement les mêmes pour tous, Premium ou non. <a href="#/legal/cgv">Conditions générales de vente Premium</a></p>
     </div>`,
     monter(racine, aller) {
       // Le paiement est-il ouvert ? (fonctions déployées et clé Stripe posée)

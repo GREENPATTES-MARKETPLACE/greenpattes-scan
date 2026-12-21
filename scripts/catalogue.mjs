@@ -34,7 +34,9 @@ export function lireRayon(html) {
 export function familleDepuis(fil, nom = '') {
   const rayon = fil.join(' > ').toLowerCase();
   const t = fil.length > 1 ? rayon : `${rayon} > ${String(nom).toLowerCase()}`;
-  if (/friandise/.test(t)) return 'friandises';
+  // Rangés dans « Alimentation » ou nommés d'après un aliment, mais ce sont des accessoires
+  if (/gamelle|sacs? à friandises/.test(t)) return 'jouets';
+  if (/friandise|mastication naturelle/.test(t)) return 'friandises';
   if (/alimentation|croquette|pât[ée]e|nourriture|graines|foin|compl[ée]ment/.test(t)) return 'alimentation';
   // Bac, pelle, tapis ou maison de toilette : des accessoires en plastique, pas une litière
   if (/liti[èe]re/.test(t)) return /\bbacs?\b/.test(rayon) || /^(bac|pelle|tapis|maison de toilette)\b/i.test(String(nom).trim()) ? 'jouets' : 'litieres';

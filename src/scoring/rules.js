@@ -195,6 +195,7 @@ export default {
     // Ce qu'il faut photographier pour compléter une fiche, selon les données minimales de la famille (affichage seulement)
     aCompleter: { ingredients: 'la liste des ingrédients', analysis: 'les constituants analytiques', material: 'la matière ou les matériaux' },
     toxic: 'Contient {substance} : substance signalée comme toxique pour {article} par {source}.',
+    nac: 'L\'étiquette dit « NAC », sans préciser l\'espèce. Demandez au vendeur si ce produit convient à {name}.',
     notForSpecies: 'Ce produit est destiné {target}, pas à {name}.',
     banned: '{label} : additif dont l\'autorisation est refusée dans l\'Union européenne pour l\'alimentation animale ({source}). Score plafonné à {cap}/100.',
     insufficient: 'En cours d\'analyse : les informations disponibles ne suffisent pas pour calculer un score.',
@@ -308,7 +309,10 @@ export default {
 
   // Produits annoncés pour deux espèces (« Aliment complet pour chien et chat ») : pas d'alerte « non adapté » pour la seconde.
   // Reconnus par le nom ou quand les étiquettes de catégorie des deux espèces sont présentes. La note suit la première espèce.
+  // « NAC » (nouveaux animaux de compagnie) : l'étiquette vise ces espèces sans les nommer
+  nac: { words: ['nac', 'nacs', 'nouveaux animaux de compagnie'], species: ['lapin', 'cobaye', 'chinchilla', 'rongeur', 'furet'] },
   multiSpecies: [
+    { species: ['chien', 'chat', 'rongeur'], words: ['chien, chat et rongeur', 'chiens, chats et rongeurs', 'chien, chat, rongeur'] },
     { species: ['chien', 'chat'], words: ['chien et chat', 'chiens et chats', 'chat et chien', 'chats et chiens', 'chien & chat', 'chat & chien', 'dog & cat', 'dog and cat', 'cat & dog', 'cat and dog', 'dogs & cats', 'cats & dogs', 'dogs and cats', 'cats and dogs', 'chiot et chaton', 'chiots et chatons', 'chien, chat', 'chiens, chats'], tagsAll: ['en:dog-food', 'en:cat-food'] },
     { species: ['chien', 'chat', 'cheval'], words: ['chien, chat et cheval', 'chiens, chats et chevaux', 'chien, chat, cheval'] },
   ],

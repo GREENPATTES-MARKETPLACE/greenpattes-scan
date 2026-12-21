@@ -40,6 +40,17 @@ export async function rappelsDesProduits(produits) {
     .map((p) => ({ produit: p, rappel: d.rappels[p.code] }));
 }
 
+/** Les derniers rappels publiés pour animaux, un par fiche officielle, du plus récent au plus ancien. */
+export function derniersRappels(d, nb = 8) {
+  const vus = new Set();
+  return Object.values(d?.rappels || {}).filter((r) => r.titre && r.lien && !vus.has(r.lien) && vus.add(r.lien))
+    .sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, nb);
+}
+
 const lus = () => lire('gp-rappels-vus', []);
-export const rappelVu = (code) => lus().includes(code);
-export function marquerRappelVu(code) { ecrire('gp-rappels-vus', [...new Set([...lus(), code])]); }
+// Le lien de la fiche officielle compte : un nouveau rappel du même produit est signalé à nouveau
+const cleVu = (code, rappel) => `${code}|${rappel?.lien || ''}`;
+export const rappelVu = (code, rappel) => lus().includes(cleVu(code, rappel));
+/** Rappel connu d'après la dernière liste gardée sur le téléphone (listes de produits : pas d'attente). */
+export const rappelConnu = (code) => (code && lire('gp-rappels', {}).rappels?.[code]) || null;
+export function marquerRappelVu(code, rappel) { ecrire('gp-rappels-vus', [...new Set([...lus(), cleVu(code, rappel)])]); }

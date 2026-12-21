@@ -12,7 +12,7 @@ test('categorieFamille : classement de l\'espèce de l\'animal, jamais celui d\'
   assert.equal(categorieFamille('litieres', 'chien'), null);
   assert.equal(categorieFamille('soins', 'chat'), null);
   // Sans animal : premier classement de la famille
-  assert.equal(categorieFamille('alimentation').id, 'chat-alimentation');
+  assert.equal(categorieFamille('alimentation').id, 'chien-alimentation');
   assert.equal(categorieFamille('jouets'), null);
 });
 
@@ -26,7 +26,7 @@ test('detailFamille : critères et poids de rules.js, résumé, liens', () => {
     assert.ok(html.includes('#/methode'));
   }
   assert.ok(detailFamille('litieres', { species: 'chat' }).includes('#/classements?c=chat-litieres'));
-  assert.ok(!detailFamille('litieres', { species: 'chien' }).includes('#/classements'));
-  assert.ok(!detailFamille('jouets', null).includes('#/classements'));
+  assert.ok(detailFamille('litieres', { species: 'chien' }).includes('"#/classements"')); // pas de litière pour chien : tous les rayons
+  assert.ok(detailFamille('jouets', null).includes('"#/classements"'));
   assert.equal(detailFamille('inconnue', null), '');
 });

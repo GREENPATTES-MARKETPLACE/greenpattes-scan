@@ -629,13 +629,18 @@ function minAgeMonths(p, rules) {
   return null;
 }
 
+/** Le nom dit « NAC » : l'espèce est peut-être visée, l'étiquette ne la nomme pas. */
+export const annonceNac = (p, espece, rules = defaultRules) => rules.nac.species.includes(espece) && hasAny(norm(p.name), rules.nac.words);
+
 function compatibility(p, profile, targetSpecies, rules, sources, { verdict = true } = {}) {
   if (!profile) return [];
   const lines = [];
   const name = profile.name || rules.species[profile.species]?.label || 'votre animal';
   // Produit annoncé aussi pour l'espèce du profil (« chien et chat ») : traité comme destiné à cette espèce
   if (targetSpecies && profile.species && (p._also || []).includes(profile.species)) targetSpecies = profile.species;
-  if (targetSpecies && profile.species && targetSpecies !== profile.species) {
+  if (targetSpecies && profile.species && targetSpecies !== profile.species && annonceNac(p, profile.species, rules)) {
+    lines.push({ sujet: 'espece', type: 'verif', text: fill(rules.texts.nac, { name }) });
+  } else if (targetSpecies && profile.species && targetSpecies !== profile.species) {
     lines.push({ sujet: 'espece', type: 'alerte', text: fill(rules.texts.notForSpecies, { name, target: rules.species[targetSpecies].dative }) });
   }
   // Contre-indications propres à l'espèce du profil (litières), sans changer le score

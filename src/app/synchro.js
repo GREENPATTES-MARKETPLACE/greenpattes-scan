@@ -32,5 +32,5 @@ export function signalerChangement() {
 
 /** Efface les données de l'appli gardées sur ce téléphone (après la suppression du compte). */
 export function effacerDonneesLocales() {
-  for (const cle of ['gp-profils', 'gp-profil-actif', 'gp-favoris', 'gp-historique', 'gp-comparer']) ecrire(cle, cle === 'gp-profil-actif' ? null : []);
+  for (const cle of ['gp-profils', 'gp-profil-actif', 'gp-favoris', 'gp-historique', 'gp-scannes', 'gp-comparer']) ecrire(cle, cle === 'gp-profil-actif' ? null : []);
 }

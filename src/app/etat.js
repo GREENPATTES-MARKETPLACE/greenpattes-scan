@@ -45,11 +45,19 @@ export function supprimerProfil(id) {
 
 export function historique() { return lire('gp-historique', []); }
 
-export function effacerHistorique() { ecrire('gp-historique', []); signalerChangement(); }
+// Produits scannés, gardés seulement sur ce téléphone pour vérifier les rappels officiels : même liste en gratuit et en
+// Premium (l'historique affiché, lui, est limité à 30 en gratuit). Effacée avec l'historique.
+const MAX_SCANNES = 1000;
+const scannes = () => lire('gp-scannes', []);
+/** Favoris, historique et produits scannés : tout ce qui est comparé aux rappels officiels. */
+export const produitsSuivis = () => [...favoris(), ...historique(), ...scannes()];
+
+export function effacerHistorique() { ecrire('gp-historique', []); ecrire('gp-scannes', []); signalerChangement(); }
 
 export function ajouterHistorique(entree) {
   const h = historique().filter((e) => e.code !== entree.code);
   h.unshift({ ...entree, t: Date.now() });
+  ecrire('gp-scannes', [{ code: entree.code, name: entree.name || '' }, ...scannes().filter((e) => e.code !== entree.code)].slice(0, MAX_SCANNES));
   ecrire('gp-historique', h.slice(0, maxHistorique()));
   signalerChangement();
 }

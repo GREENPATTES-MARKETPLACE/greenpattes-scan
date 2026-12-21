@@ -62,7 +62,7 @@ test('classement en copie locale : notes recalculées quand la méthode a chang�
   const { classement } = await import('../src/data/recherche.js');
   const p = { ...aliment('Croquettes pour chien', 'Poulet déshydraté 30 %, riz, graisse de poulet. Additifs : vitamine A 15000 UI'), code: '1234567890123' };
   const complement = { ...aliment('Complément pour chien', 'Huile de saumon'), code: '1234567890124' };
-  ecrire('gp-classement11-chien-alimentation', { t: Date.now(), items: [{ l: { code: complement.code, score: 100 }, p: complement }, { l: { code: p.code, score: 12 }, p }] });
+  ecrire('gp-classement12-chien-alimentation', { t: Date.now(), items: [{ l: { code: complement.code, score: 100 }, p: complement }, { l: { code: p.code, score: 12 }, p }] });
   const r = await classement('chien-alimentation');
   assert.deepEqual(r.map((x) => [x.code, x.score]), [[p.code, analyze(p).score]]);
 });

@@ -2,7 +2,7 @@ import rules from '../scoring/rules.js';
 import { esc, icones, avatar } from '../ui.js';
 import { iconesFamilles } from '../illustrations.js';
 import { illustrationAccueil } from '../animaux-illus.js';
-import { profilActif, historique, favoris, ageTexte, effacerHistorique, MAX_HISTORIQUE_GRATUIT } from '../app/etat.js';
+import { profilActif, historique, produitsSuivis, ageTexte, effacerHistorique, MAX_HISTORIQUE_GRATUIT } from '../app/etat.js';
 import { estPremium } from '../app/premium-api.js';
 import { rappelsDesProduits, rappelVu } from '../app/rappels.js';
 import { ligneProduit } from './favoris.js';
@@ -60,7 +60,7 @@ export function detailFamille(k, p) {
   return `<h3>${esc(f.label)} : ${f.sansNote ? 'matériaux, sans note' : 'ce qui compte dans la note'}</h3>
     ${criteres ? `<ul class="crit-liste">${criteres}</ul>` : ''}
     ${f.resume ? `<p class="sous">${esc(f.resume)}</p>` : ''}
-    <div class="famille-liens">${cat ? `<a class="lien-secondaire" href="#/classements?c=${cat.id}">Voir le classement : ${esc(cat.libelle.toLowerCase())}</a>` : ''}<a class="lien-secondaire" href="#/methode">Toute la méthode</a></div>`;
+    <div class="famille-liens">${cat ? `<a class="lien-secondaire" href="#/classements?c=${cat.id}">Voir le classement : ${esc(cat.libelle.toLowerCase())}</a>` : '<a class="lien-secondaire" href="#/classements">Voir les rayons</a>'}<a class="lien-secondaire" href="#/methode">Toute la méthode</a></div>`;
 }
 
 function famillesHtml() {
@@ -102,14 +102,13 @@ export function accueil() {
       </section>${scoreHtml()}` : `${etapesHtml(p)}${scoreHtml()}${famillesHtml()}`}
     </div>`,
     monter(racine) {
-      if (estPremium()) {
-        rappelsDesProduits([...favoris(), ...historique()]).then((liste) => {
-          const zone = racine.querySelector('#alerte-rappels');
-          const nouveaux = liste.filter((x) => !rappelVu(x.produit.code));
-          if (!zone?.isConnected || !nouveaux.length) return;
-          zone.innerHTML = `<a class="carte alerte-rappel" href="#/rappels">${icones.alerte}<span><strong>Rappel officiel : ${nouveaux.length} produit${nouveaux.length > 1 ? 's' : ''} de vos favoris ou de votre historique</strong><small>${esc(nouveaux.map((x) => x.produit.name || x.rappel.titre).slice(0, 2).join(' · '))}</small></span>${icones.chevron}</a>`;
-        });
-      }
+      // Rappels officiels : une information de sécurité, pour tous (Chloé, 21/12/2026)
+      rappelsDesProduits(produitsSuivis()).then((liste) => {
+        const zone = racine.querySelector('#alerte-rappels');
+        const nouveaux = liste.filter((x) => !rappelVu(x.produit.code, x.rappel));
+        if (!zone?.isConnected || !nouveaux.length) return;
+        zone.innerHTML = `<a class="carte alerte-rappel" href="#/rappels">${icones.alerte}<span><strong>Rappel officiel : ${nouveaux.length} produit${nouveaux.length > 1 ? 's' : ''} que vous avez scanné${nouveaux.length > 1 ? 's' : ''} ou mis en favori</strong><small>${esc(nouveaux.map((x) => x.produit.name || x.rappel.titre).slice(0, 2).join(' · '))}</small></span>${icones.chevron}</a>`;
+      });
       // Familles : un appui ouvre le détail, un second appui sur la même famille le referme
       const detail = racine.querySelector('#famille-detail');
       racine.querySelector('.familles-liste')?.addEventListener('click', (e) => {

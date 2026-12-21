@@ -1,11 +1,11 @@
-// Alertes de rappel de produits (Premium) : favoris et historique comparés aux rappels officiels RappelConso.
+// Rappels officiels de produits (pour tous, Premium ou non) : favoris et historique comparés aux rappels officiels RappelConso.
 import { esc, icones } from '../ui.js';
-import { illustrationAccueil } from '../animaux-illus.js';
 import { barrePage } from './pages.js';
-import { favoris, historique } from '../app/etat.js';
-import { estPremium } from '../app/premium-api.js';
-import { chargerRappels, rappelsDesProduits, marquerRappelVu } from '../app/rappels.js';
+import { produitsSuivis } from '../app/etat.js';
+import { chargerRappels, derniersRappels, rappelsDesProduits, marquerRappelVu } from '../app/rappels.js';
 import { dateFr } from './fiche.js';
+
+const majuscule = (t) => { const x = String(t || ''); return x.charAt(0).toUpperCase() + x.slice(1); };
 
 export function pageRappels() {
   return {
@@ -17,30 +17,31 @@ export function pageRappels() {
     </div>`,
     async monter(racine) {
       const zone = racine.querySelector('#rappels-zone');
-      if (!estPremium()) {
-        zone.innerHTML = `<section class="carte premium-carte">${illustrationAccueil()}
-          <h2>Les alertes de rappel font partie de Premium</h2>
-          <p class="sous centre">Soyez prévenu quand un produit de vos favoris ou de votre historique fait l'objet d'un rappel officiel publié sur RappelConso.</p>
-          <a class="bouton-principal bloc" href="#/premium">Découvrir Premium</a></section>
-          <p class="note-locale">Sur la fiche d'un produit rappelé, le rappel officiel est signalé à tous, Premium ou non.</p>`;
-        return;
-      }
       const d = await chargerRappels();
-      const liste = await rappelsDesProduits([...favoris(), ...historique()]);
+      const liste = await rappelsDesProduits(produitsSuivis());
       if (!zone.isConnected) return;
-      liste.forEach((x) => marquerRappelVu(x.produit.code));
-      const maj = d.maj ? `Rappels officiels vérifiés le ${dateFr(d.maj)}.` : 'Liste des rappels indisponible pour le moment.';
+      const recents = derniersRappels(d);
+      liste.forEach((x) => marquerRappelVu(x.produit.code, x.rappel));
+      const maj = d.maj ? `Dernière mise à jour : ${dateFr(d.maj)}.` : 'Liste des rappels indisponible pour le moment.';
       zone.innerHTML = (liste.length
         ? liste.map(({ produit, rappel }) => `<section class="carte rappel-officiel">
             <p class="rappel-titre">${icones.alerte}<strong>${esc(produit.name || rappel.titre)}</strong></p>
-            <p>${esc(rappel.titre)}${rappel.marque ? ` (${esc(rappel.marque)})` : ''}${rappel.date ? `, rappel publié le ${dateFr(rappel.date)}` : ''}.</p>
+            <p>${esc(majuscule(rappel.titre))}${rappel.marque ? ` (${esc(majuscule(rappel.marque))})` : ''}${rappel.date ? `, rappel publié le ${dateFr(rappel.date)}` : ''}.</p>
             ${rappel.motif ? `<p><strong>Motif :</strong> ${esc(rappel.motif)}</p>` : ''}
             ${rappel.risques ? `<p><strong>Risques :</strong> ${esc(rappel.risques)}</p>` : ''}
             <a class="bouton-principal bloc" href="${esc(rappel.lien)}" target="_blank" rel="noopener">Voir la fiche officielle de rappel</a>
             <a class="lien-secondaire" href="#/produit/${esc(produit.code)}">Voir la fiche du produit</a>
           </section>`).join('')
-        : `<section class="carte vide-scans"><span class="vide-icone">${icones.ok}</span><p><strong>Aucun rappel</strong></p><p class="sous">Aucun produit de vos favoris ni de votre historique ne fait l'objet d'un rappel officiel.</p></section>`)
-        + `<p class="note-locale">${maj} Vérifiez toujours les lots concernés sur la fiche officielle. Source : RappelConso (DGCCRF), licence Ouverte. La comparaison se fait sur votre téléphone.</p>`;
+        : d.maj ? `<section class="carte vide-scans"><span class="vide-icone">${icones.ok}</span><p><strong>Aucun rappel trouvé</strong></p><p class="sous">Aucun de vos favoris ni des produits que vous avez scannés n'apparaît dans la liste officielle.</p></section>`
+          // Liste non chargée : ne jamais rassurer sans avoir vérifié
+          : '<section class="carte vide-scans"><p><strong>Liste des rappels indisponible</strong></p><p class="sous">Nous n\'avons pas pu vérifier vos produits. Réessayez avec une connexion internet.</p></section>')
+        + `<section class="carte"><h2>Comment ça marche ?</h2>
+            <p>Chaque nuit, l'appli récupère toute seule la liste officielle de RappelConso, le site de l'État. Elle la compare avec vos favoris et tous les produits que vous avez scannés, sur votre téléphone.</p>
+            <p>Si un produit est concerné, l'alerte s'affiche sur l'accueil quand vous ouvrez l'appli. Elle reste ensuite visible ici, dans votre historique et sur la fiche du produit. C'est gratuit pour tous.</p>
+            <p class="sous petit">${maj} La comparaison utilise le code-barres : un produit sans code-barres dans la liste officielle ne peut pas être reconnu. Vérifiez toujours les lots sur la fiche officielle.</p></section>`
+        + (recents.length ? `<section class="carte"><h2>Derniers rappels pour animaux</h2><p class="sous">Même s'ils ne sont pas dans vos produits.</p>
+            <ul class="derniers-rappels">${recents.map((x) => `<li><a href="${esc(x.lien)}" target="_blank" rel="noopener"><strong>${esc(majuscule(x.titre))}</strong><small>${esc([majuscule(x.marque), x.date ? dateFr(x.date) : ''].filter(Boolean).join(' · '))}</small></a></li>`).join('')}</ul>
+            <p class="sous petit">Source : RappelConso (DGCCRF), licence Ouverte.</p></section>` : '');
     },
   };
 }

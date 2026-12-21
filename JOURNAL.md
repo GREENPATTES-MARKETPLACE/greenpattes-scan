@@ -1406,3 +1406,20 @@ Aucune nouvelle demande de Chloé (journal, backlog, tickets du dépôt). Phase 
 - Les deux consignes sont ajoutées à `CLAUDE.md`.
 ### Vérifié
 - 260 tests, build sans avertissement, vocabulaire conforme, accessibilité et captures 390 et 1280 px contrôlées. 1 677 analyses de fiches réelles : aucun point-virgule affiché.
+
+## 21 décembre 2026, fin d'après-midi — Demandes de Chloé : classements par rayon, alertes de rappel pour tous
+### Fait
+- **Classements** : menu par animal avec les titres, l'ordre et les sous-rayons du menu de greenpattes.com (lu le 21/12). Un appui ouvre la liste. Aliments, friandises et litières : classés par score. Soins : notés d'abord, puis sans note. Accessoires et compléments : ordre alphabétique, avec leurs matières et un filtre par matière. Croquettes et pâtées séparées.
+- Le menu est écrit dans `src/data/rayons.js` : si Chloé change celui de la boutique, il faut le changer ici aussi. Les produits, eux, arrivent chaque nuit.
+- **Alertes de rappel gratuites pour tous** : retirées de Premium (page, aide, CGU, CGV, cahier des charges). La page explique la mise à jour (chaque nuit, RappelConso) et montre les derniers rappels pour animaux. Mention « Rappel officiel » dans l'historique et les favoris.
+- Tous les produits scannés sont comparés aux rappels, pas seulement les 30 affichés en gratuit. Cette liste de codes reste sur le téléphone (politique de confidentialité complétée).
+- Produits « NAC » : « À vérifier » pour lapin, cobaye, chinchilla, furet et rongeur, au lieu de « Ne convient pas ».
+### Vérifié
+- Relecture indépendante : 12 points (1 bloquant : la page Rappels rassurait quand la liste n'était pas chargée). Tous traités, revérifiés par moi et non par le relecteur.
+- 266 tests, build sans avertissement, vocabulaire conforme, accessibilité : 0 problème, captures 390 et 1280 px.
+- Rappels : la lecture de RappelConso du déploiement de l'après-midi a réussi (19 315 lignes, 92 codes-barres de produits pour animaux sur 3 ans). L'alerte a été testée avec un rappel fictif.
+### Limites
+- Pas de notification sur le téléphone : l'alerte se voit à l'ouverture de l'appli. Possible avec l'application des stores (phase C).
+- Rayons sans produit affichés « Aucun produit ».
+### À faire par Chloé
+- Rien de nouveau.

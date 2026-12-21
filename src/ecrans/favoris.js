@@ -3,6 +3,7 @@ import { favoris } from '../app/etat.js';
 import { levelFor } from '../scoring/engine.js';
 import { barrePage } from './pages.js';
 import { estPremium } from '../app/premium-api.js';
+import { rappelConnu } from '../app/rappels.js';
 import { compatLigne } from '../app/compat-liste.js';
 import { nomEtMarque } from '../data/normalize.js';
 
@@ -18,6 +19,7 @@ export function ligneProduit(e) {
       ${niveau
         ? `<span class="histo-score"><i style="background:${niveau.color}"></i>${e.score}/100<em style="color:${niveau.ink}">${esc(niveau.label)}</em></span>`
         : `<span class="histo-score neutre"><i></i>${esc(['Médicament', 'Antiparasitaire'].includes(e.statut) ? `${e.statut}, non noté` : e.statut && e.statut !== 'Infos manquantes' ? e.statut : 'Informations manquantes')}</span>`}
+      ${rappelConnu(e.code) ? `<span class="histo-alerte histo-rappel">${icones.alerte}Rappel officiel</span>` : ''}
       ${(({ attention, verif, profil }) => (attention ? `<span class="histo-alerte">${icones.alerte}Ne convient pas à ${esc(profil || 'votre animal')}</span>` : verif ? `<span class="histo-alerte histo-verif">${icones.info}À vérifier pour ${esc(profil || 'votre animal')}</span>` : ''))(compatLigne(e))}
     </span>
     <span class="chevron">${icones.chevron}</span>
