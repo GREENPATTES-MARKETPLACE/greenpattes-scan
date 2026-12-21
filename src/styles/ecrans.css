@@ -850,3 +850,22 @@ div.point { padding: 8px 0; }
 .animal-actif { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font-size: 14px; font-weight: 600; color: var(--vert); }
 .animal-actif svg { width: 18px; height: 18px; flex: none; }
 .choisir-animal { width: 100%; min-height: 44px; margin: 0 0 12px; font-size: 14.5px; }
+
+/* Curseur des protéines et des graisses. Couleurs doublées par le texte de la légende. */
+.curseur { padding: 2px 0 16px 42px; }
+.curseur-barre { position: relative; display: flex; gap: 2px; height: 10px; }
+.curseur-barre i { display: block; height: 100%; }
+.curseur-barre i:first-child { border-radius: 99px 0 0 99px; }
+.curseur-barre i:last-of-type { border-radius: 0 99px 99px 0; }
+.curseur-barre b { position: absolute; top: -4px; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; background: #fff; border: 4px solid var(--texte); box-shadow: 0 1px 3px rgba(0, 0, 0, .25); }
+.c-bas { background: #E58A8A; }
+.c-moyen { background: #F2B66D; }
+.c-bon { background: #5CCBA8; }
+.curseur-bornes { position: relative; display: block; height: 18px; margin-top: 7px; font-size: 12.5px; color: var(--texte-doux); }
+.curseur-bornes span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.curseur-bornes .gauche { transform: translateX(-92%); }
+.curseur-bornes .droite { transform: translateX(-8%); }
+.curseur-legende { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 4px; font-size: 13px; color: var(--texte-doux); }
+.curseur-legende span { display: inline-flex; align-items: center; gap: 5px; }
+.curseur-legende i { width: 9px; height: 9px; border-radius: 50%; }
+.curseur-legende .ici { font-weight: 700; color: var(--texte); }

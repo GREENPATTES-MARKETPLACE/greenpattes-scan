@@ -326,6 +326,21 @@ function moistureOf(p, rules) {
 
 const fmtKcal = (e) => String(e >= 10 ? Math.round(e) : Math.round(e * 10) / 10).replace('.', ',');
 
+/** Curseur d'une fiche chien ou chat : la valeur placée entre des zones publiées. N'entre jamais dans la note. */
+function curseurDe(k, brut, ref, speciesId, croissance, rules) {
+  const valeur = Number(brut.toFixed(6)); // 14,000000000000002 % reste 14 %
+  const C = rules.nutrition.curseurs[k]; const T = rules.texts.curseur;
+  if (!C || !ref.infos) return undefined;
+  const [min, calme] = ref[k];
+  const zones = k === 'protein'
+    ? [{ a: min, nom: T.basProt, ton: 'bas' }, ...(calme > min ? [{ a: calme, nom: T.juste, ton: 'moyen' }] : []), { a: C.bout, nom: T.assez, ton: 'bon' }]
+    // Jeune animal : le repère des graisses ne vaut que pour un adulte
+    : croissance ? [{ a: min, nom: T.bas, ton: 'bas' }, { a: C.bout, nom: T.assez, ton: 'bon' }]
+      : [{ a: min, nom: T.bas, ton: 'bas' }, { a: C.repere[speciesId], nom: T.modere, ton: 'bon' }, { a: C.bout, nom: T.gras, ton: 'moyen' }];
+  const zone = Math.max(0, zones.findIndex((z, i) => i === zones.length - 1 || (i === 0 || k === 'protein' ? valeur < z.a : valeur <= z.a)));
+  return { valeur, bout: C.bout, zones, zone };
+}
+
 function scoreNutrition(p, speciesId, max, rules, sources, ctx) {
   const base = rules.nutrition.bySpecies[speciesId];
   // Aliment annoncé pour un jeune animal ou pour tous les âges : minimums de croissance
@@ -369,10 +384,13 @@ function scoreNutrition(p, speciesId, max, rules, sources, ctx) {
     const label = rules.nutrition.nutrientLabels[k];
     const v = fr(Math.round(values[k] * 10) / 10);
     const age = croissance ? ' pour un jeune animal' : '';
-    const ligne = { titre: label, valeur: `${v} %` };
+    const curseur = ctx.complementary ? undefined : curseurDe(k, values[k], ref, speciesId, croissance, rules);
+    const ligne = { titre: label, valeur: `${v} %`, curseur };
+    const repere = k === 'fat' && !croissance ? rules.nutrition.curseurs.fat.repere[speciesId] : null;
+    const zone = repere ? fill(Number(values[k].toFixed(6)) > repere ? rules.texts.graissesGras : rules.texts.graissesModere, { repere: fr(repere), article: speciesId === 'chien' ? 'un chien' : 'un chat' }) : '';
     // Graisses : le minimum est couvert, mais plus il y en a, plus l'aliment est riche en énergie. Ce n'est donc pas une « qualité »
     // (remarque de Chloé, 21/12/2026) : information neutre, sans effet sur la note faute de maximum publié.
-    if (s >= 1 && k === 'fat' && ref[k][2] >= 100) notes.push({ type: 'info', titre: label, valeur: `${v} %`, court: `Le minimum conseillé est couvert (${fr(ref[k][1])} %)`, text: fill(rules.texts.graisses, { v, min: fr(ref[k][1]) }), source: src(rules, sources, 'nrc2006') });
+    if (s >= 1 && k === 'fat' && ref[k][2] >= 100) notes.push({ type: 'info', ...ligne, court: repere && Number(values[k].toFixed(6)) > repere ? 'À surveiller s\'il grossit facilement' : repere ? 'Quantité modérée' : `Le minimum conseillé est couvert (${fr(ref[k][1])} %)`, text: fill(rules.texts.graisses, { v, min: fr(ref[k][1]), zone }).replace('  ', ' '), source: src(rules, sources, repere ? 'tollObesite' : 'nrc2006') });
     else if (s >= 1) notes.push({ type: 'plus', ...ligne, ...(ref[k][2] >= 100 ? { titre: `Assez de ${label.toLowerCase()}` } : {}), court: ref[k][2] >= 100 ? `Minimum conseillé : ${fr(ref[k][1])} %` : 'Dans les repères conseillés', text: ref[k][2] >= 100 ? `${label} : ${v} % hors eau. C'est au-dessus du minimum conseillé${age} (${fr(ref[k][1])} %)${ref[k][0] !== ref[k][1] ? `, même pour ${croissance ? 'un très jeune animal' : 'un animal calme, qui mange moins'}` : ''}.` : `${label} : ${v} % hors eau. C'est dans les repères conseillés (${fr(ref[k][1])} à ${fr(ref[k][2])} %).`, source: src(rules, sources, ref.source) });
     else {
       const ecart = values[k] < ref[k][0] ? `C'est en dessous du minimum conseillé${age} (${fr(ref[k][0])} %).`

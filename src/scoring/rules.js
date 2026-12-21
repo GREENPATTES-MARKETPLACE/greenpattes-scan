@@ -25,6 +25,7 @@ export const sources = {
   wsavaFaq: { court: 'WSAVA (2018)', titre: 'WSAVA (association mondiale des vétérinaires pour petits animaux), « Frequently Asked Questions and Myths » (2018)', url: 'https://wsava.org/wp-content/uploads/2020/01/Frequently-Asked-Questions-and-Myths.pdf' },
   wsavaOutils: { court: 'WSAVA (2021)', titre: 'WSAVA, « Global Nutrition Toolkit » (2021)', url: 'https://wsava.org/wp-content/uploads/2021/04/WSAVA-Global-Nutrition-Toolkit-English.pdf' },
   verbruggheObesite: { court: 'Verbrugghe, Epidemiology of small animal obesity', titre: 'Verbrugghe A., « Epidemiology of small animal obesity », chapitre 1 (Routledge)', url: 'https://www.routledge.com/rsc/downloads/Free_chapter.pdf' },
+  tollObesite: { court: 'Toll et al., Small Animal Clinical Nutrition', titre: 'Toll P.W. et al., « Obesity », chapitre 27 de Small Animal Clinical Nutrition, tableaux 27-4 et 27-5 (auteurs liés au fabricant Hill\'s)', url: 'https://s3.amazonaws.com/mmi_sacn5/2019/SACN5_27.pdf' },
   saavedra2024: { court: 'Saavedra et al. (2024)', titre: 'Saavedra C. et al., « Overweight and obesity in domestic cats: epidemiological risk factors and associated pathologies », J. Feline Med. Surg. (2024)', url: 'https://journals.sagepub.com/doi/full/10.1177/1098612X241285519' },
   nrc1995: { court: 'NRC (1995)', titre: 'National Research Council, Nutrient Requirements of Laboratory Animals, 4e éd. (1995) — besoins nutritionnels des rongeurs et du cobaye', url: 'https://nap.nationalacademies.org/catalog/4758' },
   nrc2007: { court: 'NRC (2007)', titre: 'National Research Council, Nutrient Requirements of Horses, 6e éd. (2007)', url: 'https://nap.nationalacademies.org/catalog/11653' },
@@ -106,7 +107,7 @@ export const sources = {
 };
 
 export default {
-  version: '2.5-provisoire',
+  version: '2.6-provisoire',
   date: '2026-12-21',
   provisional: true,
   provisionalNotice: 'Méthode provisoire, publique et sourcée : elle peut évoluer. Elle ne remplace pas l\'avis d\'un vétérinaire.',
@@ -120,6 +121,7 @@ export default {
     { version: '2.3-provisoire', date: '2026-12-21', note: 'Soins contenant de l\'huile essentielle d\'arbre à thé sans dose indiquée : 49/100 au plus au lieu de 10, comme les autres huiles essentielles, car les cas publiés concernent l\'huile concentrée. Dans un aliment, la limite reste 10. Propylène glycol : la règle ne vaut que pour les aliments du chat, comme sa source.' },
     { version: '2.4-provisoire', date: '2026-12-21', note: 'Un aliment sous un minimum conseillé ne dépasse plus 74/100. Produit pour deux espèces : la plus exigeante compte. Lapin, rongeurs, furet, perroquets et cheval : seul le minimum retire des points. Poissons, reptiles et autres oiseaux : protéines et graisses exclues du calcul, faute de repère assez sûr. Litière végétale agglomérante : plus signalée comme poussiéreuse. Huile essentielle d\'arbre à thé vendue pure : 10/100 au plus.' },
     { version: '2.5-provisoire', date: '2026-12-21', note: 'Parfums d\'ambiance : pas de note, car nous n\'avons pas de source pour juger un produit vaporisé dans la pièce. Consignes d\'emballage mal séparées de la recette : elles ne sont plus comptées comme des ingrédients. Un aliment rangé par erreur avec des accessoires est de nouveau lu comme un aliment.' },
+    { version: '2.6-provisoire', date: '2026-12-21', note: 'Curseurs des protéines et des graisses pour le chien et le chat. Aucune note ne change.' },
   ],
 
   mentions: {
@@ -169,7 +171,7 @@ export default {
     limites: [
       { titre: 'La liste des ingrédients ne dit pas tout', texte: 'L\'association mondiale des vétérinaires pour petits animaux (WSAVA) écrit que cette liste ne renseigne pas sur la qualité des ingrédients, et qu\'elle peut tromper. Nous le disons donc clairement : notre note regarde surtout si l\'étiquette est claire. Elle ne dit pas qu\'un aliment est meilleur pour la santé.', sources: ['wsavaOutils', 'wsavaFaq'] },
       { titre: 'Un sous-produit n\'est pas un mauvais ingrédient', texte: 'La WSAVA rappelle que les sous-produits peuvent être d\'excellents ingrédients. Nous retirons des points quand l\'étiquette ne dit pas de quel animal ou de quelle plante il s\'agit, pas parce que c\'est un sous-produit. Le règlement européen permet ces noms généraux.', sources: ['wsavaFaq', 'reg767'] },
-      { titre: 'Un minimum n\'est pas un objectif', texte: 'Dépasser le minimum de graisses n\'est pas une qualité. Un aliment gras est riche en énergie et peut faire prendre du poids, surtout si l\'animal mange à volonté. Mais donner trop à manger compte encore plus. Pour le chien et le chat adultes en bonne santé, nous n\'avons trouvé aucun maximum officiel : nous affichons donc le chiffre, sans retirer de points.', sources: ['verbruggheObesite', 'saavedra2024', 'fediaf'] },
+      { titre: 'Un minimum n\'est pas un objectif', texte: 'Dépasser le minimum de graisses n\'est pas une qualité. Un aliment gras est riche en énergie et peut faire prendre du poids, surtout si l\'animal mange à volonté. Mais donner trop à manger compte encore plus. Pour le chien et le chat adultes en bonne santé, nous n\'avons trouvé aucun maximum officiel : nous ne retirons donc pas de points. Le curseur de la fiche utilise un repère prévu pour les adultes qui ont perdu du poids et ne doivent pas en reprendre : 14 % de graisses hors eau pour le chien, 18 % pour le chat. Ses auteurs sont liés à un fabricant, Hill\'s.', sources: ['verbruggheObesite', 'saavedra2024', 'fediaf', 'tollObesite'] },
       { titre: 'Les points sont notre choix', texte: 'Les sources disent s\'il y a une raison de signaler quelque chose. Elles ne disent pas combien de points enlever. Ce nombre, c\'est GREENPATTES qui le choisit, et c\'est le même pour tous les produits. La note est donc une opinion, fondée sur des faits.', sources: [] },
       { titre: 'Nos repères sont plus solides pour le chien et le chat', texte: 'Pour eux, la FEDIAF publie des minimums. C\'est la fédération des fabricants, ses chiffres s\'appuient sur des travaux scientifiques. Pour les autres animaux, nous avons retenu des minimums d\'après des manuels. Ils sont moins précis.', sources: ['fediaf', 'lapinNutrition', 'nrc1995'] },
       { titre: 'Nous dépendons de l\'étiquette', texte: 'Nous ne faisons pas d\'analyse en laboratoire. Une fiche peut être ancienne ou contenir une erreur. L\'emballage a toujours raison.', sources: [] },
@@ -177,7 +179,7 @@ export default {
     // Questions sur lesquelles l'avis d'un vétérinaire est demandé
     questions: [
       'Quelle place donner à la recette dans la note, alors que la liste des ingrédients dit peu de choses de leur qualité ?',
-      'Faut-il retirer des points à partir d\'un certain taux de graisses ? Avec quelle source ?',
+      'Le curseur des graisses change de couleur à 14 % hors eau pour le chien et 18 % pour le chat. Est-ce le bon repère ? Faut-il un jour retirer des points au-dessus ?',
       'Existe-t-il des repères publiés assez solides pour les poissons et les reptiles ?',
       'Quelle limite pour un soin qui contient une huile essentielle sans en donner la dose ?',
       'Quelles informations demander aux fabricants (créateur de la recette, contrôles, digestibilité) ?',
@@ -204,7 +206,10 @@ export default {
       additifsNonReconnus: 'La fiche en parle, mais l\'appli ne reconnaît aucune substance.',
       avertissement: 'Nous expliquons à quoi sert chaque ingrédient. Ce n\'est ni une allégation de santé ni un conseil vétérinaire.',
     },
-    graisses: 'Graisses : {v} % hors eau. L\'animal en a besoin, et le minimum conseillé est couvert ({min} %). Ce n\'est pas un bon point : les graisses apportent plus de deux fois plus d\'énergie que les protéines. Si la ration est trop grande, l\'animal prend du poids. Nous n\'avons pas trouvé de maximum officiel, donc cela ne change pas la note.',
+    curseur: { basProt: 'Trop peu', juste: 'Un peu juste', assez: 'Assez', bas: 'Trop peu', modere: 'Modéré', gras: 'Plus gras' },
+    graissesModere: 'C\'est une quantité modérée : elle reste sous le repère de {repere} % d\'un manuel vétérinaire, prévu pour {article} adulte qui a perdu du poids et ne doit pas en reprendre.',
+    graissesGras: 'C\'est plus que {repere} %, le repère d\'un manuel vétérinaire pour {article} adulte qui a perdu du poids et ne doit pas en reprendre. C\'est courant, et ce n\'est pas un défaut pour un animal mince et actif. S\'il grossit facilement, surveillez la quantité.',
+    graisses: 'Graisses : {v} % hors eau. L\'animal en a besoin, et le minimum conseillé est couvert ({min} %). Ce n\'est pas un bon point : les graisses apportent plus de deux fois plus d\'énergie que les protéines. Si la ration est trop grande, l\'animal prend du poids. {zone} Aucun maximum officiel n\'existe dans nos sources, donc cela ne change pas la note.',
     horsEau: '« Hors eau » : on retire l\'eau du calcul pour comparer équitablement croquettes et pâtées.',
     sel: 'Contient du sel ajouté. Un animal en bonne santé s\'adapte à des quantités variables : cela ne compte pas dans la note. S\'il est malade du cœur ou des reins, demandez à votre vétérinaire.',
     recyclagePlante: 'Pour les restes de plante et de terreau, renseignez-vous auprès de votre commune.',
@@ -233,7 +238,7 @@ export default {
       nutritionOk: 'Protéines : {p} hors eau (minimum conseillé pour {qui} : {pm}). Graisses : {g} (minimum : {gm}).',
       nutritionBas: 'Pas assez de {bas} pour {qui}. Protéines : {p} hors eau (minimum conseillé : {pm}). Graisses : {g} (minimum : {gm}).',
       quiTresJeune: { chien: 'un chiot de moins de 14 semaines', chat: 'un chaton' }, quiJeune: { chien: 'un chiot de plus de 14 semaines', chat: 'un chaton' }, quiCalme: { chien: 'un chien calme', chat: 'un chat calme, stérilisé ou d\'intérieur' }, quiAdulte: { chien: 'un chien adulte actif', chat: 'un chat adulte actif' },
-      besoins: 'Ses besoins', poidsGraisses: '{nom} a un peu de poids en trop, d\'après son profil. Cet aliment contient {g} de graisses hors eau, et les graisses apportent beaucoup d\'énergie. Demandez à votre vétérinaire la bonne quantité.', poidsSterilise: '{nom} est stérilisé, d\'après son profil. Un animal stérilisé prend plus facilement du poids. Cet aliment contient {g} de graisses hors eau : ce qui compte surtout, c\'est la bonne quantité.', poids: 'Son poids', sante: 'Sa santé et son mode de vie',
+      besoins: 'Ses besoins', poidsGraisses: '{nom} a un peu de poids en trop, d\'après son profil. Cet aliment contient {g} de graisses hors eau, et les graisses apportent beaucoup d\'énergie.{repere} Demandez à votre vétérinaire la bonne quantité.', poidsSterilise: '{nom} est stérilisé, d\'après son profil. Un animal stérilisé prend plus facilement du poids. Cet aliment contient {g} de graisses hors eau.{repere} Ce qui compte surtout, c\'est la bonne quantité.', poids: 'Son poids', sante: 'Sa santé et son mode de vie',
       santeInconnue: 'Dans son profil : {liste}. L\'étiquette ne suffit pas pour dire si ce produit lui convient : demandez à votre vétérinaire.',
       matieres: 'Les matières', matieresAbsentes: 'La fiche ne dit pas en quoi il est fait : nous ne pouvons rien vérifier.', matieresFloues: 'Une partie des matières n\'est pas précisée ou nous est inconnue. Demandez au vendeur.',
       machonne: '{nom} mâchonne beaucoup ses jouets. Vérifiez qu\'il ne peut ni l\'avaler ni en arracher des morceaux.',
@@ -377,6 +382,9 @@ export default {
     curve: { belowMin: 0, atMin: 0.5, aboveMax: 0.25 },
     // Un nutriment sous le minimum de référence plafonne la qualité nutritionnelle à cette fraction du maximum
     belowMinCap: 0.4,
+    // Curseurs affichés sur la fiche (chien et chat), en % hors eau. Aucun effet sur la note.
+    // `repere` : graisses au plus pour un animal adulte qui a perdu du poids et doit éviter d'en reprendre (tableaux 27-4 et 27-5). `bout` : fin du dessin.
+    curseurs: { protein: { bout: 60 }, fat: { bout: 40, repere: { chien: 14, chat: 18 }, source: 'tollObesite' } },
     // Protéines (matière sèche) sous cette fraction du minimum de l'espèce : analyse jugée peu vraisemblable, pas de note
     implausibleFactor: 0.4,
     // Analyse déclarée impossible (erreur d'unité ou de saisie) : pas de note

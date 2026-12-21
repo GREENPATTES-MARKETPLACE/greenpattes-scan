@@ -92,3 +92,19 @@ test('huile d\'arbre à thé pure vendue comme soin : 10, et 49 dans un mélange
   const pur = s('Huile essentielle d\'arbre à thé');
   assert.ok(pur === null || pur <= 10, `${pur}`);
 });
+
+test('curseurs : zones publiées, sans effet sur la note, repère des graisses réservé aux adultes', () => {
+  const t = (name, protein, fat) => note({ name, categoriesTags: ['en:dog-food'], ingredientsText: 'Poulet 60 %, riz. Sans additif', analysis: { protein, fat, moisture: 0 } });
+  const c = (r, k) => r.criteria[0].notes.find((n) => n.titre?.toLowerCase().includes(k) && n.curseur)?.curseur;
+  const nom = (x) => x.zones[x.zone].nom;
+  const maigre = t('Croquettes chien adulte', 30, 12); const gras = t('Croquettes chien adulte', 30, 25);
+  assert.equal(nom(c(maigre, 'graisses')), 'Modéré');
+  assert.equal(nom(c(gras, 'graisses')), 'Plus gras');
+  assert.equal(maigre.score, gras.score);
+  assert.equal(nom(c(t('Croquettes chien adulte', 30, 14), 'graisses')), 'Modéré');
+  assert.equal(nom(c(t('Croquettes chien adulte', 19, 5), 'graisses')), 'Trop peu');
+  assert.equal(nom(c(t('Croquettes chien adulte', 19, 12), 'protéines')), 'Un peu juste');
+  assert.equal(nom(c(t('Croquettes chien adulte', 18, 12), 'protéines')), 'Un peu juste');
+  assert.equal(nom(c(t('Croquettes chien adulte', 21, 12), 'protéines')), 'Assez');
+  assert.ok(!c(t('Croquettes chiot', 30, 25), 'graisses').zones.some((z) => z.nom === 'Plus gras'));
+});

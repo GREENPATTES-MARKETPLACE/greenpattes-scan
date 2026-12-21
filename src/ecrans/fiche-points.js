@@ -50,7 +50,7 @@ const sansTitre = (texte, titre) => (texte.startsWith(`${titre} : `) ? majuscule
 function point(n, plus = {}) {
   const t = n.titre ? { titre: n.titre, court: n.court } : couper(n.text);
   // Une qualité sans source n'a rien de plus à dire : pas de détail vide de sens à ouvrir
-  return { ...t, valeur: n.valeur, texte: n.type === 'plus' && !n.source ? '' : sansTitre(n.text, t.titre), source: n.source, ...plus };
+  return { ...t, valeur: n.valeur, curseur: n.curseur, texte: n.type === 'plus' && !n.source ? '' : sansTitre(n.text, t.titre), source: n.source, ...plus };
 }
 const feminin = (t) => /^(huile|perméthrine|noix)/i.test(t);
 
@@ -87,13 +87,31 @@ export function pointsFiche(r) {
   return { qualites, vigilances, infos };
 }
 
+const nb = (n) => String(Math.round(n * 10) / 10).replace('.', ',');
+/** Curseur « comme l'IMC » (demande de Chloé, 21/12/2026) : où se place l'aliment entre les repères publiés. */
+export function curseurHtml(c, titre) {
+  if (!c) return '';
+  let de = 0;
+  const pos = (n) => Math.min(100, (n / c.bout) * 100);
+  const zones = c.zones.map((z, i) => { const l = pos(z.a) - pos(de); de = z.a; return { ...z, l, ici: i === c.zone }; });
+  const x = Math.max(2, Math.min(98, pos(c.valeur)));
+  const bornes = c.zones.slice(0, -1);
+  // Deux bornes trop proches pour être écrites côte à côte : les étiquettes sont poussées vers l'extérieur
+  const serre = bornes.length === 2 && pos(bornes[1].a) - pos(bornes[0].a) < 14;
+  return `<div class="curseur" role="img" aria-label="${esc(`${titre} : ${nb(c.valeur)} % hors eau, zone « ${c.zones[c.zone].nom} ». Repères : ${bornes.map((z) => `${nb(z.a)} %`).join(' et ')}.`)}">
+    <span class="curseur-barre">${zones.map((z) => `<i class="c-${z.ton}${z.ici ? ' ici' : ''}" style="width:${z.l}%"></i>`).join('')}<b style="left:${x}%"></b></span>
+    <span class="curseur-bornes">${bornes.map((z, i) => `<span style="left:${pos(z.a)}%"${serre ? ` class="${i ? 'droite' : 'gauche'}"` : ''}>${nb(z.a)}&nbsp;%</span>`).join('')}</span>
+    <span class="curseur-legende">${zones.map((z) => `<span${z.ici ? ' class="ici"' : ''}><i class="c-${z.ton}"></i>${esc(z.nom)}</span>`).join('')}</span>
+  </div>`;
+}
+
 /** Une ligne : dessin, titre, phrase courte, valeur et point de couleur. S'ouvre s'il y a un détail à lire. */
 export function lignePoint(p, ton) {
   const corps = `<span class="point-icone">${p.icone ? DESSINS[p.icone] : dessin(p)}</span>
     <span class="point-texte"><strong>${esc(p.titre)}</strong>${p.court ? `<small>${esc(majuscule(p.court))}</small>` : ''}</span>
     ${p.valeur ? `<span class="point-valeur">${esc(p.valeur)}</span>` : ''}${ton ? `<i class="point-rond" aria-hidden="true"></i>` : ''}`;
   const detail = p.html || (p.texte || p.source ? `<p>${esc(p.texte || '')}</p>${lienSource(p.source)}` : '');
-  return `<li>${detail ? `<details class="point"><summary>${corps}<span class="chevron">${icones.chevron}</span></summary><div class="point-detail">${detail}</div></details>` : `<div class="point">${corps}</div>`}</li>`;
+  return `<li>${detail ? `<details class="point"><summary>${corps}<span class="chevron">${icones.chevron}</span></summary><div class="point-detail">${detail}</div></details>` : `<div class="point">${corps}</div>`}${curseurHtml(p.curseur, p.titre)}</li>`;
 }
 
 export function pointsHtml(r) {

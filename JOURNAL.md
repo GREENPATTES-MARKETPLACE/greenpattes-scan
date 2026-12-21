@@ -1517,3 +1517,14 @@ Aucune nouvelle demande de Chloé (journal, backlog, tickets du dépôt). Phase 
 - [ ] Trouver un vétérinaire nutritionniste (e-mail prêt).
 ### Vérifié
 - 299 tests, vocabulaire, build, accessibilité, 1 677 analyses sans erreur, captures 390 et 1280 px.
+
+## 21 décembre 2026, soir — Demande de Chloé : un curseur « comme l'IMC » pour les protéines et les graisses
+### Fait
+- Chien et chat : un curseur sous « Protéines » et « Graisses », avec le chiffre de l'aliment, les zones et les repères. **Méthode 2.6-provisoire**, aucune note ne change.
+- Protéines : minimums FEDIAF (trop peu, un peu juste, assez). Graisses : minimum FEDIAF, puis 14 % hors eau (chien) et 18 % (chat), repère de Toll et al., Small Animal Clinical Nutrition, tableaux 27-4 et 27-5, pour un adulte qui a perdu du poids et ne doit pas en reprendre.
+### Décisions
+- « Plus gras » est en orange et non en rouge : c'est courant et sans défaut pour un animal mince et actif. Pas de zone « plus gras » pour un aliment de croissance ni pour les autres espèces, faute de repère.
+- Les auteurs du manuel sont liés à Hill's : c'est écrit dans la méthode. Édition et année du manuel non vérifiées.
+- Limite : la plupart des aliments notés se trouvent dans la zone « Plus gras ». Question posée aux vétérinaires.
+### Vérifié
+- Tests, vocabulaire, build, accessibilité, 1 677 analyses sans erreur, notes identiques sur 559 produits, captures 390 et 1280 px. Pas de relecture indépendante.

@@ -89,8 +89,11 @@ export function analyserPourAnimal(r, profil, rules, sources) {
   for (const l of de('poids')) ajoute(etatDe(l), T.poids, l.text, l.source);
 
   // Surpoids : les graisses et la quantité comptent, même quand le minimum est couvert
-  if (profil.silhouette === 'surpoids' && r.family === 'alimentation' && convientEspece && Number.isFinite(r.nutriments?.fat)) ajoute('verif', T.poids, fill(T.poidsGraisses, { ...v, g: pct(r.nutriments.fat) }), src('nrc2006'));
-  else if ((profil.neutered === true || String(profil.sterilise) === 'true') && r.family === 'alimentation' && convientEspece && ['chien', 'chat'].includes(profil.species) && Number.isFinite(r.nutriments?.fat)) ajoute('info', T.poids, fill(T.poidsSterilise, { ...v, g: pct(r.nutriments.fat) }), src('verbruggheObesite'));
+  const repereGras = rules.nutrition.curseurs.fat.repere[profil.species];
+  const grasPourLui = repereGras && Number.isFinite(profil.ageMonths) && profil.ageMonths > rules.lifeStages.young.maxMonths && r.nutriments?.fat > repereGras;
+  const phraseRepere = grasPourLui ? ` C'est plus que le repère d'un manuel vétérinaire pour un adulte qui doit éviter de reprendre du poids (${repereGras} %).` : '';
+  if (profil.silhouette === 'surpoids' && r.family === 'alimentation' && convientEspece && Number.isFinite(r.nutriments?.fat)) ajoute('verif', T.poids, fill(T.poidsGraisses, { ...v, g: pct(r.nutriments.fat), repere: phraseRepere }), src(grasPourLui ? 'tollObesite' : 'nrc2006'));
+  else if ((profil.neutered === true || String(profil.sterilise) === 'true') && r.family === 'alimentation' && convientEspece && ['chien', 'chat'].includes(profil.species) && Number.isFinite(r.nutriments?.fat)) ajoute('info', T.poids, fill(T.poidsSterilise, { ...v, g: pct(r.nutriments.fat), repere: phraseRepere }), src(grasPourLui ? 'tollObesite' : 'verbruggheObesite'));
 
   // 7. Santé, sensibilités, mode de vie
   const autres = lignes.filter((l) => !['espece', 'substance', 'allergie', 'age', 'poids'].includes(l.sujet) && l.type !== 'ok');
