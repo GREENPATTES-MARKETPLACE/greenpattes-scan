@@ -90,5 +90,5 @@ Informations environnementales (factuelles, sans note) : emballage déclaré (re
 - Alimentation : évaluation complète de la recette, et origine. Accessoires : matières, en lien avec la planète et le recyclage. Soins, cosmétiques et hygiène : évaluation complète de la composition (dermatologie vétérinaire), et origine.
 - Fiche adaptée à l'animal enregistré, avec une analyse spécialement pour lui.
 - Appliqué ainsi : l'origine et les matières sont des informations, sans effet sur la note (origine presque toujours absente des fiches ; pas de note environnementale, voir `cadre-juridique.md`). Huile essentielle déconseillée au chat par le PDSA, sans dose indiquée : 49/100 au plus (la règle 1, à 10, reste pour les autres substances signalées).
-- Classements : tous les rayons, avec les titres du menu de greenpattes.com. Un appui sur un rayon ouvre sa liste. Les rayons sans note (accessoires, compléments, certains soins) sont rangés par ordre alphabétique, avec les matières.
+- Classements : tous les rayons, avec les titres du menu de greenpattes.com. Un appui sur un rayon ouvre sa liste. Les rayons sans note (accessoires, certains aliments complémentaires, certains soins) sont rangés par ordre alphabétique, avec les matières.
 - Alertes de rappel officielles dans l'appli : gratuites pour tous. **Premium : un e-mail en plus** (demande de Chloé, 21/12).

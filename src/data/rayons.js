@@ -1,19 +1,21 @@
 // Rayons des classements : mêmes animaux, mêmes titres et même ordre que le menu de greenpattes.com (lu le 21/12/2026).
 // Un rayon s'ouvre sur « Tout », puis on affine avec ses sous-rayons, sans changer de page.
 // - `cat` : classement par score (bases ouvertes + catalogue), `format` : croquettes ou pâtées seulement ;
-// - sans `cat` : produits du catalogue greenpattes.com rangés dans ce rayon (accessoires, soins, compléments).
+// - sans `cat` : produits du catalogue greenpattes.com rangés dans ce rayon (accessoires, soins, aliments complémentaires).
 // Le menu n'a pas de sous-rayon pour cheval, rongeurs, oiseaux, poissons et reptiles : on y sépare aliments, soins et accessoires.
 import { sansAccent } from './correction.js';
 
 const slug = (s) => sansAccent(s).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const R = (libelle, icone, sous, resume) => ({ libelle, icone, sous, resume });
 const TOILETTE = ['Brosses et peignes', 'Shampoings et soins du pelage', 'Dents', 'Oreilles', 'Yeux', 'Peau'];
+// Terme légal pour les animaux (règlement (CE) n° 767/2009) : « aliment complémentaire ». `anciens` : titre du menu de la boutique au 21/12/2026.
+const COMPLEMENTAIRES = { libelle: 'Aliments complémentaires', anciens: ['Compléments alimentaires'] }; // lu-etiquette
 const aliments = (e) => R('Alimentation', 'alimentation', [
   { libelle: 'Tout', id: `${e}-alimentation`, cat: `${e}-alimentation` },
   { libelle: 'Croquettes', cat: `${e}-alimentation`, format: 'sec' },
   { libelle: 'Pâtées et nourriture humide', cat: `${e}-alimentation`, format: 'humide' },
   { libelle: 'Friandises', cat: `${e}-friandises` },
-  'Compléments alimentaires', 'Gamelles et accessoires repas',
+  COMPLEMENTAIRES, 'Gamelles et accessoires repas',
 ], 'Croquettes, pâtées, friandises');
 const simple = (e, autres = []) => [
   R('Alimentation', 'alimentation', [{ libelle: autres.length ? 'Tout' : 'Aliments', id: `${e}-alimentation`, cat: `${e}-alimentation` }, ...autres], 'Aliments'),
@@ -38,7 +40,7 @@ const MENU_BRUT = [
     R('Jeux et jouets', 'jouets', ['Jouets d’occupation', 'Cannes à pêche', 'Balles', 'Peluches', 'Herbe à chat'], 'Balles, peluches, herbe à chat'),
     R('Habitat', 'couchage', ['Couchage', 'Griffoirs', 'Bac à litière', 'Arbres à chat', 'Enrichissement de l’habitat'], 'Couchage, griffoirs, bacs à litière'),
   ] },
-  { id: 'cheval', libelle: 'Cheval', rayons: simple('cheval', ['Compléments alimentaires']) },
+  { id: 'cheval', libelle: 'Cheval', rayons: simple('cheval', [COMPLEMENTAIRES]) },
   { id: 'rongeur', libelle: 'Rongeurs', aussi: ['lapin', 'cobaye', 'chinchilla'], rayons: simple('rongeur', [{ libelle: 'Lapin', id: 'lapin-alimentation', cat: 'lapin-alimentation' }]) },
   { id: 'oiseau', libelle: 'Oiseaux', rayons: simple('oiseau') },
   { id: 'poisson', libelle: 'Poissons', rayons: simple('poisson') },
@@ -51,7 +53,7 @@ export const MENU = MENU_BRUT.map((a) => ({
     const id = `${a.id}-${slug(r.libelle)}`;
     const sous = r.sous.map((s) => (typeof s === 'string' ? { libelle: s } : s)).map((s) => ({ ...s, id: s.id || `${a.id}-${slug(s.libelle)}`, espece: a.id }));
     // « Tout » pour les rayons du catalogue : le rayon entier et chacun de ses sous-rayons
-    if (sous[0].libelle !== 'Tout' && sous.length > 1) sous.unshift({ libelle: 'Tout', id, espece: a.id, titres: [r.libelle, ...sous.filter((s) => !s.cat).map((s) => s.libelle)] });
+    if (sous[0].libelle !== 'Tout' && sous.length > 1) sous.unshift({ libelle: 'Tout', id, espece: a.id, titres: [r.libelle, ...sous.filter((s) => !s.cat).flatMap((s) => [s.libelle, ...(s.anciens || [])])] });
     return { ...r, id, espece: a.id, animal: a.libelle, sous };
   }),
 }));
@@ -72,5 +74,5 @@ export function dansRayon(produit, sous, especes = [produit.species]) {
   if (!sous || sous.cat || !especes.includes(sous.espece)) return false;
   if (sous.famille) return produit.family === sous.famille;
   const fil = String(produit.categories || '').split(', ').map(slug);
-  return (sous.titres || [sous.libelle]).some((t) => fil.includes(slug(t)));
+  return (sous.titres || [sous.libelle, ...(sous.anciens || [])]).some((t) => fil.includes(slug(t)));
 }

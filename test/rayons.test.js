@@ -73,3 +73,9 @@ test('rappels : tous les produits scannés sont suivis, même au-delà des 30 af
   etat.effacerHistorique();
   assert.equal(etat.produitsSuivis().length, 0);
 });
+
+test('rayon « Aliments complémentaires » : terme légal, avec l’ancien ou le nouveau titre de la boutique', () => {
+  const sous = rayonParId('chien-aliments-complementaires');
+  for (const t of ['Compléments alimentaires', 'Aliments complémentaires']) assert.equal(dansRayon({ species: 'chien', categories: `Chien, Alimentation, ${t}` }, sous), true);
+  assert.ok(!MENU.some((a) => a.rayons.some((r) => r.sous.some((s) => /^Compléments/.test(s.libelle)))));
+});

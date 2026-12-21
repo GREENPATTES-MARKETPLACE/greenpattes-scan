@@ -1448,3 +1448,13 @@ Aucune nouvelle demande de Chloé (journal, backlog, tickets du dépôt). Phase 
 - Aucun e-mail aux comptes de démonstration (adresse non vérifiée), sauf l'adresse mise dans `RAPPELS_DEMO` pour un essai.
 ### À faire par Chloé
 - [ ] Les mêmes secrets que pour Premium et l'ajout de produits : `docs/premium-stripe.md` (GitHub et Stripe) puis `BREVO_CLE` (`docs/ajout-produits.md`). Rien de plus pour l'e-mail de rappel.
+
+## 21 décembre 2026, soir — Demande de Chloé : « aliments complémentaires », jamais « compléments alimentaires »
+### Fait
+- Terme remplacé partout dans l'appli : rayon, fiches, listes, page Méthode, « Comment nous classons », CGU. Le contrôle des textes bloque le retour de l'ancien terme. Règle ajoutée à `CLAUDE.md` et `docs/cadre-juridique.md`.
+- L'appli reconnaît l'ancien et le nouveau titre du rayon de la boutique : Chloé peut le renommer sans rien casser.
+### Vérifié
+- 274 tests, build sans avertissement, vocabulaire conforme, écrans relus en 390 et 1280 px (rayon, fiche, méthode, classements).
+### À faire par Chloé (sur greenpattes.com, je n'y touche pas)
+- [ ] Renommer le rayon « Compléments alimentaires » (chien et chat) en « Aliments complémentaires ».
+- [ ] Renommer les produits 11138 à 11142 (« Complément … ») et les kits 11215 et 11216. L'appli reprend les nouveaux noms la nuit suivante.

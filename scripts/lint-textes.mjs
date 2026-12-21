@@ -4,6 +4,8 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, extname } from 'node:path';
 
 export const INTERDITS = [
+  // Terme légal pour les animaux : « aliment complémentaire » (règlement (CE) n° 767/2009, demande de Chloé du 21/12/2026)
+  'complément alimentaire', 'compléments alimentaires', 'un complément', 'les compléments', 'des compléments', 'ce complément', 'complément nutritionnel', 'compléments nutritionnels',
   'poison', 'poisons', 'poisoning', 'empoisonne', 'empoisonnement',
   'dangereux', 'dangereuse', 'dangereuses',
   'à fuir', 'a fuir',
@@ -52,6 +54,7 @@ export function pointsVirgules(texte) {
 export function verifierTexte(texte) {
   const trouves = [];
   texte.split('\n').forEach((ligne, i) => {
+    if (/\/\/ lu-etiquette/.test(ligne)) return; // mots reconnus sur les étiquettes, jamais affichés comme texte de l'appli
     let l = norm(ligne);
     for (const a of AUTORISES) l = l.split(a).join(' ');
     for (const { m, re } of motifs) if (re.test(l)) trouves.push({ ligne: i + 1, mot: m });

@@ -10,12 +10,14 @@ const aliment = (name, ingredientsText, plus = {}) => ({ source: 'opff', name, b
 test('complément alimentaire : jamais noté, même avec des taux de protéines et de graisses', () => {
   for (const p of [
     aliment('Complément articulation pour chien', 'Ortie, curcuma, glycérine végétale'),
+    // Rayon de la boutique renommé avec le terme légal : même résultat
+    aliment('Huile de saumon pour chien', 'Huile de saumon 100 %', { source: 'greenpattes', categories: 'Chien, Alimentation, Aliments complémentaires' }),
     aliment('Huile de saumon pour chien', 'Huile de saumon 100 %', { categories: 'Chien, Alimentation, Compléments alimentaires' }),
   ]) {
     const r = analyze(p);
     assert.equal(r.score, null);
     assert.deepEqual(r.missing, ['complement']);
-    assert.equal(statutCourt(r), 'Complément, sans note');
+    assert.equal(statutCourt(r), 'Aliment complémentaire, sans note');
     assert.ok(!fiabilite(r, p).lignes.some((l) => l.titre === 'Protéines et graisses'));
   }
 });

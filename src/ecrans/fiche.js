@@ -106,7 +106,7 @@ function ficheHtml(produit, r, profil) {
   if (r.status === 'medicine') statut = `<div class="statut statut-medicament">${icones.info}<p><strong>${esc(r.familyLabel)} : pas de note</strong></p></div>`;
   else if (r.missing?.includes('sansNote')) statut = statutHtml('Accessoire : pas de note', rules.texts.sansNote);
   else if (r.missing?.includes('lot')) statut = statutHtml('Plusieurs produits ensemble : pas de note', rules.texts.lot);
-  else if (r.missing?.includes('complement')) statut = statutHtml('Complément : pas de note', rules.texts.complement);
+  else if (r.missing?.includes('complement')) statut = statutHtml('Aliment complémentaire : pas de note', rules.texts.complement);
   else if (r.missing?.length === 1 && r.missing[0] === 'soin') statut = statutHtml('Soin : pas de note', r.melanges.length ? rules.texts.soinMelange.replace('{liste}', r.melanges.map((x) => `« ${x} »`).join(', ')) : rules.texts.soinSansNote);
   else {
     statut = statutHtml('Pas encore de note', r.missingText || '');

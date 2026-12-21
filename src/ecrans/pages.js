@@ -79,7 +79,7 @@ export function pageMethode() {
         <li>Une substance refusée en Europe dans l'alimentation des animaux : la note ne dépasse pas ${rules.caps.banned}.</li>
         <li>Les médicaments et les antiparasitaires ne sont jamais notés.</li>
         <li>Il manque une information importante, un chiffre est impossible, ou l'étiquette est mal lue : pas de note.</li>
-        <li>Un complément alimentaire (huile, levure, plantes…) : pas de note, car nos repères sont faits pour les repas.</li>
+        <li>Un aliment complémentaire comme une huile, une levure ou des plantes : pas de note, car nos repères sont faits pour les repas.</li>
         <li>Un kit de plusieurs produits différents : pas de note.</li>
       </ol>
     </section>
@@ -97,9 +97,9 @@ export function pageClassement() {
       <h2>Un seul critère : le score Santé</h2>
       <p>Les classements et les alternatives sont triés uniquement par score Santé, du plus élevé au plus bas. Aucune marque ne paie pour être mieux placée.</p>
       <p>Les produits vendus sur greenpattes.com sont notés et classés avec exactement les mêmes règles. Le lien « Disponible sur GREENPATTES » n'apparaît que sur la fiche du produit scanné, jamais sur les alternatives.</p>
-      <p>Les rayons reprennent le menu de greenpattes.com. Les listes sont mises à jour chaque nuit. Un article vendu en plusieurs couleurs apparaît une seule fois. Les accessoires, les compléments et certains soins n'ont pas de note : il n'y a donc pas de classement, ils sont rangés par ordre alphabétique.</p>
+      <p>Les rayons reprennent le menu de greenpattes.com. Les listes sont mises à jour chaque nuit. Un article vendu en plusieurs couleurs apparaît une seule fois. Les accessoires, certains aliments complémentaires et certains soins n'ont pas de note : il n'y a donc pas de classement, ils sont rangés par ordre alphabétique.</p>
       <p>Aliments, friandises et litières : nous comparons ceux d'Open Pet Food Facts et d'Open Products Facts vendus en France, et ceux de greenpattes.com dont la page publie la composition. Seuls les produits de la même espèce et de la même catégorie, avec un score, sont comparés.</p>
-      <p>Soins, accessoires et compléments : ces rayons contiennent seulement les produits vendus sur greenpattes.com, notre boutique, car les bases ouvertes n'en ont presque pas. C'est écrit en haut de chaque rayon.</p>
+      <p>Soins, accessoires et aliments complémentaires : ces rayons contiennent seulement les produits vendus sur greenpattes.com, notre boutique, car les bases ouvertes n'en ont presque pas. C'est écrit en haut de chaque rayon.</p>
       <p>Alternatives d'un aliment pour chien, chat ou furet : elles conviennent au même âge que le produit scanné (par exemple, pas d'aliment pour chaton à la place d'un aliment pour chat adulte). Pour un chiot ou un chaton, ce sont seulement des aliments annoncés pour lui ou pour tous les âges. Si l'âge de votre animal est renseigné, c'est son âge qui compte. Ce choix ne change aucune note.</p>
     </section>
     <section class="carte">

@@ -90,7 +90,7 @@ function pageMenu(params) {
 const pourquoiSansNote = (liste) => {
   const a = (...mots) => liste.some((p) => mots.some((m) => String(p.statut).startsWith(m)));
   return [a('Accessoire') ? 'Les accessoires n\'ont pas de note : la fiche explique leurs matières.' : '',
-    a('Complément') ? 'Les compléments n\'ont pas de note : la fiche explique leur composition.' : '',
+    a('Aliment complémentaire') ? 'Ces aliments complémentaires (huiles, levures, plantes…) n\'ont pas de note : la fiche explique leur composition.' : '',
     a('Soin', 'Infos', 'Lot') ? 'Pour les soins sans note, l\'étiquette n\'en dit pas assez.' : '',
     a('Médicament', 'Antiparasitaire') ? 'Les antiparasitaires ne sont jamais notés.' : ''].filter(Boolean).join(' ');
 };

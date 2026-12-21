@@ -348,7 +348,7 @@ function scoreNutrition(p, speciesId, max, rules, sources, ctx) {
     }
     let s = nutrientScore(values[k], ref[k], rules.nutrition.curve);
     // Les références valent pour un aliment complet : un aliment complémentaire n'est pas pénalisé
-    if (ctx.complementary && s < 1) { sum += 1; notes.push({ type: 'info', text: `${rules.nutrition.nutrientLabels[k]} : ${values[k].toFixed(0)} % hors eau. Cela ne compte pas : ce produit se donne en complément d'un repas complet.` }); continue; }
+    if (ctx.complementary && s < 1) { sum += 1; notes.push({ type: 'info', text: `${rules.nutrition.nutrientLabels[k]} : ${values[k].toFixed(0)} % hors eau. Cela ne compte pas : ce produit se donne en plus d'un aliment complet.` }); continue; }
     if (values[k] < ref[k][0]) belowMin = true;
     sum += s;
     const label = rules.nutrition.nutrientLabels[k];
@@ -797,10 +797,10 @@ export function analyze(product, profile = null, rules = defaultRules, sources =
   return { ...r, pourAnimal: analyserPourAnimal(r, profile, rules, sources) };
 }
 
-/** Complément alimentaire (huile de saumon, levure, plantes) : ni un repas, ni un « aliment complémentaire » comme une pâtée. */
+/** Aliment complémentaire donné en petite quantité (huile de saumon, levure, plantes), et non une pâtée complémentaire. */
 function estComplement(p, family, rules) {
   const C = rules.complements;
-  return C.families.includes(family) && hasAny(`${p._name} | ${p._cat}`, C.words)
+  return C.families.includes(family) && (hasAny(`${p._name} | ${p._cat}`, C.words) || (p.source === 'greenpattes' && hasAny(p._cat, C.rayons)))
     && !hasAny(p._all, rules.completeWords) && !hasAny(p._name, [...rules.nutrition.dryWords, ...rules.nutrition.wetHints]);
 }
 
@@ -811,7 +811,7 @@ export function statutCourt(r) {
   const m = r.missing || [];
   if (m.includes('sansNote')) return 'Accessoire, sans note';
   if (m.includes('lot')) return 'Lot, non noté';
-  if (m.includes('complement')) return 'Complément, sans note';
+  if (m.includes('complement')) return 'Aliment complémentaire, sans note';
   if (m.length === 1 && m[0] === 'soin') return 'Soin, sans note';
   return 'Infos manquantes';
 }
@@ -923,7 +923,7 @@ function analyser(product, profile, rules, sources) {
     if (!toxicHit && melange) missing.push('soin');
     else if (!toxicHit && !rules.careRisks.some((x) => hasAny(p._ing, x.words)) && evaluables / Math.max(lecture.lignes.length, 1) < rules.care.partEvaluableMin) missing.push('soin');
   }
-  // Complément alimentaire : aucune grille ne s'applique, quelles que soient les informations présentes
+  // Aliment complémentaire en petite quantité : aucune grille ne s'applique, quelles que soient les informations présentes
   if (estComplement(p, family, rules)) missing.splice(0, missing.length, 'complement');
   if (hasAny(p._name, rules.lots?.words || []) && rules.lots.families.includes(family)) missing.unshift('lot');
   if (missing.includes('analysis')) { /* analyse incomplète : pas de jugement de vraisemblance */ }

@@ -112,7 +112,7 @@ export default {
     { version: '1.0-provisoire', date: '2026-12-21', note: 'Produit annoncé pour deux espèces (« chien et chat ») : les substances signalées pour l\'une ou l\'autre comptent. Soins : une « base lavante » ou des « agents » non détaillés ne sont plus une composition complète. Accessoires : une couture n\'est plus comptée comme un fil à avaler, le simili cuir n\'est plus lu comme du cuir. Lots de produits différents et insectifuges : pas de note.' },
     { version: '2.0-provisoire', date: '2026-12-21', note: 'Composition lue ingrédient par ingrédient et comptée pour 50 points sur 100. Précision des noms pondérée par la place dans la liste. Nutrition du chien et du chat : seuls les minimums publiés par la FEDIAF comptent, selon l\'âge. Fibres, cendres et glucides sont affichés sans effet sur la note, car aucune limite n\'est publiée. Additifs jugés sur les avis de l\'EFSA propres aux animaux. Additifs non renseignés : critère non compté. Étiquette presque sans nom d\'ingrédient : 74/100 au plus. Jouets, accessoires et soins sans ingrédient évaluable : pas de note.' },
     { version: '2.1-provisoire', date: '2026-12-21', note: 'Fiche muette sur les substances ajoutées : 74/100 au plus. Huile essentielle déconseillée au chat par le PDSA, à dose inconnue : 49/100 au plus au lieu de 10. Soin contenant un mélange non détaillé : pas de note. Sources revérifiées une par une. Friandises : recette 60, sucre 20, substances ajoutées 20. Le sel et les graisses n\'enlèvent plus de points. Huiles essentielles à éviter chez le chat : liste du PDSA. Goudron chez le chat et oxyde de zinc signalés. Moins de 60 % des ingrédients compris : pas de note. Accessoires : matières expliquées. Origine affichée. Analyse propre à l\'animal enregistré.' },
-    { version: '2.2-provisoire', date: '2026-12-21', note: 'Compléments alimentaires (huile de saumon, levure de bière, plantes…) : pas de note, car les repères de protéines et de graisses sont faits pour les repas.' },
+    { version: '2.2-provisoire', date: '2026-12-21', note: 'Aliments complémentaires donnés en petite quantité (huile de saumon, levure de bière, plantes…) : pas de note, car les repères de protéines et de graisses sont faits pour les repas.' },
   ],
 
   mentions: {
@@ -176,7 +176,7 @@ export default {
       substancesSauf: 'Rien de notre liste à éviter pour les {pluriel} n\'apparaît, mais nous ne connaissons pas : {inconnus}.', allergieInconnue: 'Pas trouvé : {liste}. Mais nous n\'avons pas pu lire ou reconnaître : {inconnus}. Vérifiez sur l\'emballage.',
       substancesListeCourte: 'Notre liste pour les {pluriel} est encore courte. Nous avons cherché : {liste}. Rien de cela n\'apparaît dans les ingrédients.', substancesSansListe: 'Nous n\'avons pas encore de liste de substances à éviter pour les {pluriel}.',
       autreEspece: 'L\'alerte de cette fiche concerne {article}, pas {nom}. Elle limite la note, car le produit est aussi vendu pour cet animal.',
-      complement: 'En plus de ses repas', complementAvis: 'L\'appli ne peut pas dire si un complément est utile à {nom}, ni en quelle quantité. Demandez à votre vétérinaire avant de le donner.',
+      complement: 'En plus de ses repas', complementAvis: 'L\'appli ne peut pas dire si cet aliment complémentaire est utile à {nom}, ni en quelle quantité. Demandez à votre vétérinaire avant de le donner.',
       risqueSoin: 'Contient {quoi}. {d}',
       substancesPartiel: 'Une partie des ingrédients n\'a pas pu être lue : nous ne pouvons pas vous rassurer sur ce point.', substancesInconnues: 'La liste des ingrédients manque : impossible à vérifier.',
       allergies: 'Ses allergies', allergieAbsente: 'Pas trouvé dans la liste des ingrédients : {liste}.',
@@ -216,8 +216,8 @@ export default {
     toxicProfile: 'Pour {name} : contient {substance}, substance signalée comme toxique pour {article} par {source}.',
     allergenVague: 'L\'étiquette ne dit pas tout (« {words} ») : il peut y avoir {allergen}, signalé comme allergie dans le profil de {name}. Demandez au fabricant.',
     allergenUnknown: 'Composition non disponible : impossible de vérifier s\'il contient {allergen}, signalé comme allergie dans le profil de {name}.',
-    missing: { lecture: 'trop d\'ingrédients que l\'appli n\'arrive pas à lire ou à comprendre : une note ne serait pas fiable', soin: 'trop peu d\'ingrédients que nous savons évaluer', complement: 'un complément ne se compare pas à un repas', lot: 'plusieurs produits différents : chacun est à analyser à part', moisture: 'la quantité d\'eau n\'est pas indiquée : impossible de comparer les protéines', mainIngredient: 'nous ne savons pas évaluer le premier ingrédient pour cet animal', unreadable: 'la liste des ingrédients est illisible', ingredients: 'la liste des ingrédients manque', analysis: 'les taux de protéines et de graisses manquent', species: 'on ne sait pas pour quel animal il est fait', material: 'la matière n\'est pas indiquée, ou trop vague (« plastique » seul, par exemple)', implausible: 'les chiffres indiqués sont impossibles (sans doute une erreur de saisie)' },
-    complement: 'Un complément se donne en petite quantité, en plus des repas. Nos repères sont faits pour les repas : ils ne permettent pas de le noter. L\'appli ne vérifie pas les effets annoncés.',
+    missing: { lecture: 'trop d\'ingrédients que l\'appli n\'arrive pas à lire ou à comprendre : une note ne serait pas fiable', soin: 'trop peu d\'ingrédients que nous savons évaluer', complement: 'un aliment complémentaire donné en petite quantité ne se compare pas à un repas', lot: 'plusieurs produits différents : chacun est à analyser à part', moisture: 'la quantité d\'eau n\'est pas indiquée : impossible de comparer les protéines', mainIngredient: 'nous ne savons pas évaluer le premier ingrédient pour cet animal', unreadable: 'la liste des ingrédients est illisible', ingredients: 'la liste des ingrédients manque', analysis: 'les taux de protéines et de graisses manquent', species: 'on ne sait pas pour quel animal il est fait', material: 'la matière n\'est pas indiquée, ou trop vague (« plastique » seul, par exemple)', implausible: 'les chiffres indiqués sont impossibles (sans doute une erreur de saisie)' },
+    complement: 'Cet aliment complémentaire se donne en petite quantité, en plus des repas. Nos repères sont faits pour les repas : ils ne permettent pas de le noter. L\'appli ne vérifie pas les effets annoncés.',
     lot: 'Ce lot réunit des produits différents (aliment, soin, accessoire…) : aucune note unique n\'aurait de sens. Consultez la fiche de chaque produit.',
     sansNote: 'Nous n\'avons trouvé aucune étude vétérinaire pour noter un accessoire. Nous vous expliquons plutôt ses matières.',
     soinMelange: 'L\'étiquette ne dit pas ce que contient : {liste}. Nous ne pouvons donc pas donner de note fiable. L\'appli ne vérifie pas les effets annoncés.',
@@ -231,7 +231,7 @@ export default {
     notPet: 'Ce produit ne semble pas destiné aux animaux : ni ses catégories ni son nom dans Open Products Facts n\'indiquent un produit pour animal.',
     toxicNote: 'Contient {substance} (voir l\'alerte)',
     speciesConcern: 'Pour {name} : {text}.',
-    complementary: 'Ce produit se donne en complément d\'un repas complet, pas à la place.',
+    complementary: 'Cet aliment complémentaire se donne en plus d\'un aliment complet, pas à la place.',
     energyIgnored: 'Énergie déclarée ({kcal} kcal pour 100 g) incohérente avec les protéines et matières grasses annoncées : erreur de saisie probable, valeur non utilisée (l\'énergie ne compte pas dans le score).',
     analyseLue: 'Chiffres lus sur l\'étiquette, produit tel quel : {list}.',
     additive: 'additif classé {classe} par la méthode GREENPATTES Scan, d\'après {source}.',
@@ -240,7 +240,7 @@ export default {
   // Mentions négatives retirées avant de chercher un ingrédient pénalisant (« sans parfum », « grain free »…)
   negations: { before: ['sans', 'ni', 'non', 'aucun', 'aucune', 'pas de', 'zéro', '0 %', '0%', 'without', 'no'], after: ['free'] },
 
-  // Lot de plusieurs produits de familles différentes (« Kit pelage : huile, complément et brosses ») : aucune grille ne s'applique
+  // Lot de plusieurs produits de familles différentes (« Kit pelage : huile, aliment complémentaire et brosses ») : aucune grille ne s'applique
   lots: { words: ['kit', 'coffret'], families: ['alimentation', 'friandises', 'soins'] },
 
   // Données minimales pour calculer un score, par famille
@@ -428,11 +428,12 @@ export default {
     litieres: ['litière', 'litter', 'substrat', 'copeaux', 'paillage', 'granulés de bois', 'sable pour chinchilla'],
     jouets: ['jouet', 'jouets', 'toy', 'toys', 'balle', 'peluche', 'griffoir', 'corde à mâcher', 'canne à pêche', 'plumeau', 'canne à chat', 'tunnel', 'grattoir', 'arbre à chat', 'gamelle', 'laisse', 'harnais', 'panier', 'coussin', 'accessoire', 'accessoires'],
   },
-  // Complément alimentaire (huile, levure, plantes) : annoncé par le nom ou la catégorie, et ni repas ni « aliment complet ».
-  // À ne pas confondre avec un « aliment complémentaire » (pâtée ou friandise à donner avec un repas), qui reste noté.
-  complements: { words: ['complément', 'compléments', 'complément alimentaire', 'compléments alimentaires', 'food supplement', 'dietary supplement', 'dietary supplements', 'dietary-supplements', 'pet-food-supplements'], families: ['alimentation'] },
+  // Aliment complémentaire en petite quantité (huile, levure, plantes) : annoncé par le nom ou la catégorie, et ni repas ni « aliment complet ».
+  // Une pâtée ou une friandise complémentaire reste notée. Les mots ci-dessous sont ceux lus sur les fiches (« complément » est
+  // employé par des vendeurs), jamais un texte de l'appli : le terme légal est « aliment complémentaire » (Chloé, 21/12/2026).
+  complements: { words: ['complément', 'compléments', 'complément alimentaire', 'compléments alimentaires', 'food supplement', 'dietary supplement', 'dietary supplements', 'dietary-supplements', 'pet-food-supplements'], rayons: ['aliments complémentaires'], families: ['alimentation'] }, // lu-etiquette
   completeWords: ['aliment complet', 'complete food', 'complete feed', 'aliment complet pour'],
-  complementaryNames: ['complément', 'complement', 'compléments'], // « Complément articulation » : comparé seulement à d'autres compléments
+  complementaryNames: ['complément', 'complement', 'compléments'], // lu-etiquette : comparé seulement aux produits du même type
   complementaryWords: ['aliment complémentaire', 'complementary food', 'complementary feed'],
 
   medicineLabel: 'Médicament vétérinaire',
