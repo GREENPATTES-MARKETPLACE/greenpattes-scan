@@ -41,7 +41,7 @@ export function pageMethode() {
     <section class="carte">
       <h2>Les règles de sécurité</h2>
       <ol class="regles">
-        <li>Une substance signalée comme toxique pour l'espèce, par une source publique, limite le score à ${rules.caps.toxic}/100.</li>
+        <li>Une substance signalée comme toxique pour l'espèce, par une source publique, limite le score à ${rules.caps.toxic}/100. Pour un produit annoncé « chien et chat », les substances signalées pour l'une ou l'autre espèce comptent.</li>
         <li>Un produit destiné à une autre espèce que votre animal est signalé « Ne convient pas ».</li>
         <li>Les médicaments vétérinaires et les antiparasitaires (médicaments ou biocides) ne sont pas notés.</li>
         <li>Un additif dont l'usage n'est pas autorisé dans l'Union européenne limite le score à ${rules.caps.banned}/100.</li>
@@ -49,6 +49,7 @@ export function pageMethode() {
         <li>Quand les cases « analyse » de la base ouverte sont vides ou impossibles mais que le texte de l'étiquette recopié sur la fiche donne les constituants analytiques, ce sont eux qui sont utilisés, et la fiche le signale. Une valeur mal lue ou douteuse n'est jamais retenue.</li>
         <li>Pour les chiens, chats et furets, il n'y a pas non plus de score quand le premier ingrédient de la liste n'est pas reconnu, ou quand l'humidité d'un aliment sans doute humide n'est pas déclarée : une comparaison serait injuste pour le produit.</li>
         <li>Certaines informations sourcées sont affichées sans effet sur le score. C'est le cas de l'extrait de raisin dans un aliment pour chien, à distinguer du fruit.</li>
+        <li>Produits de soin : une composition qui cite une « base lavante » ou des « agents nettoyants » sans les détailler n'est pas complète. Un lot de plusieurs produits différents (« kit ») n'a pas de score.</li>
       </ol>
     </section>
     <section class="carte">

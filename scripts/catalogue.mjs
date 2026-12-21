@@ -27,14 +27,20 @@ export function lireRayon(html) {
   return { liens, total };
 }
 
-function familleDepuis(fil) {
-  const t = fil.join(' > ').toLowerCase();
+/**
+ * Famille d'un produit d'après son rayon, puis d'après son nom quand le rayon ne dit que l'espèce (« Cheval », « Oiseaux ») :
+ * un shampoing ou un spray n'est pas un accessoire.
+ */
+export function familleDepuis(fil, nom = '') {
+  const rayon = fil.join(' > ').toLowerCase();
+  const t = fil.length > 1 ? rayon : `${rayon} > ${String(nom).toLowerCase()}`;
   if (/friandise/.test(t)) return 'friandises';
   if (/alimentation|croquette|pât[ée]e|nourriture|graines|foin|compl[ée]ment/.test(t)) return 'alimentation';
-  if (/liti[èe]re/.test(t)) return 'litieres';
+  // Bac, pelle, tapis ou maison de toilette : des accessoires en plastique, pas une litière
+  if (/liti[èe]re/.test(t)) return /\bbacs?\b/.test(rayon) || /^(bac|pelle|tapis|maison de toilette)\b/i.test(String(nom).trim()) ? 'jouets' : 'litieres';
   // Brosses, peignes, ciseaux : accessoires (critères matériaux), pas des produits de soin
   if (/brosse|peigne|ciseau|coupe-griffe|gant/.test(t)) return 'jouets';
-  if (/hygi[èe]ne|soin|toilettage|shampo|antiparasit/.test(t)) return 'soins';
+  if (/hygi[èe]ne|soin|toilettage|shampo|antiparasit|lotion|spray|pipette|mousse|baume|onguent|huile (pour )?sabots?|diatom[ée]e|insectifuge|dentifrice/.test(t)) return 'soins';
   return 'jouets';
 }
 
@@ -43,7 +49,7 @@ export function lireProduit(html, url, especeRayon) {
   const blocs = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => { try { return JSON.parse(m[1]); } catch { return null; } }).filter(Boolean);
   const p = blocs.find((b) => b['@type'] === 'Product');
   if (!p) return null;
-  const fil = (blocs.find((b) => b['@type'] === 'BreadcrumbList')?.itemListElement || []).map((x) => x.name).slice(1, -1);
+  const fil = (blocs.find((b) => b['@type'] === 'BreadcrumbList')?.itemListElement || []).map((x) => texte(x.name)).slice(1, -1);
   // Constituants analytiques (tableau « Constituants Analytiques »)
   const analysis = {};
   const iCa = html.search(/Constituants Analytiques/i);
@@ -78,9 +84,20 @@ export function lireProduit(html, url, especeRayon) {
     source: 'greenpattes', vendu: true,
     name: texte(p.name), brand: texte(p.brand?.name || ''), image: p.image || '',
     url: propre, prix: nombre(p.offers?.price),
-    categories: fil.join(', '), species: especeRayon, family: familleDepuis(fil),
+    categories: fil.join(', '), species: especeRayon, family: familleDepuis(fil, texte(p.name)),
     ingredientsText, analysis, packaging: emballage, labels: '', additivesTags: [],
   };
+}
+
+/** Une seule fiche par produit : les déclinaisons (couleur, contenance) ont la même page et le même numéro. */
+export function sansDoublon(produits) {
+  const vus = new Set();
+  return produits.filter((p) => { const k = p.gp ?? p.url; return vus.has(k) ? false : vus.add(k); });
+}
+
+/** Classement et doublons d'un catalogue déjà lu, revus avec les règles actuelles, sans interroger la boutique. */
+export function revoir(produits) {
+  return sansDoublon(produits).map((p) => ({ ...p, categories: texte(p.categories), family: familleDepuis(texte(p.categories).split(', ').filter(Boolean), p.name) }));
 }
 
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -111,7 +128,7 @@ async function principal() {
     }
   }
   console.log(`Catalogue GREENPATTES : ${aLire.size} pages produits`);
-  const produits = [];
+  let produits = [];
   for (const [url, espece] of [...aLire].slice(0, limite)) {
     try {
       const p = lireProduit(await page(url), url, espece);
@@ -122,6 +139,7 @@ async function principal() {
     }
     await pause(PAUSE);
   }
+  produits = sansDoublon(produits);
   const avecCompo = produits.filter((p) => p.ingredientsText).length;
   const avecCode = produits.filter((p) => p.code).length;
   console.log(`${produits.length} produits lus ; ${avecCompo} avec composition ; ${avecCode} avec code-barres`);
@@ -131,7 +149,14 @@ async function principal() {
   writeFileSync(SORTIE, JSON.stringify({ maj: new Date().toISOString().slice(0, 10), produits }));
 }
 
-if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop())) {
+if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop()) && process.argv.includes('--revoir')) {
+  const d = lirePrecedent(SORTIE);
+  if (d?.produits?.length) {
+    const produits = revoir(d.produits);
+    console.log(`Catalogue du ${d.maj} revu sans lire la boutique : ${produits.length} produits (${d.produits.length - produits.length} doublons retirés)`);
+    writeFileSync(SORTIE, JSON.stringify({ ...d, produits }));
+  }
+} else if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop())) {
   principal().catch((e) => {
     console.log(`::warning::Catalogue GREENPATTES non mis à jour : ${e.message}`);
     if (!lirePrecedent(SORTIE)) { mkdirSync('public', { recursive: true }); writeFileSync(SORTIE, JSON.stringify({ maj: null, produits: [] })); } else console.log(`Catalogue précédent gardé (${SORTIE}).`);

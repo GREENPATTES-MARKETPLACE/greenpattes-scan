@@ -320,7 +320,8 @@ export function findToxics(p, speciesId, rules = defaultRules, sources = default
   const found = [];
   for (const t of list) {
     const cleaned = (t.except || []).reduce((acc, e) => removeWord(acc, e), text);
-    if (hasAny(cleaned, t.words)) found.push({ ...t, source: src(rules, sources, t.source) });
+    const trouve = findWords(cleaned, t.words);
+    if (trouve.length) found.push({ ...t, trouve: fr(trouve, rules), source: src(rules, sources, t.source) });
   }
   return found;
 }
@@ -517,8 +518,10 @@ function scoreCare(p, speciesId, family, rules, sources) {
     : { points: C.speciesMissing, notes: [{ type: 'moins', text: 'Espèce de destination non précisée sur l\'étiquette', source: src(rules, sources, C.source.adaptation) }] };
   // Transparence
   const n = p.ingredients.length;
-  const tp = n >= C.fullListMinItems ? C.fullList : n > 0 ? C.partialList : C.noList;
-  out.transparence = { points: tp, notes: [tp === C.fullList ? { type: 'plus', text: 'Composition complète déclarée' } : { type: 'moins', text: 'Composition incomplète', source: src(rules, sources, C.source.transparence) }] };
+  // Une « base lavante » ou des « agents nettoyants » ne disent pas ce qu'ils contiennent : la liste n'est pas complète
+  const vagues = findWords(p._ing, C.vagues || []);
+  const tp = n >= C.fullListMinItems && !vagues.length ? C.fullList : n > 0 ? C.partialList : C.noList;
+  out.transparence = { points: tp, notes: [tp === C.fullList ? { type: 'plus', text: 'Composition détaillée déclarée' } : { type: 'moins', text: vagues.length ? `Composition non détaillée : « ${fr(vagues, rules)} »` : 'Composition incomplète', source: src(rules, sources, C.source.transparence) }] };
   return out;
 }
 
@@ -544,12 +547,19 @@ function scoreLitter(p, speciesId, family, rules, sources) {
   return out;
 }
 
+/** Matériaux reconnus d'un jouet ou accessoire ; « simili cuir » n'est pas du cuir : la matière réelle n'est pas dite. */
+function materiauxJouet(p, rules) {
+  const T = rules.toys;
+  return findWords((T.materialsExcept || []).reduce((acc, e) => removeWord(acc, e), p._prodRaw), T.materials);
+}
+
 function scoreToy(p, family, rules, sources) {
   const T = rules.toys;
   const crit = rules.families[family].criteria;
   const text = p._all;
   const free = hasAny(p._allRaw, T.freeClaims);
   const cleaned = T.freeClaims.reduce((acc, e) => removeWord(acc, e), text);
+  const textePhysique = (T.physicalExcept || []).reduce((acc, e) => removeWord(acc, e), text);
   const out = {};
   let m = crit[0].max; const n1 = [];
   for (const b of T.badMaterials) if (hasAny(cleaned, b.words)) { m -= b.penalty; n1.push({ type: 'moins', text: `${b.label} : ${b.d}`, source: src(rules, sources, b.source) }); }
@@ -557,10 +567,10 @@ function scoreToy(p, family, rules, sources) {
   if (!n1.length) n1.push({ type: 'plus', text: 'Aucun matériau de la liste de vigilance' });
   out.materiaux = { points: clamp(m, 0, crit[0].max), notes: n1 };
   let ph = crit[1].max; const n2 = [];
-  for (const r of T.physicalRisks) if (hasAny(text, r.words)) { ph -= r.penalty; n2.push({ type: 'moins', text: `${r.label} : ${r.d}`, source: src(rules, sources, r.source) }); }
+  for (const r of T.physicalRisks) if (hasAny(textePhysique, r.words)) { ph -= r.penalty; n2.push({ type: 'moins', text: `${r.label} : ${r.d}`, source: src(rules, sources, r.source) }); }
   if (!n2.length) n2.push({ type: 'plus', text: 'Aucune petite pièce ni fil signalés' });
   out.physiques = { points: clamp(ph, 0, crit[1].max), notes: n2 };
-  const mats = findWords(p._prodRaw, T.materials);
+  const mats = materiauxJouet(p, rules);
   out.transparence = mats.length
     ? { points: T.transparence.declared, notes: [{ type: 'plus', text: `Matériaux indiqués : ${fr(mats, rules)}` }] }
     : { points: T.transparence.missing, notes: [{ type: 'moins', text: 'Matériaux non déclarés', source: src(rules, sources, rules.care.source.transparence) }] };
@@ -658,9 +668,12 @@ function compatibility(p, profile, targetSpecies, rules, sources, { verdict = tr
     const concerns = scoreLitter(p, profile.species, 'litieres', rules, sources).adaptation.notes.filter((n) => n.type === 'moins');
     for (const c of concerns) lines.push({ type: 'alerte', text: fill(rules.texts.speciesConcern, { name, text: c.text }), source: c.source });
   }
-  if (profile.species && profile.species !== targetSpecies) {
+  // Substance signalée pour l'espèce de l'animal : toujours dite, même si le produit est annoncé pour cette espèce
+  if (profile.species) {
     for (const t of findToxics(p, profile.species, rules, sources)) {
-      lines.push({ type: 'alerte', text: fill(rules.texts.toxicProfile, { name, substance: t.label, article: rules.species[profile.species].article, source: t.source.court }), source: t.source });
+      const texte = t.text ? fill(rules.texts.speciesConcern, { name, text: fill(t.text, { trouve: t.trouve, source: t.source.court }).replace(/^./, (c) => c.toLowerCase()).replace(/\.$/, '') })
+        : fill(rules.texts.toxicProfile, { name, substance: t.label, article: rules.species[profile.species].article, source: t.source.court });
+      lines.push({ type: 'alerte', text: texte, source: t.source });
     }
   }
   // Allergies : présence nommée → alerte ; origine non précisée ou composition inconnue → à vérifier
@@ -831,13 +844,20 @@ export function analyze(product, profile = null, rules = defaultRules, sources =
   // Alertes de sécurité (calculées même si les données sont insuffisantes)
   const alerts = [];
   let toxicHit = false;
-  if (target) {
-    for (const t of findToxics(p, target, rules, sources)) {
-      toxicHit = true;
-      alerts.push({ type: 'toxique', substance: t.label, text: fill(t.text || rules.texts.toxic, { substance: t.label, article: rules.species[target].article, source: t.source.court }), source: t.source });
+  // Produit annoncé pour deux espèces (« chien et chat ») : les substances signalées pour l'une ou l'autre comptent
+  const destinees = target ? [target, ...p._also] : [];
+  const parSubstance = new Map();
+  for (const sp of destinees) {
+    for (const t of findToxics(p, sp, rules, sources)) {
+      const cle = `${t.label}|${t.source.key}`;
+      if (parSubstance.has(cle)) parSubstance.get(cle).especes.push(sp); else parSubstance.set(cle, { t, especes: [sp] });
     }
   }
-  if (target) alerts.push(...vigilances(p, target, rules, sources));
+  for (const { t, especes } of parSubstance.values()) {
+    toxicHit = true;
+    alerts.push({ type: 'toxique', substance: t.label, text: fill(t.text || rules.texts.toxic, { substance: t.label, trouve: t.trouve, article: especes.map((sp) => rules.species[sp].article).join(' et '), source: t.source.court }), source: t.source });
+  }
+  for (const v of destinees.flatMap((sp) => vigilances(p, sp, rules, sources))) if (!alerts.some((a) => a.text === v.text)) alerts.push(v);
   const codes = additiveCodes(p, rules);
   const banned = codes.filter((c) => rules.additives.bannedEU[c]);
   for (const c of banned) {
@@ -858,12 +878,13 @@ export function analyze(product, profile = null, rules = defaultRules, sources =
   else if (need.ingredients && target && ['alimentation', 'friandises'].includes(family) && premierIngredientInconnu(p, target, rules)) missing.push('mainIngredient');
   if (need.analysis && !need.analysis.every((k) => Number.isFinite(p.analysis[k]))) missing.push('analysis');
   if (need.material) {
-    const mats = family === 'litieres' ? rules.litter.materials : rules.toys.materials;
-    if (!hasAny(p._prodRaw, mats)) missing.push('material');
+    const connus = family === 'litieres' ? findWords(p._prodRaw, rules.litter.materials) : materiauxJouet(p, rules);
+    if (!connus.length) missing.push('material');
   }
   if (!speciesForRules && (family === 'alimentation' || family === 'friandises')) missing.push('species');
   if (family === 'alimentation' && target && !missing.includes('analysis') && rules.lectureAnalyse.especesHumidite.includes(target)
     && humiditeDouteuse(p, rules) && moistureOf(p, rules).value !== rules.nutrition.defaultMoisture.humide && !analysisImplausible(p.analysis, rules) && !proteinesInvraisemblables(p, target, rules)) missing.push('moisture');
+  if (hasAny(p._name, rules.lots?.words || []) && rules.lots.families.includes(family)) missing.unshift('lot');
   if (missing.includes('analysis')) { /* analyse incomplète : pas de jugement de vraisemblance */ }
   else if (['alimentation', 'friandises'].includes(family) && analysisImplausible(p.analysis, rules, knownMoisture(p, rules))) missing.push('implausible');
   else if (family === 'alimentation' && speciesForRules && Number.isFinite(p.analysis.protein) && proteinesInvraisemblables(p, speciesForRules, rules)) missing.push('implausible');

@@ -100,7 +100,7 @@ function noterProduit(produit, r = analyze(produit, null)) {
   return {
     detail: r.family === 'litieres' ? matieresLitiere(produit) : '',
     cle: cleDoublon(produit, r.family), code: produit.code, name: produit.name, brand: produit.brand, image: produit.image, species: r.species,
-    score: r.score, color: r.level?.color, statut: r.status === 'medicine' ? 'Médicament' : r.status === 'insufficient' ? 'Infos manquantes' : '',
+    score: r.score, color: r.level?.color, statut: r.status === 'medicine' ? 'Médicament' : r.missing?.includes('lot') ? 'Lot, non noté' : r.status === 'insufficient' ? 'Infos manquantes' : '',
     famille: r.family, horsAnimal: !!r.missing?.includes('notPet'), stade: stadeDeVie(produit, r.family),
   };
 }

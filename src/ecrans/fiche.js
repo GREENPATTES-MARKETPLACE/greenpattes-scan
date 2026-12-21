@@ -208,11 +208,19 @@ function ficheHtml(produit, r, profil) {
       <p class="sous">GREENPATTES Scan analyse les produits pour animaux. Si c'en est un, vous pouvez corriger ses catégories sur <a href="${esc(produit.url)}" target="_blank" rel="noopener">Open Products Facts</a>.</p>
       <a class="lien-secondaire" href="#/scan">Scanner un autre produit</a>
     </section>`;
+  } else if (r.missing?.includes('lot')) {
+    bloc = `<section class="carte carte-score">${tete(produit, r)}
+      <div class="statut statut-analyse">${icones.info}<p><strong>Lot de plusieurs produits : non noté</strong><br>${esc(rules.texts.lot)}</p></div>
+    </section>
+    ${alertesHtml(r.alerts.filter((a) => !/En cours d'analyse/.test(a.text)))}
+    ${verdictHtml(r, profil)}
+    ${environnementHtml(r)}
+    ${sourcesHtml(r)}`;
   } else {
     bloc = `<section class="carte carte-score">${tete(produit, r)}
       <div class="statut statut-analyse">${icones.info}<p><strong>En cours d'analyse : informations manquantes</strong><br>Pas encore de score pour ce produit. ${esc(r.missingText || '')}</p></div>
       ${produit.source === 'greenpattes'
-        ? '<p class="sous">La page de ce produit sur greenpattes.com ne publie pas encore sa composition complète et ses constituants analytiques.</p>'
+        ? `<p class="sous">${esc(rules.minimumData[r.family]?.material ? rules.texts.greenpattesMatiere : rules.minimumData[r.family]?.analysis ? rules.texts.greenpattesAnalyse : rules.texts.greenpattesComposition)}</p>`
         : `<p class="sous">Vous pouvez compléter cette fiche sur <a href="${esc(produit.url)}" target="_blank" rel="noopener">${produit.source === 'opf' ? 'Open Products Facts' : 'Open Pet Food Facts'}</a> (${esc(texteACompleter(r.family, rules))}), ou envoyer vos photos à l'équipe GREENPATTES.</p>`}
       ${/^\d{8,14}$/.test(produit.code) ? `<a class="bouton-principal bloc" href="#/ajouter/${esc(produit.code)}">${icones.plus} Compléter ce produit</a>` : ''}
     </section>
@@ -302,7 +310,7 @@ export function fiche(params, code) {
         if (!r.missing?.includes('notPet')) ajouterHistorique({
           code, name: produit.name, brand: produit.brand, image: produit.image,
           score: r.score, color: r.level?.color, species: r.species, profil: profil?.name, attention: (r.compatibility || []).some((c) => c.type === 'alerte'), verif: (r.compatibility || []).some((c) => c.type === 'verif'),
-          statut: r.status === 'medicine' ? (r.familyLabel === 'Antiparasitaire' ? 'Antiparasitaire' : 'Médicament') : r.status === 'insufficient' ? 'Infos manquantes' : '',
+          statut: r.status === 'medicine' ? (r.familyLabel === 'Antiparasitaire' ? 'Antiparasitaire' : 'Médicament') : r.missing?.includes('lot') ? 'Lot, non noté' : r.status === 'insufficient' ? 'Infos manquantes' : '',
         });
         if (!zone.isConnected) return;
         const altPossible = r.status !== 'medicine' && r.species;
@@ -314,12 +322,12 @@ export function fiche(params, code) {
         }
         titreAuFocus();
         if (altPossible) this.alternatives(racine, produit, r, profil);
-        const entree = { code, name: produit.name, brand: produit.brand, image: produit.image, score: r.score, color: r.level?.color, species: r.species, profil: profil?.name, attention: (r.compatibility || []).some((c) => c.type === 'alerte'), verif: (r.compatibility || []).some((c) => c.type === 'verif'), statut: r.status === 'medicine' ? (r.familyLabel === 'Antiparasitaire' ? 'Antiparasitaire' : 'Médicament') : r.status === 'insufficient' ? 'Infos manquantes' : '' };
+        const entree = { code, name: produit.name, brand: produit.brand, image: produit.image, score: r.score, color: r.level?.color, species: r.species, profil: profil?.name, attention: (r.compatibility || []).some((c) => c.type === 'alerte'), verif: (r.compatibility || []).some((c) => c.type === 'verif'), statut: r.status === 'medicine' ? (r.familyLabel === 'Antiparasitaire' ? 'Antiparasitaire' : 'Médicament') : r.missing?.includes('lot') ? 'Lot, non noté' : r.status === 'insufficient' ? 'Infos manquantes' : '' };
         // « Disponible sur GREENPATTES » : seulement sur la fiche du produit scanné, s'il est vendu sur le site (jamais sur les alternatives)
         venduSurGreenpattes(produit).then((gp) => {
           if (!gp?.url || !zone.isConnected) return;
           zone.querySelector('.carte')?.insertAdjacentHTML('afterend', `<a class="carte encart-gp" href="${esc(gp.url)}" target="_blank" rel="noopener">
-            <span><strong>Disponible sur GREENPATTES</strong><small>Produit vendu sur greenpattes.com, noté avec exactement les mêmes règles que tous les produits.</small></span><em>Voir le produit ${icones.chevron}</em></a>`);
+            <span><strong>Disponible sur GREENPATTES</strong><small>Produit vendu sur greenpattes.com. Mêmes règles d'analyse que pour tous les produits.</small></span><em>Voir le produit ${icones.chevron}</em></a>`);
         });
         // Rappel officiel (RappelConso) : signalé à tous, en tête de fiche
         rappelPour(code).then((rp) => {

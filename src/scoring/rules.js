@@ -75,6 +75,7 @@ export default {
   changelog: [
     { version: '1.0-provisoire', date: '2026-12-16', note: 'Première version publique : sources règle par règle, informations environnementales factuelles sans note.' },
     { version: '1.0-provisoire', date: '2026-12-21', note: 'Extrait de raisin distingué du fruit (information sans effet sur le score) ; premier ingrédient non reconnu ou humidité inconnue : pas de note ; mêmes catégories d\'ingrédients reconnues en six langues.' },
+    { version: '1.0-provisoire', date: '2026-12-21', note: 'Produit annoncé pour deux espèces (« chien et chat ») : les substances signalées pour l\'une ou l\'autre comptent. Soins : une « base lavante » ou des « agents » non détaillés ne sont plus une composition complète. Accessoires : une couture n\'est plus comptée comme un fil à avaler, le simili cuir n\'est plus lu comme du cuir. Lots de produits différents et insectifuges : pas de note.' },
   ],
 
   mentions: {
@@ -116,7 +117,11 @@ export default {
     toxicProfile: 'Pour {name} : contient {substance}, substance signalée comme toxique pour {article} par {source}.',
     allergenVague: 'Origine non précisée (« {words} ») : impossible d\'exclure {allergen}, signalé comme allergie dans le profil de {name}. Vérifiez auprès du fabricant.',
     allergenUnknown: 'Composition non disponible : impossible de vérifier s\'il contient {allergen}, signalé comme allergie dans le profil de {name}.',
-    missing: { moisture: 'humidité non déclarée (aliment sans doute humide : ses protéines ne peuvent pas être comparées au référentiel)', mainIngredient: 'premier ingrédient de la liste non reconnu (étiquette mal lue ou dans une langue non prise en charge)', unreadable: 'liste des ingrédients illisible (lecture automatique de l\'étiquette ratée)', ingredients: 'liste des ingrédients absente', analysis: 'analyse nutritionnelle (protéines, matières grasses) absente', species: 'espèce de destination non indiquée', material: 'matière ou matériaux non indiqués', implausible: 'analyse déclarée peu vraisemblable (erreur de saisie probable)' },
+    missing: { lot: 'lot de plusieurs produits différents : chaque produit est à analyser séparément', moisture: 'humidité non déclarée (aliment sans doute humide : ses protéines ne peuvent pas être comparées au référentiel)', mainIngredient: 'premier ingrédient de la liste non reconnu (étiquette mal lue ou dans une langue non prise en charge)', unreadable: 'liste des ingrédients illisible (lecture automatique de l\'étiquette ratée)', ingredients: 'liste des ingrédients absente', analysis: 'analyse nutritionnelle (protéines, matières grasses) absente', species: 'espèce de destination non indiquée', material: 'matière ou matériaux non indiqués, ou trop généraux (« plastique » seul, par exemple)', implausible: 'analyse déclarée peu vraisemblable (erreur de saisie probable)' },
+    lot: 'Ce lot réunit des produits différents (aliment, soin, accessoire…) : aucune note unique n\'aurait de sens. Consultez la fiche de chaque produit.',
+    greenpattesMatiere: 'La page de ce produit sur greenpattes.com ne précise pas une matière que la méthode sait évaluer.',
+    greenpattesAnalyse: 'La page de ce produit sur greenpattes.com ne publie pas toutes les informations nécessaires (composition complète et constituants analytiques).',
+    greenpattesComposition: 'La page de ce produit sur greenpattes.com ne publie pas encore sa composition complète.',
     insufficientDetail: 'À compléter : {list}.',
     notPet: 'Ce produit ne semble pas destiné aux animaux : ni ses catégories ni son nom dans Open Products Facts n\'indiquent un produit pour animal.',
     toxicNote: 'Contient {substance} (voir l\'alerte)',
@@ -129,6 +134,9 @@ export default {
 
   // Mentions négatives retirées avant de chercher un ingrédient pénalisant (« sans parfum », « grain free »…)
   negations: { before: ['sans', 'ni', 'non', 'aucun', 'aucune', 'pas de', 'zéro', '0 %', '0%', 'without', 'no'], after: ['free'] },
+
+  // Lot de plusieurs produits de familles différentes (« Kit pelage : huile, complément et brosses ») : aucune grille ne s'applique
+  lots: { words: ['kit', 'coffret'], families: ['alimentation', 'friandises', 'soins'] },
 
   // Données minimales pour calculer un score, par famille
   // Lecture automatique ratée de l'étiquette : liste d'ingrédients jugée illisible → pas de score (données insuffisantes)
@@ -197,7 +205,8 @@ export default {
   // Produits annoncés pour deux espèces (« Aliment complet pour chien et chat ») : pas d'alerte « non adapté » pour la seconde.
   // Reconnus par le nom ou quand les étiquettes de catégorie des deux espèces sont présentes. La note suit la première espèce.
   multiSpecies: [
-    { species: ['chien', 'chat'], words: ['chien et chat', 'chiens et chats', 'chat et chien', 'chats et chiens', 'chien & chat', 'chat & chien', 'dog & cat', 'dog and cat', 'cat & dog', 'cat and dog', 'dogs & cats', 'cats & dogs', 'dogs and cats', 'cats and dogs'], tagsAll: ['en:dog-food', 'en:cat-food'] },
+    { species: ['chien', 'chat'], words: ['chien et chat', 'chiens et chats', 'chat et chien', 'chats et chiens', 'chien & chat', 'chat & chien', 'dog & cat', 'dog and cat', 'cat & dog', 'cat and dog', 'dogs & cats', 'cats & dogs', 'dogs and cats', 'cats and dogs', 'chiot et chaton', 'chiots et chatons', 'chien, chat', 'chiens, chats'], tagsAll: ['en:dog-food', 'en:cat-food'] },
+    { species: ['chien', 'chat', 'cheval'], words: ['chien, chat et cheval', 'chiens, chats et chevaux', 'chien, chat, cheval'] },
   ],
 
   // Référentiels nutritionnels en % de matière sèche (MS) : [minimum, idéal bas, idéal haut, maximum]
@@ -319,7 +328,7 @@ export default {
   notPetTagHints: ['pet', 'animal', 'dog', 'cat-', 'cats', 'bird', 'fish', 'rodent', 'rabbit', 'horse', 'equine', 'litter', 'aquari', 'terrari', 'reptile', 'poultry', 'chien', 'chat', 'veterinar'],
   // Antiparasitaires (médicaments vétérinaires avec AMM ou biocides) : jamais notés, quelle que soit la famille reconnue
   antiparasiteLabel: 'Antiparasitaire',
-  antiparasiteWords: ['antiparasitaire', 'antiparasitaires', 'anti-parasites', 'anti parasites', 'antiparasites', 'anti-puces', 'antipuces', 'anti puces', 'anti-tiques', 'antitiques', 'anti-poux', 'poux rouges', 'vermifuge', 'vermifuges', 'insecticide', 'insecticides', 'acaricide', 'spot-on', 'pipette antiparasitaire', 'collier antiparasitaire', 'flea', 'tick', 'dewormer', 'wormer'],
+  antiparasiteWords: ['antiparasitaire', 'antiparasitaires', 'anti-parasites', 'anti parasites', 'antiparasites', 'anti-puces', 'antipuces', 'anti puces', 'anti-tiques', 'antitiques', 'anti-poux', 'poux rouges', 'vermifuge', 'vermifuges', 'insecticide', 'insecticides', 'insectifuge', 'insectifuges', 'acaricide', 'spot-on', 'pipette antiparasitaire', 'collier antiparasitaire', 'flea', 'tick', 'dewormer', 'wormer'],
   antiparasiteTags: ['en:disease-control', 'en:pest-control', 'en:insecticides', 'en:pet-flea-tick-control', 'en:flea-and-tick-control'],
   // Noms de médicaments vétérinaires antiparasitaires autorisés en France (Index ANSES-ANMV)
   medicineBrands: ['seresto', 'frontline', 'advantix', 'advantage', 'advocate', 'bravecto', 'nexgard', 'simparica', 'credelio', 'stronghold', 'scalibor', 'effipro', 'fiprokil', 'milbemax', 'milpro', 'drontal', 'dolpac', 'broadline', 'profender', 'vectra', 'certifect', 'fipromedic', 'tri-act'],
@@ -637,6 +646,7 @@ export default {
     'minerals': 'substances minérales', 'mineralstoffe': 'substances minérales', 'mineralen': 'substances minérales', 'sostanze minerali': 'substances minérales', 'sustancias minerales': 'substances minérales',
     'vegetables': 'légumes', 'gemüse': 'légumes', 'groenten': 'légumes', 'verduras': 'légumes',
     'fish and fish derivatives': 'poissons et sous-produits de poissons', 'fisch und fischnebenerzeugnisse': 'poissons et sous-produits de poissons', 'vis en visbijproducten': 'poissons et sous-produits de poissons', 'pesci e sottoprodotti dei pesci': 'poissons et sous-produits de poissons', 'pescados y subproductos de pescado': 'poissons et sous-produits de poissons',
+    'eucalyptus globulus oil': 'huile essentielle d\'eucalyptus', 'mentha piperita oil': 'huile essentielle de menthe',
     'oils and fats': 'huiles et graisses', 'öle und fette': 'huiles et graisses', 'oliën en vetten': 'huiles et graisses', 'oli e grassi': 'huiles et graisses', 'aceites y grasas': 'huiles et graisses',
     'sugars': 'sucres', 'suikers': 'sucres', 'zuccheri': 'sucres', 'azúcares': 'sucres',
     natriumchlorid: 'chlorure de sodium', salz: 'sel', zout: 'sel', suiker: 'sucre', zucker: 'sucre', socker: 'sucre', zucchero: 'sucre', 'azúcar': 'sucre',
@@ -714,7 +724,7 @@ export default {
       { words: ['paracétamol', 'acetaminophen'], label: 'du paracétamol', source: 'aspca' },
       { words: ['propylène glycol', 'propylene glycol', 'e1520'], label: 'du propylène glycol', text: 'Contient du propylène glycol : son usage est interdit dans les aliments pour chats aux États-Unis ({source}), en raison de ses effets sur les globules rouges du chat.', source: 'propyleneGlycolChat' },
       { words: ['oignon', 'oignons', 'ail', 'onion', 'garlic', 'poireau', 'leek', 'knoblauch', 'zwiebel', 'zwiebeln', 'lauch', 'knoflook', 'aglio', 'cipolla', 'cebolla'], label: 'de l\'oignon ou de l\'ail (genre Allium)', source: 'allium' },
-      { words: ['huile essentielle d\'eucalyptus', 'huile essentielle de menthe', 'huile essentielle de cannelle', 'huile essentielle de citron', 'huile essentielle d\'orange', 'huile essentielle de clou de girofle', 'eucalyptus globulus oil', 'mentha piperita oil'], label: 'une huile essentielle signalée comme mal tolérée par le chat', source: 'aspca' },
+      { words: ['huile essentielle d\'eucalyptus', 'huile essentielle de menthe', 'huile essentielle de cannelle', 'huile essentielle de citron', 'huile essentielle d\'orange', 'huile essentielle de clou de girofle', 'eucalyptus globulus oil', 'mentha piperita oil'], label: 'une huile essentielle signalée comme mal tolérée par le chat', text: 'Contient de l\'{trouve}, mal tolérée par le chat selon {source}.', source: 'aspca' },
     ],
     chien: [
       { words: ['xylitol', 'e967'], label: 'du xylitol', source: 'xylitolChien' },
@@ -770,6 +780,8 @@ export default {
   care: {
     speciesDeclared: 20, speciesMissing: 10,
     fullList: 20, partialList: 10, noList: 0, fullListMinItems: 3,
+    // Termes qui regroupent plusieurs ingrédients sans les nommer : la composition n'est pas complète
+    vagues: ['base lavante', 'base lavante douce', 'base lactée', 'base lactée nettoyante', 'base aqueuse', 'base aqueuse nettoyante', 'agents conditionneurs', 'agents nettoyants', 'agents nettoyants doux', 'agents lavants', 'tensioactifs doux', 'excipient', 'excipients', 'conservateurs', 'émulsifiant d\'origine végétale', 'émulsifiants', 'actifs végétaux'],
     source: { adaptation: 'codeConso', transparence: 'codeConso' },
   },
   biocideWords: ['biocide', 'insecticide', 'tp18', 'tp19', 'répulsif', 'anti-puces', 'antiparasitaire externe'],
@@ -800,8 +812,11 @@ export default {
       { words: ['phtalate', 'phtalates', 'phthalate', 'phthalates'], label: 'Phtalates', penalty: 20, d: 'Plastifiants restreints par REACH', source: 'phtalates' },
       { words: ['bisphénol', 'bisphenol', 'bpa'], label: 'Bisphénol A', penalty: 20, d: 'Substance extrêmement préoccupante selon l\'ECHA', source: 'bisphenol' },
     ],
+    // Couture d'un collier ou d'une laisse : ce n'est pas un fil libre qu'un animal peut avaler
+    physicalExcept: ['fil de couture', 'fils de couture', 'sewing thread'],
+    materialsExcept: ['simili cuir', 'similicuir', 'cuir synthétique', 'cuir vegan', 'faux cuir', 'imitation cuir'],
     freeClaims: ['sans phtalate', 'sans phtalates', 'sans bpa', 'sans bisphénol', 'bpa free', 'phthalate free'],
-    materials: ['caoutchouc naturel', 'coton', 'bois', 'chanvre', 'jute', 'sisal', 'laine', 'feutre', 'tpr', 'nylon', 'silicone', 'acier inoxydable', 'inox', 'bambou', 'polyester', 'caoutchouc', 'cuir', 'pvc', 'vinyle', 'polypropylène', 'céramique', 'rubber', 'cotton', 'wood', 'stainless steel'],
+    materials: ['caoutchouc naturel', 'coton', 'bois', 'chanvre', 'jute', 'sisal', 'laine', 'feutre', 'tpr', 'nylon', 'polyamide', 'carton', 'papier kraft', 'silicone', 'acier inoxydable', 'inox', 'bambou', 'polyester', 'caoutchouc', 'cuir', 'pvc', 'vinyle', 'polypropylène', 'céramique', 'rubber', 'cotton', 'wood', 'stainless steel'],
     physicalRisks: [
       { words: ['ficelle', 'fil', 'fils', 'plume', 'plumes', 'élastique', 'grelot', 'clochette', 'string', 'feather', 'feathers'], label: 'Petites pièces ou fils', penalty: 15, d: 'Risque d\'ingestion de corps étrangers : jeu à surveiller', source: 'corpsEtrangers' },
     ],
