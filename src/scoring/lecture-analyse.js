@@ -68,3 +68,14 @@ export function lireAnalyse(texte, rules) {
   }
   return null;
 }
+
+/** Humidité seule (« Teneur en humidité : 82 % ») lue dans le texte, ou undefined. Le signe % est exigé. */
+export function lireHumidite(texte, rules) {
+  const R = rules.lectureAnalyse;
+  if (!R || !texte) return undefined;
+  const p = plier(String(texte).normalize('NFC').replace(/\s+/g, ' '));
+  const m = p.match(new RegExp(`\\b(?:${R.libelles.moisture})\\b[^\\d,;%]{0,4}(\\d{1,2}(?:[.,]\\d{1,2})?)\\s*%`));
+  const n = m ? parseFloat(m[1].replace(',', '.')) : NaN;
+  const [min, max] = R.bornes.moisture;
+  return n >= min && n <= max ? n : undefined;
+}

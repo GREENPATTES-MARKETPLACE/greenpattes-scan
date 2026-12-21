@@ -1260,3 +1260,31 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Rien de nouveau (récapitulatif dans l'entrée du 17/12, 17 h 35).
 - **Contrôle sur un second échantillon** (398 fiches de 7 autres pays, jamais vues pendant le développement) : 166 notées au lieu de 88. Corrigé au passage : « Chicken & Ocean Fish » pris pour un aliment pour poissons (« fish » et « poissons » ne comptent plus que précédés de « pour »), noms « Caricamento in corso… » ignorés, ail, oignon, poireau et chocolat reconnus aussi sur les étiquettes en anglais, allemand, néerlandais ou italien (mêmes substances, mêmes sources).
 - Déploiement GitHub Pages du commit cec7fb0 : réussi.
+
+## 21 décembre 2026, 07 h 12 (séance programmée de 06 h 49) — Notes plus justes et classements deux fois plus fournis
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Phase A : il ne reste que le rapport final du 31/12 ; séance consacrée à la justesse des notes.
+### Constat
+- Relecture des notes les plus basses et des alertes sur 928 fiches des bases ouvertes. **Des produits étaient mal notés à tort** :
+  - deux croquettes Royal Canin pour chien à 10/100 (« raisin signalé comme toxique ») alors que l'étiquette indique un *extrait* de raisin, pas le fruit ;
+  - des pâtées sans humidité déclarée jugées comme des croquettes (« protéines sous le minimum ») : 44 et 48/100 ;
+  - des étiquettes mal lues ou en croate, notées avec le reproche « premier ingrédient peu adapté : Skin and muscles healthv… » ;
+  - « viandes et sous produits » (sans trait d'union) ou « Meat by-products, Minerals » moins sévèrement jugés que la même mention en français.
+- Classements et alternatives : la majorité des fiches demandées à la base n'avaient pas de composition, donc jamais de note.
+### Fait
+- **Extrait de raisin** (chien) : information sourcée, sans effet sur le score (`rules.vigilance`). Source : avis de l'EFSA de 2016 (aucune teneur sans risque établie pour le chien) et règlement (UE) 2017/307 (autorisé pour toutes les espèces sauf le chien). Le fruit reste signalé et plafonné à 10.
+- **Humidité** : lue dans le texte de l'étiquette quand elle y est ; « Bouchées », « Pâté »… avec moins de 15 % de protéines = aliment humide ; aucun indice = pas de note (« humidité non déclarée »).
+- **Premier ingrédient non reconnu** (chien, chat, furet) : pas de note. « Peu adapté » n'est écrit que pour un ingrédient identifié (`firstIngredientAutres`).
+- Mêmes catégories d'ingrédients reconnues en français, anglais, allemand, néerlandais, italien et espagnol : même note quelle que soit la langue.
+- **Classements et alternatives** : seules les fiches avec composition sont demandées pour les aliments et friandises. Produits notés pour autant de requêtes : 152 au lieu de 62 (chat), 109 au lieu de 90 (chien).
+- Page Méthode : ces règles sont expliquées, date de méthode au 21/12 ; pastilles des niveaux mieux espacées.
+### Vérifié
+- Comparaison avant/après sur les 928 fiches : 27 notes changent, chacune relue. Royal Canin 10 → 88 (deux fiches), pâtées 44 → 86 et 48 → 87, 6 notes retirées (5 étiquettes non lisibles, 1 sans humidité), les autres baissent de 3 à 9 points (catégories vagues mieux reconnues).
+- 219 tests (12 nouveaux : `test/premier-ingredient.test.js`, `test/humidite.test.js`, `test/couverture.test.js`), build sans avertissement, vocabulaire conforme (48 fichiers), `npm run a11y` : 0 problème.
+- Captures 390 et 1280 px regardées (fiches 3182550787581 et 4260358516486, classements, Méthode) : aucun débordement, aucune erreur JavaScript.
+### Décisions
+- Points et seuils des grilles inchangés, mais des règles d'application changent : la version reste « 1.0-provisoire », avec la date du 21/12 et une ligne dans l'historique de la méthode (`rules.changelog`).
+- Extrait de raisin : ni plafond (les intoxications publiées concernent le fruit), ni silence (l'EFSA n'a pas conclu pour le chien). À revoir si Chloé ou un vétérinaire le souhaite.
+### Prochaine tâche
+- Corrections demandées par Chloé, puis finition. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau (récapitulatif dans l'entrée du 17/12, 17 h 35).

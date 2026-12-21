@@ -11,6 +11,9 @@
 // - méthode publique, versionnée, provisoire ; elle ne remplace pas l'avis d'un vétérinaire.
 // Toute modification d'une valeur doit augmenter `version` et être notée dans `changelog`.
 
+// Extraits de raisin (arôme, polyphénols), à distinguer du fruit
+const EXTRAITS_RAISIN = ['extrait de raisin', 'extraits de raisin', 'extrait sec de raisin', 'extraits de thé vert et de raisin', 'extrait de thé vert et de raisin', 'extraits de raisin et de thé vert', 'grape extract', 'dry grape extract', 'green tea and grape extract'];
+
 export const sources = {
   fediaf: { court: 'FEDIAF (2021, 2024)',
     titre: 'FEDIAF, Nutritional Guidelines for Complete and Complementary Pet Food for Cats and Dogs (2021, mise à jour 2024)',
@@ -39,6 +42,7 @@ export const sources = {
   xylitolChien: { court: 'Dunayer et Gwaltney-Brant (2006)', titre: 'Dunayer E.K., Gwaltney-Brant S.M., « Acute hepatic failure and coagulopathy associated with xylitol ingestion in eight dogs », J. Am. Vet. Med. Assoc. 229 (2006) 1113-1117', url: 'https://doi.org/10.2460/javma.229.7.1113' },
   efsaTheobromine: { court: 'EFSA (2008)', titre: 'EFSA, avis du groupe CONTAM sur la théobromine comme substance indésirable dans les aliments pour animaux, EFSA Journal 725 (2008) ; Directive 2002/32/CE', url: 'https://www.efsa.europa.eu/fr/efsajournal/pub/725' },
   raisinChien: { court: 'Eubig et al. (2005)', titre: 'Eubig P.A. et al., « Acute renal failure in dogs after the ingestion of grapes or raisins: a retrospective evaluation of 43 dogs (1992-2002) », J. Vet. Intern. Med. 19 (2005) 663-674', url: 'https://doi.org/10.1111/j.1939-1676.2005.tb02744.x' },
+  extraitRaisin: { court: 'EFSA (2016)', titre: 'EFSA, groupe FEEDAP, « Safety and efficacy of dry grape extract when used as a feed flavouring for all animal species and categories », EFSA Journal 14(6) (2016) ; Règlement d\'exécution (UE) 2017/307 (extrait sec de raisin autorisé pour toutes les espèces sauf le chien)', url: 'https://doaj.org/article/eb83e7d4773a4794bcf2bbddbbbc268c' },
   allium: { court: 'Salgado et al. (2011)', titre: 'Salgado B.S. et al., « Allium species poisoning in dogs and cats », J. Venom. Anim. Toxins incl. Trop. Dis. 17 (2011) 4-11', url: 'https://doi.org/10.1590/S1678-91992011000100002' },
   macadamia: { court: 'Hansen et al. (2000)', titre: 'Hansen S.R. et al., « Weakness, tremors, and depression associated with macadamia nuts in dogs », Vet. Hum. Toxicol. 42 (2000) 18-21', url: 'https://pubmed.ncbi.nlm.nih.gov/10670081/' },
   arbreATthe: { court: 'Khan et al. (2014)', titre: 'Khan S.A., McLean M.K., Slater M.R., « Concentrated tea tree oil toxicosis in dogs and cats: 443 cases (2002-2012) », J. Am. Vet. Med. Assoc. 244 (2014) 95-99', url: 'https://doi.org/10.2460/javma.244.1.95' },
@@ -65,11 +69,12 @@ export const sources = {
 
 export default {
   version: '1.0-provisoire',
-  date: '2026-12-16',
+  date: '2026-12-21',
   provisional: true,
   provisionalNotice: 'Méthode provisoire, publique et sourcée : elle peut évoluer. Elle ne remplace pas l\'avis d\'un vétérinaire.',
   changelog: [
     { version: '1.0-provisoire', date: '2026-12-16', note: 'Première version publique : sources règle par règle, informations environnementales factuelles sans note.' },
+    { version: '1.0-provisoire', date: '2026-12-21', note: 'Extrait de raisin distingué du fruit (information sans effet sur le score) ; premier ingrédient non reconnu ou humidité inconnue : pas de note ; mêmes catégories d\'ingrédients reconnues en six langues.' },
   ],
 
   mentions: {
@@ -111,7 +116,7 @@ export default {
     toxicProfile: 'Pour {name} : contient {substance}, substance signalée comme toxique pour {article} par {source}.',
     allergenVague: 'Origine non précisée (« {words} ») : impossible d\'exclure {allergen}, signalé comme allergie dans le profil de {name}. Vérifiez auprès du fabricant.',
     allergenUnknown: 'Composition non disponible : impossible de vérifier s\'il contient {allergen}, signalé comme allergie dans le profil de {name}.',
-    missing: { unreadable: 'liste des ingrédients illisible (lecture automatique de l\'étiquette ratée)', ingredients: 'liste des ingrédients absente', analysis: 'analyse nutritionnelle (protéines, matières grasses) absente', species: 'espèce de destination non indiquée', material: 'matière ou matériaux non indiqués', implausible: 'analyse déclarée peu vraisemblable (erreur de saisie probable)' },
+    missing: { moisture: 'humidité non déclarée (aliment sans doute humide : ses protéines ne peuvent pas être comparées au référentiel)', mainIngredient: 'premier ingrédient de la liste non reconnu (étiquette mal lue ou dans une langue non prise en charge)', unreadable: 'liste des ingrédients illisible (lecture automatique de l\'étiquette ratée)', ingredients: 'liste des ingrédients absente', analysis: 'analyse nutritionnelle (protéines, matières grasses) absente', species: 'espèce de destination non indiquée', material: 'matière ou matériaux non indiqués', implausible: 'analyse déclarée peu vraisemblable (erreur de saisie probable)' },
     insufficientDetail: 'À compléter : {list}.',
     notPet: 'Ce produit ne semble pas destiné aux animaux : ni ses catégories ni son nom dans Open Products Facts n\'indiquent un produit pour animal.',
     toxicNote: 'Contient {substance} (voir l\'alerte)',
@@ -214,6 +219,9 @@ export default {
     //   protéines + graisses + fibres + cendres, ramenées à la matière sèche, restent sous sumMax, c'est l'énergie qui est
     //   fausse (ex. « 50 kcal » pour des croquettes à 37 % de protéines) : elle est ignorée (elle ne compte jamais dans le score).
     implausible: { sumMax: 102, atwater: { protein: 3.5, fat: 8.5 }, energyTolerance: 1.25 },
+    // Mots souvent employés pour un aliment humide : retenus seulement si les protéines déclarées sont trop basses pour un aliment sec
+    // (rules.lectureAnalyse.proteinesMinSansHumidite). Sans aucun indice, l'humidité est inconnue : pas de note.
+    wetHints: ['bouchées', 'bouchée', 'pâté', 'morceaux', 'mijoté', 'ragoût', 'barquette', 'coffret', 'filets', 'chunks', 'stew'],
     // Mots qui annoncent un aliment sec (humidité de 6 à 12 % environ) : format connu même sans humidité déclarée
     dryWords: ['croquettes', 'croquette', 'aliment sec', 'nourriture sèche', 'nourriture seche', 'kibble', 'kibbles', 'dry food', 'trockenfutter', 'crocchette', 'pienso', 'brokjes'],
     nutrientLabels: { protein: 'Protéines', fat: 'Matières grasses', fiber: 'Fibres', ash: 'Cendres', carbs: 'Glucides estimés' },
@@ -594,22 +602,46 @@ export default {
     noSugarByDiet: { herbivore: 'lapinNutrition', granivore: 'koutsos2001' },
   },
   firstIngredientGood: {
-    carnivore: ['viande', 'poulet', 'boeuf', 'bœuf', 'dinde', 'canard', 'agneau', 'porc', 'lapin', 'saumon', 'poisson', 'thon', 'truite', 'hareng', 'sardine', 'maquereau', 'anchois', 'cabillaud', 'colin', 'merlan', 'lieu', 'crevette', 'cerf', 'gibier', 'sanglier', 'caille', 'oie', 'veau', 'cheval', 'kangourou', 'autruche', 'foie', 'coeur', 'cœur', 'abats', 'insecte', 'volaille', 'chair', 'poulets', 'chicken', 'beef', 'turkey', 'duck', 'lamb', 'pork', 'salmon', 'fish', 'meat', 'tuna', 'sardine', 'mackerel', 'herring', 'venison', 'liver', 'rabbit', 'whitefish', 'trout', 'cod', 'rind', 'huhn', 'hühner', 'hähnchen', 'lamm', 'lachs', 'fleisch', 'geflügel', 'pute', 'ente', 'wildfleisch', 'pollo', 'manzo', 'agnello', 'tacchino', 'anatra', 'salmone', 'carne', 'kip', 'rund', 'eend', 'kalkoen'],
-    'carnivore-omnivore': ['viande', 'poulet', 'boeuf', 'bœuf', 'dinde', 'canard', 'agneau', 'porc', 'lapin', 'saumon', 'poisson', 'thon', 'truite', 'hareng', 'sardine', 'maquereau', 'anchois', 'cabillaud', 'colin', 'merlan', 'lieu', 'crevette', 'cerf', 'gibier', 'sanglier', 'caille', 'oie', 'veau', 'cheval', 'kangourou', 'autruche', 'foie', 'coeur', 'cœur', 'abats', 'insecte', 'volaille', 'chair', 'poulets', 'chicken', 'beef', 'turkey', 'duck', 'lamb', 'pork', 'salmon', 'fish', 'meat', 'tuna', 'sardine', 'mackerel', 'herring', 'venison', 'liver', 'rabbit', 'whitefish', 'trout', 'cod', 'rind', 'huhn', 'hühner', 'hähnchen', 'lamm', 'lachs', 'fleisch', 'geflügel', 'pute', 'ente', 'wildfleisch', 'pollo', 'manzo', 'agnello', 'tacchino', 'anatra', 'salmone', 'carne', 'kip', 'rund', 'eend', 'kalkoen'],
+    carnivore: ['viande', 'poulet', 'boeuf', 'bœuf', 'dinde', 'canard', 'agneau', 'porc', 'lapin', 'saumon', 'poisson', 'thon', 'truite', 'hareng', 'sardine', 'maquereau', 'anchois', 'cabillaud', 'colin', 'merlan', 'lieu', 'crevette', 'cerf', 'gibier', 'sanglier', 'caille', 'oie', 'veau', 'cheval', 'kangourou', 'autruche', 'foie', 'coeur', 'cœur', 'abats', 'insecte', 'volaille', 'chair', 'poulets', 'chicken', 'beef', 'turkey', 'duck', 'lamb', 'pork', 'salmon', 'fish', 'meat', 'tuna', 'sardine', 'mackerel', 'herring', 'venison', 'liver', 'rabbit', 'whitefish', 'trout', 'cod', 'rind', 'huhn', 'hühner', 'hähnchen', 'lamm', 'lachs', 'fleisch', 'geflügel', 'pute', 'ente', 'wildfleisch', 'pollo', 'manzo', 'agnello', 'tacchino', 'anatra', 'salmone', 'carne', 'kip', 'rund', 'eend', 'kalkoen', 'bovin', 'porcin', 'ovin', 'kipfilet', 'anchovy', 'anchovies', 'protéines animales', 'fisch', 'thunfisch', 'rindfleisch', 'pesce', 'tonno'],
+    'carnivore-omnivore': ['viande', 'poulet', 'boeuf', 'bœuf', 'dinde', 'canard', 'agneau', 'porc', 'lapin', 'saumon', 'poisson', 'thon', 'truite', 'hareng', 'sardine', 'maquereau', 'anchois', 'cabillaud', 'colin', 'merlan', 'lieu', 'crevette', 'cerf', 'gibier', 'sanglier', 'caille', 'oie', 'veau', 'cheval', 'kangourou', 'autruche', 'foie', 'coeur', 'cœur', 'abats', 'insecte', 'volaille', 'chair', 'poulets', 'chicken', 'beef', 'turkey', 'duck', 'lamb', 'pork', 'salmon', 'fish', 'meat', 'tuna', 'sardine', 'mackerel', 'herring', 'venison', 'liver', 'rabbit', 'whitefish', 'trout', 'cod', 'rind', 'huhn', 'hühner', 'hähnchen', 'lamm', 'lachs', 'fleisch', 'geflügel', 'pute', 'ente', 'wildfleisch', 'pollo', 'manzo', 'agnello', 'tacchino', 'anatra', 'salmone', 'carne', 'kip', 'rund', 'eend', 'kalkoen', 'bovin', 'porcin', 'ovin', 'kipfilet', 'anchovy', 'anchovies', 'protéines animales', 'fisch', 'thunfisch', 'rindfleisch', 'pesce', 'tonno'],
     herbivore: ['foin', 'fléole', 'luzerne', 'herbe', 'herbes', 'graminées', 'fibres de fléole', 'prairie', 'hay', 'timothy', 'alfalfa'],
     omnivore: [],
     granivore: [],
     variable: [],
   },
+  // Autres ingrédients principaux reconnus pour les carnivores : seuls ceux-là permettent d'écrire « peu adapté ».
+  // Un premier élément absent des deux listes (étiquette mal lue, langue non couverte) → ingrédient principal inconnu, pas de note.
+  firstIngredientAutres: ['céréales', 'céréale', 'cereal', 'cereals', 'grain', 'grains', 'getreide', 'cereali', 'cereales', 'granen', 'korn', 'riz', 'rice', 'reis', 'riso', 'arroz', 'rijst', 'maïs', 'corn', 'maize', 'mais', 'blé', 'wheat', 'weizen', 'orge', 'barley', 'avoine', 'oats', 'oat', 'hafer', 'seigle', 'épeautre', 'sorgho', 'millet', 'quinoa', 'sarrasin', 'gluten', 'soja', 'soy', 'soya', 'pois', 'pea', 'peas', 'erbsen', 'lentilles', 'lentils', 'féverole', 'lupin', 'pomme de terre', 'pommes de terre', 'potato', 'potatoes', 'kartoffel', 'kartoffeln', 'patate douce', 'patates douces', 'sweet potato', 'manioc', 'tapioca', 'amidon', 'starch', 'stärke', 'fécule', 'farine', 'flour', 'légume', 'légumes', 'vegetables', 'gemüse', 'verdure', 'carotte', 'carottes', 'carrot', 'potiron', 'courge', 'betterave', 'fruit', 'fruits', 'pomme', 'pommes', 'apple', 'banane', 'arachide', 'cacahuète', 'noix de coco', 'sucre', 'sucres', 'sugar', 'zucker', 'mélasse', 'miel', 'glycérine', 'glycérol', 'glycerine', 'glycerin', 'huile', 'huiles', 'graisse', 'graisses', 'oil', 'oils', 'fat', 'fats', 'fette', 'lait', 'laits', 'laitiers', 'laiterie', 'milk', 'milch', 'dairy', 'yaourt', 'yogurt', 'fromage', 'cheese', 'käse', 'crème', 'oeuf', 'oeufs', 'egg', 'eggs', 'sous-produits', 'by-products', 'derivatives', 'nebenerzeugnisse', 'sottoprodotti', 'subproductos', 'bijproducten', 'levure', 'levures', 'yeast', 'eau', 'water', 'wasser', 'bouillon', 'broth', 'gélatine', 'collagène', 'cellulose', 'minéraux', 'substances minérales', 'minerals', 'sel', 'salt', 'protéines', 'protéine', 'protein', 'proteins', 'malt', 'herbe', 'herbes', 'herbe à chat', 'cataire', 'plantes', 'algues', 'son', 'pain', 'biscuit', 'fibres'],
   firstIngredientSource: {
     carnivore: 'nrc2006', 'carnivore-omnivore': 'nrc2006', herbivore: 'lapinNutrition',
   },
-  vagueIngredients: ['viandes et sous-produits animaux', 'sous-produits animaux', 'sous-produits d\'origine animale', 'sous-produits d\'origine végétale', 'céréales', 'extraits de protéines végétales', 'substances minérales', 'légumes', 'poissons et sous-produits de poissons', 'huiles et graisses', 'produits de boulangerie', 'sucres', 'meat and animal derivatives', 'animal derivatives', 'cereals', 'vegetable protein extracts', 'derivatives of vegetable origin'],
+  vagueIngredients: ['viandes et sous-produits animaux', 'sous-produits animaux', 'sous-produits d\'origine animale', 'sous-produits d\'origine végétale', 'céréales', 'extraits de protéines végétales', 'substances minérales', 'légumes', 'poissons et sous-produits de poissons', 'huiles et graisses', 'produits de boulangerie', 'sucres', 'meat and animal derivatives', 'animal derivatives', 'cereals', 'vegetable protein extracts', 'derivatives of vegetable origin',
+    // Mêmes catégories d'étiquetage (règlement (CE) n° 767/2009) en anglais, allemand, néerlandais, italien et espagnol
+    'meat and animal by-products', 'fleisch und tierische nebenerzeugnisse', 'vlees en dierlijke bijproducten', 'carni e derivati', 'carnes y subproductos animales',
+    'vegetable by-products', 'pflanzliche nebenerzeugnisse', 'plantaardige bijproducten', 'bijproducten van plantaardige oorsprong', 'sottoprodotti di origine vegetale', 'subproductos de origen vegetal',
+    'getreide', 'granen', 'cereali',
+    'pflanzliche eiweißextrakte', 'plantaardige eiwitextracten', 'estratti di proteine vegetali', 'extractos de proteínas vegetales',
+    'minerals', 'mineralstoffe', 'mineralen', 'sostanze minerali', 'sustancias minerales',
+    'vegetables', 'gemüse', 'groenten', 'verduras',
+    'fish and fish derivatives', 'fisch und fischnebenerzeugnisse', 'vis en visbijproducten', 'pesci e sottoprodotti dei pesci', 'pescados y subproductos de pescado',
+    'oils and fats', 'öle und fette', 'oliën en vetten', 'oli e grassi', 'aceites y grasas',
+    'sugars', 'suikers', 'zuccheri', 'azúcares'],
 
-  addedSugars: ['sucre', 'sucres', 'socker', 'zucker', 'azúcar', 'zucchero', 'glucose', 'sirop', 'caramel', 'mélasse', 'dextrose', 'fructose', 'saccharose', 'miel', 'sugar', 'molasses', 'honey', 'syrup'],
+  addedSugars: ['sucre', 'sucres', 'socker', 'zucker', 'azúcar', 'zucchero', 'glucose', 'sirop', 'caramel', 'mélasse', 'dextrose', 'fructose', 'saccharose', 'miel', 'sugar', 'molasses', 'honey', 'syrup', 'suiker', 'suikers', 'zuccheri', 'azúcares'],
   // Traduction à l'affichage des mots anglais reconnus
-  displayFr: { sugar: 'sucre', molasses: 'mélasse', honey: 'miel', syrup: 'sirop', salt: 'sel', 'sodium chloride': 'chlorure de sodium', clay: 'argile', wood: 'bois', paper: 'papier', corn: 'maïs', silica: 'silice', hemp: 'chanvre', rubber: 'caoutchouc', cotton: 'coton', 'stainless steel': 'acier inoxydable', cereals: 'céréales', 'meat and animal derivatives': 'viandes et sous-produits animaux', 'animal derivatives': 'sous-produits animaux', 'vegetable protein extracts': 'extraits de protéines végétales', 'derivatives of vegetable origin': 'sous-produits d\'origine végétale', fragrance: 'parfum', scented: 'parfumée', pine: 'pin', cedar: 'cèdre' },
-  saltWords: ['sel', 'chlorure de sodium', 'salt', 'sodium chloride'],
+  displayFr: {
+    'meat and animal by-products': 'viandes et sous-produits animaux', 'fleisch und tierische nebenerzeugnisse': 'viandes et sous-produits animaux', 'vlees en dierlijke bijproducten': 'viandes et sous-produits animaux', 'carni e derivati': 'viandes et sous-produits animaux', 'carnes y subproductos animales': 'viandes et sous-produits animaux',
+    'vegetable by-products': 'sous-produits d\'origine végétale', 'pflanzliche nebenerzeugnisse': 'sous-produits d\'origine végétale', 'plantaardige bijproducten': 'sous-produits d\'origine végétale', 'bijproducten van plantaardige oorsprong': 'sous-produits d\'origine végétale', 'sottoprodotti di origine vegetale': 'sous-produits d\'origine végétale', 'subproductos de origen vegetal': 'sous-produits d\'origine végétale',
+    'getreide': 'céréales', 'granen': 'céréales', 'cereali': 'céréales',
+    'pflanzliche eiweißextrakte': 'extraits de protéines végétales', 'plantaardige eiwitextracten': 'extraits de protéines végétales', 'estratti di proteine vegetali': 'extraits de protéines végétales', 'extractos de proteínas vegetales': 'extraits de protéines végétales',
+    'minerals': 'substances minérales', 'mineralstoffe': 'substances minérales', 'mineralen': 'substances minérales', 'sostanze minerali': 'substances minérales', 'sustancias minerales': 'substances minérales',
+    'vegetables': 'légumes', 'gemüse': 'légumes', 'groenten': 'légumes', 'verduras': 'légumes',
+    'fish and fish derivatives': 'poissons et sous-produits de poissons', 'fisch und fischnebenerzeugnisse': 'poissons et sous-produits de poissons', 'vis en visbijproducten': 'poissons et sous-produits de poissons', 'pesci e sottoprodotti dei pesci': 'poissons et sous-produits de poissons', 'pescados y subproductos de pescado': 'poissons et sous-produits de poissons',
+    'oils and fats': 'huiles et graisses', 'öle und fette': 'huiles et graisses', 'oliën en vetten': 'huiles et graisses', 'oli e grassi': 'huiles et graisses', 'aceites y grasas': 'huiles et graisses',
+    'sugars': 'sucres', 'suikers': 'sucres', 'zuccheri': 'sucres', 'azúcares': 'sucres',
+    natriumchlorid: 'chlorure de sodium', salz: 'sel', zout: 'sel', suiker: 'sucre', zucker: 'sucre', socker: 'sucre', zucchero: 'sucre', 'azúcar': 'sucre',
+    sugar: 'sucre', molasses: 'mélasse', honey: 'miel', syrup: 'sirop', salt: 'sel', 'sodium chloride': 'chlorure de sodium', clay: 'argile', wood: 'bois', paper: 'papier', corn: 'maïs', silica: 'silice', hemp: 'chanvre', rubber: 'caoutchouc', cotton: 'coton', 'stainless steel': 'acier inoxydable', cereals: 'céréales', 'meat and animal derivatives': 'viandes et sous-produits animaux', 'animal derivatives': 'sous-produits animaux', 'vegetable protein extracts': 'extraits de protéines végétales', 'derivatives of vegetable origin': 'sous-produits d\'origine végétale', fragrance: 'parfum', scented: 'parfumée', pine: 'pin', cedar: 'cèdre' },
+  saltWords: ['sel', 'chlorure de sodium', 'salt', 'sodium chloride', 'salz', 'zout', 'natriumchlorid', 'cloruro di sodio', 'cloruro de sodio'],
 
   // Friandises : sucres, sel, graisses (35 points)
   treats: {
@@ -687,7 +719,7 @@ export default {
     chien: [
       { words: ['xylitol', 'e967'], label: 'du xylitol', source: 'xylitolChien' },
       { words: ['chocolat', 'cacao', 'théobromine', 'chocolate', 'cocoa', 'schokolade', 'kakao', 'cioccolato'], except: ['beurre de cacao', 'cocoa butter'], label: 'du chocolat ou du cacao (théobromine)', source: 'efsaTheobromine' },
-      { words: ['raisin', 'raisins', 'raisins secs', 'grape', 'grapes', 'raisins sultanines'], except: ['pépins de raisin', 'grape seed'], label: 'du raisin', source: 'raisinChien' },
+      { words: ['raisin', 'raisins', 'raisins secs', 'grape', 'grapes', 'raisins sultanines'], except: ['pépins de raisin', 'grape seed', ...EXTRAITS_RAISIN], label: 'du raisin', source: 'raisinChien' },
       { words: ['oignon', 'oignons', 'ail', 'onion', 'garlic', 'poireau', 'leek', 'knoblauch', 'zwiebel', 'zwiebeln', 'lauch', 'knoflook', 'aglio', 'cipolla', 'cebolla'], label: 'de l\'oignon ou de l\'ail (genre Allium)', source: 'allium' },
       { words: ['noix de macadamia', 'macadamia'], label: 'de la noix de macadamia', source: 'macadamia' },
       { words: ['arbre à thé', 'tea tree', 'melaleuca'], label: 'de l\'huile essentielle d\'arbre à thé', source: 'arbreATthe' },
@@ -715,6 +747,14 @@ export default {
     cheval: [
       { words: ['monensin', 'monensine', 'lasalocide', 'salinomycine', 'narasin'], label: 'un anticoccidien ionophore', source: 'ionophores' },
       { words: ['chocolat', 'cacao', 'théobromine'], except: ['beurre de cacao', 'cocoa butter'], label: 'du chocolat ou du cacao (théobromine)', source: 'efsaTheobromine' },
+    ],
+  },
+
+  // Points de vigilance : information sourcée affichée sur la fiche, sans aucun effet sur le score
+  vigilance: {
+    chien: [
+      // L'extrait n'est pas le fruit : les intoxications publiées concernent des raisins mangés entiers (raisinChien)
+      { words: EXTRAITS_RAISIN, text: 'Contient un extrait de raisin (et non le fruit). Pour cet extrait utilisé comme arôme, l\'{source} n\'a pas pu établir de teneur sans risque pour le chien ; il est autorisé pour les autres espèces. Information sans effet sur le score.', source: 'extraitRaisin' },
     ],
   },
 

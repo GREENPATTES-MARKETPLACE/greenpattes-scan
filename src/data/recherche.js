@@ -39,6 +39,8 @@ export function categorieFamille(famille, espece) {
 
 // Nombre de pages de 100 produits lues pour un classement ou des alternatives (3 requêtes, sous la limite de 10 recherches par minute des bases ouvertes)
 const PAGES_CATEGORIE = 3;
+// Familles jamais notées sans composition (rules.minimumData)
+const FAMILLES_COMPOSITION = Object.entries(rules.minimumData).filter(([, m]) => m.ingredients).map(([f]) => f);
 
 async function lireJson(url, delai = 12000) {
   const ctrl = new AbortController();
@@ -53,10 +55,13 @@ async function lireJson(url, delai = 12000) {
 /**
  * Produits les plus scannés en France pour des étiquettes de catégorie : plusieurs pages de 100 lues en même temps
  * (l'API limite une page à 100 produits, et seule une fiche sur six environ est assez complète pour être notée).
+ * `avecComposition` : seulement les fiches dont la composition est renseignée (deux fois plus de produits notés pour autant de requêtes).
  * Échoue seulement si aucune page n'a pu être lue ; une page en échec (limite de requêtes) est simplement ignorée.
  */
-export async function plusScannes(base, tags, pages = PAGES_CATEGORIE, lecteur = lireJson) {
-  const appels = Array.from({ length: pages }, (_, i) => lecteur(`${BASES[base]}/api/v2/search?categories_tags=${tags.join('|')}&countries_tags=en:france&sort_by=unique_scans_n&page_size=100&page=${i + 1}&fields=${CHAMPS}`));
+export async function plusScannes(base, tags, pages = PAGES_CATEGORIE, lecteur = lireJson, avecComposition = false) {
+  // Aliments et friandises : sans composition, pas de note ; on ne demande donc que les fiches qui en ont une
+  const filtre = avecComposition ? '&states_tags=en:ingredients-completed' : '';
+  const appels = Array.from({ length: pages }, (_, i) => lecteur(`${BASES[base]}/api/v2/search?categories_tags=${tags.join('|')}&countries_tags=en:france${filtre}&sort_by=unique_scans_n&page_size=100&page=${i + 1}&fields=${CHAMPS}`));
   const res = await Promise.allSettled(appels);
   const ok = res.filter((r) => r.status === 'fulfilled');
   if (!ok.length) throw res[0].reason;
@@ -174,14 +179,14 @@ export function stadeDuFiltre(stade, age) {
 
 export async function classement(categorieId, profil = null, age = null) {
   const cat = CATEGORIES.find((c) => c.id === categorieId) || CATEGORIES[0];
-  const cle = `gp-classement10-${cat.id}`; // -10 : analyse lue dans le texte de l'étiquette (21/12)
+  const cle = `gp-classement11-${cat.id}`; // -11 : fiches avec composition seulement (21/12)
   const cache = lire(cle, null);
   const filtre = agesClassement(cat).some((a) => a.id === age) ? age : null;
   const lignes = (items) => items.filter(({ l }) => !filtre || stadeDuFiltre(l.stade, filtre)).slice(0, 30).map(({ l, p }) => avecCompat(l, p, profil));
   if (cache?.items && Date.now() - cache.t < 24 * 3600 * 1000) return lignes(cache.items);
   let produits;
   try {
-    produits = await plusScannes(cat.base, cat.tags);
+    produits = await plusScannes(cat.base, cat.tags, PAGES_CATEGORIE, lireJson, FAMILLES_COMPOSITION.includes(cat.famille));
   } catch (e) {
     // Base ouverte lente ou injoignable : dernier classement connu, même ancien, plutôt qu'un écran d'erreur
     if (cache?.items?.length) return lignes(cache.items);
@@ -292,17 +297,18 @@ export async function alternatives(produit, r, profilActif) {
   const profil = profilActif && profilActif.species === r.species ? profilActif : null;
   // Produit qui ne convient pas à l'animal : les meilleurs produits qui lui conviennent, même moins bien notés
   const incompatible = !!profil && (r.compatibility || []).some((c) => c.type === 'alerte' || c.type === 'verif');
-  const format = r.family === 'alimentation' ? formatAliment(produit) : null;
+  // (humidité non déclarée et protéines trop basses pour un aliment sec : aliment humide)
+  const format = r.family === 'alimentation' ? formatAliment(produit) ?? (r.missing?.includes('moisture') ? 'humide' : null) : null;
   const tags = TAGS_ALTERNATIVES[r.family](r.species, format);
   if (!tags.length) return [];
   const base = r.family === 'litieres' ? 'opf' : 'opff';
-  const cle = `gp-alt8-${base}-${tags[0]}`; // -8 : analyse lue dans le texte de l'étiquette (21/12)
+  const cle = `gp-alt9-${base}-${tags[0]}`; // -9 : fiches avec composition seulement (21/12)
   const cache = lire(cle, null);
   let candidats = cache && Date.now() - cache.t < 24 * 3600 * 1000 ? cache.produits : null;
   let panne = null;
   if (!candidats) {
     try {
-      candidats = (await plusScannes(base, tags)).filter((p) => p.code && (p.product_name || p.product_name_fr)).map((p) => normalizeOff(p, base))
+      candidats = (await plusScannes(base, tags, PAGES_CATEGORIE, lireJson, FAMILLES_COMPOSITION.includes(r.family))).filter((p) => p.code && (p.product_name || p.product_name_fr)).map((p) => normalizeOff(p, base))
         .filter((p) => Number.isFinite(analyze(p, null).score));
       ecrire(cle, { t: Date.now(), produits: candidats });
     } catch (e) {

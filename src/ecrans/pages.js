@@ -47,6 +47,8 @@ export function pageMethode() {
         <li>Un additif dont l'usage n'est pas autorisé dans l'Union européenne limite le score à ${rules.caps.banned}/100.</li>
         <li>Sans informations suffisantes, il n'y a pas de score. C'est aussi le cas quand l'analyse déclarée est impossible (valeur au-dessus de 100 g pour 100 g, total au-dessus de 100 %, énergie trop faible pour les protéines et graisses annoncées, d'après les coefficients du NRC 2006) ou quand la « composition » saisie est en fait une analyse : il s'agit presque toujours d'une erreur de saisie dans la base ouverte. Exception : quand l'humidité est déclarée ou que le nom annonce des croquettes, et que l'analyse ramenée à la matière sèche reste possible, c'est l'énergie qui est fausse ; elle est alors simplement ignorée (elle ne compte jamais dans le score) et la fiche le signale.</li>
         <li>Quand les cases « analyse » de la base ouverte sont vides ou impossibles mais que le texte de l'étiquette recopié sur la fiche donne les constituants analytiques, ce sont eux qui sont utilisés, et la fiche le signale. Une valeur mal lue ou douteuse n'est jamais retenue.</li>
+        <li>Pour les chiens, chats et furets, il n'y a pas non plus de score quand le premier ingrédient de la liste n'est pas reconnu, ou quand l'humidité d'un aliment sans doute humide n'est pas déclarée : une comparaison serait injuste pour le produit.</li>
+        <li>Certaines informations sourcées sont affichées sans effet sur le score. C'est le cas de l'extrait de raisin dans un aliment pour chien, à distinguer du fruit.</li>
       </ol>
     </section>
     <section class="carte">

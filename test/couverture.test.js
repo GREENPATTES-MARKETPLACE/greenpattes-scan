@@ -18,6 +18,15 @@ test('classements : 3 pages de 100 lues, une page en échec ignorée', async () 
   assert.deepEqual(produits.map((p) => p.code), ['1', '3']);
 });
 
+test('classements d\'aliments : seules les fiches avec composition sont demandées ; les litières ne sont pas filtrées', async () => {
+  const urls = [];
+  const lecteur = async (url) => { urls.push(url); return { products: [] }; };
+  await plusScannes('opff', ['en:cat-food'], 1, lecteur, true);
+  await plusScannes('opf', ['en:cat-litter'], 1, lecteur);
+  assert.match(urls[0], /&states_tags=en:ingredients-completed&/);
+  assert.doesNotMatch(urls[1], /states_tags/);
+});
+
 test('classements : aucune page lisible → erreur (la dernière liste connue prend le relais)', async () => {
   await assert.rejects(plusScannes('opff', ['en:dog-food'], 3, async () => { throw new Error('réseau'); }), /réseau/);
 });
@@ -59,11 +68,11 @@ test('démarrage : seules les anciennes versions des copies locales sont effacé
   const ls = fauxStockage(1e6);
   globalThis.localStorage = ls;
   const { purgerCaches } = await import('../src/app/stockage.js');
-  for (const k of ['gp-alt3-opff-x', 'gp-alt4-opff-x', 'gp-classement4-chat', 'gp-classement5-chat', 'gp-classement6-chat', 'gp-classement7-chat', 'gp-alt5-opff-x', 'gp-alt6-opff-x', 'gp-classement8-chat', 'gp-classement9-chat', 'gp-classement10-chat', 'gp-alt7-opff-x', 'gp-alt8-opff-x', 'gp-besoin3-chat-urinaire', 'gp-besoin5-chat-urinaire', 'gp-besoin4-chat-urinaire', 'gp-cache-produits-3', 'gp-cache-produits-4', 'gp-besoin-chat-urinaire', 'gp-besoin2-chat-urinaire', 'gp-catalogue', 'gp-favoris', 'gp-historique']) ls.setItem(k, '1');
+  for (const k of ['gp-alt3-opff-x', 'gp-alt4-opff-x', 'gp-classement4-chat', 'gp-classement5-chat', 'gp-classement6-chat', 'gp-classement7-chat', 'gp-alt5-opff-x', 'gp-alt6-opff-x', 'gp-classement8-chat', 'gp-classement9-chat', 'gp-classement10-chat', 'gp-alt7-opff-x', 'gp-alt8-opff-x', 'gp-alt9-opff-x', 'gp-classement11-chat', 'gp-besoin3-chat-urinaire', 'gp-besoin5-chat-urinaire', 'gp-besoin4-chat-urinaire', 'gp-cache-produits-3', 'gp-cache-produits-4', 'gp-besoin-chat-urinaire', 'gp-besoin2-chat-urinaire', 'gp-catalogue', 'gp-favoris', 'gp-historique']) ls.setItem(k, '1');
   // Même expression que dans src/main.js
   const garder = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8').match(/purgerCaches\((\/.+\/)\);/)[1];
   purgerCaches(eval(garder)); // eslint-disable-line no-eval
-  assert.deepEqual([...ls.m.keys()].sort(), ['gp-alt8-opff-x', 'gp-besoin5-chat-urinaire', 'gp-cache-produits-4', 'gp-catalogue', 'gp-classement10-chat', 'gp-favoris', 'gp-historique']);
+  assert.deepEqual([...ls.m.keys()].sort(), ['gp-alt9-opff-x', 'gp-besoin5-chat-urinaire', 'gp-cache-produits-4', 'gp-catalogue', 'gp-classement11-chat', 'gp-favoris', 'gp-historique']);
   delete globalThis.localStorage;
 });
 

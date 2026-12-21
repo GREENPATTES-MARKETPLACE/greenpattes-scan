@@ -111,6 +111,7 @@ a { color: var(--vert); }
 .vide-scans p { margin: 0; }
 
 .niveaux { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 8px; }
+.niveaux li { display: flex; align-items: center; gap: 12px; }
 .pastille { min-width: 108px; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; color: var(--texte); font-weight: 700; font-size: 14px; padding: 4px 12px 4px 10px; }
 .pastille::before { content: ''; width: 12px; height: 12px; border-radius: 50%; background: var(--point); flex: none; }
 

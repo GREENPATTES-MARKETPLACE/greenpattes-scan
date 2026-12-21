@@ -29,7 +29,7 @@ import { typographier } from './util.js';
 const SANS_COMPTE = /^\/(intro|compte\/(bienvenue|inscription|connexion|oubli|supprime)|legal\/.+|methode|classement-explique|fabricants|aide)$/;
 
 // Anciennes versions des copies locales (remplacées par une nouvelle clé) : effacées pour ne pas remplir le téléphone
-purgerCaches(/^gp-(alt8-|classement10-|besoin5-|cache-produits-4$|catalogue$)/);
+purgerCaches(/^gp-(alt9-|classement11-|besoin5-|cache-produits-4$|catalogue$)/);
 
 // Écrans rarement ouverts : chargés seulement quand on les ouvre, pour que le premier lancement soit plus léger.
 // Le service worker les met quand même en cache à l'installation (appli utilisable hors ligne).

@@ -5,7 +5,7 @@
 // Sortie : { status: 'scored' | 'medicine' | 'insufficient', score, level, criteria, alerts, ... }
 
 import defaultRules, { sources as defaultSources } from './rules.js';
-import { lireAnalyse } from './lecture-analyse.js';
+import { lireAnalyse, lireHumidite } from './lecture-analyse.js';
 
 // ---------- Outils texte ----------
 export function norm(s) {
@@ -74,7 +74,8 @@ export function prepare(product, rules = defaultRules) {
   p.ingredients = (p.ingredients && p.ingredients.length)
     ? p.ingredients.map((i) => (typeof i === 'string' ? { text: i } : i))
     : splitIngredients(lue ? lue.avant || lue.apres : p.ingredientsText);
-  p._ing = norm(p.ingredientsText || p.ingredients.map((i) => i.text).join(', '));
+  // « sous produits animaux » sans trait d'union : même mot que « sous-produits animaux »
+  p._ing = norm(p.ingredientsText || p.ingredients.map((i) => i.text).join(', ')).replace(/\bsous produit/g, 'sous-produit');
   p._name = norm([p.name, p.brand].filter(Boolean).join(' '));
   p._cat = norm([p.categories, (p.categoriesTags || []).join(' ')].filter(Boolean).join(' '));
   p._desc = norm(p.description);
@@ -324,6 +325,24 @@ export function findToxics(p, speciesId, rules = defaultRules, sources = default
   return found;
 }
 
+/** Points de vigilance propres à l'espèce : information sourcée, sans effet sur le score. */
+function vigilances(p, speciesId, rules, sources) {
+  return (rules.vigilance?.[speciesId] || []).filter((v) => hasAny(`${p._ing} ${p._descS} ${p._nameS}`, v.words)).map((v) => {
+    const s = src(rules, sources, v.source);
+    return { type: 'info', text: fill(v.text, { source: s.court }), source: s };
+  });
+}
+
+/**
+ * Carnivores : premier élément de la liste absent des ingrédients connus, adaptés ou non (« Clementes conservantes… », langue non couverte).
+ * L'ingrédient principal est alors inconnu : ni reproche ni point fort possible, donc pas de note.
+ */
+function premierIngredientInconnu(p, speciesId, rules) {
+  if (!/^carnivore/.test(rules.species[speciesId]?.diet || '')) return false;
+  const fi = firstIngredientCheck(p, speciesId, rules);
+  return Boolean(fi.first) && !fi.ok && !hasAny(fi.first, rules.firstIngredientAutres || []);
+}
+
 // ---------- Grilles ----------
 function nutrientScore(value, [min, lo, hi, max], curve) {
   if (value < min) return curve.belowMin;
@@ -333,9 +352,16 @@ function nutrientScore(value, [min, lo, hi, max], curve) {
   return curve.aboveMax;
 }
 
+/** Protéines trop basses pour un aliment sec, sans humidité déclarée ni format annoncé : l'aliment est sans doute humide. */
+function humiditeDouteuse(p, rules) {
+  const v = p.analysis.protein;
+  return p.family === 'alimentation' && Number.isFinite(v) && v < rules.lectureAnalyse.proteinesMinSansHumidite && knownMoisture(p, rules) === null;
+}
+
 function moistureOf(p, rules) {
   if (Number.isFinite(p.analysis.moisture)) return { value: p.analysis.moisture, assumed: false };
-  const wet = hasAny(`${p._name} ${p._cat}`, rules.nutrition.wetWords);
+  const texte = `${p._name} ${p._cat}`;
+  const wet = hasAny(texte, rules.nutrition.wetWords) || (humiditeDouteuse(p, rules) && hasAny(texte, rules.nutrition.wetHints || []));
   return { value: wet ? rules.nutrition.defaultMoisture.humide : rules.nutrition.defaultMoisture.sec, assumed: true };
 }
 
@@ -771,6 +797,11 @@ export function analyze(product, profile = null, rules = defaultRules, sources =
   const target = detectSpecies(p, rules);
   p._also = detectAlsoSpecies(p, target, rules);
   const lus = retenirAnalyse(p, target, rules);
+  // Humidité écrite seule dans le texte de l'étiquette (« Teneur en humidité : 82 % ») alors que la case est vide
+  if (family === 'alimentation' && !Number.isFinite(p.analysis.moisture)) {
+    const h = lireHumidite(p.ingredientsText, rules);
+    if (h !== undefined && !analysisImplausible({ ...p.analysis, moisture: h }, rules)) p.analysis = { ...p.analysis, moisture: h };
+  }
   const speciesForRules = target || null; // le score ne dépend jamais du profil
   const base = {
     code: p.code,
@@ -806,6 +837,7 @@ export function analyze(product, profile = null, rules = defaultRules, sources =
       alerts.push({ type: 'toxique', substance: t.label, text: fill(t.text || rules.texts.toxic, { substance: t.label, article: rules.species[target].article, source: t.source.court }), source: t.source });
     }
   }
+  if (target) alerts.push(...vigilances(p, target, rules, sources));
   const codes = additiveCodes(p, rules);
   const banned = codes.filter((c) => rules.additives.bannedEU[c]);
   for (const c of banned) {
@@ -823,12 +855,15 @@ export function analyze(product, profile = null, rules = defaultRules, sources =
   if (need.ingredients && !p.ingredients.length) missing.push('ingredients');
   else if (p.ingredients.length && compositionEstUneAnalyse(p, rules)) missing.push('ingredients');
   else if (p.ingredients.length && ingredientsIllisibles(p)) missing.push('unreadable');
+  else if (need.ingredients && target && ['alimentation', 'friandises'].includes(family) && premierIngredientInconnu(p, target, rules)) missing.push('mainIngredient');
   if (need.analysis && !need.analysis.every((k) => Number.isFinite(p.analysis[k]))) missing.push('analysis');
   if (need.material) {
     const mats = family === 'litieres' ? rules.litter.materials : rules.toys.materials;
     if (!hasAny(p._prodRaw, mats)) missing.push('material');
   }
   if (!speciesForRules && (family === 'alimentation' || family === 'friandises')) missing.push('species');
+  if (family === 'alimentation' && target && !missing.includes('analysis') && rules.lectureAnalyse.especesHumidite.includes(target)
+    && humiditeDouteuse(p, rules) && moistureOf(p, rules).value !== rules.nutrition.defaultMoisture.humide && !analysisImplausible(p.analysis, rules) && !proteinesInvraisemblables(p, target, rules)) missing.push('moisture');
   if (missing.includes('analysis')) { /* analyse incomplète : pas de jugement de vraisemblance */ }
   else if (['alimentation', 'friandises'].includes(family) && analysisImplausible(p.analysis, rules, knownMoisture(p, rules))) missing.push('implausible');
   else if (family === 'alimentation' && speciesForRules && Number.isFinite(p.analysis.protein) && proteinesInvraisemblables(p, speciesForRules, rules)) missing.push('implausible');
