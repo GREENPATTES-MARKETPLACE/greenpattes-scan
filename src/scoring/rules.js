@@ -225,7 +225,7 @@ export default {
     origineInconnue: 'L\'origine n\'est pas indiquée sur la fiche. Regardez l\'emballage.',
     animal: {
       espece: 'Son espèce', especeOk: 'Ce produit est fait pour les {pluriel}.', especeInconnue: 'L\'étiquette ne dit pas pour quel animal il est fait.',
-      substances: 'Ce qu\'il doit éviter', substancesOk: 'Rien de notre liste à éviter pour les {pluriel} n\'apparaît dans les ingrédients.',
+      substances: 'Ce qu\'il doit éviter', substancesAVerifier: 'Une substance à vérifier', substancesOk: 'Rien de notre liste à éviter pour les {pluriel} n\'apparaît dans les ingrédients.',
       substancesFleurs: 'Rien de notre liste à éviter pour les {pluriel} n\'apparaît, mais nous ne savons pas évaluer les préparations de fleurs.',
       substancesSauf: 'Rien de notre liste à éviter pour les {pluriel} n\'apparaît, mais nous ne connaissons pas : {inconnus}.', allergieInconnue: 'Pas trouvé : {liste}. Mais nous n\'avons pas pu lire ou reconnaître : {inconnus}. Vérifiez sur l\'emballage.',
       substancesListeCourte: 'Notre liste pour les {pluriel} est encore courte. Nous avons cherché : {liste}. Rien de cela n\'apparaît dans les ingrédients.', substancesSansListe: 'Nous n\'avons pas encore de liste de substances à éviter pour les {pluriel}.',

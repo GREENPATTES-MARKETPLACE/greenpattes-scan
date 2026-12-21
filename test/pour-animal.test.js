@@ -8,7 +8,7 @@ import { fiabilite, matieresHtml, environnementHtml, pourAnimalHtml } from '../s
 const croq = (ingredientsText, plus = {}) => ({ source: 'opff', name: 'Croquettes adulte pour chien', brand: 'X', species: 'chien', family: 'alimentation', ingredientsText, analysis: { protein: 24, fat: 12, moisture: 8 }, ...plus });
 const RECETTE = 'Poulet déshydraté 30 %, riz, graisse de poulet, pulpe de betterave. Additifs : vitamine A 15000 UI, vitamine D3 1000 UI';
 const adulte = { name: 'Rex', species: 'chien', ageMonths: 48 };
-const ligne = (r, titre) => r.pourAnimal.lignes.filter((l) => l.titre === rules.texts.animal[titre]);
+const ligne = (r, titre) => r.pourAnimal.lignes.filter((l) => l.titre === rules.texts.animal[titre] || (titre === 'substances' && l.titre === rules.texts.animal.substancesAVerifier));
 
 test('verdict : « rien de gênant » seulement quand tout a pu être vérifié', () => {
   assert.equal(analyze(croq(RECETTE), adulte).pourAnimal.verdict, 'ok');

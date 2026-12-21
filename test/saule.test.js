@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { analyze } from '../src/scoring/engine.js';
+import rules from '../src/scoring/rules.js';
 
 const croquettesChat = (fin) => ({ name: 'Croquettes pour chat adulte', ingredientsText: `Poulet déshydraté 35 %, riz, graisse de volaille, pulpe de betterave${fin}`, analysis: { protein: 34, fat: 15, fiber: 2.5, ash: 7, moisture: 8 } });
 const mina = { name: 'Mina', species: 'chat', ageMonths: 48 };
@@ -16,6 +17,8 @@ test('écorce de saule chez le chat : information sourcée, score inchangé, jam
   assert.match(info.text, /aspirine/);
   assert.match(info.source.url, /aspirin-poisoning-in-cats/);
   assert.notEqual(avec.pourAnimal.verdict, 'ok');
+  const l = avec.pourAnimal.lignes.find((x) => /saule/.test(x.texte));
+  assert.equal(l.titre, rules.texts.animal.substancesAVerifier); // pas « Ce qu'il doit éviter » pour une simple vérification
   assert.doesNotMatch(info.text, /;/);
 });
 

@@ -34,7 +34,8 @@ export function analyserPourAnimal(r, profil, rules, sources) {
   const listeEspece = rules.toxics[profil.species] || [];
   const cherche = [...new Set(listeEspece.map((t) => t.label))];
   const fiable = r.composition && r.composition.partReconnue >= rules.composition.lecture.partFiable && !(r.family === 'soins' && (r.composition.categories.length || r.melanges?.length));
-  if (de('substance').length) for (const l of de('substance')) ajoute(etatDe(l), T.substances, l.text, l.source);
+  // Une simple vérification n'est pas « ce qu'il doit éviter » : titre plus mesuré (ne pas affirmer plus que la source)
+  if (de('substance').length) for (const l of de('substance')) ajoute(etatDe(l), etatDe(l) === 'attention' ? T.substances : T.substancesAVerifier, l.text, l.source);
   else if (autreEspece) { /* rien à rassurer */ }
   else if (r.composition?.lignes.length && !r.missing?.includes('unreadable') && r.family !== 'jouets') {
     if (!listeEspece.length) ajoute('inconnu', T.substances, fill(T.substancesSansListe, v));
@@ -47,7 +48,7 @@ export function analyserPourAnimal(r, profil, rules, sources) {
   } else if (r.family !== 'jouets') ajoute('inconnu', T.substances, r.family === 'litieres' && r.status === 'scored' ? T.litiereMatiere : T.substancesInconnues);
 
   // Soins : substances à connaître si l'animal se lèche, même quand elles ne sont pas sur sa liste
-  if (!de('substance').length && !autreEspece) for (const x of r.risquesSoin || []) ajoute('verif', T.substances, fill(T.risqueSoin, x), x.source);
+  if (!de('substance').length && !autreEspece) for (const x of r.risquesSoin || []) ajoute('verif', T.substancesAVerifier, fill(T.risqueSoin, x), x.source);
   if (r.alerteAutre && !de('substance').some((l) => l.type === 'alerte')) ajoute('info', T.substances, fill(T.autreEspece, { ...v, article: r.alerteAutre }));
 
   // 3. Allergies déclarées

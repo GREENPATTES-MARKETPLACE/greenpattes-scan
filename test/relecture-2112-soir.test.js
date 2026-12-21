@@ -41,8 +41,8 @@ test('mode de vie inconnu : même repère prudent dans l’analyse et sous le cu
 
 test('extrait de raisin : jamais « rien à signaler » pour un chien', () => {
   const r = analyze(aliment('Croquettes pour chien', 'riz, poulet, extraits de thé vert et de raisins'), chien([]));
-  const l = r.pourAnimal.lignes.filter((x) => x.titre === rules.texts.animal.substances);
-  assert.ok(l.some((x) => x.etat === 'verif' && /raisin/.test(x.texte)));
+  const l = r.pourAnimal.lignes.filter((x) => [rules.texts.animal.substances, rules.texts.animal.substancesAVerifier].includes(x.titre));
+  assert.ok(l.some((x) => x.etat === 'verif' && x.titre === rules.texts.animal.substancesAVerifier && /raisin/.test(x.texte)));
   assert.ok(!l.some((x) => x.etat === 'ok'));
 });
 
