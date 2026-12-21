@@ -872,3 +872,5 @@ div.point { padding: 8px 0; }
 .curseur-legende i { width: 9px; height: 9px; border-radius: 50%; }
 .curseur-legende .ici { font-weight: 700; color: var(--texte); }
 .intro-classement + .filtre-ages { margin-top: 10px; }
+.voir-plus { display: block; width: 100%; margin: 12px 0 4px; padding: 0 16px; }
+.voir-plus:disabled { opacity: .6; }

@@ -47,3 +47,23 @@ test('résultats de recherche : compatibilité avec l\'animal actif, score incha
   const chat = await rechercher('terrine exemple', { name: 'Mina', species: 'chat', ageMonths: 48, allergies: [] });
   assert.equal(chat[0].attention, false);
 });
+
+test('« Voir plus de résultats » : page des bases ouvertes agrandie, plafonnée', async () => {
+  const tailles = [];
+  globalThis.fetch = async (url) => {
+    const u = String(url);
+    if (u.includes('greenpattes.json')) return new Response(JSON.stringify({ produits: [] }), { status: 200 });
+    const m = u.match(/search\.pl.*page_size=(\d+)/);
+    if (m) tailles.push(Number(m[1]));
+    return new Response(JSON.stringify({ products: [], count: 0 }), { status: 200 });
+  };
+  const { rechercher, PAGES_MAX } = await import('../src/data/recherche.js');
+  await rechercher('pate exemple');
+  assert.ok(tailles.length && tailles.every((t) => t === 24));
+  tailles.length = 0;
+  await rechercher('pate exemple', null, 2);
+  assert.ok(tailles.length && tailles.every((t) => t === 48));
+  tailles.length = 0;
+  await rechercher('pate exemple', null, 99);
+  assert.ok(tailles.every((t) => t === 24 * PAGES_MAX));
+});

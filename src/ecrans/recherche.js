@@ -1,5 +1,5 @@
 import { esc, icones } from '../ui.js';
-import { rechercher, especesResultats, filtrerResultats } from '../data/recherche.js';
+import { rechercher, especesResultats, filtrerResultats, PAGES_MAX } from '../data/recherche.js';
 import { barrePage } from './pages.js';
 import { ligneProduit } from './favoris.js';
 import rules from '../scoring/rules.js';
@@ -43,8 +43,14 @@ export function pageRecherche(params) {
       });
       if (q.trim().length < 2) { if (q.trim()) zone.innerHTML = MSG_COURT; champ.focus(); return; }
       zone.innerHTML = '<section class="carte chargement"><div class="squelette"></div><div class="squelette court"></div><div class="squelette"></div></section>';
-      try {
-        const liste = await rechercher(q, profilActif());
+      const filtre = { espece: null, notes: false };
+      let pages = 1;
+      let liste = [];
+      let afficher = () => {};
+      // Les filtres restent choisis quand on demande plus de résultats
+      const charger = async () => {
+        liste = await rechercher(q, profilActif(), pages);
+        if (filtre.espece && !especesResultats(liste).some((e) => e.id === filtre.espece)) filtre.espece = null;
         if (!liste.length) {
           zone.innerHTML = `<div class="carte vide-scans"><p><strong>Aucun produit trouvé</strong></p><p class="sous">Vérifiez l'orthographe, essayez la marque seule, ou scannez le code-barres.</p></div>`;
           return;
@@ -54,25 +60,37 @@ export function pageRecherche(params) {
         const nbNotes = liste.filter((p) => Number.isFinite(p.score)).length;
         const avecEspeces = especes.length >= 2;
         const avecNotes = nbNotes > 0 && nbNotes < liste.length;
-        const filtre = { espece: null, notes: false };
         const puce = (attr, val, libelle, actif) => `<button type="button" class="puce-age" ${attr}="${esc(val)}" aria-pressed="${actif}">${esc(libelle)}</button>`;
-        const afficher = () => {
+        afficher = () => {
           const vue = filtrerResultats(liste, filtre);
           const puces = (avecEspeces || avecNotes) ? `<div class="filtre-ages filtre-recherche" role="group" aria-label="Filtrer les résultats">${avecEspeces ? puce('data-espece', '', 'Toutes', !filtre.espece) + especes.map((e) => puce('data-espece', e.id, `${e.libelle} · ${e.n}`, filtre.espece === e.id)).join('') : ''}${avecNotes ? puce('data-notes', '1', `Notés · ${filtrerResultats(liste, { espece: filtre.espece, notes: true }).length}`, filtre.notes) : ''}</div>` : '';
-          zone.innerHTML = `<p class="compteur">${liste.coupee ? `${liste.length} premiers résultats` : `${liste.length} résultat${liste.length > 1 ? 's' : ''}`}${liste.corrigee ? ` · recherche élargie à « ${esc(liste.corrigee)} »` : ''}${vue.length !== liste.length ? ` · ${vue.length} affiché${vue.length > 1 ? 's' : ''}` : ''}</p>${liste.coupee ? '<p class="sous intro-classement">Il y en a d\'autres. Ajoutez la marque ou la saveur pour préciser.</p>' : ''}${liste.horsLigne ? '<p class="sous intro-classement">Hors connexion : résultats parmi le catalogue greenpattes.com et les fiches déjà consultées sur ce téléphone.</p>' : ''}${puces}${filtre.espece ? '<p class="sous intro-classement">Espèce lue sur l\'étiquette. Ordre et notes inchangés.</p>' : ''}${vue.length
+          zone.innerHTML = `<p class="compteur" tabindex="-1">${liste.coupee ? `${liste.length} premiers résultats` : `${liste.length} résultat${liste.length > 1 ? 's' : ''}`}${liste.corrigee ? ` · recherche élargie à « ${esc(liste.corrigee)} »` : ''}${vue.length !== liste.length ? ` · ${vue.length} affiché${vue.length > 1 ? 's' : ''}` : ''}</p>${liste.coupee ? `<p class="sous intro-classement">Il y en a d'autres. Ajoutez la marque ou la saveur pour préciser${pages < PAGES_MAX ? ', ou touchez « Voir plus de résultats » en bas de la liste' : ''}.</p>` : ''}${liste.horsLigne ? '<p class="sous intro-classement">Hors connexion : résultats parmi le catalogue greenpattes.com et les fiches déjà consultées sur ce téléphone.</p>' : ''}${puces}${filtre.espece ? '<p class="sous intro-classement">Espèce lue sur l\'étiquette. Ordre et notes inchangés.</p>' : ''}${vue.length
             ? `<ul class="carte liste-histo">${vue.map(ligneProduit).join('')}</ul>`
-            : '<div class="carte vide-scans"><p><strong>Aucun produit avec ces filtres</strong></p><p class="sous">Touchez « Toutes » ou retirez « Notés » pour revoir tous les résultats.</p></div>'}<p class="pied">${sourcesHtml(vue)}</p>`;
+            : '<div class="carte vide-scans"><p><strong>Aucun produit avec ces filtres</strong></p><p class="sous">Touchez « Toutes » ou retirez « Notés » pour revoir tous les résultats.</p></div>'}${liste.coupee && pages < PAGES_MAX ? '<button type="button" class="bouton-contour-vert voir-plus" data-plus="1">Voir plus de résultats</button>' : ''}<p class="pied">${sourcesHtml(vue)}</p>`;
         };
-        zone.addEventListener('click', (e) => {
-          const b = e.target.closest('button[data-espece], button[data-notes]');
-          if (!b) return;
-          if (b.hasAttribute('data-espece')) filtre.espece = b.dataset.espece || null;
-          else filtre.notes = !filtre.notes;
-          const garde = b.hasAttribute('data-espece') ? `[data-espece="${b.dataset.espece}"]` : '[data-notes]';
-          afficher();
-          zone.querySelector(`button${garde}`)?.focus();
-        });
         afficher();
+      };
+      zone.addEventListener('click', async (e) => {
+        const plus = e.target.closest('button[data-plus]');
+        if (plus) {
+          plus.disabled = true;
+          plus.textContent = 'Chargement…';
+          pages += 1;
+          try { await charger(); } catch { pages -= 1; plus.disabled = false; plus.textContent = 'Réessayer : voir plus de résultats'; return; }
+          // Les nouveaux produits se rangent par score parmi les autres : on garde la place dans la page
+          (zone.querySelector('button[data-plus]') || zone.querySelector('.compteur'))?.focus({ preventScroll: true });
+          return;
+        }
+        const b = e.target.closest('button[data-espece], button[data-notes]');
+        if (!b) return;
+        if (b.hasAttribute('data-espece')) filtre.espece = b.dataset.espece || null;
+        else filtre.notes = !filtre.notes;
+        const garde = b.hasAttribute('data-espece') ? `[data-espece="${b.dataset.espece}"]` : '[data-notes]';
+        afficher();
+        zone.querySelector(`button${garde}`)?.focus();
+      });
+      try {
+        await charger();
       } catch {
         zone.innerHTML = '<div class="carte vide-scans"><p><strong>Connexion impossible</strong></p><p class="sous">Vérifiez votre connexion internet puis réessayez.</p></div>';
       }

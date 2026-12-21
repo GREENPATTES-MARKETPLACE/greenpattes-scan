@@ -148,16 +148,20 @@ export function motsPresents(requete, texte) {
   return mots.length > 0 && mots.every((m) => [m, ...(SYNONYMES[m] || [])].some((x) => t.includes(` ${x}`)));
 }
 
-export async function rechercher(texte, profil = null) {
+/** Nombre de pages des bases ouvertes qu'on peut demander avec « Voir plus de résultats ». */
+export const PAGES_MAX = 4;
+
+export async function rechercher(texte, profil = null, pages = 1) {
+  const taille = PAGE_RECHERCHE * Math.min(Math.max(1, Math.floor(pages) || 1), PAGES_MAX);
   const corrigee = corrigerRequete(texte);
   const requetes = [...new Set([texte.trim(), corrigee])];
   let coupee = false; // une base a rempli sa page : il y a sans doute d'autres produits
   const appels = requetes.flatMap((q) => Object.entries(BASES).map(async ([base, url]) => {
-    const d = await lireJson(`${url}/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&json=1&page_size=${PAGE_RECHERCHE}&fields=${CHAMPS}`);
+    const d = await lireJson(`${url}/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&json=1&page_size=${taille}&fields=${CHAMPS}`);
     const lignes = (d.products || []).filter((p) => p.code && (p.product_name || p.product_name_fr))
       .map((p) => { const prod = normalizeOff(p, base); return avecCompat(noterProduit(prod), prod, profil); });
     // La suite des résultats n'intéresse que si cette page parle surtout d'animaux (« brosse » : surtout des brosses à dents)
-    if (Number(d.count) > PAGE_RECHERCHE && lignes.filter((l) => !l.horsAnimal).length >= PAGE_RECHERCHE / 2) coupee = true;
+    if (Number(d.count) > taille && lignes.filter((l) => !l.horsAnimal).length >= taille / 2) coupee = true;
     return lignes;
   }));
   const resultats = await Promise.allSettled(appels);
