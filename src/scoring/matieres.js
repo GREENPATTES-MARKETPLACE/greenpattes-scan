@@ -27,7 +27,7 @@ export const matieres = [
   { id: 'electronique', re: /electroniques?|pile bouton|batterie|\bled\b/, nom: 'Électronique ou pile', type: 'autre', texte: 'À rapporter en magasin ou en déchetterie quand l\'objet ne sert plus.' },
   { id: 'graines', re: /graines?|terreau/, nom: 'Graines ou terreau', type: 'vegetale', texte: 'À faire pousser, selon le vendeur.' },
   { id: 'silicone', re: /silicone/, nom: 'Silicone', type: 'autre', texte: 'Matière souple fabriquée en usine.' },
-  { id: 'metal', re: /\bacier|\binox|metal|metallique|aluminium|cuivre|laiton|bouclerie|visserie|steel/, nom: 'Métal', type: 'metal', texte: 'L\'étiquette indique des pièces en métal.', precisions: [[/nickel/, 'Il y a du nickel, selon l\'étiquette. Chez l\'humain, le nickel peut donner des allergies de peau.', 'nickel'], [/\binox|inoxydable/, 'Acier inoxydable, selon l\'étiquette.']] },
+  { id: 'metal', re: /\bacier|\binox|metal|metallique|aluminium|cuivre|laiton|bouclerie|visserie|steel/, nom: 'Métal', type: 'metal', texte: 'L\'étiquette indique des pièces en métal.', precisions: [[/nickel/, 'L\'étiquette cite du nickel : il peut y en avoir sur les pièces en métal. Chez l\'humain, le nickel peut donner des allergies de peau.', 'nickel'], [/\binox|inoxydable/, 'Acier inoxydable, selon l\'étiquette.']] },
   { id: 'ceramique', re: /ceramique|gres\b|porcelaine/, nom: 'Céramique', type: 'autre', texte: 'Terre cuite.' },
 ];
 export const typesMatiere = {
