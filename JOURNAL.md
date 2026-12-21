@@ -1592,7 +1592,7 @@ Travail mené en même temps qu'une séance de Chloé (méthode 2.4, espace vét
 ### À faire par Chloé
 - Rien de nouveau. Questions ouvertes : « protéines animales » comme nom flou, 49 au plus pour les huiles essentielles à dose inconnue, comparateur et alternatives sur la fiche.
 
-## 22 décembre 2026, 1 h 05 (séance programmée de 0 h 47) — Recherche plus complète, lecture nocturne du catalogue mieux protégée
+## 22 décembre 2026, 0 h 59 (séance programmée de 0 h 47) — Recherche plus complète, lecture nocturne du catalogue mieux protégée
 Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Phase A : il ne reste que le rapport final du 31/12.
 ### Constat
 - **La lecture nocturne du catalogue du 21/12 n'a pas eu lieu** : la tâche de nuit, lancée par GitHub vers 3 h 10 UTC, a été annulée alors qu'elle attendait son tour, remplacée par un envoi de code. Le catalogue en ligne date donc toujours du 20/12. GitHub lance ces tâches avec environ 2 h 20 de retard, juste au moment où une séance envoie son travail.
