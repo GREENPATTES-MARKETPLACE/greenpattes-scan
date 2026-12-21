@@ -6,6 +6,7 @@ import { join, extname } from 'node:path';
 export const INTERDITS = [
   // Terme légal pour les animaux : « aliment complémentaire » (règlement (CE) n° 767/2009, demande de Chloé du 21/12/2026)
   'complément alimentaire', 'compléments alimentaires', 'un complément', 'les compléments', 'des compléments', 'ce complément', 'complément nutritionnel', 'compléments nutritionnels',
+  'score santé',
   'poison', 'poisons', 'poisoning', 'empoisonne', 'empoisonnement',
   'dangereux', 'dangereuse', 'dangereuses',
   'à fuir', 'a fuir',

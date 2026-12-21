@@ -1475,3 +1475,21 @@ Aucune nouvelle demande de Chloé (journal, backlog, tickets du dépôt). Phase 
 - Relevé à refaire de temps en temps, les recettes changent.
 ### À faire par Chloé
 - [ ] Confirmer 49 au plus pour les huiles essentielles à dose inconnue, arbre à thé compris.
+
+## 21 décembre 2026, soir — Demande de Chloé : fiche produit refaite, claire comme Yuka
+### Fait
+- Structure demandée appliquée. Chaque qualité ou point de vigilance tient sur une ligne (dessin, titre, phrase courte, valeur, pastille). Le détail et la source s'ouvrent au toucher.
+- « Score Santé » retiré de toute l'appli. La version de la méthode n'est plus que sur la page « Méthode de notation ».
+- Onglet Environnement : fabrication, origine, emballage, labels, fin de vie des accessoires. « Non indiqué » quand on ne sait pas.
+- Analyse pour l'animal plus courte : ce qui demande de l'attention d'abord, ce qui va en une ligne.
+- Le lien Yuka envoyé par Chloé ne s'ouvre pas depuis la séance. Structure faite d'après sa description, sans copier le dessin de Yuka.
+### Décisions
+- Troisième bloc gris « Bon à savoir » pour les informations sans gravité (petites pièces), car le rouge est réservé à ce qui ne va pas.
+- Gardés entre l'analyse et la méthode : comparateur, « Disponible sur GREENPATTES », alternatives. À confirmer par Chloé.
+### Vérifié
+- Relecture indépendante : 14 points (1 bloquant : « Rien de gênant » au-dessus d'une note de 32/100). Tous traités, revérifiés par moi et non par le relecteur.
+- Corrigé aussi : l'ail d'un antiparasitaire maison n'était pas signalé sans animal enregistré. « Céréales (4 % maïs) » était lu comme 4 % de céréales.
+- 286 tests, build sans avertissement, vocabulaire conforme, accessibilité, captures 390 et 1280 px, 1 677 analyses de fiches réelles sans erreur.
+### À faire par Chloé
+- [ ] Envoyer une capture de la fiche Yuka si un détail lui manque.
+- [ ] Dire si elle garde le comparateur, « Disponible sur GREENPATTES » et les alternatives sur la fiche.

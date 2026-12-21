@@ -1,6 +1,7 @@
 import rules from '../scoring/rules.js';
 import { analyze, statutCourt, hasGenericClaim } from '../scoring/engine.js';
-import { lienSource, pourAnimalHtml, enBrefHtml, compositionHtml, matieresHtml, noteExpliqueeHtml, origineHtml, fiabiliteHtml, badgeFiabilite, sourcesHtml } from './fiche-blocs.js';
+import { pourAnimalHtml, compositionHtml, matieresHtml, environnementHtml, methodeHtml, sourcesHtml } from './fiche-blocs.js';
+import { pointsHtml } from './fiche-points.js';
 export { compositionHtml };
 import { chercherProduit } from '../data/products.js';
 import { alternatives } from '../data/recherche.js';
@@ -24,24 +25,15 @@ export function rappelHtml(rp) {
     <p>${esc(rp.titre)}${rp.marque ? ` (${esc(rp.marque)})` : ''}${rp.date ? `, rappel publié le ${dateFr(rp.date)}` : ''}.</p>
     ${rp.motif ? `<p><strong>Motif :</strong> ${esc(rp.motif)}</p>` : ''}
     ${rp.risques ? `<p><strong>Risques :</strong> ${esc(rp.risques)}</p>` : ''}
-    <p class="sous petit">Le rappel concerne certains lots : vérifiez les vôtres sur la fiche officielle. Le score Santé ci-dessous porte seulement sur la composition déclarée. Source : RappelConso (DGCCRF).</p>
+    <p class="sous petit">Le rappel concerne certains lots : vérifiez les vôtres sur la fiche officielle. Le score ci-dessous porte seulement sur la composition déclarée. Source : RappelConso (DGCCRF).</p>
     <a class="bouton-principal bloc" href="${esc(rp.lien)}" target="_blank" rel="noopener">Voir la fiche officielle de rappel</a>
   </section>`;
 }
 
 const majuscule = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
-function alertesHtml(alertes) {
-  if (!alertes.length) return '';
-  return `<section class="alertes" aria-label="Alertes">${alertes.map((a) => `
-    <div class="alerte alerte-${a.type}">
-      <span class="alerte-icone">${a.type === 'info' ? icones.info : icones.alerte}</span>
-      <p>${esc(a.text)} ${lienSource(a.source)}</p>
-    </div>`).join('')}</section>`;
-}
-
 function mentionsHtml(produit) {
   return `<footer class="pied pied-fiche">
-    <p>${mentionHtml(fill(rules.mentions.methode, { version: rules.version }))}</p>
+    <p>${mentionHtml(rules.mentions.methode)}</p>
     ${produit?.source === 'greenpattes' ? `<p>${esc(rules.mentions.greenpattes)}</p>` : produit?.source === 'releve' ? `<p>${esc(fill(rules.mentions.releve, { site: produit.revendeur ? 'd\'un vendeur' : 'du fabricant', date: new Date(produit.releveLe).toLocaleDateString('fr-FR') }))} · <a href="${esc(produit.url)}" target="_blank" rel="noopener nofollow">Voir la page</a></p>` : produit?.contribution ? `<p>${esc(rules.mentions.contribution)}</p>` : produit ? `<p>${esc(rules.mentions.odbl)}${produit.url ? ` · <a href="${esc(produit.url)}" target="_blank" rel="noopener">Voir la fiche d'origine</a>` : ''}</p>` : ''}
   </footer>`;
 }
@@ -59,13 +51,11 @@ export function descriptionUtile(produit) {
   return majuscule(d.length > max ? `${d.slice(0, max - 1).trimEnd()}…` : d);
 }
 
-function tete(produit, r) {
+function tete(produit) {
   const { nom, marque } = nomEtMarque(produit, { garderPoids: !formatQuantite(produit.quantity) });
-  const espece = r.speciesLabel ? ` · ${esc(r.speciesLabel)}` : '';
   return `<div class="produit-tete">
-    ${vignetteProduit(produit.image, r.species, { taille: 88, classe: 'produit-image' })}
+    ${vignetteProduit(produit.image, produit.especeAffichee, { taille: 88, classe: 'produit-image' })}
     <div class="produit-titre">
-      <p class="produit-famille">${esc(r.familyLabel)}${espece}</p>
       <h1${produit.nameLang ? ` lang="${esc(produit.nameLang)}"` : ''}>${esc(majuscule(nom) || 'Produit sans nom')}</h1>
       ${LANGUES[produit.nameLang] ? `<p class="produit-langue">Nom d\'origine, en ${LANGUES[produit.nameLang]}</p>` : ''}
       ${descriptionUtile(produit) ? `<p class="produit-description">${esc(descriptionUtile(produit))}</p>` : ''}
@@ -76,48 +66,63 @@ function tete(produit, r) {
 
 const statutHtml = (titre, texte) => `<div class="statut statut-analyse">${icones.info}<p><strong>${esc(titre)}</strong><br>${esc(texte)}</p></div>`;
 
-function ficheHtml(produit, r, profil) {
-  const alertes = alertesHtml(r.alerts.filter((a) => a.text !== rules.texts.insufficient));
-  const animal = pourAnimalHtml(r, profil);
-  const fin = `${origineHtml(r)}${fiabiliteHtml(r, produit)}${sourcesHtml(r)}`;
+/** Pourquoi il n'y a pas de note, en une ou deux phrases. */
+function sansNoteTexte(produit, r) {
+  const m = r.missing || [];
+  if (r.status === 'medicine') return r.alerts.find((a) => a.type === 'info')?.text || '';
+  if (m.includes('sansNote')) return rules.texts.sansNote;
+  if (m.includes('lot')) return rules.texts.lot;
+  if (m.includes('complement')) return rules.texts.complement;
+  if (m.length === 1 && m[0] === 'soin') return r.melanges.length ? rules.texts.soinMelange.replace('{liste}', r.melanges.map((x) => `« ${x} »`).join(', ')) : rules.texts.soinSansNote;
+  return r.missingText || '';
+}
+
+function scoreHtml(produit, r) {
   if (r.status === 'scored') {
-    return `<section class="carte carte-score" style="--teinte:${r.level.tint}">
-      ${tete(produit, r)}
-      <div class="score-bloc" role="img" aria-label="Score Santé ${r.score} sur 100, niveau ${esc(r.level.label)}">
-        <span class="score-point" style="background:${r.level.color}"></span>
-        <span class="score-chiffres"><strong>${r.score}</strong>/100</span>
-        <span class="score-niveau" style="color:${r.level.ink || r.level.color}">${esc(r.level.label)}</span>
-      </div>
-      ${badgeFiabilite(r, produit)}
-      <p class="score-mention">${esc(r.scoreLine)}</p>
-      <div class="zone-comparer" id="zone-comparer"></div>
-    </section>
-    ${alertes}${animal}${enBrefHtml(r)}${compositionHtml(r)}${noteExpliqueeHtml(r)}${fin}`;
+    return `<div class="score-bloc" role="img" aria-label="Note ${r.score} sur 100, ${esc(r.level.label)}">
+      <span class="score-point" style="background:${r.level.color}"></span>
+      <span class="score-chiffres"><strong>${r.score}</strong>/100</span>
+      <span class="score-pastille" style="background:${r.level.tint};color:${r.level.ink || r.level.color}">${esc(r.level.label)}</span>
+    </div>`;
   }
+  return `<div class="score-bloc sans-note"><span class="score-point"></span><span class="score-chiffres">Pas de note</span></div>
+    <p class="score-raison">${esc(sansNoteTexte(produit, r))}</p>`;
+}
+
+/** Un problème sur ce produit ? Trois façons de nous le dire. */
+function problemeHtml(produit, r) {
+  const sujet = encodeURIComponent(`GREENPATTES Scan : problème sur ${produit.name || 'un produit'} (${produit.code})`);
+  const base = ['opf', 'opff'].includes(produit.source) && produit.url;
+  return `<details class="repli"><summary>Un problème sur ce produit ?${icones.chevron}</summary><ul class="liens-probleme">
+    <li><a href="mailto:contact@greenpattes.com?subject=${sujet}">Signaler une erreur par e-mail</a></li>
+    ${/^\d{8,14}$/.test(produit.code) && r.status !== 'scored' && r.status !== 'medicine' ? `<li><a href="#/ajouter/${esc(produit.code)}">Compléter la fiche avec mes photos</a></li>` : ''}
+    ${base ? `<li><a href="${esc(produit.url)}" target="_blank" rel="noopener">Corriger la fiche sur ${produit.source === 'opf' ? 'Open Products Facts' : 'Open Pet Food Facts'}</a>${r.status !== 'scored' && r.missing?.some((x) => rules.texts.aCompleter?.[x]) ? `<small>Il manque : ${esc(texteACompleter(r.family, rules))}</small>` : ''}</li>` : ''}
+    <li><a href="#/fabricants">Je suis le fabricant</a></li></ul></details>`;
+}
+
+// Structure demandée par Chloé le 21/12/2026 : titre, marque, note, analyse pour l'animal, onglets
+// (composition ou matières, environnement), qualités, points de vigilance, puis méthode, sources, problème, mentions.
+function ficheHtml(produit, r, profil) {
   if (r.missing?.includes('notPet')) {
-    return `<section class="carte carte-score">${tete(produit, r)}
+    return `<section class="carte carte-score">${tete(produit)}
       ${statutHtml('Pas un produit pour animal ?', r.missingText)}
       <p class="sous">GREENPATTES Scan analyse les produits pour animaux. Si c'en est un, vous pouvez corriger ses catégories sur <a href="${esc(produit.url)}" target="_blank" rel="noopener">Open Products Facts</a>.</p>
       <a class="lien-secondaire" href="#/scan">Scanner un autre produit</a>
     </section>`;
   }
-  let statut;
-  let plus = '';
-  if (r.status === 'medicine') statut = `<div class="statut statut-medicament">${icones.info}<p><strong>${esc(r.familyLabel)} : pas de note</strong></p></div>`;
-  else if (r.missing?.includes('sansNote')) statut = statutHtml('Accessoire : pas de note', rules.texts.sansNote);
-  else if (r.missing?.includes('lot')) statut = statutHtml('Plusieurs produits ensemble : pas de note', rules.texts.lot);
-  else if (r.missing?.includes('complement')) statut = statutHtml('Aliment complémentaire : pas de note', rules.texts.complement);
-  else if (r.missing?.length === 1 && r.missing[0] === 'soin') statut = statutHtml('Soin : pas de note', r.melanges.length ? rules.texts.soinMelange.replace('{liste}', r.melanges.map((x) => `« ${x} »`).join(', ')) : rules.texts.soinSansNote);
-  else {
-    statut = statutHtml('Pas encore de note', r.missingText || '');
-    plus = `${produit.source === 'greenpattes'
-      ? `<p class="sous">${esc(rules.minimumData[r.family]?.material ? rules.texts.greenpattesMatiere : rules.minimumData[r.family]?.analysis ? rules.texts.greenpattesAnalyse : rules.texts.greenpattesComposition)}</p>`
-      : `<p class="sous">Vous pouvez compléter cette fiche sur <a href="${esc(produit.url)}" target="_blank" rel="noopener">${produit.source === 'opf' ? 'Open Products Facts' : 'Open Pet Food Facts'}</a> (${esc(texteACompleter(r.family, rules))}), ou envoyer vos photos à l'équipe GREENPATTES.</p>`}
-      ${/^\d{8,14}$/.test(produit.code) ? `<a class="bouton-principal bloc" href="#/ajouter/${esc(produit.code)}">${icones.plus} Compléter ce produit</a>` : ''}`;
-  }
-  return `<section class="carte carte-score">${tete(produit, r)}${statut}${plus}</section>
-    ${alertes}${animal}${r.family === 'jouets' && r.matieres ? matieresHtml(r) : compositionHtml(r)}${fin}`;
+  const accessoire = r.family === 'jouets' && r.matieres;
+  const compo = accessoire ? matieresHtml(r) : compositionHtml(r);
+  const onglet = (id, titre, actif) => `<button type="button" role="tab" id="o-${id}" aria-controls="p-${id}" aria-selected="${actif}"${actif ? '' : ' tabindex="-1"'}>${titre}</button>`;
+  return `<section class="carte carte-score">${tete(produit)}${scoreHtml(produit, r)}</section>
+    ${pourAnimalHtml(r, profil)}
+    <section class="carte analyses">
+      <div class="onglets-fiche" role="tablist" aria-label="Analyses">${onglet('compo', accessoire ? 'Matières' : 'Composition', true)}${onglet('env', 'Environnement', false)}</div>
+      <div role="tabpanel" id="p-compo" aria-labelledby="o-compo">${pointsHtml(r)}${compo || (r.status === 'medicine' ? '' : '<p class="sous">La liste des ingrédients manque ou n\'a pas pu être lue.</p>')}</div>
+      <div role="tabpanel" id="p-env" aria-labelledby="o-env" hidden>${environnementHtml(r)}</div>
+    </section>
+    <div id="apres-analyses"></div>`;
 }
+const basHtml = (produit, r) => (r.missing?.includes('notPet') ? '' : `<section class="carte replis">${methodeHtml(r)}${sourcesHtml(r, produit)}${problemeHtml(produit, r)}</section>`);
 
 function inconnuHtml(code) {
   const envoye = lire('gp-contributions', []).some((c) => c.code === code);
@@ -134,6 +139,19 @@ function inconnuHtml(code) {
     <a class="bouton-principal bloc" href="#/ajouter/${esc(code)}">${icones.plus} Ajouter ce produit</a>
     <a class="lien-secondaire" href="#/scan">Scanner un autre produit</a>
   </section>`;
+}
+
+/** Onglets « Composition » et « Environnement » (flèches du clavier comprises). */
+function brancherOnglets(zone) {
+  const onglets = [...zone.querySelectorAll('[role="tab"]')];
+  const ouvrir = (o, focus) => {
+    for (const x of onglets) { const oui = x === o; x.setAttribute('aria-selected', oui); x.tabIndex = oui ? 0 : -1; zone.querySelector(`#${x.getAttribute('aria-controls')}`).hidden = !oui; }
+    if (focus) o.focus();
+  };
+  onglets.forEach((o, i) => {
+    o.addEventListener('click', () => ouvrir(o));
+    o.addEventListener('keydown', (e) => { if (['ArrowRight', 'ArrowLeft'].includes(e.key)) { e.preventDefault(); ouvrir(onglets[(i + 1) % onglets.length], true); } });
+  });
 }
 
 export function fiche(params, code) {
@@ -166,7 +184,7 @@ export function fiche(params, code) {
         const titre = liste.incompatible ? `Autres produits, sans alerte pour ${esc(animal.name)}` : note ? 'Alternatives mieux notées' : 'Produits notés de la même catégorie';
         const vide = liste.incompatible ? `Aucun autre produit sans alerte pour ${esc(animal.name)} trouvé pour l'instant.` : note && r.score >= 100 ? 'Ce produit a déjà la note maximale (100/100) : aucune alternative ne peut être mieux notée.' : 'Aucun produit mieux noté trouvé pour l\'instant dans cette catégorie.';
         zone.innerHTML = `<h2>${titre}</h2>
-          <p class="sous">Même espèce, même catégorie${liste.memeAge ? ', même âge' : ''}, triés uniquement par score Santé${animal ? `, sans ceux qui déclenchent une alerte pour ${esc(animal.name)}` : ''}. <a href="#/classement-explique">Comment nous classons</a></p>
+          <p class="sous">Même espèce, même catégorie${liste.memeAge ? ', même âge' : ''}, triés uniquement par score${animal ? `, sans ceux qui déclenchent une alerte pour ${esc(animal.name)}` : ''}. <a href="#/classement-explique">Comment nous classons</a></p>
           ${liste.length ? `<ol class="liste-histo">${liste.map(ligneProduit).join('')}</ol>` : `<p class="alt-vide">${vide}</p>`}`;
         zone.hidden = false;
       } catch { /* hors ligne : pas d'alternatives */ }
@@ -201,9 +219,11 @@ export function fiche(params, code) {
         });
         if (!zone.isConnected) return;
         const altPossible = r.status !== 'medicine' && r.species;
+        produit.especeAffichee = r.species;
         zone.innerHTML = ficheHtml(produit, r, profil)
           + (altPossible ? '<section class="carte alternatives" id="alternatives" hidden></section>' : '')
-          + mentionsHtml(produit);
+          + basHtml(produit, r) + mentionsHtml(produit);
+        brancherOnglets(zone);
         if (depuis === 'cache-ancien') {
           zone.querySelector('.carte')?.insertAdjacentHTML('afterend', `<p class="carte note-hors-ligne" role="status">${icones.info}<span>Hors connexion : fiche enregistrée sur ce téléphone${le ? ` le ${dateFr(new Date(le).toISOString())}` : ''}. Elle sera mise à jour à la prochaine connexion.</span></p>`);
         }
@@ -218,7 +238,7 @@ export function fiche(params, code) {
         // « Disponible sur GREENPATTES » : seulement sur la fiche du produit scanné, s'il est vendu sur le site (jamais sur les alternatives)
         venduSurGreenpattes(produit).then((gp) => {
           if (!gp?.url || !zone.isConnected) return;
-          zone.querySelector('.carte')?.insertAdjacentHTML('afterend', `<a class="carte encart-gp" href="${esc(gp.url)}" target="_blank" rel="noopener">
+          zone.querySelector('#apres-analyses')?.insertAdjacentHTML('beforeend', `<a class="carte encart-gp" href="${esc(gp.url)}" target="_blank" rel="noopener">
             <span><strong>Disponible sur GREENPATTES</strong><small>Produit vendu sur greenpattes.com. Mêmes règles d'analyse que pour tous les produits.</small></span><em>Voir le produit ${icones.chevron}</em></a>`);
         });
         // Rappel officiel (RappelConso) : signalé à tous, en tête de fiche
@@ -227,13 +247,14 @@ export function fiche(params, code) {
           marquerRappelVu(code, rp);
           zone.insertAdjacentHTML('afterbegin', rappelHtml(rp));
         });
-        const zc = zone.querySelector('#zone-comparer');
+        const zc = zone.querySelector('#apres-analyses');
         const majComparer = () => {
-          if (!zc) return;
+          if (!zc || r.status !== 'scored') return;
           const n = comparaison().length;
-          zc.innerHTML = dansComparaison(code)
+          zc.querySelector('.zone-comparer')?.remove();
+          zc.insertAdjacentHTML('beforeend', `<div class="zone-comparer">${dansComparaison(code)
             ? `<a class="bouton-comparer actif" href="#/comparer">${icones.ok}<span>Dans le comparateur (${n}/${MAX_COMPARAISON})</span>${n > 1 ? '<em>Comparer</em>' : ''}</a>`
-            : `<button class="bouton-comparer" type="button" id="comparer">${icones.comparer}<span>Comparer avec d'autres produits</span>${estPremium() ? '' : '<em class="badge-bientot">Premium</em>'}</button>`;
+            : `<button class="bouton-comparer" type="button" id="comparer">${icones.comparer}<span>Comparer avec d'autres produits</span>${estPremium() ? '' : '<em class="badge-bientot">Premium</em>'}</button>`}</div>`);
           zc.querySelector('#comparer')?.addEventListener('click', () => {
             if (!estPremium()) { location.hash = '#/comparer'; return; }
             if (!ajouterComparaison(code)) { location.hash = `#/comparer?plein=1&ajout=${code}`; return; }
@@ -251,7 +272,7 @@ export function fiche(params, code) {
         bPartage.addEventListener('click', async () => {
           const noms = nomEtMarque(produit);
           const url = lienProduit(code);
-          const res = await partager({ titre: `${noms.nom || 'Produit'} — GREENPATTES Scan`, texte: textePartage(noms, r, rules.version), url });
+          const res = await partager({ titre: `${noms.nom || 'Produit'} — GREENPATTES Scan`, texte: textePartage(noms, r), url });
           if (res === 'copie') confirmer('Lien de la fiche copié');
           if (res === 'echec') {
             const p = racine.querySelector('#lien-partage');

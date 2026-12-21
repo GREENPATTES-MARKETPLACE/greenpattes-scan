@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { analyze } from '../src/scoring/engine.js';
 import rules from '../src/scoring/rules.js';
-import { fiabilite, matieresHtml } from '../src/ecrans/fiche-blocs.js';
+import { fiabilite, matieresHtml, environnementHtml, pourAnimalHtml } from '../src/ecrans/fiche-blocs.js';
 
 const croq = (ingredientsText, plus = {}) => ({ source: 'opff', name: 'Croquettes adulte pour chien', brand: 'X', species: 'chien', family: 'alimentation', ingredientsText, analysis: { protein: 24, fat: 12, moisture: 8 }, ...plus });
 const RECETTE = 'Poulet déshydraté 30 %, riz, graisse de poulet, pulpe de betterave. Additifs : vitamine A 15000 UI, vitamine D3 1000 UI';
@@ -83,7 +83,7 @@ test('matières : rien d’inventé, rien de caché', () => {
   assert.equal(sansPvc('Coton, Bois'), true);
   assert.equal(sansPvc('Cuir, Doublure simili cuir'), false);
   assert.equal(sansPvc('Coton, Zblorg'), false);
-  assert.match(matieresHtml(a('Boîtier en plastique, Composants électroniques, Pile bouton')), /déchetterie/);
+  assert.match(environnementHtml(a('Boîtier en plastique, Composants électroniques, Pile bouton')), /déchetterie/);
 });
 
 test('tire-tique : un accessoire, pas un médicament', () => {

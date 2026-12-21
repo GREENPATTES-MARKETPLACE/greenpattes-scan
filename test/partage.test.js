@@ -11,18 +11,18 @@ test('lien public de la fiche', () => {
   assert.match(URL_PUBLIQUE, /^https:\/\//);
 });
 
-test('texte partagé : faits, version de la méthode et mention vétérinaire', () => {
+test('texte partagé : faits et mention vétérinaire', () => {
   const r = { score: 83, level: { label: 'Excellent' } };
-  const t = textePartage({ nom: 'Émincé en gelée', marque: 'Royal Canin' }, r, rules.version);
-  assert.equal(t, `Émincé en gelée · Royal Canin : score Santé 83/100 (Excellent) selon la méthode GREENPATTES Scan, version ${rules.version}. Ne remplace pas l'avis d'un vétérinaire.`);
-  assert.match(textePartage({ nom: 'Comprimés' }, { status: 'medicine' }, '1'), /médicament vétérinaire, non noté/);
-  assert.match(textePartage({ nom: '' }, { status: 'insufficient', score: null }, '1'), /^Produit : fiche en cours d'analyse/);
+  const t = textePartage({ nom: 'Émincé en gelée', marque: 'Royal Canin' }, r);
+  assert.equal(t, `Émincé en gelée · Royal Canin : 83/100 (Excellent) sur GREENPATTES Scan. Ne remplace pas l'avis d'un vétérinaire.`);
+  assert.match(textePartage({ nom: 'Comprimés' }, { status: 'medicine' }), /médicament vétérinaire, non noté/);
+  assert.match(textePartage({ nom: '' }, { status: 'insufficient', score: null }), /^Produit : fiche en cours d'analyse/);
 });
 
 test('texte partagé : aucun mot interdit, même pour une note basse', () => {
   const niveaux = [0, 10, 24, 40, 60, 90].map((score) => ({ score, level: levelFor(score) }));
   for (const x of [...niveaux, { status: 'medicine' }, { status: 'insufficient' }]) {
-    const t = textePartage({ nom: 'Produit', marque: 'Marque' }, x, rules.version);
+    const t = textePartage({ nom: 'Produit', marque: 'Marque' }, x);
     assert.deepEqual(verifierTexte(t), [], t);
   }
 });

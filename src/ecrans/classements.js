@@ -162,7 +162,7 @@ async function htmlClassement(sous, profil, etat) {
   const liste = await classement(cat.id, profil, etat.age || null, sous.format || null);
   const filtres = ages.length ? `<div class="filtres-liste">${choix('age', 'Âge', [['', 'Tous'], ...ages.map((a) => [a.id, a.libelle])], etat.age)}</div>` : '';
   if (!liste.length) return `${filtres}${vide('Pas encore assez de produits notés', `Peu de fiches sont complètes dans ce rayon${etat.age ? ' pour cet âge' : ''}. Scannez les produits de votre animal : s'ils manquent, la fiche vous propose de les ajouter.`)}`;
-  return `<p class="sous intro-classement">${liste.length === 30 ? 'Les 30 mieux notés, triés' : 'Triés'} par score Santé. <a href="#/classement-explique">Comment nous classons</a></p>${filtres}
+  return `<p class="sous intro-classement">${liste.length === 30 ? 'Les 30 mieux notés, triés' : 'Triés'} par score. <a href="#/classement-explique">Comment nous classons</a></p>${filtres}
     <ol class="carte liste-histo classement">${liste.map((p, i) => ligneDe(p, !!profil, i + 1)).join('')}</ol>${liste.length < PEU_DE_PRODUITS ? PEU_HTML : ''}
     ${cat.note ? `<p class="sous petit">${esc(cat.note)}</p>` : ''}
     <p class="pied">${esc(rules.mentions.odbl)}${liste.some((p) => p.gp) ? '<br>Produits vendus sur greenpattes.com : fiche publiée par le vendeur.' : ''}</p>`;
@@ -182,7 +182,7 @@ async function htmlCatalogue(sous, profil, etat) {
   const reste = filtrees.length - etat.visibles;
   const ailleurs = [...notes, ...sansNote].some((p) => !p.gp);
   return `<p class="sous intro-classement">${ailleurs ? 'Produits de greenpattes.com, notre boutique, et d\'autres marques, d\'après le site du fabricant.' : 'Produits vendus sur greenpattes.com, notre boutique.'} <a href="#/classement-explique">Comment nous classons</a></p>
-    ${n ? `<h2 class="titre-section">${n > 1 ? 'Classés par score Santé' : 'Un seul produit noté'}</h2><ol class="carte liste-histo classement">${montrees.slice(0, n).map((p, i) => ligneDe(p, avec, n > 1 ? i + 1 : 0)).join('')}</ol>` : ''}
+    ${n ? `<h2 class="titre-section">${n > 1 ? 'Classés par score' : 'Un seul produit noté'}</h2><ol class="carte liste-histo classement">${montrees.slice(0, n).map((p, i) => ligneDe(p, avec, n > 1 ? i + 1 : 0)).join('')}</ol>` : ''}
     ${sansNote.length ? `<h2 class="titre-section">${n ? 'Sans note' : 'Par ordre alphabétique'}</h2><p class="sous intro-classement">${esc(pourquoiSansNote(sansNote))}</p>
       ${matieres.length > 1 && sansNote.length >= PEU_DE_PRODUITS ? `<div class="filtres-liste">${choix('matiere', 'Matière', [['', 'Toutes'], ...matieres.map((m) => [m, m])], etat.matiere)}</div>` : ''}
       <ul class="carte liste-histo">${montrees.slice(n).map((p) => ligneDe(p, avec)).join('')}</ul>

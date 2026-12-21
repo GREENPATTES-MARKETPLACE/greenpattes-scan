@@ -756,3 +756,70 @@ button.puce-cat.active { font-weight: 700; }
 .derniers-rappels a { display: block; padding: 10px 0; color: var(--texte); }
 .derniers-rappels strong { display: block; font-weight: 600; overflow-wrap: anywhere; }
 .derniers-rappels small { color: var(--texte-doux); font-size: 13.5px; }
+
+/* Fiche produit (structure de Chloé, 21/12) : note, analyse pour l'animal, onglets, qualités, points de vigilance */
+.carte-score .produit-tete { align-items: center; }
+.score-pastille { margin-left: auto; padding: 7px 16px; border-radius: 99px; font-family: var(--titre); font-weight: 700; font-size: 16px; }
+.score-bloc.sans-note .score-point { background: #C3CFCD; }
+.score-bloc.sans-note .score-chiffres { font-family: var(--titre); font-weight: 600; font-size: 19px; color: var(--texte); }
+.score-raison { margin: 8px 0 0; font-size: 15px; line-height: 1.5; color: var(--texte-doux); }
+.analyses { padding-top: 14px; }
+.onglets-fiche { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 14px; background: #E4F2EC; }
+.onglets-fiche button { min-height: 44px; border: 0; border-radius: 11px; background: none; font: inherit; font-weight: 600; font-size: 15px; color: #2F5654; cursor: pointer; }
+.onglets-fiche button[aria-selected="true"] { background: #fff; color: var(--vert); box-shadow: 0 1px 4px rgba(0, 64, 63, .14); }
+.points { margin-top: 20px; }
+.points h2 { margin: 0 0 4px; font-size: 18px; }
+.points-vert h2 { color: #00694F; }
+.points-rouge h2 { color: #B42323; }
+.points ul:not(.matieres):not(.faits) { list-style: none; margin: 0; padding: 0; }
+.points > ul:not(.matieres) > li + li { border-top: 1px solid #EAF3EE; }
+.point, .point > summary { display: flex; align-items: center; gap: 12px; min-height: 60px; }
+details.point { display: block; }
+.point > summary { padding: 8px 0; cursor: pointer; list-style: none; }
+.point > summary::-webkit-details-marker { display: none; }
+div.point { padding: 8px 0; }
+.point-icone { flex: none; width: 30px; display: grid; place-items: center; color: #4D6563; }
+.point-icone svg { width: 27px; height: 27px; }
+.points-rouge .point-icone { color: #B42323; }
+.points-vert .point-icone { color: #00785F; }
+.point-texte { flex: 1; min-width: 0; }
+.point-texte strong { display: block; font-weight: 600; font-size: 15.5px; line-height: 1.35; overflow-wrap: anywhere; }
+.point-texte small { display: block; margin-top: 2px; font-size: 14px; line-height: 1.4; color: var(--texte-doux); overflow-wrap: anywhere; }
+.point-valeur { flex: none; max-width: 32%; text-align: right; font-size: 14.5px; font-weight: 600; }
+.points-faits .point-valeur { color: var(--texte-doux); font-weight: 500; }
+.point-rond { flex: none; width: 13px; height: 13px; border-radius: 50%; }
+.points-vert .point-rond { background: #00B894; }
+.points-rouge .point-rond { background: #D63B3B; }
+.point .chevron { flex: none; display: grid; color: var(--texte-doux); transition: transform .15s; }
+.point .chevron svg { width: 16px; height: 16px; }
+.point[open] > summary .chevron { transform: rotate(90deg); }
+.point-detail { padding: 0 0 14px 42px; font-size: 15px; line-height: 1.5; }
+.point-detail p { margin: 0; }
+.repli > summary { display: flex; align-items: center; gap: 10px; min-height: 54px; cursor: pointer; list-style: none; font-family: var(--titre); font-weight: 600; font-size: 16px; }
+.repli > summary::-webkit-details-marker { display: none; }
+.repli > summary span { margin-left: auto; font-family: var(--corps, inherit); font-weight: 500; font-size: 14px; color: var(--texte-doux); }
+.repli > summary svg { width: 18px; height: 18px; flex: none; color: var(--texte-doux); transition: transform .15s; }
+.repli > summary > svg { margin-left: auto; }
+.repli > summary > span + svg { margin-left: 0; }
+.repli[open] > summary > svg { transform: rotate(90deg); }
+.repli[open] { padding-bottom: 14px; }
+.repli h3 { margin: 14px 0 4px; font-size: 15.5px; }
+.analyses .repli { margin-top: 14px; border-top: 1px solid #DCEBE4; }
+.replis { padding-top: 2px; padding-bottom: 2px; }
+.replis .repli + .repli { border-top: 1px solid #DCEBE4; }
+.liens-probleme { list-style: none; margin: 0; padding: 0; }
+.liens-probleme a { display: inline-flex; align-items: center; min-height: 44px; }
+.liens-probleme small { display: block; color: var(--texte-doux); font-size: 13.5px; margin: -6px 0 6px; }
+#apres-analyses { display: grid; gap: 12px; }
+#apres-analyses:empty { display: none; }
+.sources.repli > summary::after { content: none; }
+.animal-bien { margin-top: 14px; border-top: 1px solid #E3EFE9; }
+.animal-bien > summary { display: flex; align-items: center; gap: 12px; padding: 12px 0 0; min-height: 48px; cursor: pointer; list-style: none; }
+.animal-bien > summary::-webkit-details-marker { display: none; }
+.animal-bien > summary > span:nth-child(2) { flex: 1; min-width: 0; }
+.animal-bien strong { display: block; font-weight: 600; font-size: 15px; }
+.animal-bien small { display: block; font-size: 13.5px; color: var(--texte-doux); }
+.animal-bien .chevron svg { width: 16px; height: 16px; }
+.animal-bien[open] > summary .chevron { transform: rotate(90deg); }
+.points-gris .point-rond { background: #B9C6C4; }
+.pour-animal.pa-lire { border-color: #C5D6DC; }

@@ -11,13 +11,13 @@ const DUREE_DESTINATION = 24 * 3600 * 1000; // un lien ouvert hier ne s'impose p
 export const lienProduit = (code) => `${URL_PUBLIQUE}#/produit/${encodeURIComponent(code)}`;
 
 /**
- * Texte court qui accompagne le lien : faits seulement (score, niveau, version de la méthode),
+ * Texte court qui accompagne le lien : faits seulement (score, niveau),
  * jamais de jugement sur le produit (cadre juridique, tableau Vocabulaire).
  */
-export function textePartage({ nom, marque }, r, version) {
+export function textePartage({ nom, marque }, r) {
   const titre = [nom || 'Produit', marque].filter(Boolean).join(' · ');
   if (r?.status === 'medicine') return `${titre} : médicament vétérinaire, non noté par GREENPATTES Scan (demandez conseil à votre vétérinaire).`;
-  if (Number.isFinite(r?.score)) return `${titre} : score Santé ${r.score}/100 (${r.level.label}) selon la méthode GREENPATTES Scan, version ${version}. Ne remplace pas l'avis d'un vétérinaire.`;
+  if (Number.isFinite(r?.score)) return `${titre} : ${r.score}/100 (${r.level.label}) sur GREENPATTES Scan. Ne remplace pas l'avis d'un vétérinaire.`;
   return `${titre} : fiche en cours d'analyse sur GREENPATTES Scan.`;
 }
 

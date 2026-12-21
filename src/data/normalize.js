@@ -16,7 +16,8 @@ const nonNegative = (v) => (Number.isFinite(v) && v >= 0 ? v : undefined);
 /** Nom lisible : coupe les fiches techniques collées au nom (« … (étiquetage conforme…)Composant : … »). */
 export function formatQuantite(q) {
   const t = String(q || '').replace(/\s*(℮|\be)\s*$/i, '') // signe « ℮ » (quantité estimée) parfois saisi comme « e »
-    .replace(/(\d)\.(\d)/g, '$1,$2').replace(/(\d)\s*(kg|g|l|ml|cl)\b/gi, (m, d, u) => `${d} ${u.toLowerCase()}`).trim();
+    .replace(/(\d)\.(\d)/g, '$1,$2').replace(/(\d)\s*(kg|g|l|ml|cl)\b/gi, (m, d, u) => `${d} ${u.toLowerCase()}`)
+    .replace(/^0,(\d{1,3}) (kg|l)$/, (m, d, u) => `${Number(d.padEnd(3, '0'))} ${u === 'kg' ? 'g' : 'ml'}`).trim(); // « 0,1 kg » → « 100 g »
   return /^[\d.,\s]+$/.test(t) ? '' : t; // nombre sans unité : pas affiché
 }
 

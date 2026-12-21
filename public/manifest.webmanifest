@@ -1,7 +1,7 @@
 {
   "name": "GREENPATTES Scan",
   "short_name": "GP Scan",
-  "description": "Scannez un produit pour animal : score Santé sur 100, alertes adaptées à votre animal, informations factuelles sur l'emballage et l'origine.",
+  "description": "Scannez un produit pour animal : score sur 100, alertes adaptées à votre animal, informations factuelles sur l'emballage et l'origine.",
   "lang": "fr",
   "dir": "ltr",
   "start_url": "./",

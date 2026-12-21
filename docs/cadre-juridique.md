@@ -33,7 +33,7 @@ Textes lus le 21/12/2026 : règlement (CE) n° 767/2009, articles 11, 13 et 17, 
 | « Contient de l'huile essentielle d'arbre à thé, signalée comme toxique pour le chat par [source] » | « poison », « dangereux », « à fuir » |
 | « Aliment complémentaire » (terme légal, règlement (CE) n° 767/2009) | « Complément alimentaire », « complément » (réservé aux humains) |
 | « Additif classé à surveiller selon [source] » | « cancérogène », « cancérigène », « risque élevé », « toxique » pour un additif autorisé |
-| « Score Santé : 32/100 selon la méthode GREENPATTES Scan, version 1.0 » | « mauvais produit », « produit dangereux » |
+| « 32/100 » avec « Méthode publique et sourcée » en bas de fiche. Jamais « Score Santé » (Chloé, 21/12/2026) | « mauvais produit », « produit dangereux » |
 | « Emballage déclaré recyclable », « Fabriqué en France », « Label AB » | « écologique », « éco-responsable », « écoresponsable », « bon pour la planète », « respectueux de l'environnement », « Impact planète A/B/C/D/E » |
 | « Ne remplace pas l'avis d'un vétérinaire » | « recommandé par les vétérinaires », « validé par notre comité vétérinaire » |
 | « Informations lues sur la photo par une IA : vérifiez-les » | présenter une lecture IA comme certaine |

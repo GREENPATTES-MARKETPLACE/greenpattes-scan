@@ -1,5 +1,5 @@
 // « Selon ses besoins » : produits dont l'étiquette annonce un usage correspondant aux besoins déclarés
-// dans le profil, triés uniquement par score Santé. Aucun conseil médical, renvoi au vétérinaire.
+// dans le profil, triés uniquement par score. Aucun conseil médical, renvoi au vétérinaire.
 import rules, { sources } from '../scoring/rules.js';
 import { esc, icones, avatar, mentionHtml } from '../ui.js';
 import { besoinsDuProfil, champsBesoinsAPreciser } from '../scoring/engine.js';

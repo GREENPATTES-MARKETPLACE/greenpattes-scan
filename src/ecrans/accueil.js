@@ -25,7 +25,7 @@ function etapesHtml(p) {
     <ol class="etapes">
       ${etape(1, p ? `Profil de ${esc(p.name)} enregistré` : 'Présentez votre animal', p ? esc([rules.species[p.species]?.label, ageTexte(p.ageMonths)].filter(Boolean).join(' · ')) : 'Espèce, âge, allergies : les alertes en tiennent compte.', !!p, p ? '' : '<a class="etape-lien" href="#/animaux/nouveau">Ajouter</a>')}
       ${etape(2, 'Scannez le code-barres', 'Aliment, friandise, soin, litière ou jouet.', false)}
-      ${etape(3, 'Lisez le score Santé', 'Une note sur 100, expliquée critère par critère, avec ses sources.', false)}
+      ${etape(3, 'Lisez le score', 'Une note sur 100, expliquée critère par critère, avec ses sources.', false)}
     </ol>
   </section>`;
 }
@@ -37,14 +37,14 @@ function scoreHtml() {
     return `<li><i style="background:${l.color}"></i><strong style="color:${l.ink}">${l.label}</strong><span>${l.min}–${haut}</span></li>`;
   }).join('');
   return `<section class="carte score-explique">
-    <h2>Comprendre le score Santé</h2>
+    <h2>Comprendre le score</h2>
     <ul class="echelle">${niveaux}</ul>
     <ul class="points-cles">
       <li>${icones.ok}<span><strong>Toute l'étiquette est expliquée</strong> : chaque ingrédient, à quoi il sert, et ce qui a été ajouté.</span></li>
       <li>${icones.ok}<span><strong>Une analyse pour votre animal</strong> : espèce, âge, allergies, ce qu'il doit éviter.</span></li>
       <li>${icones.ok}<span><strong>Mêmes règles pour tous</strong>, avec les sources. Quand nous ne savons pas, nous le disons.</span></li>
     </ul>
-    <a class="lien-secondaire" href="#/methode">Comment nous notons</a>
+    <a class="lien-secondaire" href="#/methode">Méthode de notation</a>
   </section>`;
 }
 
@@ -88,7 +88,7 @@ export function accueil() {
       <div class="hero-haut">${puceAnimal(p)}</div>
       ${h.length ? '' : illustrationAccueil(p?.species)}
       <h1>Ce produit convient-il à&nbsp;${pour}&nbsp;?</h1>
-      <p>Scannez le code-barres d'un produit : score Santé sur 100 et alertes adaptées à ${pour}.</p>
+      <p>Scannez le code-barres d'un produit : score sur 100 et alertes adaptées à ${pour}.</p>
       <a class="bouton-hero" href="#/scan">${icones.scan}Scanner un produit</a>
       ${h.length ? '' : '<a class="lien-hero" href="#/scan?saisie=1">Saisir le code à la main</a>'}
     </header>

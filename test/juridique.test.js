@@ -39,7 +39,7 @@ test('sur des produits variés, chaque point qui baisse la note et chaque alerte
     const r = analyze(p, { name: 'Test', species: 'chat', ageMonths: 24, allergies: ['poulet'] });
     for (const n of (r.weaknesses || [])) assert.ok(n.source?.url, `${p.name} : « ${n.text} » sans source`);
     for (const a of r.alerts.filter((x) => ['toxique', 'interdit'].includes(x.type))) assert.ok(a.source?.url, `${p.name} : alerte sans source`);
-    assert.match(r.mentions.methode, /Méthode publique et sourcée, version .+ — Ne remplace pas l'avis d'un vétérinaire/);
+    assert.match(r.mentions.methode, /Méthode publique et sourcée — Ne remplace pas l'avis d'un vétérinaire/);
     assert.match(r.mentions.odbl, /contributeurs Open Pet Food Facts \/ Open Products Facts, licence ODbL/);
     // Informations environnementales : des faits seulement, jamais une note ni une lettre A à E
     for (const f of r.environment) assert.ok(!/\b[A-E]\b\s*$|note|score/i.test(f), f);

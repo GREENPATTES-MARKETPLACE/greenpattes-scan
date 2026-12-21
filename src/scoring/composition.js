@@ -133,10 +133,10 @@ export function lireComposition(p, famille, espece, rules, sources = {}) {
     let precision = [apresDont, dans].filter(Boolean).join(' ; ');
     const seul = dans.match(/^(\d+(?:[.,]\d+)?)\s*[%℅](.*)$/);
     if (percent === undefined && PC.test(avantDont)) percent = nb(avantDont.match(PC)[1]);
-    if (percent === undefined && seul && !/^\s*(d['’]|de |du |des )/i.test(seul[2])) { percent = nb(seul[1]); precision = propre(seul[2]); }
+    if (percent === undefined && seul && /^\s*($|[,;(]|dont|min|max|incl|env)/i.test(seul[2])) { percent = nb(seul[1]); precision = propre(seul[2]); }
     const parts = [...precision.matchAll(new RegExp(PC.source, 'g'))].map((m) => nb(m[1]));
     const somme = parts.reduce((x, y) => x + y, 0);
-    if (percent === undefined && parts.length > 1 && !/\b(dont|incl|davon|min)|[ée]quival/i.test(precision) && somme <= 100) percent = Math.round(somme * 10) / 10;
+    if (percent === undefined && !g?.categorie && parts.length > 1 && !/\b(dont|incl|davon|min)|[ée]quival/i.test(precision) && somme <= 100) percent = Math.round(somme * 10) / 10;
     if (percent > 100) percent = undefined;
     const nomme = precision && !/^[\d.,\s%]*$/.test(precision) ? precision : '';
     // Catégorie d'étiquetage : toujours son nom français, quelle que soit la langue de l'étiquette

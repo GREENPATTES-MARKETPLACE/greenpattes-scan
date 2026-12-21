@@ -291,7 +291,7 @@ const parScore = (a, b) => b.l.score - a.l.score || String(a.l.name).localeCompa
 
 /**
  * « Selon ses besoins » : produits dont l'étiquette annonce l'usage du besoin, pour l'espèce du profil,
- * sans incompatibilité avec le profil, triés uniquement par score Santé (cache d'une journée).
+ * sans incompatibilité avec le profil, triés uniquement par score (cache d'une journée).
  */
 export async function produitsPourBesoin(profil, besoinId) {
   const B = rules.besoins;
@@ -466,7 +466,7 @@ export function especesResultats(liste) {
 }
 /**
  * Filtre choisi par l'utilisateur : espèce reconnue sur l'étiquette (les produits d'espèce inconnue restent sous « Toutes »)
- * et/ou seulement les produits notés. L'ordre (par score Santé) et les notes ne changent jamais.
+ * et/ou seulement les produits notés. L'ordre (par score) et les notes ne changent jamais.
  */
 export function filtrerResultats(liste, { espece = null, notes = false } = {}) {
   return liste.filter((p) => (!espece || p.species === espece) && (!notes || Number.isFinite(p.score)));

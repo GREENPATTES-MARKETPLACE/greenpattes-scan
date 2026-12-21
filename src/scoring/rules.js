@@ -117,20 +117,20 @@ export default {
   ],
 
   mentions: {
-    methode: 'Méthode publique et sourcée, version {version} — Ne remplace pas l\'avis d\'un vétérinaire',
+    // Demande de Chloé (21/12/2026) : la version est écrite sur la page « Méthode de notation », pas sur chaque fiche
+    methode: 'Méthode publique et sourcée — Ne remplace pas l\'avis d\'un vétérinaire',
     odbl: 'Données : (c) contributeurs Open Pet Food Facts / Open Products Facts, licence ODbL',
     releve: 'Données : composition lue sur le site {site} le {date}. Elle a pu changer depuis : comparez avec l\'emballage.',
     greenpattes: 'Données : fiche du produit publiée sur greenpattes.com par le vendeur',
     contribution: 'Fiche ajoutée par un utilisateur de GREENPATTES Scan et vérifiée par l\'équipe GREENPATTES. Données : (c) contributeurs GREENPATTES Scan, licence ODbL',
-    scoreLine: 'Score Santé : {score}/100 selon la méthode GREENPATTES Scan, version {version}',
     ia: 'Informations lues sur la photo par une IA : vérifiez-les',
   },
 
   // Lecture du score : la couleur est toujours doublée du mot.
   levels: [
-    { min: 75, label: 'Excellent', color: '#00B894', tint: '#CDEFE0', ink: '#00785F' },
-    { min: 50, label: 'Bon', color: '#7CB342', tint: '#E6F2D6', ink: '#4E7A22' },
-    { min: 25, label: 'Médiocre', color: '#E67E22', tint: '#FBE3CC', ink: '#A8530C' },
+    { min: 75, label: 'Excellent', color: '#00B894', tint: '#CDEFE0', ink: '#006B54' },
+    { min: 50, label: 'Bon', color: '#7CB342', tint: '#E6F2D6', ink: '#43691C' },
+    { min: 25, label: 'Médiocre', color: '#E67E22', tint: '#FBE3CC', ink: '#924506' },
     { min: 0, label: 'Mauvais', color: '#D63B3B', tint: '#F8D7D7', ink: '#B42323' },
   ],
 
@@ -189,10 +189,10 @@ export default {
       nutritionOk: 'Protéines : {p} hors eau (minimum conseillé pour {qui} : {pm}). Graisses : {g} (minimum : {gm}).',
       nutritionBas: 'Pas assez de {bas} pour {qui}. Protéines : {p} hors eau (minimum conseillé : {pm}). Graisses : {g} (minimum : {gm}).',
       quiTresJeune: { chien: 'un chiot de moins de 14 semaines', chat: 'un chaton' }, quiJeune: { chien: 'un chiot de plus de 14 semaines', chat: 'un chaton' }, quiCalme: { chien: 'un chien calme', chat: 'un chat calme, stérilisé ou d\'intérieur' }, quiAdulte: { chien: 'un chien adulte actif', chat: 'un chat adulte actif' },
-      poids: 'Son poids', sante: 'Sa santé et son mode de vie',
+      besoins: 'Ses besoins', poids: 'Son poids', sante: 'Sa santé et son mode de vie',
       santeInconnue: 'Dans son profil : {liste}. L\'étiquette ne suffit pas pour dire si ce produit lui convient : demandez à votre vétérinaire.',
       taille: 'Sa taille', tailleInconnue: 'L\'appli ne peut pas savoir si la taille convient à {nom} : mesurez avant d\'acheter.',
-      verdict: { partiel: 'Nous ne pouvons pas tout vérifier pour {nom}', ok: 'Rien de gênant trouvé pour {nom}', verif: 'À vérifier pour {nom}', attention: 'Attention pour {nom}' },
+      verdict: { lire: 'Pas d\'alerte pour {nom}, mais lisez les points de vigilance', partiel: 'Nous ne pouvons pas tout vérifier pour {nom}', ok: 'Rien de gênant trouvé pour {nom}', verif: 'À vérifier pour {nom}', attention: 'Attention pour {nom}' },
     },
     // Ce qu'il faut photographier pour compléter une fiche, selon les données minimales de la famille (affichage seulement)
     aCompleter: { ingredients: 'la liste des ingrédients', analysis: 'les constituants analytiques', material: 'la matière ou les matériaux' },
@@ -224,7 +224,7 @@ export default {
     sansNote: 'Nous n\'avons trouvé aucune étude vétérinaire pour noter un accessoire. Nous vous expliquons plutôt ses matières.',
     soinMelange: 'L\'étiquette ne dit pas ce que contient : {liste}. Nous ne pouvons donc pas donner de note fiable. L\'appli ne vérifie pas les effets annoncés.',
     soinSansNote: 'Trop peu d\'ingrédients de ce soin peuvent être évalués avec des sources sérieuses. Nous préférons ne pas donner de note. L\'appli ne vérifie pas les effets annoncés.',
-    additifsInconnus: 'La fiche n\'en parle pas. Nous ne comptons donc pas ce point : la note est calculée sur le reste.',
+    additifsInconnus: 'La fiche n\'en parle pas. Regardez l\'emballage.', limite: 'La note est donc limitée à {cap}/100. Sans cela, elle serait de {sum}/100.',
     additifEvalue: '{name} ({code}) : {avis}. L\'étiquette ne donne pas toujours la dose.',
     greenpattesMatiere: 'La page de ce produit sur greenpattes.com ne précise pas une matière que la méthode sait évaluer.',
     greenpattesAnalyse: 'La page de ce produit sur greenpattes.com ne publie pas toutes les informations nécessaires (composition complète et constituants analytiques).',
@@ -482,7 +482,7 @@ export default {
     // produit scanné (sans stade annoncé = adulte). Sert seulement à choisir les produits comparés, jamais la note.
     ageTypique: { jeune: 6, adulte: 36, senior: 120, aucun: 36 },
     // Filtre par âge des classements : produits dont l'étiquette annonce ce stade (sans stade annoncé = adulte).
-    // Ne change ni les notes ni l'ordre (toujours par score Santé).
+    // Ne change ni les notes ni l'ordre (toujours par score).
     filtres: {
       jeune: { libelle: { chien: 'Chiot', chat: 'Chaton', defaut: 'Jeune' }, stades: ['jeune', 'tous'] },
       adulte: { libelle: { defaut: 'Adulte' }, stades: ['adulte', 'aucun', 'tous'] },
@@ -492,12 +492,12 @@ export default {
 
   // « Selon ses besoins » (Mes animaux) : produits dont l'ÉTIQUETTE annonce un usage correspondant à un besoin
   // déclaré dans le profil. Ce n'est pas un conseil : aucune efficacité n'est évaluée, le tri se fait uniquement
-  // par score Santé, et les produits qui ne conviennent pas au profil sont écartés.
+  // par score, et les produits qui ne conviennent pas au profil sont écartés.
   // Chaque besoin : condition sur le profil (si), espèces concernées, familles de produits, mots de l'étiquette
   // (nom, catégories, labels — jamais les ingrédients), termes de recherche, et « veterinaire » quand la
   // réglementation des aliments diététiques recommande l'avis d'un vétérinaire (règlement (UE) 2020/354).
   besoins: {
-    intro: 'Produits dont l\'étiquette annonce un usage correspondant aux besoins déclarés de {name}, triés uniquement par score Santé.',
+    intro: 'Produits dont l\'étiquette annonce un usage correspondant aux besoins déclarés de {name}, triés uniquement par score.',
     avertissement: 'Ce n\'est pas un conseil médical : l\'appli ne vérifie pas l\'efficacité annoncée par le fabricant. Demandez l\'avis de votre vétérinaire.',
     veterinaire: 'Les aliments qui annoncent cet usage sont souvent des aliments diététiques : la réglementation demande d\'indiquer qu\'il est recommandé de demander l\'avis d\'un vétérinaire avant leur utilisation.',
     sourceVeterinaire: 'reg2020_354',
@@ -906,7 +906,7 @@ export default {
     { words: ['parfum', 'fragrance', 'parfumé', 'linalool', 'limonene', 'citronellol', 'geraniol'], label: 'Parfum', penalty: 10, d: 'Les parfums donnent des allergies de peau chez l\'humain. Chez l\'animal, c\'est encore peu étudié. Les shampoings font partie des causes possibles d\'allergie.', source: 'dermatoUmn' },
     { words: ['sodium lauryl sulfate', 'laurylsulfate de sodium', 'laurylsulfate'], label: 'Laurylsulfate de sodium (produit lavant)', penalty: 8, d: 'Classé irritant pour la peau et les yeux chez l\'humain. Avalé, il peut déranger le ventre de l\'animal.', source: 'vcaSoins' },
     { words: ['propylparaben', 'butylparaben', 'isopropylparaben', 'isobutylparaben', 'phenylparaben', 'benzylparaben', 'pentylparaben'], label: 'Certains parabènes', penalty: 6, d: 'Conservateurs limités ou interdits dans les produits de beauté pour humains en Europe.', source: 'parabenes' },
-    { animal: 'une huile essentielle', words: ['huile essentielle', 'huiles essentielles', 'essential oil'], label: 'Huile essentielle', penalty: 8, d: 'Très concentrée. Certaines sont toxiques pour les animaux, surtout le chat.', source: 'pdsaHuiles' },
+    { animal: 'une huile essentielle', words: ['huile essentielle', 'huiles essentielles', 'essential oil'], label: 'Huile essentielle', penalty: 8, court: 'Certaines sont toxiques pour les animaux', d: 'Très concentrée. Certaines sont toxiques pour les animaux, surtout le chat.', source: 'pdsaHuiles' },
     { animal: 'de l\'oxyde de zinc', words: ['oxyde de zinc', 'zinc oxide'], label: 'Oxyde de zinc', penalty: 8, d: 'Si l\'animal se lèche et en avale, il peut avoir des troubles digestifs ou une anémie.', source: 'vcaSoins' },
   ],
   care: {

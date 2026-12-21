@@ -3,6 +3,7 @@
 import rules from '../scoring/rules.js';
 import { levelFor } from '../scoring/engine.js';
 import { esc, icones, avatar } from '../ui.js';
+import { lignePoint } from './fiche-points.js';
 
 const majuscule = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 export const lienSource = (s) => (s ? `<span class="source">Source : ${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.court)}</a>` : esc(s.court)}</span>` : '');
@@ -17,63 +18,22 @@ export const noteHtml = (n) => `<li class="note-${n.type}"><span class="puce-not
 const illisible = (r) => r.missing?.some((m) => ['unreadable', 'notPet', 'sansNote', 'lot'].includes(m));
 
 // ---------- Pour l'animal enregistré ----------
+// Ce qui demande de l'attention d'abord. Ce qui va est résumé en une ligne, avec le détail au toucher.
+function lignesAnimal(lignes) {
+  const ordre = ['attention', 'verif', 'inconnu', 'info'];
+  const aLire = lignes.filter((x) => x.etat !== 'ok').sort((x, y) => ordre.indexOf(x.etat) - ordre.indexOf(y.etat));
+  const bien = lignes.filter((x) => x.etat === 'ok');
+  const liste = (l) => `<ul class="lignes-etat">${l.map((x, i) => (i && l[i - 1].titre === x.titre ? ligne({ ...x, titre: '' }) : ligne(x))).join('')}</ul>`;
+  if (!aLire.length || bien.length < 2) return liste([...aLire, ...bien]);
+  return `${liste(aLire)}<details class="animal-bien"><summary>${icone('ok')}<span><strong>Vérifié, rien à signaler</strong><small>${esc(bien.map((x, i) => (i ? x.titre.toLowerCase() : x.titre)).join(', '))}</small></span><span class="chevron">${icones.chevron}</span></summary>${liste(bien)}</details>`;
+}
 export function pourAnimalHtml(r, profil) {
   const a = r.pourAnimal;
-  if (!profil || !a) {
-    return `<section class="carte pour-animal pour-animal-vide" id="t-compat"><h2>Et pour votre animal ?</h2>
-      <p class="sous">Ajoutez-le pour savoir si ce produit est fait pour lui : espèce, âge, allergies, besoins.</p>
-      <a class="bouton-contour-vert bloc-lien" href="#/animaux/nouveau">${icones.pattes}<span>Ajouter mon animal</span></a></section>`;
-  }
+  if (!profil || !a) return ''; // pas d'animal enregistré : rien (demande de Chloé, 21/12/2026)
   return `<section class="carte pour-animal pa-${a.verdict}" id="t-compat" aria-labelledby="t-animal">
     <div class="animal-tete">${avatar(profil, 44)}<div><h2 id="t-animal">${esc(a.titre)}</h2><p>Analyse faite d'après son profil. <a href="#/animaux/${esc(profil.id)}">Voir son profil</a></p></div></div>
-    <ul class="lignes-etat">${a.lignes.map((x, i) => (i && a.lignes[i - 1].titre === x.titre ? ligne({ ...x, titre: '' }) : ligne(x))).join('')}</ul>
+    ${lignesAnimal(a.lignes)}
   </section>`;
-}
-
-// ---------- En bref ----------
-export function enBref(r) {
-  const c = r.composition;
-  const crit = Object.fromEntries((r.criteria || []).map((x) => [x.id, x]));
-  const moins = (k) => (crit[k]?.notes || []).filter((n) => n.type === 'moins');
-  const L = [];
-  const ajoute = (etat, titre, texte) => L.push({ etat, titre, texte });
-  if (['alimentation', 'friandises'].includes(r.family)) {
-    const p = c.premier;
-    const nom = `${majuscule(p.nom)}${Number.isFinite(p.percent) ? ` (${pourcent(p.percent)})` : ''}`;
-    const carnivore = /^carnivore/.test(rules.species[r.species]?.diet || '');
-    if (carnivore) {
-      if (p.groupe === 'animal') ajoute(p.categorie ? 'info' : 'ok', p.categorie ? 'Un ingrédient animal en premier, sans dire lequel' : 'Un ingrédient animal en premier', `${nom}. C'est l'ingrédient le plus présent.`);
-      else ajoute(r.species === 'chien' ? 'info' : 'attention', 'Le premier ingrédient ne vient pas d\'un animal', `${nom}. C'est l'ingrédient le plus présent.`);
-    } else ajoute('info', 'L\'ingrédient le plus présent', nom);
-    const n = c.lignes.length; const flous = c.categories.length;
-    if (!flous) ajoute('ok', 'Étiquette claire', n > 1 ? `Les ${n} ingrédients sont appelés par leur nom.` : 'L\'ingrédient est appelé par son nom.');
-    else if (c.precisionReconnue < rules.composition.plafondImprecis.sous) ajoute('attention', 'Étiquette floue', `${flous === n ? `Les ${n} ingrédients sont donnés` : `${flous} ingrédients sur ${n} sont donnés`} par grande famille. On ne sait pas exactement ce qu'il y a dedans.`);
-    else ajoute(c.precisionReconnue >= rules.composition.lecture.precisionBonne ? 'ok' : 'info', c.precisionReconnue >= rules.composition.lecture.precisionBonne ? 'Étiquette plutôt claire' : 'Étiquette en partie floue', `${n - flous} ingrédients sur ${n} sont appelés par leur nom.`);
-    if (crit.nutrition && !r.complementaire) {
-      const sansRepere = !crit.nutrition.notes.some((x) => x.type !== 'info');
-      if (sansRepere) ajoute('inconnu', 'Protéines et graisses', 'Pas de repère reconnu pour cet animal.');
-      else if (moins('nutrition').length) ajoute('attention', 'Protéines et graisses : un écart avec les repères', 'Le détail est dans « Pourquoi cette note ? ».');
-      else ajoute('ok', 'Protéines et graisses', 'Conformes aux repères conseillés.');
-    }
-    if ([...moins('composition'), ...moins('sucresSel')].some((x) => /sucre ajouté/.test(x.text))) ajoute('attention', 'Du sucre ajouté', 'Il apparaît dans la liste des ingrédients.');
-    if (crit.additifs) {
-      if (!crit.additifs.evalue) ajoute('inconnu', 'Substances ajoutées', 'La fiche n\'en parle pas.');
-      else if (moins('additifs').length) ajoute('attention', 'Une substance ajoutée à regarder', moins('additifs')[0].text);
-      else ajoute('ok', 'Substances ajoutées', 'Rien à signaler parmi celles qui sont indiquées.');
-    }
-  } else {
-    for (const x of r.criteria || []) {
-      const m = x.notes.find((y) => y.type === 'moins') || x.notes.find((y) => y.type === 'plus');
-      if (m) ajoute(m.type === 'moins' ? 'attention' : 'ok', x.label, m.text);
-    }
-  }
-  return L;
-}
-
-export function enBrefHtml(r) {
-  if (r.status !== 'scored') return '';
-  return `<section class="carte en-bref" aria-labelledby="t-bref"><h2 id="t-bref">En bref</h2>
-    <ul class="lignes-etat">${enBref(r).map(ligne).join('')}</ul></section>`;
 }
 
 // ---------- Ce qu'il y a dedans ----------
@@ -109,18 +69,17 @@ export function compositionHtml(r) {
   const n = c.lignes.length;
   const liste = (l) => l.map(ligneIngredient).join('');
   const legende = c.groupes.map((g) => `<li class="g-${g.id}">${g.nb} ${esc(g.nb > 1 ? g.pluriel : g.label)}</li>`).join('');
-  return `<section class="carte composition" aria-labelledby="t-compo">
-    <h2 id="t-compo">Ce qu'il y a dedans</h2>
-    <p class="sous">${pluriel(n, 'ingrédient')}${c.recettes > 1 ? `, dans ${c.recettes} recettes. Nous détaillons la première` : ''}. ${esc(aliment && n > 1 ? T.ordre : T.ordreSoin)}</p>
+  return `<details class="repli composition"${r.status === 'scored' ? '' : ' open'}><summary>Ce qu'il y a dedans<span>${pluriel(n, 'ingrédient')}</span>${icones.chevron}</summary>
+    <p class="sous">${c.recettes > 1 ? `Ce produit a ${c.recettes} recettes. Nous détaillons la première. ` : ''}${esc(aliment && n > 1 ? T.ordre : T.ordreSoin)}</p>
     ${legende ? `<ul class="legende" aria-label="Répartition des ingrédients">${legende}</ul>` : ''}
     <ol class="ingredients">${liste(c.lignes.slice(0, VISIBLES))}</ol>
     ${n > VISIBLES ? `<details class="ing-suite"><summary>${n - VISIBLES > 1 ? `Voir les ${n - VISIBLES} autres ingrédients` : 'Voir le dernier ingrédient'}</summary><ol class="ingredients">${liste(c.lignes.slice(VISIBLES))}</ol><button type="button" class="replier">Replier la liste</button></details>` : ''}
     ${aliment ? `<h3>Ce qui a été ajouté à la recette</h3>${additifsHtml(c)}` : ''}
     <p class="sous petit">${esc(T.avertissement)}</p>
-  </section>`;
+  </details>`;
 }
 
-// ---------- Matières et recyclage (accessoires) ----------
+// ---------- Matières (accessoires) ----------
 export function matieresHtml(r) {
   const m = r.matieres || [];
   const S = r.sourcesMatieres || {};
@@ -128,16 +87,41 @@ export function matieresHtml(r) {
     ? `<ul class="matieres">${m.map((x) => `<li><p><strong>${esc(x.nom)}</strong> ${x.typeLabel === x.nom ? '' : `<span class="etiq etiq-${x.type}">${esc(x.typeLabel)}</span>`}${x.recycle ? ' <span class="etiq etiq-recycle">Recyclé, selon le vendeur</span>' : x.reutilise ? ' <span class="etiq etiq-recycle">Réutilisé, selon le vendeur</span>' : ''}</p><p>${esc(x.texte)} ${lienSource(x.source)}</p>${x.plus.map((y) => `<p>${esc(y.texte)} ${lienSource(y.source)}</p>`).join('')}${x.id === 'cuir' ? `<p>${esc(rules.texts.chrome)} ${lienSource(S.chrome6)}</p>` : ''}</li>`).join('')}</ul>`
     : '<p class="sous">La fiche ne dit pas en quoi il est fait. Regardez l\'étiquette.</p>';
   const autres = r.autresMatieres?.length ? `<p class="sous">Aussi indiqué, que nous ne savons pas encore expliquer : ${esc(r.autresMatieres.join(', '))}.</p>` : '';
-  const fin = m.some((x) => x.id === 'graines') ? rules.texts.recyclagePlante : m.some((x) => x.id === 'electronique') ? rules.texts.recyclagePile : m.some((x) => x.id === 'carton') ? rules.texts.recyclageCarton : rules.texts.recyclage;
-  const constats = r.constats.length ? `<h3>À surveiller</h3><ul class="notes">${r.constats.map(noteHtml).join('')}</ul>` : '';
-  return `<section class="carte" aria-labelledby="t-mat"><h2 id="t-mat">En quoi est-il fait ?</h2>${m.length || !autres ? liste : ''}${autres}${constats}
-    <h3>Et quand il est usé ?</h3><p>${esc(fin)} ${[rules.texts.recyclagePile, rules.texts.recyclagePlante].includes(fin) ? '' : lienSource(S.bacJaune)}</p>
-    <p class="sous petit">${esc(rules.texts.sansNotePlanete)} ${lienSource(S.directiveVerte)}</p></section>`;
+  return `<section class="points" aria-label="En quoi est-il fait ?"><h2>En quoi est-il fait ?</h2>${m.length || !autres ? liste : ''}${autres}</section>`;
+}
+
+// ---------- Environnement : des faits déclarés, jamais une note (directive (UE) 2024/825) ----------
+export function environnementHtml(r) {
+  const o = r.origine;
+  const S = r.sourcesMatieres || {};
+  const m = r.matieres || [];
+  const faits = r.environment.filter((f) => f !== o.fabrication);
+  const emballage = faits.filter((f) => /emballage|vrac|recharge/i.test(f));
+  const autres = faits.filter((f) => !emballage.includes(f));
+  const L = [];
+  const inconnu = (icone, titre) => L.push({ icone, titre, valeur: 'Non indiqué', court: 'Regardez l\'emballage' });
+  if (o.fabrication) L.push({ icone: 'lieu', titre: 'Fabrication', court: o.fabrication }); else inconnu('lieu', 'Fabrication');
+  if (r.family !== 'jouets') {
+    if (o.ingredients || o.details.length) L.push({ icone: 'lieu', titre: 'Origine des ingrédients', court: o.ingredients || `${o.details.length} ingrédients détaillés, selon le vendeur`, html: o.details.length ? `<ul class="faits">${o.details.map((d) => `<li>${esc(majuscule(d.nom))} : ${esc(d.origine)}</li>`).join('')}</ul>` : '' });
+    else inconnu('lieu', 'Origine des ingrédients');
+  }
+  if (emballage.length) L.push({ icone: 'emballage', titre: 'Emballage', court: emballage.map((f, i) => { const t = f.replace(/^Emballage (déclaré )?(: )?/, ''); return i ? t : majuscule(t); }).join(', ') }); else inconnu('emballage', 'Emballage');
+  for (const f of autres) L.push({ icone: 'label', titre: f.split(' : ')[0], court: f.split(' : ')[1] || 'Déclaré sur la fiche' });
+  if (r.family === 'jouets') {
+    const fin = m.some((x) => x.id === 'graines') ? rules.texts.recyclagePlante : m.some((x) => x.id === 'electronique') ? rules.texts.recyclagePile : m.some((x) => x.id === 'carton') ? rules.texts.recyclageCarton : rules.texts.recyclage;
+    const sansSource = [rules.texts.recyclagePile, rules.texts.recyclagePlante].includes(fin);
+    const recycle = m.filter((x) => x.recycle || x.reutilise);
+    if (recycle.length) L.unshift({ icone: 'tri', titre: 'Matières recyclées ou réutilisées', court: `${recycle.map((x) => x.nom).join(', ')}, selon le vendeur` });
+    L.push({ icone: 'tri', titre: 'Quand il est usé', court: fin === rules.texts.recyclage ? 'Pas dans le bac jaune, demandez à votre commune' : fin === rules.texts.recyclagePile ? 'En magasin ou en déchetterie' : fin === rules.texts.recyclageCarton ? 'Le carton seul va avec les papiers' : 'Demandez à votre commune', texte: fin, source: sansSource ? null : S.bacJaune });
+  }
+  return `<section class="points points-faits" aria-label="Environnement"><h2>Ce que dit la fiche</h2><ul>${L.map((p) => lignePoint(p)).join('')}</ul>
+    <p class="sous petit">Ces informations sont affichées telles qu'elles sont déclarées. Elles ne changent pas la note. En Europe, un label environnemental doit être certifié : nous donnons donc des faits, pas de note. ${lienSource(S.directiveVerte)}</p></section>`;
 }
 
 // ---------- Pourquoi cette note ? ----------
-export function noteExpliqueeHtml(r) {
-  if (r.status !== 'scored') return '';
+export function methodeHtml(r) {
+  const lien = '<a class="lien-secondaire" href="#/methode">Lire toute la méthode</a>';
+  if (r.status !== 'scored') return `<details class="repli"><summary>Méthode de notation${icones.chevron}</summary><p>Ce produit n'a pas de note. Nous notons seulement quand l'étiquette donne assez d'informations et quand des sources sérieuses existent.</p>${lien}</details>`;
   const rangee = (c) => {
     if (!c.evalue) return `<li><details class="critere"><summary><span class="critere-texte"><strong>${esc(c.label)}</strong><small>${esc(c.question)}</small></span><span class="critere-valeur non-compte">On ne sait pas</span><span class="chevron">${icones.chevron}</span></summary><div class="critere-detail"><ul class="notes">${c.notes.map(noteHtml).join('')}</ul></div></details></li>`;
     const ratio = c.points / c.max; const niveau = levelFor(ratio * 100);
@@ -150,24 +134,12 @@ export function noteExpliqueeHtml(r) {
   const somme = comptes.reduce((s, c) => s + c.points, 0); const max = comptes.reduce((s, c) => s + c.max, 0);
   const calcul = `${comptes.map((c) => c.points).join(' + ')} = ${somme} sur ${max}${max !== 100 ? `, soit ${r.rawTotal} sur 100` : ''}.`;
   const limite = (r.infos || []).filter((n) => !r.criteria.some((c) => c.notes.includes(n)));
-  return `<section class="carte pourquoi" aria-labelledby="t-note">
-    <h2 id="t-note">Pourquoi ${r.score} sur 100 ?</h2>
+  return `<details class="repli pourquoi"><summary>Méthode de notation${icones.chevron}</summary>
+    <p class="sous">Pourquoi ${r.score} sur 100 ? Voici le calcul.</p>
     <ul class="liste-pourquoi">${r.criteria.map(rangee).join('')}</ul>
     <p class="calcul"><strong>Le calcul :</strong> ${esc(calcul)}${limite.map((n) => ` ${esc(n.text)} ${lienSource(n.source)}`).join('')}</p>
-    <a class="lien-secondaire" href="#/methode">Comment nous notons</a>
-  </section>`;
-}
-
-// ---------- Origine et emballage ----------
-export function origineHtml(r) {
-  const o = r.origine;
-  const emballage = r.environment.filter((f) => f !== o.fabrication);
-  const details = o.details.length ? `<details class="ing-suite"><summary>Origine de chaque ingrédient, selon le vendeur</summary><ul class="faits">${o.details.map((d) => `<li>${esc(majuscule(d.nom))} : ${esc(d.origine)}</li>`).join('')}</ul></details>` : '';
-  return `<section class="carte" aria-labelledby="t-origine"><h2 id="t-origine">D'où vient-il ?</h2>
-    ${o.connue ? `<ul class="faits">${o.fabrication ? `<li>${esc(o.fabrication)}</li>` : ''}${o.ingredients ? `<li>Origine des ingrédients indiquée : ${esc(o.ingredients)}</li>` : ''}</ul>${details}` : `<p>${esc(rules.texts.origineInconnue)}</p>`}
-    <h3>Son emballage</h3>
-    ${emballage.length ? `<ul class="faits">${emballage.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>` : `<p class="faits-aucun">${esc(rules.environment.texts.none)}</p>`}
-    <p class="sous petit">Ces informations sont affichées telles qu'elles sont déclarées. Elles ne changent pas la note.</p></section>`;
+    ${lien}
+  </details>`;
 }
 
 // ---------- Peut-on s'y fier ? ----------
@@ -191,20 +163,8 @@ export function fiabilite(r, produit) {
   return { complet, lignes: L };
 }
 
-export function fiabiliteHtml(r, produit) {
-  return `<section class="carte fiabilite" aria-labelledby="t-fiable"><h2 id="t-fiable">Peut-on s'y fier ?</h2>
-    <ul class="lignes-etat">${fiabilite(r, produit).lignes.map(ligne).join('')}</ul>
-    <a class="lien-fabricant" href="#/fabricants">Vous êtes le fabricant et vous voyez une erreur ? Écrivez-nous ${icones.chevron}</a></section>`;
-}
-
-export const badgeFiabilite = (r, produit) => {
-  const f = fiabilite(r, produit);
-  const manque = f.lignes.filter((x) => ['inconnu', 'verif'].includes(x.etat)).map((x) => x.titre.toLowerCase());
-  return `<p class="badge-fiabilite ${f.complet ? 'complet' : 'partiel'}">${f.complet ? icones.ok : icones.info}<span>${f.complet ? 'Fiche complète' : `Fiche incomplète : ${esc(manque.join(', '))}`}</span></p>`;
-};
-
 // ---------- Sources ----------
-export function sourcesHtml(r) {
+export function sourcesHtml(r, produit) {
   const vues = new Map();
   const ajouter = (s) => { if (s?.url && !vues.has(s.key)) vues.set(s.key, s); };
   r.alerts.forEach((a) => ajouter(a.source));
@@ -219,11 +179,12 @@ export function sourcesHtml(r) {
     r.composition.lignes.forEach((l) => { ajouter(l.source); ajouter(l.note?.source); });
     r.composition.additifsAffiches.forEach((a) => ajouter(a.source));
   }
-  if (!vues.size) return '';
   const cites = [...vues.values()].map((s) => `${s.court} ${s.titre}`).join(' | ');
   const qui = rules.organismes.filter(([nom]) => cites.includes(nom));
-  return `<details class="carte sources"><summary>Nos sources pour cette fiche (${vues.size})</summary>
+  return `<details class="repli sources"><summary>Nos sources pour cette fiche<span>${vues.size || ''}</span>${icones.chevron}</summary>
+    <h3>Les informations du produit</h3><ul class="lignes-etat">${fiabilite(r, produit).lignes.map(ligne).join('')}</ul>
+    ${vues.size ? '<h3>Les références</h3>' : ''}
     ${qui.length ? `<ul class="qui">${qui.map(([nom, t]) => `<li><strong>${esc(nom)}</strong> : ${esc(t)}</li>`).join('')}</ul>` : ''}
-    <ol>${[...vues.values()].map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.titre)}</a></li>`).join('')}</ol>
+    ${vues.size ? `<ol>${[...vues.values()].map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.titre)}</a></li>`).join('')}</ol>` : ''}
   </details>`;
 }

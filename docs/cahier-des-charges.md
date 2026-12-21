@@ -11,7 +11,7 @@ Source : dossier projet « GREENPATTES Scan » de Chloé (Bureau GREENPATTES). C
 | Espèces | Toutes : chiens, chats, lapins, cobayes, chinchillas, rongeurs, furets, oiseaux, poissons, reptiles, chevaux |
 | Familles | Alimentation et friandises, soins et hygiène, litières, jouets et accessoires ; sans données suffisantes → « En cours d'analyse » + ajout par photos |
 | Reconnaissance | Code-barres (gratuit, illimité) ; photo du paquet par IA de vision (10 par mois en gratuit, illimité en Premium, plafond d'usage raisonnable 200/mois) |
-| Analyse | Score Santé /100 (composition, additifs, qualité nutritionnelle) ; adaptation au profil (espèce, âge, allergies, alerte si toxique) ; informations environnementales **factuelles** (pas de note A à E) |
+| Analyse | Score /100 (composition, additifs, qualité nutritionnelle) ; adaptation au profil (espèce, âge, allergies, alerte si toxique) ; informations environnementales **factuelles** (pas de note A à E) |
 | Méthode | Publique, sourcée, versionnée, marquée provisoire ; pas de comité vétérinaire ; « Ne remplace pas l'avis d'un vétérinaire » |
 | Lien greenpattes.com | Discret ; « Disponible sur GREENPATTES · Voir le produit » seulement si le produit scanné est vendu sur le site ; rien sur les alternatives |
 | Catalogue GREENPATTES | Mis à jour chaque nuit depuis le site public ; correspondance marque + nom (pas d'EAN dans PrestaShop) |
@@ -92,3 +92,4 @@ Informations environnementales (factuelles, sans note) : emballage déclaré (re
 - Appliqué ainsi : l'origine et les matières sont des informations, sans effet sur la note (origine presque toujours absente des fiches ; pas de note environnementale, voir `cadre-juridique.md`). Huile essentielle déconseillée au chat par le PDSA, sans dose indiquée : 49/100 au plus (la règle 1, à 10, reste pour les autres substances signalées).
 - Classements : tous les rayons, avec les titres du menu de greenpattes.com. Un appui sur un rayon ouvre sa liste. Les rayons sans note (accessoires, certains aliments complémentaires, certains soins) sont rangés par ordre alphabétique, avec les matières.
 - Alertes de rappel officielles dans l'appli : gratuites pour tous. **Premium : un e-mail en plus** (demande de Chloé, 21/12).
+- **Fiche produit (Chloé, 21/12, d'après Yuka)** : partage et favori, titre, marque, note /100 et pastille, analyse pour l'animal (rien sans animal), onglets « Composition » ou « Matières » et « Environnement », « Les qualités » en vert, « Les points de vigilance » en rouge, « Méthode de notation », « Nos sources pour cette fiche », « Un problème sur ce produit ? », mentions. Plus de « Score Santé » ni de version sur la fiche.

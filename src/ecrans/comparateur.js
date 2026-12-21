@@ -14,7 +14,7 @@ function invitationPremium() {
   return `<section class="carte premium-carte">
     ${illustrationAccueil()}
     <h2>Le comparateur fait partie de Premium</h2>
-    <p class="sous centre">Mettez jusqu'à ${MAX_COMPARAISON} produits côte à côte : score Santé, critère par critère, et ce qui convient ou non à votre animal.</p>
+    <p class="sous centre">Mettez jusqu'à ${MAX_COMPARAISON} produits côte à côte : score, critère par critère, et ce qui convient ou non à votre animal.</p>
     <a class="bouton-principal bloc" href="#/premium">Découvrir Premium</a>
   </section>`;
 }
@@ -59,7 +59,7 @@ function tableau(items, profil) {
   return `<section class="carte cmp" style="--n:${n}">
     <div class="cmp-grille">
       ${tetes.join('')}
-      ${ligne('Score Santé', scores)}
+      ${ligne('Score', scores)}
       ${profil ? ligne(`Pour ${esc(profil.name)}`, items.map(({ r }) => cell(compatTexte(r, profil)))) : ''}
       ${criteres}
     </div>

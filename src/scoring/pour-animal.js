@@ -17,7 +17,8 @@ export function analyserPourAnimal(r, profil, rules, sources) {
   const de = (sujet) => lignes.filter((l) => l.sujet === sujet);
   const etatDe = (l) => (l.type === 'alerte' ? 'attention' : l.type === 'verif' ? 'verif' : 'info');
   const out = [];
-  const ajoute = (etat, titre, texte, source) => out.push({ etat, titre, texte, source });
+  const prefixe = `Pour ${nom} : `; // inutile dans la carte de cet animal
+  const ajoute = (etat, titre, brut, source) => { const t = String(brut); const texte = t.startsWith(prefixe) ? t.slice(prefixe.length).replace(/^./, (c) => c.toUpperCase()) : t; out.push({ etat, titre, texte, source }); };
   const aliment = ['alimentation', 'friandises'].includes(r.family);
 
   // 1. Est-ce fait pour son espèce ?
@@ -79,6 +80,11 @@ export function analyserPourAnimal(r, profil, rules, sources) {
 
   if (r.supplement) ajoute('inconnu', T.complement, fill(T.complementAvis, v));
 
+  // Autres espèces : écarts avec les repères et règles propres à l'espèce (mélange de type muesli pour un lapin…)
+  if (r.species === profil.species && !ref?.jeune) {
+    for (const n of (r.criteria || []).flatMap((c) => c.notes)) if (n.type === 'moins' && ['nutrition', 'espece'].includes(n.cle)) ajoute('verif', T.besoins, n.text, n.source);
+  }
+
   // 6. Poids annoncé sur l'étiquette
   for (const l of de('poids')) ajoute(etatDe(l), T.poids, l.text, l.source);
 
@@ -96,6 +102,8 @@ export function analyserPourAnimal(r, profil, rules, sources) {
   const etats = new Set(out.map((x) => x.etat));
   // Une question restée sans réponse interdit le « rien de gênant » (sauf la taille d'un accessoire, jamais connue)
   const sansReponse = out.some((x) => x.etat === 'inconnu' && x.titre !== T.taille);
-  const verdict = etats.has('attention') ? 'attention' : etats.has('verif') ? 'verif' : sansReponse ? 'partiel' : 'ok';
+  // Une note basse ou un point de vigilance interdit aussi « rien de gênant » : l'encadré renvoie alors plus bas
+  const aLire = Boolean(r.plafond) || (r.weaknesses || []).some((n) => !(n.cle === 'noms' && r.composition?.precisionReconnue >= rules.composition.lecture.precisionBonne)) || (r.constats || []).some((n) => n.type === 'moins');
+  const verdict = etats.has('attention') ? 'attention' : etats.has('verif') ? 'verif' : sansReponse ? 'partiel' : aLire ? 'lire' : 'ok';
   return { nom, verdict, titre: fill(T.verdict[verdict], v), lignes: out };
 }

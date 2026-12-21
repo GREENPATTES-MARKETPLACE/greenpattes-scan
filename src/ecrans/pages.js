@@ -26,7 +26,7 @@ export function pageMethode() {
   const liste = Object.values(sources).filter((s) => s.url).map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.titre)}</a></li>`).join('');
   const points = (k) => `<ul class="crit-liste">${rules.families[k].criteria.map((c) => `<li><span class="crit-nom">${esc(c.label)}</span><span class="crit-barre" aria-hidden="true"><i style="width:${c.max}%"></i></span><span class="crit-max">${c.max}&nbsp;pts</span></li>`).join('')}</ul>`;
   const qui = rules.organismes.map(([nom, t]) => `<li><strong>${esc(nom)}</strong> : ${esc(t)}</li>`).join('');
-  return page('Comment nous notons', `
+  return page('Méthode de notation', `
     <section class="carte">
       <h2>Une note sur 100, la même règle pour tous</h2>
       ${niveauxHtml()}
@@ -94,8 +94,8 @@ export function pageMethode() {
 export function pageClassement() {
   return page('Comment nous classons', `
     <section class="carte">
-      <h2>Un seul critère : le score Santé</h2>
-      <p>Les classements et les alternatives sont triés uniquement par score Santé, du plus élevé au plus bas. Aucune marque ne paie pour être mieux placée.</p>
+      <h2>Un seul critère : le score</h2>
+      <p>Les classements et les alternatives sont triés uniquement par score, du plus élevé au plus bas. Aucune marque ne paie pour être mieux placée.</p>
       <p>Les produits vendus sur greenpattes.com sont notés et classés avec exactement les mêmes règles. Le lien « Disponible sur GREENPATTES » n'apparaît que sur la fiche du produit scanné, jamais sur les alternatives.</p>
       <p>Les rayons reprennent le menu de greenpattes.com. Les listes sont mises à jour chaque nuit. Un article vendu en plusieurs couleurs apparaît une seule fois. Les accessoires, certains aliments complémentaires et certains soins n'ont pas de note : il n'y a donc pas de classement, ils sont rangés par ordre alphabétique.</p>
       <p>Aliments, friandises et litières : nous comparons ceux d'Open Pet Food Facts et d'Open Products Facts vendus en France, et ceux de greenpattes.com dont la page publie la composition. Seuls les produits de la même espèce et de la même catégorie, avec un score, sont comparés.</p>
@@ -130,13 +130,13 @@ export function pageAide() {
   return page('Aide', `
     ${groupe('Utiliser l\'appli', [
       q('Comment scanner un produit ?', 'Touchez « Scanner », autorisez la caméra, puis placez le code-barres dans le cadre. Vous pouvez aussi saisir le code à la main ou chercher le produit par son nom.'),
-      q('Comment trouver les produits les mieux notés ?', 'Touchez l\'icône Classements en haut de l\'écran, puis choisissez l\'animal et un rayon. Pour les chiens et les chats, le filtre « Âge » garde les produits dont l\'étiquette annonce cet âge. Dans une recherche, les puces filtrent par espèce ou gardent seulement les produits notés. L\'ordre est toujours celui du score Santé. <a href="#/classement-explique">Comment nous classons</a>.'),
+      q('Comment trouver les produits les mieux notés ?', 'Touchez l\'icône Classements en haut de l\'écran, puis choisissez l\'animal et un rayon. Pour les chiens et les chats, le filtre « Âge » garde les produits dont l\'étiquette annonce cet âge. Dans une recherche, les puces filtrent par espèce ou gardent seulement les produits notés. L\'ordre est toujours celui du score. <a href="#/classement-explique">Comment nous classons</a>.'),
       q('Comment partager une fiche ?', 'Sur une fiche notée, touchez le bouton Partager (carré avec une flèche) à côté de l\'étoile des favoris. Le lien et le score partent par SMS, messagerie ou e-mail. Sur ordinateur, le lien est copié. Aucune information sur vous ou votre animal n\'est envoyée.'),
       q('Le produit est introuvable', 'Il n\'est pas encore dans nos bases. Sur sa fiche, touchez « Ajouter ce produit » et prenez 3 photos (face avant, composition, code-barres) : l\'équipe GREENPATTES vérifie les informations, puis la fiche est disponible pour tous et vous recevez un e-mail.'),
       q('Comment installer l\'appli sur mon téléphone ?', '<strong>iPhone</strong> : ouvrez l\'appli dans Safari, touchez le bouton Partager (carré avec une flèche), puis « Sur l\'écran d\'accueil ». <strong>Android</strong> : ouvrez l\'appli dans Chrome, touchez le menu ⋮, puis « Installer l\'application » ou « Ajouter à l\'écran d\'accueil ». L\'icône GREENPATTES Scan s\'ouvre ensuite en plein écran, comme une application.'),
     ])}
     ${groupe('Notes et alertes', [
-      q('Que veut dire le score Santé ?', 'C\'est une note sur 100 calculée à partir de la composition, des additifs et de la qualité nutritionnelle, selon une méthode publique et sourcée. <a href="#/methode">Voir la méthode</a>.'),
+      q('Que veut dire le score ?', 'C\'est une note sur 100 calculée à partir de la composition, des additifs et de la qualité nutritionnelle, selon une méthode publique et sourcée. <a href="#/methode">Voir la méthode</a>.'),
       q('Pourquoi certains produits n\'ont pas de note ?', 'Quand l\'étiquette connue ne donne pas assez d\'informations (composition ou constituants analytiques manquants), la fiche indique « En cours d\'analyse » plutôt qu\'une note approximative : vous pouvez la compléter avec « Ajouter ce produit ». Les médicaments vétérinaires ne sont jamais notés : demandez conseil à votre vétérinaire.'),
       q('Pourquoi « Ne convient pas à mon animal » ?', 'L\'appli compare le produit au profil de votre animal : espèce, âge, allergies, sensibilités et, quand l\'étiquette l\'annonce, poids de l\'animal (« 11-25 kg »). « À vérifier » signale un point à contrôler sur l\'emballage. Le score reste le même pour tous. Seule la compatibilité change.'),
       q('Comment sont mises à jour les alertes de rappel ?', 'Chaque nuit, l\'appli récupère toute seule la liste officielle des rappels de RappelConso, le site de l\'État. Elle la compare avec vos favoris et tous les produits que vous avez scannés, sur votre téléphone. Si un produit est concerné, l\'alerte s\'affiche quand vous ouvrez l\'appli et sur la fiche du produit. C\'est gratuit pour tous. Avec Premium, vous recevez aussi un e-mail. <a href="#/rappels">Voir les rappels</a>.'),

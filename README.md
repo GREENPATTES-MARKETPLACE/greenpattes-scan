@@ -1,6 +1,6 @@
 # GREENPATTES Scan
 
-Appli web installable qui analyse les produits pour animaux (code-barres et photo) : score Santé sur 100, alertes adaptées à l'animal, informations environnementales factuelles.
+Appli web installable qui analyse les produits pour animaux (code-barres et photo) : score sur 100, alertes adaptées à l'animal, informations environnementales factuelles.
 
 Voir `CLAUDE.md`, `BACKLOG.md` et `docs/`.
 

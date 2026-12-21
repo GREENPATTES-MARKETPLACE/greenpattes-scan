@@ -47,9 +47,8 @@ test('alimentation : un aliment complet correct obtient une note élevée et sou
   assert.deepEqual(r.criteria.map((c) => c.max), [30, 50, 20]);
   const comptes = r.criteria.filter((c) => c.evalue); // un critère non renseigné n'est pas compté
   assert.equal(Math.round((comptes.reduce((s, c) => s + c.points, 0) / comptes.reduce((s, c) => s + c.max, 0)) * 100), r.score);
-  assert.match(r.mentions.methode, /Méthode publique et sourcée, version 2\.3-provisoire — Ne remplace pas l'avis d'un vétérinaire/);
+  assert.match(r.mentions.methode, /^Méthode publique et sourcée — Ne remplace pas l'avis d'un vétérinaire/);
   assert.match(r.mentions.odbl, /contributeurs Open Pet Food Facts/);
-  assert.match(r.scoreLine, /^Score Santé : \d+\/100 selon la méthode GREENPATTES Scan, version/);
 });
 
 test('règle 1 : substance toxique pour l\'espèce → alerte factuelle et score plafonné à 10', () => {
@@ -209,7 +208,7 @@ test('le moteur suit rules.js (aucune valeur en dur)', () => {
   const p = { ...croquettesChat, ingredientsText: croquettesChat.ingredientsText + ', perméthrine' };
   const r = analyze(p, profilChat, custom, sources);
   assert.ok(r.score <= 5);
-  assert.match(r.mentions.methode, /9\.9-test/);
+  assert.equal(r.methodVersion, '9.9-test');
 });
 
 test('méthode : chaque règle pénalisante cite une source existante', () => {
