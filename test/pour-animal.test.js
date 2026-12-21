@@ -79,7 +79,7 @@ test('matières : rien d’inventé, rien de caché', () => {
   assert.ok(r.matieres[0].reutilise);
   assert.match(matieresHtml(a('Cuir, Bouclerie en acier nickelé')), /nickel peut donner des allergies/);
   assert.match(matieresHtml(a('Coton, Zblorg')), /Aussi indiqué.*Zblorg/);
-  const sansPvc = (t) => a(t).constats.some((n) => /Pas de PVC/.test(n.text));
+  const sansPvc = (t) => a(t).constats.some((n) => /ne cite ni PVC/.test(n.text)); // un constat, jamais « pas de PVC »
   assert.equal(sansPvc('Coton, Bois'), true);
   assert.equal(sansPvc('Cuir, Doublure simili cuir'), false);
   assert.equal(sansPvc('Coton, Zblorg'), false);

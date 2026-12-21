@@ -33,7 +33,7 @@ export function analyserPourAnimal(r, profil, rules, sources) {
   const autreEspece = de('espece').some((l) => l.type === 'alerte'); // pas fait pour lui : l'alerte suffit
   const listeEspece = rules.toxics[profil.species] || [];
   const cherche = [...new Set(listeEspece.map((t) => t.label))];
-  const fiable = r.composition && r.composition.partReconnue >= rules.composition.lecture.partFiable && !(r.family === 'soins' && r.composition.categories.length);
+  const fiable = r.composition && r.composition.partReconnue >= rules.composition.lecture.partFiable && !(r.family === 'soins' && (r.composition.categories.length || r.melanges?.length));
   if (de('substance').length) for (const l of de('substance')) ajoute(etatDe(l), T.substances, l.text, l.source);
   else if (autreEspece) { /* rien à rassurer */ }
   else if (r.composition?.lignes.length && !r.missing?.includes('unreadable') && r.family !== 'jouets') {
@@ -101,6 +101,13 @@ export function analyserPourAnimal(r, profil, rules, sources) {
   if (points.length && r.family !== 'jouets' && !autreEspece) ajoute('inconnu', T.sante, fill(T.santeInconnue, { ...v, liste: points.join(', ').toLowerCase() }));
 
   // 8. Accessoires : ce que l'appli ne peut pas voir
+  // Matière inconnue ou non indiquée : jamais « rien de gênant »
+  if (r.family === 'jouets' && r.matieres) {
+    if (!r.matieres.length && !r.autresMatieres?.length) ajoute('inconnu', T.matieres, T.matieresAbsentes);
+    else if (r.autresMatieres?.length || r.matieres.some((m) => m.type === 'inconnue')) ajoute('inconnu', T.matieres, T.matieresFloues);
+    const mache = String(profil.machonneur) === 'true';
+    if (mache && r.aMacher) ajoute('verif', T.sante, fill(T.machonne, v), src('corpsEtrangers'));
+  }
   if (r.tailleUtile) ajoute('inconnu', T.taille, fill(T.tailleInconnue, v));
 
   const etats = new Set(out.map((x) => x.etat));

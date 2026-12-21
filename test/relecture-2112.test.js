@@ -1,0 +1,65 @@
+// Points trouvés par la relecture indépendante du 21/12/2026 (séance de 15 h 47).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { analyze } from '../src/scoring/engine.js';
+import { pointsFiche } from '../src/ecrans/fiche-points.js';
+
+const rex = { name: 'Rex', species: 'chien', ageMonths: 108, weightKg: 30, allergies: ['poulet'], machonneur: 'true' };
+const ligne = (r, titre) => r.pourAnimal.lignes.filter((l) => l.titre === titre);
+
+test('un aliment rangé avec des accessoires reste un aliment, sans verdict rassurant', () => {
+  const croquettes = analyze({ source: 'opf', name: 'Royal Canin Labrador Junior 1kg', categoriesTags: ['en:animal-feed', 'en:dog-and-cat-food', 'en:dry-food-for-dogs', 'en:live-plant-and-animal-material-and-accessories-and-supplies'] }, rex);
+  assert.equal(croquettes.family, 'alimentation');
+  assert.notEqual(croquettes.pourAnimal.verdict, 'ok');
+  assert.equal(analyze({ source: 'opff', name: 'sport dog', categoriesTags: ['en:large', 'en:toy'], ingredientsText: 'poultry by-product meal, wheat' }).family, 'alimentation');
+  assert.equal(analyze({ source: 'opf', name: 'Balle', categoriesTags: ['en:dog-toy-balls'] }).family, 'jouets');
+  assert.equal(analyze({ source: 'opf', name: 'Gamelle inox', categoriesTags: ['en:pet-food-bowls'] }).family, 'jouets');
+});
+
+test('accessoire : une matière absente ou inconnue interdit « Rien de gênant »', () => {
+  const a = (ingredientsText, name = 'Collier pour chien') => analyze({ source: 'greenpattes', name, species: 'chien', family: 'jouets', ingredientsText }, { ...rex, machonneur: null }).pourAnimal.verdict;
+  assert.equal(a('Coton'), 'ok');
+  assert.equal(a('Coton, Porte et fermetures'), 'partiel');
+  assert.equal(a(''), 'partiel');
+});
+
+test('jouet et animal qui mâchonne : à vérifier', () => {
+  const r = analyze({ source: 'greenpattes', name: 'Balle en caoutchouc', species: 'chien', family: 'jouets', ingredientsText: 'Caoutchouc naturel 100 %' }, rex);
+  assert.equal(r.pourAnimal.verdict, 'verif');
+});
+
+test('mode d’emploi et numéro de lot : jamais des ingrédients', () => {
+  const r = analyze({ source: 'opff', name: 'Croquettes chien', species: 'chien', ingredientsText: 'protéines de volaille déshydratées, maïs, riz. MODE D\'EMPLOI.\' voirtab/eau. Numéro de lot et d\'identifiant usine, à utiliser de préférence avant: voirsur l\'emballage.', analysis: { protein: 30, fat: 11 } });
+  assert.deepEqual(r.composition.lignes.map((l) => l.nom), ['protéines de volaille déshydratées', 'maïs', 'riz']);
+  // Colonnes mélangées à la lecture : la recette continue après la consigne, rien n'est coupé
+  const m = analyze({ source: 'opff', name: 'Croquettes chat', species: 'chat', ingredientsText: 'Viande 36%, riz, à utiliser de préférence avant: petits pois (9%), saumon (5%)', analysis: { protein: 30, fat: 11 } });
+  assert.ok(m.composition.lignes.some((l) => /saumon/.test(l.nom)));
+});
+
+test('un ingrédient non reconnu n’est pas compté comme « appelé par son nom »', () => {
+  const r = analyze({ source: 'opff', name: 'Croquettes chien', species: 'chien', ingredientsText: 'poulet 30 %, maïs, riz, zblorg', analysis: { protein: 30, fat: 15 } });
+  const q = pointsFiche(r).qualites.find((x) => /^Étiquette/.test(x.titre));
+  assert.equal(q.titre, 'Étiquette plutôt claire'); assert.equal(q.valeur, '3 sur 4');
+});
+
+test('litière : « Adjuvants : conformes à la législation » n’est pas un ingrédient', () => {
+  const r = analyze({ source: 'opf', name: 'Litière', categoriesTags: ['en:pet-litter'], ingredientsText: 'Gel de silice 100%, Adjuvants : conformes à la législation en vigueur' });
+  assert.equal(r.composition.lignes.length, 1);
+});
+
+test('soins : polysorbate, sel et oxyde de zinc bien expliqués', () => {
+  const l = analyze({ source: 'releve', name: 'Mousse chat', species: 'chat', family: 'soins', ingredientsText: 'Aqua, Polysorbate 20, Sodium Chloride, Potassium Sorbate, Zinc Oxide' }).composition.lignes;
+  assert.deepEqual(l.map((x) => x.id), ['s-eau', 's-tensio', 's-sel', 's-conserv', 's-zinc']);
+});
+
+test('soin au mélange non détaillé : pas de « rien à signaler », et les ingrédients à surveiller restent dits', () => {
+  const b = analyze({ source: 'releve', name: 'Baume chien', species: 'chien', family: 'soins', ingredientsText: 'Cera alba, Tocopherol, Calendula', melange: 'huiles végétales' }, rex);
+  assert.equal(ligne(b, 'Ce qu\'il doit éviter')[0].etat, 'inconnu');
+  const z = analyze({ source: 'greenpattes', name: 'Crème solaire chien', species: 'chien', family: 'soins', ingredientsText: 'Base lavante douce, Oxyde de zinc' });
+  assert.equal(z.score, null); assert.ok(pointsFiche(z).vigilances.some((v) => v.titre === 'Oxyde de zinc'));
+});
+
+test('parfum d’ambiance : pas un soin, pas de note', () => {
+  const r = analyze({ source: 'greenpattes', name: 'Spray oiseaux – parfum d’ambiance', species: 'oiseau', family: 'soins', ingredientsText: 'Eau, Alcool dénaturé, Huile essentielle de lavandin, Huile essentielle de citron, Limonène' });
+  assert.equal(r.score, null); assert.deepEqual(r.missing, ['ambiance']);
+});

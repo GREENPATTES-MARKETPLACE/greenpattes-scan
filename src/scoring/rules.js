@@ -106,7 +106,7 @@ export const sources = {
 };
 
 export default {
-  version: '2.4-provisoire',
+  version: '2.5-provisoire',
   date: '2026-12-21',
   provisional: true,
   provisionalNotice: 'Méthode provisoire, publique et sourcée : elle peut évoluer. Elle ne remplace pas l\'avis d\'un vétérinaire.',
@@ -119,6 +119,7 @@ export default {
     { version: '2.2-provisoire', date: '2026-12-21', note: 'Aliments complémentaires donnés en petite quantité (huile de saumon, levure de bière, plantes…) : pas de note, car les repères de protéines et de graisses sont faits pour les repas.' },
     { version: '2.3-provisoire', date: '2026-12-21', note: 'Soins contenant de l\'huile essentielle d\'arbre à thé sans dose indiquée : 49/100 au plus au lieu de 10, comme les autres huiles essentielles, car les cas publiés concernent l\'huile concentrée. Dans un aliment, la limite reste 10. Propylène glycol : la règle ne vaut que pour les aliments du chat, comme sa source.' },
     { version: '2.4-provisoire', date: '2026-12-21', note: 'Un aliment sous un minimum conseillé ne dépasse plus 74/100. Produit pour deux espèces : la plus exigeante compte. Lapin, rongeurs, furet, perroquets et cheval : seul le minimum retire des points. Poissons, reptiles et autres oiseaux : protéines et graisses exclues du calcul, faute de repère assez sûr. Litière végétale agglomérante : plus signalée comme poussiéreuse. Huile essentielle d\'arbre à thé vendue pure : 10/100 au plus.' },
+    { version: '2.5-provisoire', date: '2026-12-21', note: 'Parfums d\'ambiance : pas de note, car nous n\'avons pas de source pour juger un produit vaporisé dans la pièce. Consignes d\'emballage mal séparées de la recette : elles ne sont plus comptées comme des ingrédients. Un aliment rangé par erreur avec des accessoires est de nouveau lu comme un aliment.' },
   ],
 
   mentions: {
@@ -230,6 +231,8 @@ export default {
       quiTresJeune: { chien: 'un chiot de moins de 14 semaines', chat: 'un chaton' }, quiJeune: { chien: 'un chiot de plus de 14 semaines', chat: 'un chaton' }, quiCalme: { chien: 'un chien calme', chat: 'un chat calme, stérilisé ou d\'intérieur' }, quiAdulte: { chien: 'un chien adulte actif', chat: 'un chat adulte actif' },
       besoins: 'Ses besoins', poidsGraisses: '{nom} a un peu de poids en trop, d\'après son profil. Cet aliment contient {g} de graisses hors eau, et les graisses apportent beaucoup d\'énergie. Demandez à votre vétérinaire la bonne quantité.', poidsSterilise: '{nom} est stérilisé, d\'après son profil. Un animal stérilisé prend plus facilement du poids. Cet aliment contient {g} de graisses hors eau : ce qui compte surtout, c\'est la bonne quantité.', poids: 'Son poids', sante: 'Sa santé et son mode de vie',
       santeInconnue: 'Dans son profil : {liste}. L\'étiquette ne suffit pas pour dire si ce produit lui convient : demandez à votre vétérinaire.',
+      matieres: 'Les matières', matieresAbsentes: 'La fiche ne dit pas en quoi il est fait : nous ne pouvons rien vérifier.', matieresFloues: 'Une partie des matières n\'est pas précisée ou nous est inconnue. Demandez au vendeur.',
+      machonne: '{nom} mâchonne beaucoup ses jouets. Vérifiez qu\'il ne peut ni l\'avaler ni en arracher des morceaux.',
       taille: 'Sa taille', tailleInconnue: 'L\'appli ne peut pas savoir si la taille convient à {nom} : mesurez avant d\'acheter.',
       verdict: { lire: 'Pas d\'alerte pour {nom}, mais lisez les points de vigilance', partiel: 'Nous ne pouvons pas tout vérifier pour {nom}', ok: 'Rien de gênant trouvé pour {nom}', verif: 'À vérifier pour {nom}', attention: 'Attention pour {nom}' },
     },
@@ -258,10 +261,12 @@ export default {
     toxicProfile: 'Pour {name} : contient {substance}, substance signalée comme toxique pour {article} par {source}.',
     allergenVague: 'L\'étiquette ne dit pas tout (« {words} ») : il peut y avoir {allergen}, signalé comme allergie dans le profil de {name}. Demandez au fabricant.',
     allergenUnknown: 'Composition non disponible : impossible de vérifier s\'il contient {allergen}, signalé comme allergie dans le profil de {name}.',
-    missing: { lecture: 'trop d\'ingrédients que l\'appli n\'arrive pas à lire ou à comprendre : une note ne serait pas fiable', soin: 'trop peu d\'ingrédients que nous savons évaluer', complement: 'un aliment complémentaire donné en petite quantité ne se compare pas à un repas', lot: 'plusieurs produits différents : chacun est à analyser à part', moisture: 'la quantité d\'eau n\'est pas indiquée : impossible de comparer les protéines', mainIngredient: 'nous ne savons pas évaluer le premier ingrédient pour cet animal', unreadable: 'la liste des ingrédients est illisible', ingredients: 'la liste des ingrédients manque', analysis: 'les taux de protéines et de graisses manquent', species: 'on ne sait pas pour quel animal il est fait', material: 'la matière n\'est pas indiquée, ou trop vague (« plastique » seul, par exemple)', implausible: 'les chiffres indiqués sont impossibles (sans doute une erreur de saisie)' },
+    missing: { ambiance: 'un parfum pour la pièce ne se compare pas à un soin', lecture: 'trop d\'ingrédients que l\'appli n\'arrive pas à lire ou à comprendre : une note ne serait pas fiable', soin: 'trop peu d\'ingrédients que nous savons évaluer', complement: 'un aliment complémentaire donné en petite quantité ne se compare pas à un repas', lot: 'plusieurs produits différents : chacun est à analyser à part', moisture: 'la quantité d\'eau n\'est pas indiquée : impossible de comparer les protéines', mainIngredient: 'nous ne savons pas évaluer le premier ingrédient pour cet animal', unreadable: 'la liste des ingrédients est illisible', ingredients: 'la liste des ingrédients manque', analysis: 'les taux de protéines et de graisses manquent', species: 'on ne sait pas pour quel animal il est fait', material: 'la matière n\'est pas indiquée, ou trop vague (« plastique » seul, par exemple)', implausible: 'les chiffres indiqués sont impossibles (sans doute une erreur de saisie)' },
     complement: 'Cet aliment complémentaire se donne en petite quantité, en plus des repas. Nos repères sont faits pour les repas : ils ne permettent pas de le noter. L\'appli ne vérifie pas les effets annoncés.',
     lot: 'Ce lot réunit des produits différents (aliment, soin, accessoire…) : aucune note unique n\'aurait de sens. Consultez la fiche de chaque produit.',
     sansNote: 'Nous n\'avons trouvé aucune étude vétérinaire pour noter un accessoire. Nous vous expliquons plutôt ses matières.',
+    ambiance: 'Ce produit parfume la pièce, il ne s\'applique pas sur l\'animal. Nous n\'avons pas de source sérieuse pour le noter. L\'appli ne vérifie pas les effets annoncés.',
+    pvcNonCite: 'La fiche ne cite ni PVC, ni phtalates, ni bisphénol parmi les matières. Ce n\'est pas une analyse en laboratoire : en cas de doute, demandez au vendeur.',
     soinMelange: 'L\'étiquette ne dit pas ce que contient : {liste}. Nous ne pouvons donc pas donner de note fiable. L\'appli ne vérifie pas les effets annoncés.',
     soinSansNote: 'Trop peu d\'ingrédients de ce soin peuvent être évalués avec des sources sérieuses. Nous préférons ne pas donner de note. L\'appli ne vérifie pas les effets annoncés.',
     additifsInconnus: 'La fiche n\'en parle pas. Regardez l\'emballage.', limite: 'La note est donc limitée à {cap}/100. Sans cela, elle serait de {sum}/100.',
@@ -961,6 +966,7 @@ export default {
     source: { adaptation: 'codeConso', transparence: 'codeConso' },
     // Part minimale d'ingrédients dont la fonction et les risques connus peuvent être évalués ; en dessous, pas de note
     partEvaluableMin: 0.3,
+    ambiance: ['parfum d\'ambiance', 'spray d\'ambiance', 'brume d\'ambiance', 'diffuseur', 'diffuseurs', 'désodorisant', 'home fragrance', 'room spray'],
     sansAvis: ['s-fleurs'], // jamais « rien de gênant » : l'appli n'a aucune source pour en juger
     nonEvaluables: ['s-fleurs', 's-ail', 's-vague', 's-plante', 's-eau', 's-hydrolat', 's-miel', 's-arome'],
   },
@@ -989,6 +995,8 @@ export default {
   toys: {
     // Accessoires dont la taille dépend de l'animal
     tailles: ['collier', 'colliers', 'harnais', 'muselière', 'muselières', 'manteau', 'pull', 'gilet', 'imperméable', 'bottines', 'chaussons', 'vêtement', 'bandana', 'bandanas', 'panier', 'coussin', 'couchage', 'lit', 'niche', 'cage', 'caisse', 'sac de transport'],
+    // Jouets faits pour être mordus ou lancés : à surveiller avec un animal qui mâchonne
+    aMacher: ['jouet', 'jouets', 'balle', 'balles', 'peluche', 'peluches', 'corde', 'cordes', 'anneau', 'mastication', 'frisbee', 'os'],
     badMaterials: [
       { words: ['pvc', 'vinyle', 'vinyl'], label: 'PVC', d: 'Le PVC souple peut contenir des phtalates', source: 'phtalates' },
       { words: ['phtalate', 'phtalates', 'phthalate', 'phthalates'], label: 'Phtalates', d: 'Plastifiants restreints par REACH', source: 'phtalates' },

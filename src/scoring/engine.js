@@ -232,7 +232,11 @@ export function detectFamily(p, rules = defaultRules) {
   if (p.family && rules.families[p.family]) return p.family;
   const tags = new Set(p.categoriesTags || []);
   for (const [fam, list] of Object.entries(rules.familyTags)) if (list.some((t) => tags.has(t))) return fam;
+  // Rangé avec des aliments (« dry-food-for-dogs »), ou fiche de la base des aliments : une étiquette vague (« accessories-and-supplies »,
+  // « toy » pour les petites races) n'en fait pas un accessoire
+  const deBase = p.source === 'opff' || [...tags].some((t) => /(^|[-:])(foods?|feed)(-|$)/.test(t) && !rules.familyTagParts.jouets.some((x) => t.includes(x)));
   for (const [fam, parts] of Object.entries(rules.familyTagParts || {})) {
+    if (fam === 'jouets' && deBase) continue;
     if ([...tags].some((t) => !/food|feed/.test(t) && parts.some((part) => t.includes(part)))) return fam;
   }
   const text = `${p._name} ${p._cat} ${p._desc}`;
@@ -240,7 +244,7 @@ export function detectFamily(p, rules = defaultRules) {
   const aliment = (Number.isFinite(p.analysis?.protein) && Number.isFinite(p.analysis?.fat)) || Boolean(p._lue)
     // « Peau et pelage » dans la base des aliments : une gamme de croquettes, pas un soin
     || (p.source === 'opff' && findWords(text, rules.familyWords.soins).every((w) => w === 'pelage'));
-  for (const fam of ['litieres', 'soins', 'jouets', 'friandises']) if (!(aliment && fam === 'soins') && hasAny(text, rules.familyWords[fam])) return fam;
+  for (const fam of ['litieres', 'soins', 'jouets', 'friandises']) if (!(aliment && fam === 'soins') && hasAny(fam === 'jouets' && deBase ? `${p._name} ${p._desc}` : text, rules.familyWords[fam])) return fam;
   return 'alimentation';
 }
 
@@ -422,7 +426,13 @@ function scoreComposition(p, speciesId, max, grid, rules, sources, ctx) {
   const total = L?.lignes.length || 0; const flous = L?.categories.length || 0;
   const clairs = { cle: 'noms', valeur: `${total - flous} sur ${total}`, court: 'ingrédients appelés par leur nom' };
   if (vagues.length) notes.push({ type: 'moins', cle: 'noms', valeur: `${flous} sur ${total}`, clairs: `${total - flous} sur ${total}`, court: 'ingrédients donnés sans dire lesquels', titre: 'Étiquette floue', text: `L'étiquette reste floue sur ${vagues.length > 1 ? `${vagues.length} ingrédients` : 'un ingrédient'} : ${vagues.join(', ')}. C'est permis, mais on ne sait pas exactement ce qu'il y a dedans.`, source: src(rules, sources, c.source.named) });
-  else notes.push({ type: 'plus', ...clairs, titre: 'Étiquette claire', text: 'Tous les ingrédients sont appelés par leur nom' });
+  else {
+    // Un ingrédient que l'appli ne reconnaît pas n'est jamais compté comme « appelé par son nom »
+    const inconnus = (L?.lignes || []).filter((l) => !l.reconnu).length;
+    notes.push(inconnus
+      ? { type: 'plus', ...clairs, valeur: `${total - inconnus} sur ${total}`, titre: 'Étiquette plutôt claire', text: `L'étiquette appelle les ingrédients par leur nom. L'appli n'a pas reconnu ${inconnus > 1 ? `${inconnus} d'entre eux` : 'l\'un d\'entre eux'}.` }
+      : { type: 'plus', ...clairs, titre: 'Étiquette claire', text: 'Tous les ingrédients sont appelés par leur nom' });
+  }
   // 3. Quantités déclarées
   if (Number.isFinite(L?.premier?.percent)) { pts += grid.percentages; notes.push({ type: 'plus', titre: 'Quantité indiquée', valeur: `${String(L.premier.percent).replace('.', ',')} %`, court: 'pour le premier ingrédient', text: `L'étiquette donne la quantité du premier ingrédient : ${String(L.premier.percent).replace('.', ',')} %` }); }
   else if (p.ingredients.some((i) => Number.isFinite(i.percent))) { pts += grid.percentages * c.pourcentagePartiel; notes.push({ type: 'moins', titre: 'Quantités en partie indiquées', court: 'Pas celle du premier ingrédient', text: 'L\'étiquette donne quelques quantités, mais pas celle du premier ingrédient', source: src(rules, sources, c.source.percentages) }); }
@@ -474,7 +484,7 @@ function scoreAdditives(p, speciesId, max, rules, sources, ctx) {
   }
   const anonymes = (L?.additifs || []).filter((a) => a.anonyme && a.id !== 'aromes');
   if (anonymes.length) notes.push({ type: 'info', text: `${anonymes.map((a) => a.nom).join(', ')} : l'étiquette ne dit pas lesquels. C'est permis, et vous pouvez le demander au fabricant.`, source: src(rules, sources, 'reg767') });
-  if (!notes.some((n) => n.type === 'moins')) notes.unshift({ type: 'plus', titre: 'Substances ajoutées : rien à signaler', court: 'Parmi celles indiquées', text: 'Rien à signaler parmi les additifs indiqués' });
+  if (!notes.some((n) => n.type === 'moins')) notes.unshift({ type: 'plus', titre: 'Substances ajoutées', court: anonymes.length ? 'Rien à signaler parmi celles qui sont nommées' : 'Rien à signaler parmi celles indiquées', text: 'Rien à signaler parmi les additifs indiqués' });
   return { points: clamp(round(pts), 0, max), notes, codes };
 }
 
@@ -492,15 +502,16 @@ function scoreTreatNutrients(p, speciesId, max, rules, sources) {
   return { points: clamp(round(pts), 0, max), notes };
 }
 
+/** Ingrédients à surveiller d'un soin (rules.careRisks), avec leur source. */
+const risquesDuSoin = (p, rules, sources) => rules.careRisks.filter((r) => hasAny(p._ing, r.words))
+  .map((r) => ({ type: 'moins', titre: r.label, court: r.court || r.d.split('. ')[0].replace(/\.$/, ''), text: `${r.label} : ${r.d}`, source: src(rules, sources, r.source), retrait: r.penalty }));
+
 function scoreCare(p, speciesId, family, rules, sources) {
   const crit = rules.families[family].criteria;
   const out = {};
   // Ingrédients à risque
-  let pts = crit[0].max;
-  const n1 = [];
-  for (const r of rules.careRisks) {
-    if (hasAny(p._ing, r.words)) { pts -= r.penalty; n1.push({ type: 'moins', titre: r.label, court: r.court || r.d.split('. ')[0].replace(/\.$/, ''), text: `${r.label} : ${r.d}`, source: src(rules, sources, r.source) }); }
-  }
+  const n1 = risquesDuSoin(p, rules, sources);
+  const pts = crit[0].max - n1.reduce((s, n) => s + n.retrait, 0);
   if (!n1.length) n1.push({ type: 'plus', titre: 'Ingrédients', court: 'Aucun de notre liste à surveiller', text: 'Aucun ingrédient de notre liste à surveiller' });
   out.risques = { points: clamp(pts, 0, crit[0].max), notes: n1 };
   // Adaptation
@@ -557,7 +568,7 @@ function constatsJouet(p, rules, sources) {
   for (const r of risques) notes.push({ type: 'moins', titre: r.label, court: r.d.split('. ')[0].replace(/\.$/, ''), text: `${r.label} : ${r.d}`, source: src(rules, sources, r.source) });
   if (hasAny(p._allRaw, T.freeClaims)) notes.push({ type: 'plus', titre: 'Sans phtalates ou sans bisphénol', court: 'Selon le vendeur', text: 'Le vendeur indique : sans phtalates ou sans bisphénol' });
   if (pieces.length) notes.push({ type: 'info', cle: 'pieces', titre: 'Petites pièces', court: fr(pieces, rules), text: `Petites pièces indiquées : ${fr(pieces, rules)}. Vérifiez souvent qu'elles tiennent bien.` });
-  if (mats.length && !hasAny(p._prodRaw, T.flou) && (({ liste, autres }) => !autres.length && !liste.some((m) => m.type === 'inconnue'))(lireMatieres([p.ingredientsText, p.materials].filter(Boolean).join(', '), sources)) && !T.badMaterials.some((b) => hasAny(cleaned, b.words))) notes.push({ type: 'plus', titre: 'Pas de PVC, de phtalates ni de bisphénol', court: 'Dans les matières indiquées', text: 'Pas de PVC, de phtalates ni de bisphénol dans les matières indiquées' });
+  if (mats.length && !hasAny(p._prodRaw, T.flou) && (({ liste, autres }) => !autres.length && !liste.some((m) => m.type === 'inconnue'))(lireMatieres([p.ingredientsText, p.materials].filter(Boolean).join(', '), sources)) && !T.badMaterials.some((b) => hasAny(cleaned, b.words))) notes.push({ type: 'plus', titre: 'Matières indiquées', court: lireMatieres([p.ingredientsText, p.materials].filter(Boolean).join(', '), sources).liste.map((m) => m.nom).join(', '), text: 'Les matières sont indiquées' }, { type: 'info', titre: 'PVC, phtalates, bisphénol', court: 'La fiche n\'en cite pas', text: rules.texts.pvcNonCite });
   return notes;
 }
 
@@ -831,7 +842,7 @@ export function statutCourt(r) {
   if (m.includes('sansNote')) return 'Accessoire, sans note';
   if (m.includes('lot')) return 'Lot, non noté';
   if (m.includes('complement')) return 'Aliment complémentaire, sans note';
-  if (m.length === 1 && m[0] === 'soin') return 'Soin, sans note';
+  if (m.includes('ambiance') || (m.length === 1 && m[0] === 'soin')) return 'Soin, sans note';
   return 'Infos manquantes';
 }
 
@@ -870,6 +881,7 @@ function analyser(product, profile, rules, sources) {
     complementaire: hasAny(p._all, rules.complementaryWords),
     supplement: estComplement(p, family, rules),
     complement: estComplement(p, family, rules) || hasAny(p._all, rules.complementaryWords) || hasAny(p._name, rules.complementaryNames),
+    aMacher: family === 'jouets' && hasAny(`${p._name} ${p._cat}`, rules.toys.aMacher),
     tailleUtile: family === 'jouets' && hasAny(`${p._name} ${p._cat}`, rules.toys.tailles),
   };
 
@@ -943,6 +955,8 @@ function analyser(product, profile, rules, sources) {
     if (!toxicHit && melange) missing.push('soin');
     else if (!toxicHit && !rules.careRisks.some((x) => hasAny(p._ing, x.words)) && evaluables / Math.max(lecture.lignes.length, 1) < rules.care.partEvaluableMin) missing.push('soin');
   }
+  // Parfum pour la pièce : ni appliqué sur l'animal, ni avalé, la grille des soins ne s'y applique pas
+  if (family === 'soins' && hasAny(`${p._name} ${p._desc}`, rules.care.ambiance)) missing.splice(0, missing.length, 'ambiance');
   // Aliment complémentaire en petite quantité : aucune grille ne s'applique, quelles que soient les informations présentes
   if (estComplement(p, family, rules)) missing.splice(0, missing.length, 'complement');
   if (hasAny(p._name, rules.lots?.words || []) && rules.lots.families.includes(family)) missing.unshift('lot');
@@ -951,7 +965,9 @@ function analyser(product, profile, rules, sources) {
   else if (family === 'alimentation' && speciesForRules && Number.isFinite(p.analysis.protein) && proteinesInvraisemblables(p, speciesForRules, rules)) missing.push('implausible');
   if (missing.length) {
     const detail = fill(rules.texts.insufficientDetail, { list: missing.map((m) => rules.texts.missing[m]).join(', ') });
-    return { ...base, status: 'insufficient', missing, missingText: detail, score: null, level: null, criteria: [], alerts: [...alerts, { type: 'info', text: rules.texts.insufficient }], compatibility: compat };
+    // Soin sans note : les ingrédients à surveiller se disent quand même
+    const constats = family === 'soins' && p.ingredients.length && !missing.includes('unreadable') ? risquesDuSoin(p, rules, sources) : undefined;
+    return { ...base, status: 'insufficient', missing, missingText: detail, score: null, level: null, criteria: [], ...(constats ? { constats } : {}), alerts: [...alerts, { type: 'info', text: rules.texts.insufficient }], compatibility: compat };
   }
 
   // Grille

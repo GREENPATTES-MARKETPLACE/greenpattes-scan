@@ -18,10 +18,15 @@ export function separerAdditifs(texte, rules) {
   return { composition: `${t.slice(0, debut)} ${t.slice(fin)}`.trim(), additifs: t.slice(debut, fin).trim() };
 }
 
+/** Consignes d'emballage recopiées après la recette (mode d'emploi, numéro de lot…) : tout ce qui suit n'est pas un ingrédient.
+ * Sauf si des pourcentages suivent : colonnes mélangées à la lecture, la recette continue sans doute plus loin. */
+const sansConsignes = (t) => { const i = t.search(/mode d.{0,3}emploi|(num[ée]ro|n°) de lot|[àa] (utiliser|consommer) de pr[ée]f[ée]rence/i); return i > 0 && !/\d\s*%/.test(t.slice(i)) ? t.slice(0, i).replace(/[\s.,;:-]+$/, '') : t; };
+
 /** Liste d'ingrédients seule : ni constituants analytiques, ni additifs, ni titres de recettes. */
 export function listeSeule(texte, rules) {
   const { liste } = remettreEnListe(texte);
   const sep = separerAdditifs(liste, rules);
+  sep.composition = sansConsignes(sep.composition);
   const lue = lireAnalyse(sep.composition, rules);
   return cleanIngredientsText(lue ? lue.avant || lue.apres : sep.composition);
 }
@@ -53,7 +58,7 @@ const couper = (t, max) => (t.length > max ? `${t.slice(0, max).replace(/\s+\S*$
 const PC = /(\d+(?:[.,]\d+)?)\s*[%℅]/;
 const nb = (x) => parseFloat(String(x).replace(',', '.'));
 // Phrases d'emballage, constituants et répartitions du paquet : jamais des ingrédients
-const PAS_INGREDIENT = /^((contains?|contient) )?(no |sans |without |ohne |aucun)|^(proteines?( brutes?)? ?:? ?\d|(protein|fettgehalt|roh(asche|faser|fett|protein)|feuchtigkeit|calcium|phosphor)\b[^a-z]*\d|(taux d')?humidite|vitamines? ui|matieres? (grasses|inorganiques?|minerales? ?:? ?\d)|cendres|(cellulose|fibres?) brutes?|teneur|constituants?|masse volumique|energie|omega|a (utiliser|consommer|conserver)|conserver|voir |peut contenir|kann spuren|may contain|ration|pour un |poids|par kg|lot\b|fabrique|ingredients? (naturel|d'origine)|(sech|deshydrat|entier|frais|fraiche)[a-z]*$|mg\/kg|pauvre en|(de |des )?(biscuits|croquettes|coeurs|carres|poissons|batonnets|morceaux|etoiles?)( [a-z]+)? (au |aux |a la |a l')|des (biscuits|croquettes)|aliment (complet|complementaire))/;
+const PAS_INGREDIENT = /^(www\.|servir |biologique$|\d?peche durable|mode d.{0,3}emploi)|^((contains?|contient) )?(no |sans |without |ohne |aucun)|^(proteines?( brutes?)? ?:? ?\d|(protein|fettgehalt|roh(asche|faser|fett|protein)|feuchtigkeit|calcium|phosphor)\b[^a-z]*\d|(taux d')?humidite|vitamines? ui|matieres? (grasses|inorganiques?|minerales? ?:? ?\d)|cendres|(cellulose|fibres?) brutes?|teneur|conformes? a la|adjuvants?$|constituants?|masse volumique|energie|omega|a (utiliser|consommer|conserver)|conserver|voir |peut contenir|kann spuren|may contain|ration|pour un |poids|par kg|lot\b|fabrique|ingredients? (naturel|d'origine)|(sech|deshydrat|entier|frais|fraiche)[a-z]*$|mg\/kg|pauvre en|(de |des )?(biscuits|croquettes|coeurs|carres|poissons|batonnets|morceaux|etoiles?)( [a-z]+)? (au |aux |a la |a l')|des (biscuits|croquettes)|aliment (complet|complementaire))/;
 
 /** Texte d'un ingrédient ramené au français pour les catégories d'étiquetage étrangères, orthographe unifiée. */
 function preparer(texte, rules) {

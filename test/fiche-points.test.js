@@ -47,7 +47,7 @@ test('note basse ou point de vigilance : l’encadré ne dit jamais « rien de g
 test('rouge réservé à ce qui ne va pas : une simple information est dans « Bon à savoir »', () => {
   const r = analyze({ source: 'x', name: 'Laisse chien', species: 'chien', family: 'jouets', ingredientsText: 'Cuir, Rivets' }, null);
   const x = pointsFiche(r);
-  assert.equal(x.vigilances.length, 0); assert.deepEqual(titres(x.infos), ['Petites pièces']);
+  assert.equal(x.vigilances.length, 0); assert.deepEqual(titres(x.infos), ['Petites pièces', 'PVC, phtalates, bisphénol']);
 });
 
 test('antiparasitaire jamais noté : la substance signalée est dite quand même', () => {
