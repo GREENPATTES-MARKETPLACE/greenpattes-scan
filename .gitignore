@@ -6,3 +6,4 @@ shots/
 .env*
 public/rappels.json
 public/greenpattes.json
+public/classements/

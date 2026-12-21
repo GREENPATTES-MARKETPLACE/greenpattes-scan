@@ -7,7 +7,7 @@ import { lire, ecrire } from '../app/stockage.js';
 import { rechercherGreenpattes, produitsGreenpattes } from './greenpattes.js';
 import { corrigerRequete, sansAccent, VOCABULAIRE } from './correction.js';
 import { produitsEnCache } from './products.js';
-import { dansRayon } from './rayons.js';
+import { dansRayon, SOUS_RAYONS } from './rayons.js';
 
 const BASES = {
   opff: 'https://world.openpetfoodfacts.org',
@@ -179,16 +179,46 @@ export function stadeDuFiltre(stade, age) {
   return !f || f.stades.includes(stade ?? 'aucun');
 }
 
+/** Produits notés d'une catégorie, triés par score, sans doublon : [{ l (ligne affichée), p (produit) }]. */
+export function construireClassement(cat, produits, catalogue) {
+  const vus = new Set();
+  return produits.map((p) => ({ l: noterProduit(p), p }))
+    .filter(({ l }) => Number.isFinite(l.score) && l.famille === cat.famille && (!l.species || l.species === cat.espece))
+    .concat(catalogue.filter((p) => p.species === cat.espece && p.family === cat.famille && p.ingredientsText)
+      .map((p) => ({ l: { ...noterProduit(p), gp: true }, p })).filter(({ l }) => Number.isFinite(l.score)))
+    .filter(({ l }) => { const k = cleDe(l); return vus.has(k) ? false : vus.add(k); })
+    // Score seulement ; à égalité, ordre alphabétique (aucune préférence pour les produits vendus sur GREENPATTES)
+    .sort(parScore);
+}
+
+// Listes calculées à l'avance à chaque mise en ligne et chaque nuit (scripts/classements.mjs), avec le même code et les
+// mêmes règles : le téléphone n'a plus qu'à les afficher. Sans elles (panne, développement), le calcul se fait sur place.
+const listes = new Map();
+function listePreparee(nom) {
+  if (!listes.has(nom)) {
+    listes.set(nom, fetch(`./classements/${nom}.json`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => (d?.v === rules.version && Array.isArray(d.items) ? d.items : null))
+      .catch(() => null)
+      .then((d) => { if (!d) listes.delete(nom); return d; }));
+  }
+  return listes.get(nom);
+}
+/** Prépare la liste avant l'appui (au survol du menu) : elle s'affiche aussitôt. */
+export const precharger = (nom) => { listePreparee(nom); };
+
 export async function classement(categorieId, profil = null, age = null, format = null) {
   const cat = CATEGORIES.find((c) => c.id === categorieId) || CATEGORIES[0];
+  const filtre = agesClassement(cat).some((a) => a.id === age) ? age : null;
+  const lignes = (items) => items.filter(({ l, p }) => (!filtre || stadeDuFiltre(l.stade, filtre)) && (!format || formatAliment(p) === format)).slice(0, 30).map(({ l, p }) => avecCompat(l, p, profil));
+  const prete = await listePreparee(cat.id);
+  if (prete) return lignes(prete);
   const cle = `gp-classement12-${cat.id}`; // -12 : croquettes et pâtées séparées (21/12)
   const cache = lire(cle, null);
   // La méthode a changé depuis cette copie : notes recalculées, pour ne jamais afficher deux notes différentes d'un même produit
   if (cache?.items && cache.v !== rules.version) {
     cache.items = cache.items.map(({ l, p }) => ({ l: { ...noterProduit(p), ...(l.gp ? { gp: true } : {}) }, p })).filter(({ l }) => Number.isFinite(l.score)).sort(parScore);
   }
-  const filtre = agesClassement(cat).some((a) => a.id === age) ? age : null;
-  const lignes = (items) => items.filter(({ l, p }) => (!filtre || stadeDuFiltre(l.stade, filtre)) && (!format || formatAliment(p) === format)).slice(0, 30).map(({ l, p }) => avecCompat(l, p, profil));
   if (cache?.items && Date.now() - cache.t < 24 * 3600 * 1000) return lignes(cache.items);
   let produits;
   try {
@@ -198,16 +228,7 @@ export async function classement(categorieId, profil = null, age = null, format 
     if (cache?.items?.length) return lignes(cache.items);
     throw e;
   }
-  const vus = new Set();
-  const tous = produits
-    .filter((p) => p.code && (p.product_name || p.product_name_fr))
-    .map((raw) => { const p = normalizeOff(raw, cat.base); return { l: noterProduit(p), p }; })
-    .filter(({ l }) => Number.isFinite(l.score) && l.famille === cat.famille && (!l.species || l.species === cat.espece))
-    .concat((await produitsGreenpattes((p) => p.species === cat.espece && p.family === cat.famille && p.ingredientsText).catch(() => []))
-      .map((p) => ({ l: { ...noterProduit(p), gp: true }, p })).filter(({ l }) => Number.isFinite(l.score)))
-    .filter(({ l }) => { const k = cleDe(l); return vus.has(k) ? false : vus.add(k); })
-    // Score seulement ; à égalité, ordre alphabétique (aucune préférence pour les produits vendus sur GREENPATTES)
-    .sort(parScore);
+  const tous = construireClassement(cat, produits.filter((p) => p.code && (p.product_name || p.product_name_fr)).map((raw) => normalizeOff(raw, cat.base)), await produitsGreenpattes().catch(() => []));
   // Copie locale : les 30 premiers de la liste complète et de chaque filtre par âge (pas toute la catégorie)
   const garder = new Set();
   for (const f of cat.famille === 'alimentation' ? [null, 'sec', 'humide'] : [null]) {
@@ -219,20 +240,48 @@ export async function classement(categorieId, profil = null, age = null, format 
   return lignes(items);
 }
 
-/**
- * Produits d'un rayon du catalogue greenpattes.com : { notes, sansNote }. Les notés par score, les autres
- * (accessoires, soins, compléments sans note) par ordre alphabétique : aucun ordre de préférence.
- */
-export async function produitsDuRayon(rayon, profil = null) {
-  const vus = new Set();
-  const lignes = (await produitsGreenpattes()).filter((p) => p.name)
-    .map((p) => ({ p, r: analyze(p, null) }))
-    .filter(({ p, r }) => dansRayon(p, rayon, [p.species, ...(r.alsoSpecies || []), ...(annonceNac(p, rayon.espece) ? [rayon.espece] : [])]))
-    .map(({ p, r }) => ({ p, l: { ...noterProduit(p, r), gp: true } }))
-    .filter(({ l }) => { const k = cleDe(l); return vus.has(k) ? false : vus.add(k); });
-  const alpha = (a, b) => String(a.l.name).localeCompare(String(b.l.name), 'fr');
-  const fin = (x) => x.map(({ l, p }) => avecCompat(l, p, profil));
-  return { notes: fin(lignes.filter(({ l }) => Number.isFinite(l.score)).sort(parScore)), sansNote: fin(lignes.filter(({ l }) => !Number.isFinite(l.score)).sort(alpha)) };
+// « – Rouge », « – Bleu et gris » : même article en plusieurs versions, une seule ligne (la page serait illisible sinon)
+const sansVersion = (nom) => String(nom).replace(/\s+[–—-]\s+[^–—\d]{2,32}$/, '');
+
+/** Catalogue greenpattes.com prêt à afficher : une ligne par article, avec les sous-rayons où il se range (`r`). */
+export function construireCatalogue(produits) {
+  const vus = new Map();
+  for (const p of produits.filter((x) => x.name)) {
+    const r = analyze(p, null);
+    const l = { ...noterProduit(p, r), gp: true };
+    const especes = [p.species, ...(r.alsoSpecies || []), ...rules.nac.species.filter((e) => annonceNac(p, e))];
+    l.r = SOUS_RAYONS.filter((s) => dansRayon(p, s, especes)).map((s) => s.id);
+    // Même marque, même nom hors version, mêmes matières, même note, mêmes rayons
+    const cle = [cleDoublon({ brand: p.brand, name: sansVersion(p.name) }), l.detail, l.score, l.statut, l.r.join()].join('|');
+    const deja = vus.get(cle);
+    if (deja) deja.versions += 1; else vus.set(cle, Object.assign(l, { versions: 1 }));
+  }
+  const alpha = (a, b) => String(a.name).localeCompare(String(b.name), 'fr');
+  return [...vus.values()].map(({ versions, cle, ...l }) => (versions > 1 ? { ...l, name: sansVersion(l.name), versions } : l))
+    .sort((a, b) => (Number.isFinite(b.score) ? b.score : -1) - (Number.isFinite(a.score) ? a.score : -1) || alpha(a, b));
+}
+
+let catalogueCalcule = null;
+/** Toutes les lignes du catalogue : notées par score, puis sans note par ordre alphabétique (aucun ordre de préférence). */
+export async function lignesCatalogue() {
+  const prete = await listePreparee('catalogue');
+  if (prete) return prete;
+  if (!catalogueCalcule) catalogueCalcule = produitsGreenpattes().then((p) => { if (!p.length) catalogueCalcule = null; return construireCatalogue(p); });
+  return catalogueCalcule;
+}
+
+/** Produits d'un sous-rayon : { notes, sansNote }, sans l'animal (voir compatDuCatalogue). */
+export async function produitsDuRayon(sous) {
+  const lignes = (await lignesCatalogue()).filter((l) => (l.r || []).includes(sous.id));
+  return { notes: lignes.filter((l) => Number.isFinite(l.score)), sansNote: lignes.filter((l) => !Number.isFinite(l.score)) };
+}
+
+/** Ajoute aux lignes affichées ce qui concerne l'animal actif (mêmes règles que la fiche). */
+export async function compatDuCatalogue(lignes, profil) {
+  if (!profil || !lignes.length) return lignes;
+  const codes = new Set(lignes.map((l) => l.code));
+  const produits = new Map((await produitsGreenpattes((p) => codes.has(p.code || `gp${p.gp}`)).catch(() => [])).map((p) => [p.code, p]));
+  return lignes.map((l) => (produits.has(l.code) ? avecCompat(l, produits.get(l.code), profil) : l));
 }
 
 const parScore = (a, b) => b.l.score - a.l.score || String(a.l.name).localeCompare(String(b.l.name), 'fr');
@@ -329,6 +378,34 @@ export async function alternatives(produit, r, profilActif) {
   const tags = TAGS_ALTERNATIVES[r.family](r.species, format);
   if (!tags.length) return [];
   const base = r.family === 'litieres' ? 'opf' : 'opff';
+  const seuil = Number.isFinite(r.score) && !incompatible ? r.score : rules.alternatives.noteMin - 1;
+  const L = rules.lifeStages;
+  // Même stade de vie : sans âge connu de l'animal, pas d'aliment pour chaton proposé à la place d'un aliment
+  // pour chat adulte (et inversement). Avec l'âge du profil, la compatibilité fait déjà ce tri.
+  let ageCible = null;
+  if (L?.ageTypique && L.species.includes(r.species) && L.families.includes(r.family) && !Number.isFinite(profil?.ageMonths)) {
+    const stade = stadeDeVie(produit, r.family);
+    if (stade !== 'tous') ageCible = L.ageTypique[stade || 'aucun'];
+  }
+  const vus = new Set([cleDoublon(produit, r.family)]);
+  const convient = (p, a) => a.species === r.species && a.family === r.family && Boolean(a.complement) === Boolean(r.complement) && a.score > seuil
+    && (!format || formatAliment(p) === format)
+    && (ageCible === null || stadeConvient(stadeDeVie(p, a.family), ageCible))
+    && !(a.compatibility || []).some((c) => c.type === 'alerte' || c.type === 'verif');
+  const rendre = (liste) => Object.assign(liste, { profil, incompatible, memeAge: ageCible !== null });
+  // Liste déjà notée et triée : on s'arrête dès que cinq produits conviennent
+  const catListe = CATEGORIES.find((c) => c.espece === r.species && c.famille === r.family);
+  const prete = catListe ? await listePreparee(catListe.id) : null;
+  if (prete) {
+    const choix = [];
+    for (const { l, p } of prete) {
+      if (choix.length >= 5 || l.score <= seuil) break;
+      if (p.code === produit.code || vus.has(cleDe(l)) || (format && formatAliment(p) !== format)) continue;
+      const a = analyze(p, profil);
+      if (convient(p, a)) { vus.add(cleDe(l)); choix.push(noterProduit(p, a)); }
+    }
+    return rendre(choix);
+  }
   const cle = `gp-alt9-${base}-${tags[0]}`; // -9 : fiches avec composition seulement (21/12)
   const cache = lire(cle, null);
   let candidats = cache && Date.now() - cache.t < 24 * 3600 * 1000 ? cache.produits : null;
@@ -351,28 +428,15 @@ export async function alternatives(produit, r, profilActif) {
     : [];
   if (panne && !catalogue.length) throw panne;
   candidats = (candidats || []).concat(catalogue);
-  const seuil = Number.isFinite(r.score) && !incompatible ? r.score : rules.alternatives.noteMin - 1;
-  // Même stade de vie : sans âge connu de l'animal, pas d'aliment pour chaton proposé à la place d'un aliment
-  // pour chat adulte (et inversement). Avec l'âge du profil, la compatibilité fait déjà ce tri.
-  const L = rules.lifeStages;
-  let ageCible = null;
-  if (L?.ageTypique && L.species.includes(r.species) && L.families.includes(r.family) && !Number.isFinite(profil?.ageMonths)) {
-    const stade = stadeDeVie(produit, r.family);
-    if (stade !== 'tous') ageCible = L.ageTypique[stade || 'aucun'];
-  }
-  const vus = new Set([cleDoublon(produit, r.family)]);
   const liste = candidats
     .filter((p) => p.code !== produit.code)
     .map((p) => ({ p, a: analyze(p, profil) }))
-    .filter(({ p, a }) => a.species === r.species && a.family === r.family && Boolean(a.complement) === Boolean(r.complement) && a.score > seuil
-      && (!format || formatAliment(p) === format)
-      && (ageCible === null || stadeConvient(stadeDeVie(p, a.family), ageCible))
-      && !(a.compatibility || []).some((c) => c.type === 'alerte' || c.type === 'verif'))
+    .filter(({ p, a }) => convient(p, a))
     .map(({ p, a }) => noterProduit(p, a))
     .filter((e) => { const k = cleDe(e); return vus.has(k) ? false : vus.add(k); })
     .sort((a, b) => b.score - a.score)
     .slice(0, 5);
-  return Object.assign(liste, { profil, incompatible, memeAge: ageCible !== null });
+  return rendre(liste);
 }
 
 // ---------- Filtres de la recherche (dans l'appli, sur les résultats déjà reçus) ----------

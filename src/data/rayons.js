@@ -1,43 +1,45 @@
 // Rayons des classements : mêmes animaux, mêmes titres et même ordre que le menu de greenpattes.com (lu le 21/12/2026).
+// Un rayon s'ouvre sur « Tout », puis on affine avec ses sous-rayons, sans changer de page.
 // - `cat` : classement par score (bases ouvertes + catalogue), `format` : croquettes ou pâtées seulement ;
 // - sans `cat` : produits du catalogue greenpattes.com rangés dans ce rayon (accessoires, soins, compléments).
 // Le menu n'a pas de sous-rayon pour cheval, rongeurs, oiseaux, poissons et reptiles : on y sépare aliments, soins et accessoires.
 import { sansAccent } from './correction.js';
 
 const slug = (s) => sansAccent(s).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-const R = (libelle, sous) => ({ libelle, sous });
+const R = (libelle, icone, sous, resume) => ({ libelle, icone, sous, resume });
 const TOILETTE = ['Brosses et peignes', 'Shampoings et soins du pelage', 'Dents', 'Oreilles', 'Yeux', 'Peau'];
-const aliments = (e) => R('Alimentation', [
+const aliments = (e) => R('Alimentation', 'alimentation', [
+  { libelle: 'Tout', id: `${e}-alimentation`, cat: `${e}-alimentation` },
   { libelle: 'Croquettes', cat: `${e}-alimentation`, format: 'sec' },
   { libelle: 'Pâtées et nourriture humide', cat: `${e}-alimentation`, format: 'humide' },
   { libelle: 'Friandises', cat: `${e}-friandises` },
   'Compléments alimentaires', 'Gamelles et accessoires repas',
-  { libelle: 'Tous les aliments', id: `${e}-alimentation`, cat: `${e}-alimentation` },
-]);
+], 'Croquettes, pâtées, friandises');
 const simple = (e, autres = []) => [
-  R('Alimentation', [{ libelle: 'Aliments', id: `${e}-alimentation`, cat: `${e}-alimentation` }, ...autres]),
-  R('Soins et accessoires', [{ libelle: 'Hygiène et soins', famille: 'soins' }, { libelle: 'Accessoires', famille: 'jouets' }]),
+  R('Alimentation', 'alimentation', [{ libelle: autres.length ? 'Tout' : 'Aliments', id: `${e}-alimentation`, cat: `${e}-alimentation` }, ...autres], 'Aliments'),
+  R('Hygiène et soins', 'soins', [{ libelle: 'Tout', id: `${e}-hygiene-et-soins`, famille: 'soins' }], 'Shampoings, soins'),
+  R('Accessoires', 'jouets', [{ libelle: 'Tout', id: `${e}-accessoires`, famille: 'jouets' }], 'Accessoires et jouets'),
 ];
 
 const MENU_BRUT = [
   { id: 'chien', libelle: 'Chien', rayons: [
     aliments('chien'),
-    R('Hygiène et soins', [...TOILETTE, 'Pattes', 'Antiparasitaires naturels', 'Bien-être et apaisement']),
-    R('Promenade', ['Harnais', 'Colliers et bandanas', 'Médailles d’identification', 'Laisses et longes', 'Muselières', 'Sacs à friandises', 'Sacs à déjections', 'Sécurité et visibilité']),
-    R('Voyage et transport', ['Sacs et caisses de transport', 'Accessoires de voyage']),
-    R('Jouets et mastication', ['Jouets d’occupation', 'Peluches', 'Balles', 'Cordes', 'Mastication naturelle']),
-    R('Couchage', ['Couchage']),
+    R('Hygiène et soins', 'soins', [...TOILETTE, 'Pattes', 'Antiparasitaires naturels', 'Bien-être et apaisement'], 'Shampoings, brosses, dents, oreilles'),
+    R('Promenade', 'promenade', ['Harnais', 'Colliers et bandanas', 'Médailles d’identification', 'Laisses et longes', 'Muselières', 'Sacs à friandises', 'Sacs à déjections', 'Sécurité et visibilité'], 'Harnais, colliers, laisses'),
+    R('Voyage et transport', 'voyage', ['Sacs et caisses de transport', 'Accessoires de voyage'], 'Sacs et caisses de transport'),
+    R('Jouets et mastication', 'jouets', ['Jouets d’occupation', 'Peluches', 'Balles', 'Cordes', 'Mastication naturelle'], 'Balles, peluches, cordes'),
+    R('Couchage', 'couchage', ['Couchage'], 'Paniers, coussins, tapis'),
   ] },
   { id: 'chat', libelle: 'Chat', rayons: [
     aliments('chat'),
-    R('Hygiène et soins', [...TOILETTE, 'Antiparasitaires naturels', { libelle: 'Litières', id: 'chat-litieres', cat: 'chat-litieres' }, 'Bien-être et apaisement']),
-    R('Sorties', ['Harnais', 'Colliers et bandanas', 'Médailles d’identification', 'Laisses et longes', 'Sécurité et visibilité']),
-    R('Voyage et transport', ['Sacs et caisses de transport', 'Accessoires de voyage']),
-    R('Jeux et jouets', ['Jouets d’occupation', 'Cannes à pêche', 'Balles', 'Peluches', 'Herbe à chat']),
-    R('Habitat', ['Couchage', 'Griffoirs', 'Bac à litière', 'Arbres à chat', 'Enrichissement de l’habitat']),
+    R('Hygiène et soins', 'soins', [...TOILETTE, 'Antiparasitaires naturels', { libelle: 'Litières', id: 'chat-litieres', cat: 'chat-litieres' }, 'Bien-être et apaisement'], 'Litières, shampoings, brosses'),
+    R('Sorties', 'promenade', ['Harnais', 'Colliers et bandanas', 'Médailles d’identification', 'Laisses et longes', 'Sécurité et visibilité'], 'Colliers, harnais, laisses'),
+    R('Voyage et transport', 'voyage', ['Sacs et caisses de transport', 'Accessoires de voyage'], 'Sacs et caisses de transport'),
+    R('Jeux et jouets', 'jouets', ['Jouets d’occupation', 'Cannes à pêche', 'Balles', 'Peluches', 'Herbe à chat'], 'Balles, peluches, herbe à chat'),
+    R('Habitat', 'couchage', ['Couchage', 'Griffoirs', 'Bac à litière', 'Arbres à chat', 'Enrichissement de l’habitat'], 'Couchage, griffoirs, bacs à litière'),
   ] },
   { id: 'cheval', libelle: 'Cheval', rayons: simple('cheval', ['Compléments alimentaires']) },
-  { id: 'rongeur', libelle: 'Rongeurs', aussi: ['lapin', 'cobaye', 'chinchilla'], rayons: simple('rongeur', [{ libelle: 'Aliments pour lapin', id: 'lapin-alimentation', cat: 'lapin-alimentation' }]) },
+  { id: 'rongeur', libelle: 'Rongeurs', aussi: ['lapin', 'cobaye', 'chinchilla'], rayons: simple('rongeur', [{ libelle: 'Lapin', id: 'lapin-alimentation', cat: 'lapin-alimentation' }]) },
   { id: 'oiseau', libelle: 'Oiseaux', rayons: simple('oiseau') },
   { id: 'poisson', libelle: 'Poissons', rayons: simple('poisson') },
   { id: 'reptile', libelle: 'Reptiles', rayons: simple('reptile') },
@@ -46,25 +48,29 @@ const MENU_BRUT = [
 export const MENU = MENU_BRUT.map((a) => ({
   ...a,
   rayons: a.rayons.map((r) => {
-    const sous = r.sous.map((s) => (typeof s === 'string' ? { libelle: s } : s)).map((s) => ({ ...s, id: s.id || `${a.id}-${slug(s.libelle)}`, espece: a.id, animal: a.libelle, rayon: r.libelle }));
-    // « Tout voir » : seulement pour les rayons du catalogue qui ont plusieurs sous-rayons
-    const duCatalogue = sous.filter((s) => !s.cat && !s.famille);
-    if (duCatalogue.length > 1 && r.libelle !== 'Alimentation') sous.push({ libelle: 'Tout voir', id: `${a.id}-${slug(r.libelle)}`, espece: a.id, animal: a.libelle, rayon: r.libelle, tous: duCatalogue.map((s) => s.libelle) });
-    return { libelle: r.libelle, sous };
+    const id = `${a.id}-${slug(r.libelle)}`;
+    const sous = r.sous.map((s) => (typeof s === 'string' ? { libelle: s } : s)).map((s) => ({ ...s, id: s.id || `${a.id}-${slug(s.libelle)}`, espece: a.id }));
+    // « Tout » pour les rayons du catalogue : le rayon entier et chacun de ses sous-rayons
+    if (sous[0].libelle !== 'Tout' && sous.length > 1) sous.unshift({ libelle: 'Tout', id, espece: a.id, titres: [r.libelle, ...sous.filter((s) => !s.cat).map((s) => s.libelle)] });
+    return { ...r, id, espece: a.id, animal: a.libelle, sous };
   }),
 }));
 
-export const RAYONS = MENU.flatMap((a) => a.rayons.flatMap((r) => r.sous));
-export const rayonParId = (id) => RAYONS.find((r) => r.id === id) || null;
+export const RAYONS = MENU.flatMap((a) => a.rayons);
+export const SOUS_RAYONS = RAYONS.flatMap((r) => r.sous);
+/** { rayon, sous } pour l'identifiant d'un rayon ou d'un sous-rayon, ou null. */
+export function trouverRayon(id) {
+  for (const rayon of RAYONS) { const sous = rayon.sous.find((s) => s.id === id); if (sous) return { rayon, sous }; }
+  const rayon = RAYONS.find((r) => r.id === id);
+  return rayon ? { rayon, sous: rayon.sous[0] } : null;
+}
 /** Animal du menu pour une espèce de profil (lapin, cobaye… → Rongeurs). */
 export const animalDuMenu = (espece) => MENU.find((a) => a.id === espece || a.aussi?.includes(espece)) || null;
 
-/** Le produit du catalogue est-il rangé dans ce rayon ? `especes` : toutes les espèces annoncées par le produit. */
-export function dansRayon(produit, rayon, especes = [produit.species]) {
-  if (!especes.includes(rayon.espece)) return false;
-  if (rayon.famille) return produit.family === rayon.famille;
-  if (rayon.cat) return false;
+/** Le produit du catalogue est-il rangé dans ce sous-rayon ? `especes` : toutes les espèces annoncées par le produit. */
+export function dansRayon(produit, sous, especes = [produit.species]) {
+  if (!sous || sous.cat || !especes.includes(sous.espece)) return false;
+  if (sous.famille) return produit.family === sous.famille;
   const fil = String(produit.categories || '').split(', ').map(slug);
-  const titres = rayon.tous ? [rayon.rayon, ...rayon.tous] : [rayon.libelle];
-  return titres.some((t) => fil.includes(slug(t)));
+  return (sous.titres || [sous.libelle]).some((t) => fil.includes(slug(t)));
 }

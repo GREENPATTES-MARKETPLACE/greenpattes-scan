@@ -1423,3 +1423,14 @@ Aucune nouvelle demande de Chloé (journal, backlog, tickets du dépôt). Phase 
 - Rayons sans produit affichés « Aucun produit ».
 ### À faire par Chloé
 - Rien de nouveau.
+
+## 21 décembre 2026, soir — Demande de Chloé : classements trop lents et navigation compliquée
+### Cause (mesurée, téléphone lent simulé)
+- Le menu recalculait la note des 458 produits pour chacun des 40 rayons : jamais fini après 2 minutes. Croquettes pour chat : 14 secondes, écran figé.
+### Fait
+- **Listes calculées à l'avance** (`scripts/classements.mjs`, à chaque mise en ligne et chaque nuit), avec le même code et les mêmes règles. Le téléphone les affiche seulement. Les alternatives d'une fiche s'en servent aussi. Si une liste manque, l'ancien calcul reste en secours.
+- Moteur 2,4 fois plus rapide, résultats identiques (1 160 produits × 3 profils comparés).
+- **Navigation** : l'animal, puis 6 grandes touches au plus. La liste s'ouvre tout de suite sur « Tout », on affine avec des pastilles sans changer de page. Un seul filtre par liste (âge ou matière). Les couleurs d'un même article tiennent sur une ligne. Sous-rayons vides retirés.
+### Vérifié
+- Même téléphone lent simulé, réseau lent : ouverture 0,3 s, premier rayon 1,7 s, changement de sous-rayon 0,1 à 0,7 s. Retour d'une fiche : même filtre et même place.
+- 267 tests, build sans avertissement, vocabulaire conforme, accessibilité, captures 390 et 1280 px. Pas de relecture indépendante de cette refonte.

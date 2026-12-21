@@ -33,6 +33,16 @@ self.addEventListener('fetch', (event) => {
     }).catch(() => caches.match(req, { ignoreVary: true })));
     return;
   }
+  if (/\/classements\/.*\.json$/.test(url.pathname)) {
+    // Classements : copie affichée aussitôt, mise à jour en arrière-plan pour la fois suivante
+    event.respondWith(caches.open(CACHE).then((c) => c.match(req, { ignoreVary: true }).then((hit) => {
+      const reseau = fetch(req).then((res) => { if (res.ok) c.put(req, res.clone()); return res; });
+      if (!hit) return reseau;
+      event.waitUntil(reseau.catch(() => {}));
+      return hit;
+    })));
+    return;
+  }
   // Fichiers de l'appli : cache d'abord
   event.respondWith(caches.match(req, { ignoreVary: true }).then((hit) => hit || fetch(req).then((res) => {
     if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }

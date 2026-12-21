@@ -2,16 +2,18 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { MENU, RAYONS, rayonParId, animalDuMenu, dansRayon } from '../src/data/rayons.js';
-import { CATEGORIES } from '../src/data/recherche.js';
+import { MENU, RAYONS, SOUS_RAYONS, trouverRayon, animalDuMenu, dansRayon } from '../src/data/rayons.js';
+const rayonParId = (id) => trouverRayon(id)?.sous;
+import { CATEGORIES, construireCatalogue } from '../src/data/recherche.js';
 import { derniersRappels } from '../src/app/rappels.js';
 import { familleDepuis } from '../scripts/catalogue.mjs';
 import rules from '../src/scoring/rules.js';
 
 test('menu : mêmes animaux que greenpattes.com, identifiants uniques, classements existants', () => {
   assert.deepEqual(MENU.map((a) => a.libelle), ['Chien', 'Chat', 'Cheval', 'Rongeurs', 'Oiseaux', 'Poissons', 'Reptiles']);
-  assert.equal(new Set(RAYONS.map((r) => r.id)).size, RAYONS.length);
-  for (const r of RAYONS) { assert.ok(rules.species[r.espece]); if (r.cat) assert.ok(CATEGORIES.some((c) => c.id === r.cat), r.cat); }
+  assert.equal(new Set(SOUS_RAYONS.map((r) => r.id)).size, SOUS_RAYONS.length);
+  assert.ok(MENU.every((a) => a.rayons.length <= 6)); // tout tient sur un écran
+  for (const r of SOUS_RAYONS) { assert.ok(rules.species[r.espece]); if (r.cat) assert.ok(CATEGORIES.some((c) => c.id === r.cat), r.cat); }
   // Les anciens liens « ?c=chat-litieres » marchent toujours
   for (const c of CATEGORIES.filter((x) => !/friandises/.test(x.id))) assert.ok(rayonParId(c.id), c.id);
   assert.ok(rayonParId('chat-friandises'));
@@ -27,6 +29,13 @@ test('un produit du catalogue tombe dans son rayon, et dans celui de l’autre a
   assert.equal(dansRayon(p, rayonParId('chat-shampoings-et-soins-du-pelage'), ['chien', 'chat']), true);
   // Apostrophe droite ou courbe
   assert.equal(dansRayon({ species: 'chien', categories: "Chien, Jouets et mastication, Jouets d'occupation" }, rayonParId('chien-jouets-d-occupation')), true);
+});
+
+test('catalogue : les versions d’un même article (couleurs) tiennent sur une seule ligne', () => {
+  const p = (gp, name, ingredientsText = 'Nylon') => ({ code: `gp${gp}`, gp, source: 'greenpattes', name, brand: 'X', species: 'chien', family: 'jouets', categories: 'Chien, Promenade, Harnais', ingredientsText });
+  const l = construireCatalogue([p(1, 'Harnais baudrier pour chien – Rouge'), p(2, 'Harnais baudrier pour chien – Bleu et gris'), p(3, 'Harnais baudrier pour chien – Vert', 'Cuir'), p(4, 'Sacs – 15 rouleaux')]);
+  assert.deepEqual(l.map((x) => [x.name, x.versions]), [['Harnais baudrier pour chien', 2], ['Harnais baudrier pour chien – Vert', undefined], ['Sacs – 15 rouleaux', undefined]]);
+  assert.ok(l[0].r.includes('chien-harnais') && l[0].r.includes('chien-promenade'));
 });
 
 test('catalogue : gamelle et sac à friandises sont des accessoires, mastication naturelle se mange', () => {

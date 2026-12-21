@@ -733,17 +733,25 @@ button.puce-age[aria-pressed="true"] { background: var(--accent); border-color: 
 .fiabilite .lien-fabricant { margin-top: 14px; }
 
 #classement .titre-section { margin: 14px 2px 6px; }
-#classement .intro-classement { margin-bottom: 10px; }
-/* Classements : menu des rayons (mêmes titres que greenpattes.com) */
-.rayons h2 { margin: 0 0 4px; }
-.rayons ul, .derniers-rappels { list-style: none; margin: 0; padding: 0; }
-.rayons li + li, .derniers-rappels li + li { border-top: 1px solid var(--bord); }
-.rayon { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 6px 0; color: var(--texte); text-decoration: none; font-weight: 500; }
-.rayon span { flex: 1; min-width: 0; }
-.rayon small { color: var(--texte-doux); font-size: 13.5px; font-weight: 400; white-space: nowrap; }
-.rayon svg { width: 18px; height: 18px; flex: none; color: var(--texte-doux); }
-.rayon-vide span { color: var(--texte-doux); }
-.chemin-rayon { margin: 4px 0 8px; font-size: 14px; }
+#classement .intro-classement { margin-bottom: 8px; }
+/* Classements : six rayons au plus par animal, une grande touche chacun */
+.rayons, .derniers-rappels { list-style: none; margin: 0; padding: 0; }
+.rayons { display: grid; gap: 10px; }
+.rayon { display: flex; align-items: center; gap: 14px; margin: 0; padding: 14px 16px; min-height: 72px; color: var(--texte); text-decoration: none; }
+.rayon:active { background: #EAF7F0; }
+.rayon-icone { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 14px; background: #E1F5EC; color: var(--vert); }
+.rayon-icone svg { width: 26px; height: 26px; }
+.rayon-texte { flex: 1; min-width: 0; }
+.rayon-texte strong { display: block; font-family: var(--titre); font-weight: 600; font-size: 16px; }
+.rayon-texte small { display: block; margin-top: 2px; color: var(--texte-doux); font-size: 14px; }
+.rayon > svg { width: 18px; height: 18px; flex: none; color: var(--texte-doux); }
+.rayon-vide .rayon-icone { background: #EEF2F1; color: var(--texte-doux); }
+button.puce-cat { font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
+button.puce-cat.active { font-weight: 700; }
+.filtres-liste { margin: 0 0 10px; }
+.choix { display: inline-flex; align-items: center; gap: 10px; font-size: 14px; color: var(--texte-doux); }
+.choix select { font: inherit; font-size: 16px; min-height: 44px; padding: 0 12px; border: 1.5px solid var(--bord); border-radius: 12px; background: #fff; color: var(--texte); max-width: 230px; }
+.derniers-rappels li + li { border-top: 1px solid var(--bord); }
 .derniers-rappels { margin-top: 8px; }
 .derniers-rappels a { display: block; padding: 10px 0; color: var(--texte); }
 .derniers-rappels strong { display: block; font-weight: 600; overflow-wrap: anywhere; }

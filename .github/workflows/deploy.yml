@@ -38,7 +38,8 @@ jobs:
         # Gardées si la lecture du jour échoue ou est incomplète : jamais de liste vide publiée par erreur.
         run: |
           base=https://greenpattes-marketplace.github.io/greenpattes-scan
-          for f in rappels.json greenpattes.json; do
+          mkdir -p public/classements
+          for f in rappels.json greenpattes.json classements/bases.json; do
             curl -sf --retry 3 --retry-delay 10 "$base/$f" -o "public/$f" && echo "$f repris du déploiement précédent" || echo "::warning::$f précédent introuvable"
           done
         continue-on-error: true
@@ -58,6 +59,10 @@ jobs:
       - name: Audit du catalogue (produits notés, sans note, à vérifier)
         run: node scripts/audit-catalogue.mjs --detail
         continue-on-error: true
+      - name: Classements calculés à l'avance (bases ouvertes relues la nuit seulement)
+        run: node scripts/classements.mjs ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '--lire' || '' }}
+        continue-on-error: true
+        timeout-minutes: 20
       - name: Build
         run: npm run build
       - uses: actions/configure-pages@v5

@@ -13,25 +13,29 @@ export function norm(s) {
 }
 
 export const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+// Mots des règles normalisés une seule fois : ils sont cherchés des milliers de fois (gain de vitesse sur téléphone)
+const normCache = new Map();
+const normMot = (mot) => { let w = normCache.get(mot); if (w === undefined) { w = norm(mot); normCache.set(mot, w); } return w; };
 const reCache = new Map();
-function wordRe(word) {
-  const w = norm(word);
-  if (!reCache.has(w)) reCache.set(w, new RegExp(`(^|[^a-z0-9])${escapeRe(w)}(?:s|x|es)?(?=$|[^a-z0-9])`));
-  return reCache.get(w);
+function wordRe(w) {
+  let r = reCache.get(w);
+  if (!r) { r = new RegExp(`(^|[^a-z0-9])${escapeRe(w)}(?:s|x|es)?(?=$|[^a-z0-9])`); reCache.set(w, r); }
+  return r;
 }
 const reCacheG = new Map();
 /** Retire toutes les occurrences d'un mot entier. */
 export function removeWord(text, word) {
-  const w = norm(word);
+  const w = normMot(word);
+  if (!text.includes(w)) return text;
   if (!reCacheG.has(w)) reCacheG.set(w, new RegExp(`(^|[^a-z0-9])${escapeRe(w)}(?:s|x|es)?(?=$|[^a-z0-9])`, 'g'));
   return text.replace(reCacheG.get(w), '$1 ');
 }
 /** Vrai si le mot (ou l'expression) apparaît comme mot entier dans le texte normalisé. */
-export function hasWord(text, word) { return wordRe(word).test(text); }
+export function hasWord(text, word) { const w = normMot(word); return String(text).includes(w) && wordRe(w).test(text); }
 export function findWords(text, words = []) {
   const found = words.filter((w) => hasWord(text, w));
   // Retire les mots déjà contenus dans une expression plus longue trouvée (« sous-produits animaux » dans « viandes et sous-produits animaux »)
-  return found.filter((w) => !found.some((o) => o !== w && norm(o).length > norm(w).length && hasWord(norm(o), w)));
+  return found.filter((w) => !found.some((o) => o !== w && normMot(o).length > normMot(w).length && hasWord(normMot(o), w)));
 }
 /** Retire les mentions parasites avant la liste (« Composition : », « Ingrédients : ») et les astérisques. */
 export function cleanIngredientsText(text) {

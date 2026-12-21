@@ -35,6 +35,10 @@ export const illustrationScan = `<svg class="illu-scan" viewBox="0 0 240 150" ar
 
 /** Petites icônes de familles de produits. */
 export const iconesFamilles = {
+  // Rayons des classements : collier et sa médaille, valise, coussin
+  promenade: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="9" rx="7.5" ry="4.5"/><path d="M12 13.5v2"/><circle cx="12" cy="18" r="2.5"/></svg>',
+  voyage: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="8" width="16" height="11" rx="2.5"/><path d="M9 8V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M8.5 12v3M12 12v3M15.5 12v3"/></svg>',
+  couchage: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13a3 3 0 0 1 6 0h6a3 3 0 0 1 6 0v3a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3z"/><path d="M8.5 10.5c.6-2 2-3 3.5-3s2.900 1 3.500 3"/></svg>',
   alimentation: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11h16l-1.5 7.5A2 2 0 0 1 16.5 20h-9a2 2 0 0 1-2-1.5z"/><path d="M8 11c0-3 1.8-5 4-5s4 2 4 5"/><circle cx="10" cy="8.5" r=".6" fill="currentColor"/><circle cx="13.5" cy="8" r=".6" fill="currentColor"/></svg>',
   friandises: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="rotate(-35 12 12)"><path d="M8.3 10.4h7.4M8.3 13.6h7.4"/><circle cx="6.3" cy="10" r="2.1"/><circle cx="6.3" cy="14" r="2.1"/><circle cx="17.7" cy="10" r="2.1"/><circle cx="17.7" cy="14" r="2.1"/></g></svg>',
   soins: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v3h4V3"/><path d="M8 8.5A2 2 0 0 1 10 6.5h4a2 2 0 0 1 2 2V19a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2z"/><path d="M10.5 13.5h3M12 12v3"/></svg>',
