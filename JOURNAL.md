@@ -1591,3 +1591,20 @@ Travail mené en même temps qu'une séance de Chloé (méthode 2.4, espace vét
 - Contrôler la lecture nocturne du catalogue (nuit du 21 au 22) et les origines par ingrédient. Relecture finale le 30/12, rapport le 31/12.
 ### À faire par Chloé
 - Rien de nouveau. Questions ouvertes : « protéines animales » comme nom flou, 49 au plus pour les huiles essentielles à dose inconnue, comparateur et alternatives sur la fiche.
+
+## 22 décembre 2026, 1 h 05 (séance programmée de 0 h 47) — Recherche plus complète, lecture nocturne du catalogue mieux protégée
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Phase A : il ne reste que le rapport final du 31/12.
+### Constat
+- **La lecture nocturne du catalogue du 21/12 n'a pas eu lieu** : la tâche de nuit, lancée par GitHub vers 3 h 10 UTC, a été annulée alors qu'elle attendait son tour, remplacée par un envoi de code. Le catalogue en ligne date donc toujours du 20/12. GitHub lance ces tâches avec environ 2 h 20 de retard, juste au moment où une séance envoie son travail.
+### Fait
+- **Lecture du catalogue protégée** : une seconde heure de nuit (3 h 17 UTC) rattrape une lecture annulée. Un envoi de code avant 5 h UTC rattrape aussi. La boutique n'est jamais lue deux fois le même jour : si le catalogue publié date du jour, elle n'est pas relue. Le jour, rien ne change (catalogue repris, boutique non lue).
+- **Recherche : bouton « Voir plus de résultats »** quand les bases ouvertes ont d'autres produits (24, puis 48, 72, 96 par base). Les filtres choisis restent. Avant, l'appli disait seulement « Il y en a d'autres ». Exemple « croquettes chat » : 20 puis 43 résultats.
+### Vérifié
+- 335 tests (2 nouveaux), build sans avertissement, vocabulaire conforme, accessibilité (axe-core) sans problème.
+- Recherche réelle « croquettes chat » capturée en 390 et 1280 px avant et après l'appui : bouton lisible, pas de débordement, aucune erreur.
+- Déploiements des deux envois réussis. Journal de GitHub : « Journée : catalogue déjà publié repris, boutique non lue. » Rattrapage testé à part : « Catalogue déjà lu aujourd'hui : boutique non relue. » Pas de relecture indépendante (petits changements).
+- **Non vérifié** : la lecture de cette nuit (attendue vers 3 h UTC, après la fin de cette séance).
+### Prochaine tâche
+- Séance de 3 h 47 : vérifier que la lecture nocturne du 22/12 a abouti (date `maj` du catalogue en ligne, nombre de produits, audit). Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau. Questions ouvertes : « protéines animales » comme nom flou, 49 au plus pour les huiles essentielles à dose inconnue, comparateur et alternatives sur la fiche.
