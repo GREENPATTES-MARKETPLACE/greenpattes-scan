@@ -142,6 +142,7 @@ export function normalizeOff(raw, source = 'opff') {
     labelsTags: raw.labels_tags || [],
     packaging: [raw.packaging, raw.packaging_text_fr, raw.packaging_text].filter(Boolean).join(', '),
     packagingTags: raw.packaging_tags || [],
+    origins: decode(raw.origins || ''),
     manufacturingPlaces: decode(raw.manufacturing_places || ''),
     manufacturingCountriesTags,
     description: decode(first(raw.generic_name_fr, raw.generic_name, '')),

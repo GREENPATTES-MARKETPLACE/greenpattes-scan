@@ -23,53 +23,70 @@ function niveauxHtml() {
 }
 
 export function pageMethode() {
-  const familles = Object.values(rules.families).map((f) => `
-    <li><strong>${esc(f.label)}</strong><span>${f.sansNote ? 'Pas de note : matériaux et points à vérifier seulement' : f.criteria.map((c) => `${esc(c.label)} ${c.max}`).join(' · ')}</span></li>`).join('');
   const liste = Object.values(sources).filter((s) => s.url).map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.titre)}</a></li>`).join('');
-  return page('La méthode de notation', `
+  const points = (k) => `<ul class="crit-liste">${rules.families[k].criteria.map((c) => `<li><span class="crit-nom">${esc(c.label)}</span><span class="crit-barre" aria-hidden="true"><i style="width:${c.max}%"></i></span><span class="crit-max">${c.max}&nbsp;pts</span></li>`).join('')}</ul>`;
+  const qui = rules.organismes.map(([nom, t]) => `<li><strong>${esc(nom)}</strong> : ${esc(t)}</li>`).join('');
+  return page('Comment nous notons', `
     <section class="carte">
-      <h2>Le score Santé</h2>
-      <p>Les aliments, friandises, soins et litières dont l'étiquette est assez complète reçoivent une note sur 100. Les règles sont les mêmes pour tous les produits, y compris ceux vendus sur GREENPATTES. La couleur est toujours accompagnée d'un mot.</p>
+      <h2>Une note sur 100, la même règle pour tous</h2>
       ${niveauxHtml()}
-      <p class="sous">Version ${esc(rules.version)} du ${new Date(rules.date).toLocaleDateString('fr-FR')}. Méthode provisoire : elle peut évoluer et ne remplace pas l'avis d'un vétérinaire.</p>
+      <p>Nous lisons l'étiquette, puis nous la comparons à des sources sérieuses : lois européennes, agences officielles, vétérinaires, études scientifiques. Chaque règle qui enlève des points cite sa source. Les produits vendus sur GREENPATTES suivent exactement les mêmes règles.</p>
+      <p>Quand nous ne sommes pas sûrs, nous le disons, ou nous ne donnons pas de note.</p>
+      <p class="sous petit">Version ${esc(rules.version)} du ${new Date(rules.date).toLocaleDateString('fr-FR')}. Cette méthode peut encore évoluer. Elle ne remplace pas l'avis d'un vétérinaire.</p>
     </section>
     <section class="carte">
-      <h2>Les critères, par famille</h2>
-      <ul class="liste-familles">${familles}</ul>
-      <h3>Comment la composition est lue</h3>
+      <h2>Les aliments</h2>
+      <p>Nous analysons toute la recette.</p>
+      ${points('alimentation')}
       <ul class="regles">
-        <li><strong>Les ingrédients sont expliqués</strong> : ce que c'est et à quoi ils servent. Un ingrédient que l'appli ne connaît pas est signalé « Non expliqué ». Les définitions s'appuient sur le catalogue européen des matières premières et sur les règlements d'étiquetage.</li>
-        <li><strong>Les premiers comptent plus</strong> : l'étiquette classe les ingrédients du plus présent au moins présent.</li>
-        <li><strong>Un nom vaut mieux qu'une catégorie</strong> : « viandes et sous-produits animaux » est une mention autorisée, mais elle ne dit pas ce que contient le produit. Si presque tout est indiqué ainsi, la note ne dépasse pas ${rules.composition.plafondImprecis.max}/100.</li>
-        <li><strong>Les quantités comptent</strong> : une étiquette qui chiffre son ingrédient principal obtient plus de points.</li>
-        <li><strong>Un critère sans information n'est pas compté</strong> : la note est calculée sur les autres.</li>
+        <li><strong>La recette</strong> : quel est le premier ingrédient ? Les noms sont-ils clairs ? « Poulet » est clair. « Viandes et sous-produits animaux » est permis, mais flou. Les premiers ingrédients comptent plus, car ce sont les plus présents. Si presque tout est flou, la note ne dépasse pas ${rules.composition.plafondImprecis.max}.</li>
+        <li><strong>Les protéines et les graisses</strong> : nous les comparons aux repères publiés pour l'animal. Pour le chien et le chat, ce sont ceux de la FEDIAF, plus élevés pour les jeunes. Pour les poissons et les reptiles, nous n'avons pas trouvé de repère assez sûr : cela ne compte pas.</li>
+        <li><strong>Les substances ajoutées</strong> : nous suivons les avis de l'agence européenne (EFSA) faits pour les animaux, pas pour les humains.</li>
+        <li><strong>Si la fiche ne dit rien des substances ajoutées</strong>, la note ne dépasse pas ${rules.additives.plafondInconnu}, sauf pour un produit fait d'un seul ingrédient.</li>
+        <li><strong>Le sel, les fibres et les glucides</strong> sont affichés, mais n'enlèvent pas de points : nos sources ne fixent pas de limite pour un animal en bonne santé.</li>
       </ul>
-      <h3>Comment les additifs sont jugés</h3>
-      <p class="sous">D'après les avis de l'EFSA pour les animaux, pas pour l'alimentation humaine. Un additif autorisé et jugé sûr pour le chien et le chat ne baisse pas la note, même s'il ne sert qu'à la couleur : la fiche l'explique. Un additif dont la sécurité n'a pas pu être établie pour les animaux de compagnie, faute de données, fait perdre des points.</p>
-      <h3>Pas d'allégation de santé</h3>
-      <p class="sous">L'appli dit à quoi sert un ingrédient. Elle n'affirme jamais qu'un produit prévient, soulage ou guérit quoi que ce soit, et n'évalue pas les effets annoncés par les marques (règlement (CE) n° 767/2009, articles 11 et 13).</p>
-      <h3>Comment la nutrition est comparée</h3>
-      <p class="sous">Les valeurs déclarées sont ramenées à la matière sèche et comparées aux références publiées pour l'espèce. Pour le chien et le chat, ce sont les minimums de la FEDIAF en protéines et en matières grasses, plus élevés pour les jeunes animaux. Les fibres, les cendres et les glucides sont affichés sans effet sur la note, car aucune limite n'y est fixée. Pour les autres espèces : NRC et publications citées. Pour les poissons et les reptiles, faute de référence publique reconnue, les repères sont affichés à titre indicatif, sans effet sur la note.</p>
+      <h3>Les friandises</h3>
+      ${points('friandises')}
+    </section>
+    <section class="carte">
+      <h2>Les soins et l'hygiène</h2>
+      <p>Nous analysons toute la composition, avec des sources de dermatologie vétérinaire et des listes de produits toxiques pour les animaux.</p>
+      ${points('soins')}
+      <p>Certaines substances sont surtout étudiées chez l'humain : dans ce cas, nous l'écrivons. Si trop peu d'ingrédients peuvent être évalués, ou si l'étiquette ne détaille pas un mélange (« base lavante »…), il n'y a pas de note.</p>
+    </section>
+    <section class="carte">
+      <h2>Les litières</h2>
+      ${points('litieres')}
+    </section>
+    <section class="carte">
+      <h2>Les accessoires et les jouets</h2>
+      <p>Pas de note, mais une fiche qui explique chaque matière : naturelle, tirée du pétrole, recyclée… et ce qu'il faut en faire quand l'objet est usé. Nous signalons aussi les petites pièces.</p>
+      <p>${esc(rules.texts.sansNotePlanete)}</p>
+    </section>
+    <section class="carte">
+      <h2>L'origine et l'emballage</h2>
+      <p>Nous affichons ce qui est déclaré : pays de fabrication, origine des ingrédients, emballage, labels officiels. Cela ne change pas la note, car cette information manque trop souvent pour comparer les produits équitablement.</p>
+    </section>
+    <section class="carte">
+      <h2>L'analyse pour votre animal</h2>
+      <p>Chaque fiche vérifie le produit pour l'animal que vous avez enregistré : son espèce, son âge, son poids, ses allergies, sa santé et ce qu'il doit éviter. Cette analyse ne change pas la note, qui reste la même pour tout le monde.</p>
     </section>
     <section class="carte">
       <h2>Les règles de sécurité</h2>
       <ol class="regles">
-        <li>Une substance signalée comme toxique pour l'espèce, par une source publique, limite le score à ${rules.caps.toxic}/100. Pour un produit annoncé « chien et chat », les substances signalées pour l'une ou l'autre espèce comptent.</li>
-        <li>Un produit destiné à une autre espèce que votre animal est signalé « Ne convient pas ».</li>
-        <li>Les médicaments vétérinaires et les antiparasitaires (médicaments ou biocides) ne sont pas notés.</li>
-        <li>Un additif dont l'usage n'est pas autorisé dans l'Union européenne limite le score à ${rules.caps.banned}/100.</li>
-        <li>Sans informations suffisantes, il n'y a pas de score.</li>
-        <li>Une analyse impossible (plus de 100 g pour 100 g, énergie trop faible pour les protéines et graisses annoncées, d'après le NRC 2006) est presque toujours une erreur de saisie : pas de score non plus. Si seule l'énergie est fausse, elle est ignorée et la fiche le signale.</li>
-        <li>Quand les cases « analyse » de la base ouverte sont vides ou impossibles mais que le texte de l'étiquette recopié sur la fiche donne les constituants analytiques, ce sont eux qui sont utilisés, et la fiche le signale. Une valeur mal lue ou douteuse n'est jamais retenue.</li>
-        <li>Pour les chiens, chats et furets, il n'y a pas non plus de score quand le premier ingrédient de la liste n'est pas reconnu, ou quand l'humidité d'un aliment sans doute humide n'est pas déclarée : une comparaison serait injuste pour le produit.</li>
-        <li>Certaines informations sourcées sont affichées sans effet sur le score. C'est le cas de l'extrait de raisin dans un aliment pour chien, à distinguer du fruit.</li>
-        <li>Produits de soin : une composition qui cite une « base lavante » ou des « agents nettoyants » sans les détailler n'est pas complète. Un lot de plusieurs produits différents (« kit ») n'a pas de score.</li>
+        <li>Une autre substance signalée comme toxique pour l'animal visé : la note ne dépasse pas ${rules.caps.toxic}. Si le produit est fait pour le chien et le chat, nous vérifions pour les deux.</li>
+        <li>Une huile essentielle déconseillée au chat par le PDSA : la note ne dépasse pas ${rules.caps.doseInconnue}. Ce n'est pas ${rules.caps.toxic}, car le PDSA juge le risque faible en très petite quantité, et l'étiquette donne rarement la dose.</li>
+        <li>Une substance refusée en Europe dans l'alimentation des animaux : la note ne dépasse pas ${rules.caps.banned}.</li>
+        <li>Les médicaments et les antiparasitaires ne sont jamais notés.</li>
+        <li>Il manque une information importante, un chiffre est impossible, ou l'étiquette est mal lue : pas de note.</li>
+        <li>Un kit de plusieurs produits différents : pas de note.</li>
       </ol>
     </section>
     <section class="carte">
-      <h2>Emballage et origine</h2>
-      <p>Nous affichons seulement des faits déclarés : emballage, pays de fabrication, labels officiels. Quand le vendeur décrit l'emballage en quelques mots, nous reprenons sa description telle quelle, sauf si elle contient une allégation générique (par exemple « durable » ou « éco‑conçu ») que nous ne pouvons pas vérifier. Aucune notation de l'environnement n'est faite.</p>
+      <h2>Ce que nous ne disons jamais</h2>
+      <p>Nous expliquons à quoi sert un ingrédient. Nous n'affirmons jamais qu'un produit soigne, prévient ou soulage quoi que ce soit, et nous ne vérifions pas les promesses des marques. C'est la loi (règlement européen n° 767/2009) et c'est plus honnête.</p>
     </section>
+    <section class="carte"><h2>Qui sont nos sources ?</h2><ul class="qui">${qui}</ul></section>
     <details class="carte sources"><summary>Toutes les sources (${Object.values(sources).filter((s) => s.url).length})</summary><ol>${liste}</ol></details>`);
 }
 

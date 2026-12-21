@@ -1,0 +1,98 @@
+// Analyse du produit pour l'animal enregistré : une ligne par question que se pose son humain.
+// États : ok (vérifié), attention, verif (à vérifier), inconnu (l'étiquette ou le profil ne permettent pas de répondre).
+// Règle : ne jamais écrire « ok » quand l'information manque.
+import { elider } from './texte.js';
+const fill = (tpl, v) => elider(String(tpl), v).replace(/\{(\w+)\}/g, (_, k) => v[k] ?? '');
+const ans = (m) => (m < 24 ? `${m} mois` : `${Math.floor(m / 12)} ans`);
+const pct = (n) => `${String(Math.round(n * 10) / 10).replace('.', ',')} %`;
+
+export function analyserPourAnimal(r, profil, rules, sources) {
+  if (!profil?.species) return null;
+  const T = rules.texts.animal;
+  const nom = profil.name || 'votre animal';
+  const E = rules.species[profil.species];
+  const v = { nom, espece: E.label.toLowerCase(), pluriel: rules.pluriels[profil.species] };
+  const src = (k) => (sources[k] ? { key: k, titre: sources[k].titre, court: sources[k].court, url: sources[k].url } : undefined);
+  const lignes = r.compatibility || [];
+  const de = (sujet) => lignes.filter((l) => l.sujet === sujet);
+  const etatDe = (l) => (l.type === 'alerte' ? 'attention' : l.type === 'verif' ? 'verif' : 'info');
+  const out = [];
+  const ajoute = (etat, titre, texte, source) => out.push({ etat, titre, texte, source });
+  const aliment = ['alimentation', 'friandises'].includes(r.family);
+
+  // 1. Est-ce fait pour son espèce ?
+  const convientEspece = r.species === profil.species || (r.alsoSpecies || []).includes(profil.species);
+  if (de('espece').length) for (const l of de('espece')) ajoute(etatDe(l), T.espece, l.text, l.source);
+  else if (convientEspece) ajoute('ok', T.espece, fill(T.especeOk, v));
+  else ajoute('inconnu', T.espece, T.especeInconnue);
+
+  // 2. Substances à éviter pour cette espèce
+  const inconnus = (r.composition?.lignes || []).filter((l) => !l.reconnu).map((l) => `« ${l.nom} »`);
+  v.inconnus = inconnus.slice(0, 3).join(', ') + (inconnus.length > 3 ? `… (${inconnus.length} en tout)` : '');
+  const autreEspece = de('espece').some((l) => l.type === 'alerte'); // pas fait pour lui : l'alerte suffit
+  const listeEspece = rules.toxics[profil.species] || [];
+  const cherche = [...new Set(listeEspece.map((t) => t.label))];
+  const fiable = r.composition && r.composition.partReconnue >= rules.composition.lecture.partFiable && !(r.family === 'soins' && r.composition.categories.length);
+  if (de('substance').length) for (const l of de('substance')) ajoute(etatDe(l), T.substances, l.text, l.source);
+  else if (autreEspece) { /* rien à rassurer */ }
+  else if (r.composition?.lignes.length && !r.missing?.includes('unreadable') && r.family !== 'jouets') {
+    if (!listeEspece.length) ajoute('inconnu', T.substances, fill(T.substancesSansListe, v));
+    else if (!fiable) ajoute('inconnu', T.substances, T.substancesPartiel);
+    else if (inconnus.length) ajoute('inconnu', T.substances, fill(T.substancesSauf, v));
+    else if (!r.risquesSoin?.length) ajoute('ok', T.substances, fill(cherche.length <= 3 ? T.substancesListeCourte : T.substancesOk, { ...v, liste: cherche.join(', ') }));
+  } else if (r.family !== 'jouets') ajoute('inconnu', T.substances, T.substancesInconnues);
+
+  // Soins : substances à connaître si l'animal se lèche, même quand elles ne sont pas sur sa liste
+  if (!de('substance').length && !autreEspece) for (const x of r.risquesSoin || []) ajoute('verif', T.substances, fill(T.risqueSoin, x), x.source);
+  if (r.alerteAutre) ajoute('info', T.substances, fill(T.autreEspece, { ...v, article: r.alerteAutre }));
+
+  // 3. Allergies déclarées
+  if (aliment && convientEspece && (profil.allergies || []).length) {
+    for (const l of de('allergie')) ajoute(etatDe(l), T.allergies, l.text, l.source);
+    const vues = de('allergie').map((l) => l.allergene);
+    const absents = profil.allergies.filter((a) => rules.allergens[a] && !vues.includes(a)).map((a) => rules.allergens[a].label);
+    if (absents.length) ajoute(inconnus.length ? 'inconnu' : 'ok', T.allergies, fill(inconnus.length ? T.allergieInconnue : T.allergieAbsente, { ...v, liste: absents.join(', ') }));
+  }
+
+  // 4. Âge
+  if (aliment && convientEspece && rules.lifeStages.species.includes(profil.species)) {
+    if (de('age').length) for (const l of de('age')) ajoute(etatDe(l), T.age, l.text, l.source);
+    else if (!Number.isFinite(profil.ageMonths)) ajoute('inconnu', T.age, fill(T.ageManquant, v));
+    else if (r.stade) ajoute('ok', T.age, fill(T.ageOk, { ...v, stade: T.stades[r.stade], age: ans(profil.ageMonths) }));
+    else if (profil.ageMonths <= rules.lifeStages.young.maxMonths) ajoute('inconnu', T.age, fill(T.agePetit, v));
+    else ajoute('info', T.age, fill(T.ageInconnu, v));
+  }
+
+  // 5. Protéines et graisses, comparées au minimum conseillé pour LUI (âge, activité)
+  const ref = rules.nutrition.bySpecies[profil.species];
+  if (r.family === 'alimentation' && convientEspece && ref?.jeune && r.nutriments && !r.complementaire && Number.isFinite(profil.ageMonths)) {
+    const jeune = profil.ageMonths <= rules.lifeStages.young.maxMonths;
+    const calme = profil.activiteChien === 'calme' || profil.habitatChat === 'interieur' || profil.neutered === true || String(profil.sterilise) === 'true' || profil.silhouette === 'surpoids';
+    const tresJeune = profil.ageMonths <= rules.lifeStages.young.tresJeuneMaxMois;
+    const pr = (jeune ? ref.jeune.protein : ref.protein)[(jeune ? tresJeune : calme) ? 1 : 0];
+    const gr = (jeune ? ref.jeune.fat : ref.fat)[0];
+    const qui = tresJeune ? T.quiTresJeune[profil.species] : jeune ? T.quiJeune[profil.species] : calme ? T.quiCalme[profil.species] : T.quiAdulte[profil.species];
+    const bas = [r.nutriments.protein < pr ? 'protéines' : '', r.nutriments.fat < gr ? 'graisses' : ''].filter(Boolean);
+    ajoute(bas.length ? 'attention' : 'ok', T.nutrition, fill(bas.length ? T.nutritionBas : T.nutritionOk, { ...v, qui, bas: bas.join(' et '), p: pct(r.nutriments.protein), pm: pct(pr), g: pct(r.nutriments.fat), gm: pct(gr) }), src('fediaf'));
+  }
+
+  // 6. Poids annoncé sur l'étiquette
+  for (const l of de('poids')) ajoute(etatDe(l), T.poids, l.text, l.source);
+
+  // 7. Santé, sensibilités, mode de vie
+  const autres = lignes.filter((l) => !['espece', 'substance', 'allergie', 'age', 'poids'].includes(l.sujet) && l.type !== 'ok');
+  // Plusieurs remarques sur sa santé : une seule rubrique
+  const vus = new Set();
+  for (const l of autres) { if (vus.has(l.text)) continue; vus.add(l.text); ajoute(etatDe(l), T.sante, l.text, l.source); }
+  const points = (profil.sante || []).map((x) => rules.profil.sante[x]).filter(Boolean);
+  if (points.length && r.family !== 'jouets' && !autreEspece) ajoute('inconnu', T.sante, fill(T.santeInconnue, { ...v, liste: points.join(', ').toLowerCase() }));
+
+  // 8. Accessoires : ce que l'appli ne peut pas voir
+  if (r.tailleUtile) ajoute('inconnu', T.taille, fill(T.tailleInconnue, v));
+
+  const etats = new Set(out.map((x) => x.etat));
+  // Une question restée sans réponse interdit le « rien de gênant » (sauf la taille d'un accessoire, jamais connue)
+  const sansReponse = out.some((x) => x.etat === 'inconnu' && x.titre !== T.taille);
+  const verdict = etats.has('attention') ? 'attention' : etats.has('verif') ? 'verif' : sansReponse ? 'partiel' : 'ok';
+  return { nom, verdict, titre: fill(T.verdict[verdict], v), lignes: out };
+}

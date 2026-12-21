@@ -82,7 +82,7 @@ test('nutrition chien et chat : seuls les minimums publiés comptent, croissance
   const pts = (analysis, name = 'Croquettes pour chat') => an('Poulet 30 %, riz', { analysis, name }).criteria.find((c) => c.id === 'nutrition');
   const riche = pts({ protein: 38, fat: 15, fiber: 9, ash: 11, moisture: 8 });
   assert.equal(riche.points, 30); // fibres et cendres : affichées, sans effet
-  assert.ok(riche.notes.some((n) => n.type === 'info' && /Sans effet sur la note/.test(n.text)));
+  assert.ok(riche.notes.some((n) => n.type === 'info' && /ne compte pas dans la note/.test(n.text)));
   assert.ok(pts({ protein: 25, fat: 15, moisture: 8 }, 'Croquettes pour chaton').points < pts({ protein: 25, fat: 15, moisture: 8 }).points);
 });
 
@@ -122,15 +122,15 @@ test('relecture du 21/12 : bœuf n’est pas de l’œuf, vitamine E 300 mg n’
 });
 
 test('huile essentielle et profil chat : à vérifier, jamais « rien à signaler »', () => {
-  const r = analyze({ source: 'opff', name: 'Baume pour chien, chat et cheval', brand: 'X', family: 'soins', species: 'chien', ingredientsText: 'Huile de coco, Cire d\'abeille, Glycérine, Huile essentielle de lavande' }, { name: 'Minou', species: 'chat' });
+  const r = analyze({ source: 'opff', name: 'Baume pour chien, chat et cheval', brand: 'X', family: 'soins', species: 'chien', ingredientsText: 'Huile de coco, Cire d\'abeille, Glycérine, Huile essentielle de romarin' }, { name: 'Minou', species: 'chat' });
   assert.ok(r.compatibility.some((c) => c.type === 'verif' && /huile essentielle/.test(c.text) && c.source));
 });
 
 test('fiche : récapitulatif lisible, textes échappés, rien pour un accessoire', () => {
   const html = compositionHtml(an('Poulet 30 %, riz, <b>test</b>'));
-  assert.match(html, /Composition expliquée/);
+  assert.match(html, /Ce qu'il y a dedans/);
   assert.match(html, /À quoi ça sert/);
-  assert.match(html, /Le plus présent<\/strong> : poulet \(30 %\)/);
+  assert.match(html, /C'est quoi \?/);
   assert.doesNotMatch(html, /<b>test/);
   assert.equal(compositionHtml(analyze({ name: 'Collier pour chien', family: 'jouets', ingredientsText: 'Cuir' }, null)), '');
 });

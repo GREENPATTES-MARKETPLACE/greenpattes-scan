@@ -75,6 +75,8 @@ export function lireProduit(html, url, especeRayon) {
       ? lignes.map(([, ing, pc]) => `${texte(ing)}${nombre(pc) !== undefined ? ` ${String(nombre(pc)).replace('.', ',')} %` : ''}`).join(', ')
       : texte(champs.Composition);
   }
+  // Origine déclarée par ingrédient (deuxième colonne du tableau de composition)
+  const originesIngredients = [...String(champs.Composition || '').matchAll(/<tr><td>([\s\S]*?)<\/td><td>([\s\S]*?)<\/td><td>/g)].map(([, n, o]) => ({ nom: texte(n), origine: texte(o) })).filter((x) => x.nom && x.origine && !/^[-–—]$/.test(x.origine));
   const emballage = [champs['Composition de l’emballage'] || champs["Composition de l'emballage"], /oui/i.test(texte(champs['Emballage recyclable ?'] || '')) ? 'recyclable' : ''].map(texte).filter(Boolean).join(', ');
   const propre = String(p.offers?.url || url).split('#')[0];
   const code = String(p.gtin13 || p.gtin || '').replace(/\D/g, '');
@@ -85,7 +87,7 @@ export function lireProduit(html, url, especeRayon) {
     name: texte(p.name), brand: texte(p.brand?.name || ''), image: p.image || '',
     url: propre, prix: nombre(p.offers?.price),
     categories: fil.join(', '), species: especeRayon, family: familleDepuis(fil, texte(p.name)),
-    ingredientsText, analysis, packaging: emballage, labels: '', additivesTags: [],
+    ingredientsText, analysis, originesIngredients, packaging: emballage, labels: '', additivesTags: [],
   };
 }
 

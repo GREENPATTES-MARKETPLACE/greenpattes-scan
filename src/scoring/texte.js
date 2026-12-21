@@ -84,6 +84,9 @@ export function remettreEnListe(texte) {
   return { liste: t.replace(/\s+/g, ' ').trim(), suite, recettes };
 }
 
+/** « profil de Oslo » → « profil d'Oslo » dans un texte à trous. */
+export const elider = (texte, v) => texte.replace(/\bde \{(name|nom)\}/g, (m, k) => (/^[aeiouyhàâéèêëîïôûœ]/i.test(String(v[k] || '')) ? `d'{${k}}` : m));
+
 /** Numéros E écrits sur l'étiquette. « Vitamine E 300 mg » n'est pas l'additif E300. */
 export function numerosE(texteNormalise) {
   const codes = new Set();

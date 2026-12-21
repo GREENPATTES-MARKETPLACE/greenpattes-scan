@@ -164,6 +164,7 @@ export function lireComposition(p, famille, espece, rules, sources = {}) {
     x.nom = `${L2.nom} : ${x.noms.join(', ')}`;
     if (a.lot === 'oligo') x.nom = `${L2.nom} : ${x.noms.join(', ').toLowerCase()}`;
   }
+  for (const x of affiches) if (x.lot && lotsAdditifs[x.lot].roleSansAD && !x.noms.some((n) => /^[AD]/.test(n))) x.role = lotsAdditifs[x.lot].roleSansAD;
   const ajoutes = lus.liste.map((a) => ({ id: a.id, nom: a.nom, famille: a.famille, familleLabel: familleAdditif[a.famille], role: a.role, precision: a.precision || '', anonyme: !!a.anonyme, code: a.code || [], source: src(a.source) }));
   const reconnus = lignes.filter((l) => l.reconnu);
   // Précision des noms, pondérée par la place dans la liste : les premiers ingrédients sont les plus présents (règlement 767/2009, art. 17)

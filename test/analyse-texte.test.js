@@ -36,7 +36,7 @@ const pour = (extra) => ({ code: '1', name: 'Terrine pour chat', categoriesTags:
 test('fiche sans analyse saisie : notée avec l\'étiquette, et la fiche le dit', () => {
   const r = analyze(pour());
   assert.equal(r.status, 'scored');
-  assert.match(r.infos.map((i) => i.text).join(' '), /lus dans le texte de l'étiquette : protéines 10 %, matières grasses 5 %/);
+  assert.match(r.infos.map((i) => i.text).join(' '), /lus sur l'étiquette, produit tel quel : protéines 10 %, graisses 5 %/);
   // Même note que si les cases avaient été remplies
   const saisi = analyze(pour({ analysis: { protein: 10, fat: 5, fiber: 0.4, ash: 2, moisture: 81 } }));
   assert.equal(saisi.score, r.score);

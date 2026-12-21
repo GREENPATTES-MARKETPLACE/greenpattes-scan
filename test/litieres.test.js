@@ -15,7 +15,7 @@ test('litière en attapulgite : notée, matière minérale signalée (même règ
   assert.equal(a.family, 'litieres');
   const argile = analyze(litiere('Argile 98 %, autre 2 %'));
   assert.equal(a.score, argile.score);
-  assert.match(JSON.stringify(a.criteria), /Matière minérale sans mention/);
+  assert.match(JSON.stringify(a.criteria), /Matière minérale, sans la mention/);
 });
 
 test('litière « hormite » : notée ; « sans poussière » lève la pénalité', () => {

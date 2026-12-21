@@ -12,7 +12,7 @@ const BASES = {
   opff: 'https://world.openpetfoodfacts.org',
   opf: 'https://world.openproductsfacts.org',
 };
-const CHAMPS = 'code,lang,product_name,product_name_fr,product_name_en,generic_name,generic_name_fr,brands,quantity,image_front_small_url,categories,categories_tags,ingredients_text,ingredients_text_fr,additives_tags,nutriments,nutrition,labels,labels_tags,packaging,packaging_tags,manufacturing_places,manufacturing_places_tags';
+const CHAMPS = 'code,lang,product_name,product_name_fr,product_name_en,generic_name,generic_name_fr,brands,quantity,image_front_small_url,categories,categories_tags,ingredients_text,ingredients_text_fr,additives_tags,nutriments,nutrition,labels,labels_tags,packaging,packaging_tags,origins,manufacturing_places,manufacturing_places_tags';
 
 /** Catégories proposées dans les classements (espèce, famille, base et étiquettes Open Food Facts). */
 export const CATEGORIES = [
@@ -324,7 +324,7 @@ export async function alternatives(produit, r, profilActif) {
     : [];
   if (panne && !catalogue.length) throw panne;
   candidats = (candidats || []).concat(catalogue);
-  const seuil = Number.isFinite(r.score) && !incompatible ? r.score : -1;
+  const seuil = Number.isFinite(r.score) && !incompatible ? r.score : rules.alternatives.noteMin - 1;
   // Même stade de vie : sans âge connu de l'animal, pas d'aliment pour chaton proposé à la place d'un aliment
   // pour chat adulte (et inversement). Avec l'âge du profil, la compatibilité fait déjà ce tri.
   const L = rules.lifeStages;
@@ -337,7 +337,7 @@ export async function alternatives(produit, r, profilActif) {
   const liste = candidats
     .filter((p) => p.code !== produit.code)
     .map((p) => ({ p, a: analyze(p, profil) }))
-    .filter(({ p, a }) => a.species === r.species && a.family === r.family && a.score > seuil
+    .filter(({ p, a }) => a.species === r.species && a.family === r.family && Boolean(a.complement) === Boolean(r.complement) && a.score > seuil
       && (!format || formatAliment(p) === format)
       && (ageCible === null || stadeConvient(stadeDeVie(p, a.family), ageCible))
       && !(a.compatibility || []).some((c) => c.type === 'alerte' || c.type === 'verif'))

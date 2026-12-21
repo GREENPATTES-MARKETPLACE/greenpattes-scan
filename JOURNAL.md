@@ -1344,3 +1344,31 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 ### À faire par Chloé
 - [ ] Confirmer : plus de note pour les accessoires, ni pour les soins sans assez d'ingrédients évaluables (remplace la question du matin).
 - [ ] Faire vérifier certains **noms de produits de greenpattes.com** au regard des allégations : « Complément immunité – défenses naturelles », « Complément articulation », « Fleurs de Bach Boulimie », « Baume réparateur peau abîmée ». Je n'ai lu que les noms, pas les pages.
+
+## 21 décembre 2026, après-midi — Demandes de Chloé : fiche claire, analyse pour l'animal, évaluation par catégorie
+### Demandes de Chloé (21/12, dans la conversation)
+- Langage simple pour des non-spécialistes, sources gardées, meilleure présentation, « le plus fiable possible », « ne jamais dire des choses où on n'est pas sûr ».
+- Alimentation : recette + origine. Accessoires : matières, planète et recyclage. Soins : composition + origine. Analyse spéciale pour l'animal enregistré. (Consignes ajoutées à `CLAUDE.md` et `docs/cahier-des-charges.md`.)
+### Fait
+- **Fiche refaite** : note, analyse pour l'animal, « En bref », « Ce qu'il y a dedans », « Pourquoi cette note ? » avec le calcul, « D'où vient-il ? », « Peut-on s'y fier ? », sources. Tous les textes réécrits en mots simples.
+- **Analyse pour l'animal** : espèce, substances à éviter, allergies, âge, protéines et graisses selon l'âge et l'activité, poids, santé. « Rien de gênant » seulement si tout a pu être vérifié.
+- **Accessoires** : chaque matière expliquée, que faire de l'objet usé, sans note.
+- **Méthode 2.1-provisoire** : fiche muette sur les substances ajoutées, 74 au plus ; soin avec un mélange non détaillé ou du goudron, pas de note ; moins de 60 % des ingrédients compris, pas de note ; huiles essentielles de la liste du PDSA (chat), 49 au plus. Page « Comment nous notons » réécrite par catégorie.
+### Vérifié
+- Relecture indépendante : 25 points (5 bloquants), puis contre-vérification : 1 bloquant et 8 importants restants. Corrigés et couverts par des tests ; ces dernières corrections ont été revérifiées par moi, pas par le relecteur.
+- 254 tests, build sans avertissement, vocabulaire conforme, `npm run a11y` : 0 problème, captures 390 et 1280 px sans débordement. 1 677 analyses de fiches réelles sans erreur.
+- Échantillon de 458 fiches : 213 notées, 78 « Excellent », 117 « Bon », 17 « Médiocre », 1 « Mauvais ».
+- Repères protéines du chien lus dans le PDF FEDIAF 2025. **Chat : ligne du tableau non relue mot pour mot aujourd'hui.**
+### Décisions
+- Lavande et autres huiles du PDSA : 49 au plus et non 10, car la même page juge le risque faible en très petite quantité. Le « Démêlant sans rinçage » (La Phyto d'Anaïs), vendu sur greenpattes.com, passe de 82 à 49.
+- Origine affichée mais non comptée : elle manque sur presque toutes les fiches.
+### Limites connues
+- Listes de substances à éviter vides pour poissons et reptiles, courtes pour lapin, furet et rongeurs : la fiche le dit.
+- Noms anglais des fleurs de Bach non traduits.
+- Sources non lisibles depuis la séance : Khan 2014, Prebble 2014, xylitol 2006, Bedford et Clarke 1972, perméthrine 2010, EFSA théobromine, références nutrition des autres espèces ; EUR-Lex lu par sources secondaires.
+### Prochaine tâche
+- Contrôler la lecture nocturne du catalogue et l'arrivée des origines par ingrédient. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- [ ] Dire si 49 au plus lui convient pour les huiles essentielles déconseillées au chat (règle d'origine : 10).
+- [ ] Demander aux vendeurs de greenpattes.com l'origine, l'emballage et les additifs : c'est ce qui manque le plus sur leurs fiches.
+- [ ] Faire relire la méthode par un vétérinaire et un avocat avant le lancement.

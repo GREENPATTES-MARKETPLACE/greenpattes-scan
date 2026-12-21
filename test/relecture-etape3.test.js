@@ -61,7 +61,7 @@ test('allergie au poulet : « volaille » est à vérifier, pas une présence af
 
 test('le sorbitol (polyol) n\'est pas compté comme sucre ajouté', () => {
   const r = analyze({ name: 'Friandises canard pour chien', categoriesTags: ['en:dog-treats'], ingredientsText: 'Canard 86 %, glycérine, sorbitol' });
-  assert.ok(!r.weaknesses.some((n) => /Sucres ajoutés/.test(n.text)));
+  assert.ok(!r.weaknesses.some((n) => /sucre ajouté/.test(n.text)));
 });
 
 test('fiche Open Products Facts sans catégorie animale (savon) : pas analysée comme un aliment', () => {

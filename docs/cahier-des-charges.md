@@ -83,3 +83,9 @@ Informations environnementales (factuelles, sans note) : emballage déclaré (re
 - Onglet Scanner : caméra, saisie du code, recherche par nom. **Recherche gratuite au lancement, puis Premium** quand le paiement sera en place.
 - Mes animaux : besoins déclarés et recommandations **sans conseil médical** (produits dont l'étiquette annonce l'usage, triés par score, renvoi au vétérinaire). Premium mis en avant pour plusieurs animaux.
 - Sur chaque fiche : informations issues de bases ouvertes, erreurs possibles ; contact fabricants pour envoyer une fiche technique complète.
+
+## Précisions de Chloé du 21 décembre 2026
+- Langage clair, simple et compréhensible pour des propriétaires non spécialistes ; sources gardées partout ; présentation claire et transparente ; le plus fiable possible. Ne jamais dire une chose dont on n'est pas sûr.
+- Alimentation : évaluation complète de la recette, et origine. Accessoires : matières, en lien avec la planète et le recyclage. Soins, cosmétiques et hygiène : évaluation complète de la composition (dermatologie vétérinaire), et origine.
+- Fiche adaptée à l'animal enregistré, avec une analyse spécialement pour lui.
+- Appliqué ainsi : l'origine et les matières sont des informations, sans effet sur la note (origine presque toujours absente des fiches ; pas de note environnementale, voir `cadre-juridique.md`). Huile essentielle déconseillée au chat par le PDSA, sans dose indiquée : 49/100 au plus (la règle 1, à 10, reste pour les autres substances signalées).

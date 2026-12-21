@@ -16,7 +16,7 @@ test('origine non précisée (« viandes et sous-produits animaux ») : à véri
   const r = analyze({ ...base, ingredientsText: 'Céréales, viandes et sous-produits animaux 4 %, sucres, substances minérales' }, rex);
   assert.ok(!types(r).includes('alerte'));
   const v = r.compatibility.find((c) => c.type === 'verif');
-  assert.match(v.text, /impossible d'exclure du poulet/);
+  assert.match(v.text, /il peut y avoir du poulet/);
 });
 
 test('origine nommée sans l\'allergène : rien à vérifier', () => {

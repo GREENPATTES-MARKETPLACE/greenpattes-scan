@@ -5,7 +5,7 @@ import { ecrire } from '../src/app/stockage.js';
 import { chercherProduit, produitsEnCache } from '../src/data/products.js';
 import { produitsLocaux, rechercher } from '../src/data/recherche.js';
 
-const CLE = 'gp-cache-produits-4';
+const CLE = 'gp-cache-produits-5';
 const croquettes = { code: '1234567890123', name: 'Croquettes Saumon Adulte', brand: 'Marque Exemple', species: 'chat', family: 'alimentation', ingredientsText: 'saumon 30 %, riz' };
 const vieux = Date.now() - 30 * 24 * 3600 * 1000;
 

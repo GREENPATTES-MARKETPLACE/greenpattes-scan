@@ -15,8 +15,8 @@ test('allergène écrit en allemand, néerlandais ou italien reconnu', () => {
 
 test('viande nommée en allemand : premier ingrédient adapté au chat', () => {
   const r = analyze({ ...base, name: 'Adult Multi', ingredientsText: '30 % Rind (Lunge, Herz), 29 % Huhn (Leber, Magen), Calciumcarbonat', analysis: { protein: 11.5, fat: 6.5, fiber: 0.5, ash: 1.8, moisture: 79 } }, null);
-  const compo = r.criteria.find((c) => /Composition/.test(c.label));
-  assert.ok(!compo.notes.some((n) => /Premier ingrédient peu adapté/.test(n.text)));
+  const compo = r.criteria.find((c) => c.id === 'composition');
+  assert.ok(!compo.notes.some((n) => /ne vient pas d'un animal|n'est pas d'origine animale/.test(n.text)));
 });
 
 test('texte court à casse mêlée (« éQuilibre BIO ainstinct ») : liste illisible, pas de score', () => {
@@ -30,8 +30,8 @@ test('texte court à casse mêlée (« éQuilibre BIO ainstinct ») : liste illi
 
 test('boîte « Tin » sans humidité déclarée : humidité d\'un aliment humide retenue', () => {
   const r = analyze({ ...base, name: 'Whiskas Lamb Tin', ingredientsText: 'Viandes et sous-produits animaux (57 %, dont agneau 4 %), céréales, substances minérales', analysis: { protein: 10, fat: 4 } }, null);
-  const nut = r.criteria.find((c) => /nutritionnelle/.test(c.label));
-  assert.ok(nut.notes.some((n) => /78 % retenus par défaut/.test(n.text)));
+  const nut = r.criteria.find((c) => c.id === 'nutrition');
+  assert.ok(nut.notes.some((n) => /compté 78 %/.test(n.text)));
   assert.ok(nut.points > 25);
 });
 

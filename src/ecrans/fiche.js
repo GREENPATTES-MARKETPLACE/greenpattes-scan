@@ -1,5 +1,7 @@
 import rules from '../scoring/rules.js';
-import { analyze, levelFor, hasGenericClaim, norm } from '../scoring/engine.js';
+import { analyze, hasGenericClaim } from '../scoring/engine.js';
+import { lienSource, pourAnimalHtml, enBrefHtml, compositionHtml, matieresHtml, noteExpliqueeHtml, origineHtml, fiabiliteHtml, badgeFiabilite, sourcesHtml } from './fiche-blocs.js';
+export { compositionHtml };
 import { chercherProduit } from '../data/products.js';
 import { alternatives } from '../data/recherche.js';
 import { ligneProduit } from './favoris.js';
@@ -28,28 +30,6 @@ export function rappelHtml(rp) {
 }
 
 const majuscule = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
-const lienSource = (s) => (s ? `<span class="source">Source : ${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.court)}</a>` : esc(s.court)}</span>` : '');
-
-function verdictHtml(r, profil) {
-  if (!profil || !r.compatibility?.length) return '';
-  const alertes = r.compatibility.filter((c) => c.type === 'alerte');
-  const infos = r.compatibility.filter((c) => c.type === 'info');
-  const infosHtml = infos.length ? `<ul class="verdict-infos">${infos.map((c) => `<li>${icones.info}<span>${esc(c.text)}</span></li>`).join('')}</ul>` : '';
-  const verifs = r.compatibility.filter((c) => c.type === 'verif');
-  const verifsHtml = (titre) => `<div class="verdict verdict-verif"${titre ? ' id="t-compat"' : ''}>
-    ${titre ? `<p class="verdict-titre">${icones.info}<strong>À vérifier pour ${esc(profil.name)}</strong></p>` : ''}
-    <ul>${verifs.map((c) => `<li>${esc(c.text)}</li>`).join('')}</ul>
-  </div>`;
-  if (!alertes.length && verifs.length) return `${verifsHtml(true)}${infosHtml}`;
-  if (!alertes.length) {
-    return `<div class="verdict verdict-ok" id="t-compat">${icones.ok}<p><strong>Rien à signaler pour ${esc(profil.name)}</strong><span>Espèce, âge, santé et sensibilités vérifiés.</span></p></div>${infosHtml}`;
-  }
-  return `<div class="verdict verdict-alerte" id="t-compat">
-    <p class="verdict-titre">${icones.alerte}<strong>Ne convient pas à ${esc(profil.name)}</strong></p>
-    <ul>${alertes.map((c) => `<li>${esc(c.text)} ${lienSource(c.source)}</li>`).join('')}${verifs.map((c) => `<li>${esc(c.text)}</li>`).join('')}</ul>
-  </div>${infosHtml}`;
-}
-
 function alertesHtml(alertes) {
   if (!alertes.length) return '';
   return `<section class="alertes" aria-label="Alertes">${alertes.map((a) => `
@@ -57,148 +37,6 @@ function alertesHtml(alertes) {
       <span class="alerte-icone">${a.type === 'info' ? icones.info : icones.alerte}</span>
       <p>${esc(a.text)} ${lienSource(a.source)}</p>
     </div>`).join('')}</section>`;
-}
-
-const iconesCriteres = {
-  nutrition: '<path d="M4 11h16l-1.5 7.5A2 2 0 0 1 16.5 20h-9a2 2 0 0 1-2-1.5z"/><path d="M8 11c0-3 1.8-5 4-5s4 2 4 5"/>',
-  composition: '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/>',
-  additifs: '<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 15h9"/>',
-  sucresSel: '<path d="M7 4h10l2 4H5z"/><path d="M5 8h14v10a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/><path d="M9 13h6"/>',
-  risques: '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
-  adaptation: '<ellipse cx="6.5" cy="10" rx="1.8" ry="2.3"/><ellipse cx="17.5" cy="10" rx="1.8" ry="2.3"/><ellipse cx="9.8" cy="6" rx="1.8" ry="2.3"/><ellipse cx="14.2" cy="6" rx="1.8" ry="2.3"/><path d="M12 12.5c-2.6 0-5.2 3.4-5.2 5.6 0 2 1.9 2.4 3 2 1.4-.5 3-.5 4.4 0 1.1.4 3-.1 3-2 0-2.2-2.6-5.6-5.2-5.6z"/>',
-  transparence: '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.4"/>',
-  respiratoire: '<path d="M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7"/>',
-  materiaux: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>',
-  physiques: '<circle cx="12" cy="12" r="8"/><path d="M12 8v5M12 16v.5"/>',
-};
-const iconeCritere = (id) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${iconesCriteres[id] || iconesCriteres.composition}</svg>`;
-
-const noteHtml = (n) => `<li class="note-${n.type}${n.grave ? ' grave' : ''}"><span class="puce-note">${n.type === 'plus' ? icones.plus : n.type === 'moins' ? icones.moins : icones.info}</span><span>${esc(n.text)} ${lienSource(n.source)}</span></li>`;
-
-function ligneCritere(c) {
-  if (!c.evalue) return `<li><details class="critere"><summary><span class="critere-icone">${iconeCritere(c.id)}</span><span class="critere-texte"><strong>${esc(c.label)}</strong><small>Non renseigné : non compté</small></span><span class="chevron">${icones.chevron}</span></summary><div class="critere-detail"><ul class="notes">${c.notes.map(noteHtml).join('')}</ul></div></details></li>`;
-  const ratio = c.points / c.max;
-  const niveau = levelFor(ratio * 100);
-  const faibles = c.notes.filter((n) => n.type === 'moins').length;
-  const resume = faibles ? `${faibles} point${faibles > 1 ? 's' : ''} faible${faibles > 1 ? 's' : ''}` : 'Aucun point faible';
-  return `<li><details class="critere">
-    <summary>
-      <span class="critere-icone">${iconeCritere(c.id)}</span>
-      <span class="critere-texte"><strong>${esc(c.label)}</strong><small>${esc(resume)}</small></span>
-      <span class="critere-valeur">${c.points}/${c.max}<i style="background:${niveau.color}" aria-label="${esc(niveau.label)}"></i></span>
-      <span class="chevron">${icones.chevron}</span>
-    </summary>
-    <div class="critere-detail">
-      <div class="jauge" aria-hidden="true"><span style="width:${ratio * 100}%;background:${niveau.color}"></span></div>
-      <ul class="notes">${c.notes.map(noteHtml).join('')}</ul>
-    </div>
-  </details></li>`;
-}
-
-function criteresHtml(r) {
-  // Un critère qui a au moins un point faible n'est jamais présenté comme un point fort
-  const fort = (c) => c.evalue && c.points / c.max >= 0.75 && !c.notes.some((n) => n.type === 'moins');
-  const attention = r.criteria.filter((c) => c.evalue && !fort(c));
-  const nonComptes = r.criteria.filter((c) => !c.evalue);
-  const forts = r.criteria.filter(fort);
-  const infos = (r.infos || []).filter((n) => !r.criteria.some((c) => c.notes.includes(n)));
-  const bloc = (id, titre, liste) => (liste.length ? `<section aria-labelledby="${id}">
-      <h2 class="titre-section" id="${id}">${titre}</h2>
-      <ul class="carte liste-criteres">${liste.map(ligneCritere).join('')}</ul>
-    </section>` : '');
-  return `${infos.length ? `<ul class="infos carte">${infos.map((n) => `<li>${icones.info}<span>${esc(n.text)}</span></li>`).join('')}</ul>` : ''}
-    ${bloc('t-attention', 'Points d\'attention', attention)}
-    ${bloc('t-forts', 'Points forts', forts)}
-    ${bloc('t-noncomptes', 'Non compté dans la note', nonComptes)}`;
-}
-
-// ---------- Composition expliquée : récapitulatif, ingrédients, substances ajoutées ----------
-const pluriel = (n, mot, mots = `${mot}s`) => `${n} ${n > 1 ? mots : mot}`;
-const pourcent = (n) => `${String(n).replace('.', ',')} %`;
-
-function ligneIngredient(l) {
-  const infos = l.reconnu
-    ? `<dl><div><dt>Ce que c'est</dt><dd>${l.categorie || norm(l.nom) === norm(l.fonction) || norm(l.quoi).startsWith(norm(l.fonction).split(' ')[0]) ? '' : `<strong>${esc(l.fonction)}.</strong> `}${esc(l.quoi)}</dd></div><div><dt>À quoi ça sert</dt><dd>${esc(l.role)}</dd></div>${l.detail ? `<div><dt>Précision de l'étiquette</dt><dd>${esc(l.detail)}</dd></div>` : ''}${l.note ? `<div><dt>Ce que dit la recherche</dt><dd>${esc(l.note.texte)} ${lienSource(l.note.source)}</dd></div>` : ''}</dl>${lienSource(l.source)}`
-    : '<p>L\'appli ne connaît pas encore cet ingrédient : il n\'est pas expliqué.</p>';
-  const etiquette = l.categorie ? (l.detail ? 'Catégorie, en partie précisée' : 'Catégorie, sans précision') : l.groupe ? rules.groupesIngredients[l.groupe] : l.reconnu ? l.fonction : 'Non expliqué';
-  return `<li><details class="ingredient">
-    <summary><span class="ing-rang" aria-hidden="true">${l.rang}</span>
-      <span class="ing-texte"><strong>${esc(majuscule(l.nom))}</strong><small${l.categorie ? ' class="ing-vague"' : ''}>${esc(etiquette)}</small></span>
-      ${Number.isFinite(l.percent) ? `<span class="ing-pc">${pourcent(l.percent)}</span>` : ''}<span class="chevron">${icones.chevron}</span></summary>
-    <div class="ing-detail">${infos}</div></details></li>`;
-}
-
-function additifsHtml(c) {
-  const T = rules.texts.composition;
-  if (!c.additifs.length) return c.additifsConnus ? `<p class="sous">${esc(T.additifsNonReconnus)}</p>` : `<p class="sous">${esc(T.additifsAbsents)}</p>`;
-  const parFamille = [...new Set(c.additifsAffiches.map((a) => a.familleLabel))];
-  return parFamille.map((f) => `<h4>${esc(f)}</h4><ul class="additifs">${c.additifsAffiches.filter((a) => a.familleLabel === f).map((a) => `<li><strong>${esc(a.nom)}</strong><span>${esc(a.role)} ${lienSource(a.source)}</span></li>`).join('')}</ul>`).join('');
-}
-
-const VISIBLES = 6;
-export function compositionHtml(r) {
-  const c = r.composition;
-  if (!c?.lignes.length || r.missing?.some((m) => ['unreadable', 'notPet', 'sansNote', 'lot'].includes(m))) return '';
-  const soin = r.family === 'soins' || r.family === 'medicament' || r.family === 'litieres';
-  const T = rules.texts.composition;
-  const n = c.lignes.length;
-  const faits = [`<li><strong>${pluriel(n, 'ingrédient')}</strong>${c.recettes > 1 ? ` dans ${c.recettes} recettes` : ''}${c.groupes.length ? ` : ${c.groupes.slice(0, 4).map((g) => `${g.nb} ${esc(g.nb > 1 ? g.pluriel : g.label)}`).join(', ')}${c.groupes.length > 4 ? ` et ${pluriel(n - c.groupes.slice(0, 4).reduce((x, g) => x + g.nb, 0), 'autre')}` : ''}` : ''}</li>`];
-  if (soin) {
-    const f = [...new Set(c.lignes.filter((l) => l.reconnu).map((l) => l.fonction.toLowerCase()))];
-    if (f.length) faits.push(`<li><strong>On y trouve</strong> : ${esc(f.slice(0, 5).join(', '))}</li>`);
-  } else faits.push(`<li><strong>Le plus présent</strong> : ${esc(c.premier.nom.toLowerCase())}${Number.isFinite(c.premier.percent) ? ` (${pourcent(c.premier.percent)})` : ', quantité non déclarée'}</li>`);
-  if (c.categories.length) faits.push(`<li><strong>${pluriel(c.categories.length, 'ingrédient indiqué', 'ingrédients indiqués')} par catégorie</strong> : ${esc(c.categories.length > 1 ? T.vagues : T.vague)}</li>`);
-  if (!soin) faits.push(`<li><strong>Substances ajoutées</strong> : ${c.additifsAffiches.length ? esc([...new Set(c.additifsAffiches.map((a) => (a.lot ? a.nom.split(' : ')[0] : a.nom).toLowerCase()))].join(', ')) : esc(c.additifsConnus ? 'aucune reconnue' : 'la fiche n\'en parle pas')}</li>`);
-  const liste = (l) => l.map(ligneIngredient).join('');
-  return `<section class="carte composition" aria-labelledby="t-compo">
-    <h2 id="t-compo">Composition expliquée</h2>
-    <ul class="compo-resume">${faits.join('')}</ul>
-    <h3>Les ingrédients</h3>
-    <p class="sous petit">${esc(soin ? T.ordreSoin : T.ordre)}</p>
-    <ol class="ingredients">${liste(c.lignes.slice(0, VISIBLES))}</ol>
-    ${n > VISIBLES ? `<details class="ing-suite"><summary>${n - VISIBLES > 1 ? `Voir les ${n - VISIBLES} autres ingrédients` : 'Voir le dernier ingrédient'}</summary><ol class="ingredients">${liste(c.lignes.slice(VISIBLES))}</ol><button type="button" class="replier">Replier la liste</button></details>` : ''}
-    ${soin ? '' : `<h3>Les substances ajoutées</h3>${additifsHtml(c)}`}
-    <p class="sous petit">${esc(T.avertissement)}</p>
-  </section>`;
-}
-
-function environnementHtml(r) {
-  // Aucun fait déclaré : une phrase simple plutôt qu'une liste à une seule puce
-  const faits = r.environment.length
-    ? `<ul class="faits">${r.environment.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>`
-    : `<p class="faits-aucun">${esc(rules.environment.texts.none)}</p>`;
-  return `<section class="carte" aria-labelledby="t-env">
-    <h2 id="t-env">${icones.colis}Emballage et origine</h2>
-    <p class="sous">Informations déclarées, sans note.</p>
-    ${faits}
-  </section>`;
-}
-
-function sourcesHtml(r) {
-  const vues = new Map();
-  const ajouter = (s) => { if (s && s.url && !vues.has(s.key)) vues.set(s.key, s); };
-  r.alerts.forEach((a) => ajouter(a.source));
-  r.compatibility?.forEach((c) => ajouter(c.source));
-  r.criteria.forEach((c) => c.notes.forEach((n) => ajouter(n.source)));
-  r.constats?.forEach((n) => ajouter(n.source));
-  if (compositionHtml(r)) {
-    r.composition.lignes.forEach((l) => { ajouter(l.source); ajouter(l.note?.source); });
-    r.composition.additifs.forEach((a) => ajouter(a.source));
-  }
-  if (!vues.size) return '';
-  return `<details class="carte sources"><summary>Sources de cette fiche (${vues.size})</summary>
-    <ol>${[...vues.values()].map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.titre)}</a></li>`).join('')}</ol>
-  </details>`;
-}
-
-function avertissementHtml(produit) {
-  const origine = produit?.source === 'greenpattes' ? 'Informations publiées par le vendeur sur greenpattes.com'
-    : produit?.contribution ? 'Informations lues sur les photos d\'un utilisateur et vérifiées par l\'équipe GREENPATTES'
-      : 'Informations issues de bases ouvertes et collaboratives';
-  return `<section class="carte avertissement">
-    <p>${icones.info}<span>${origine} : elles peuvent contenir des erreurs. Vérifiez l'étiquette du produit.</span></p>
-    <a class="lien-fabricant" href="#/fabricants">Vous êtes fabricant et pas d'accord avec l'analyse ? Envoyez-nous votre fiche technique ${icones.chevron}</a>
-  </section>`;
 }
 
 function mentionsHtml(produit) {
@@ -236,81 +74,48 @@ function tete(produit, r) {
   </div>`;
 }
 
+const statutHtml = (titre, texte) => `<div class="statut statut-analyse">${icones.info}<p><strong>${esc(titre)}</strong><br>${esc(texte)}</p></div>`;
+
 function ficheHtml(produit, r, profil) {
-  let bloc = '';
+  const alertes = alertesHtml(r.alerts.filter((a) => a.text !== rules.texts.insufficient));
+  const animal = pourAnimalHtml(r, profil);
+  const fin = `${origineHtml(r)}${fiabiliteHtml(r, produit)}${sourcesHtml(r)}`;
   if (r.status === 'scored') {
-    bloc = `<section class="carte carte-score" style="--teinte:${r.level.tint}">
+    return `<section class="carte carte-score" style="--teinte:${r.level.tint}">
       ${tete(produit, r)}
       <div class="score-bloc" role="img" aria-label="Score Santé ${r.score} sur 100, niveau ${esc(r.level.label)}">
         <span class="score-point" style="background:${r.level.color}"></span>
         <span class="score-chiffres"><strong>${r.score}</strong>/100</span>
         <span class="score-niveau" style="color:${r.level.ink || r.level.color}">${esc(r.level.label)}</span>
       </div>
+      ${badgeFiabilite(r, produit)}
       <p class="score-mention">${esc(r.scoreLine)}</p>
-      ${verdictHtml(r, profil)}
       <div class="zone-comparer" id="zone-comparer"></div>
     </section>
-    ${alertesHtml(r.alerts)}
-    ${r.status === 'scored' ? '' : verdictHtml(r, profil)}
-    ${compositionHtml(r)}
-    ${criteresHtml(r)}
-    ${environnementHtml(r)}
-    ${sourcesHtml(r)}`;
-  } else if (r.status === 'medicine') {
-    bloc = `<section class="carte carte-score">${tete(produit, r)}
-      <div class="statut statut-medicament">${icones.info}<p><strong>${esc(r.familyLabel)} : non noté</strong></p></div>
-    </section>
-    ${alertesHtml(r.alerts)}
-    ${r.status === 'scored' ? '' : verdictHtml(r, profil)}
-    ${compositionHtml(r)}
-    ${sourcesHtml(r)}`;
-  } else if (r.missing?.includes('notPet')) {
-    bloc = `<section class="carte carte-score">${tete(produit, r)}
-      <div class="statut statut-analyse">${icones.info}<p><strong>Pas un produit pour animal ?</strong><br>${esc(r.missingText)}</p></div>
+    ${alertes}${animal}${enBrefHtml(r)}${compositionHtml(r)}${noteExpliqueeHtml(r)}${fin}`;
+  }
+  if (r.missing?.includes('notPet')) {
+    return `<section class="carte carte-score">${tete(produit, r)}
+      ${statutHtml('Pas un produit pour animal ?', r.missingText)}
       <p class="sous">GREENPATTES Scan analyse les produits pour animaux. Si c'en est un, vous pouvez corriger ses catégories sur <a href="${esc(produit.url)}" target="_blank" rel="noopener">Open Products Facts</a>.</p>
       <a class="lien-secondaire" href="#/scan">Scanner un autre produit</a>
     </section>`;
-  } else if (r.missing?.includes('sansNote')) {
-    bloc = `<section class="carte carte-score">${tete(produit, r)}
-      <div class="statut statut-analyse">${icones.info}<p><strong>Accessoire : pas de note</strong><br>${esc(rules.texts.sansNote)}</p></div>
-      ${verdictHtml(r, profil)}
-      <ul class="notes constats">${r.constats.map(noteHtml).join('')}</ul>
-    </section>
-    ${alertesHtml(r.alerts)}
-    ${environnementHtml(r)}
-    ${sourcesHtml(r)}`;
-  } else if (r.missing?.length === 1 && r.missing[0] === 'soin') {
-    bloc = `<section class="carte carte-score">${tete(produit, r)}
-      <div class="statut statut-analyse">${icones.info}<p><strong>Soin : pas de note</strong><br>${esc(rules.texts.soinSansNote)}</p></div>
-    </section>
-    ${alertesHtml(r.alerts.filter((a) => !/En cours d'analyse/.test(a.text)))}
-    ${verdictHtml(r, profil)}
-    ${compositionHtml(r)}
-    ${environnementHtml(r)}
-    ${sourcesHtml(r)}`;
-  } else if (r.missing?.includes('lot')) {
-    bloc = `<section class="carte carte-score">${tete(produit, r)}
-      <div class="statut statut-analyse">${icones.info}<p><strong>Lot de plusieurs produits : non noté</strong><br>${esc(rules.texts.lot)}</p></div>
-    </section>
-    ${alertesHtml(r.alerts.filter((a) => !/En cours d'analyse/.test(a.text)))}
-    ${verdictHtml(r, profil)}
-    ${environnementHtml(r)}
-    ${sourcesHtml(r)}`;
-  } else {
-    bloc = `<section class="carte carte-score">${tete(produit, r)}
-      <div class="statut statut-analyse">${icones.info}<p><strong>En cours d'analyse : informations manquantes</strong><br>Pas encore de score pour ce produit. ${esc(r.missingText || '')}</p></div>
-      ${produit.source === 'greenpattes'
-        ? `<p class="sous">${esc(rules.minimumData[r.family]?.material ? rules.texts.greenpattesMatiere : rules.minimumData[r.family]?.analysis ? rules.texts.greenpattesAnalyse : rules.texts.greenpattesComposition)}</p>`
-        : `<p class="sous">Vous pouvez compléter cette fiche sur <a href="${esc(produit.url)}" target="_blank" rel="noopener">${produit.source === 'opf' ? 'Open Products Facts' : 'Open Pet Food Facts'}</a> (${esc(texteACompleter(r.family, rules))}), ou envoyer vos photos à l'équipe GREENPATTES.</p>`}
-      ${/^\d{8,14}$/.test(produit.code) ? `<a class="bouton-principal bloc" href="#/ajouter/${esc(produit.code)}">${icones.plus} Compléter ce produit</a>` : ''}
-    </section>
-    ${alertesHtml(r.alerts.filter((a) => !/En cours d'analyse/.test(a.text)))}
-    ${r.status === 'scored' ? '' : verdictHtml(r, profil)}
-    ${compositionHtml(r)}
-    ${environnementHtml(r)}
-    ${sourcesHtml(r)}`;
   }
-  return bloc;
+  let statut;
+  let plus = '';
+  if (r.status === 'medicine') statut = `<div class="statut statut-medicament">${icones.info}<p><strong>${esc(r.familyLabel)} : pas de note</strong></p></div>`;
+  else if (r.missing?.includes('sansNote')) statut = statutHtml('Accessoire : pas de note', rules.texts.sansNote);
+  else if (r.missing?.includes('lot')) statut = statutHtml('Plusieurs produits ensemble : pas de note', rules.texts.lot);
+  else if (r.missing?.length === 1 && r.missing[0] === 'soin') statut = statutHtml('Soin : pas de note', r.melanges.length ? rules.texts.soinMelange.replace('{liste}', r.melanges.map((x) => `« ${x} »`).join(', ')) : rules.texts.soinSansNote);
+  else {
+    statut = statutHtml('Pas encore de note', r.missingText || '');
+    plus = `${produit.source === 'greenpattes'
+      ? `<p class="sous">${esc(rules.minimumData[r.family]?.material ? rules.texts.greenpattesMatiere : rules.minimumData[r.family]?.analysis ? rules.texts.greenpattesAnalyse : rules.texts.greenpattesComposition)}</p>`
+      : `<p class="sous">Vous pouvez compléter cette fiche sur <a href="${esc(produit.url)}" target="_blank" rel="noopener">${produit.source === 'opf' ? 'Open Products Facts' : 'Open Pet Food Facts'}</a> (${esc(texteACompleter(r.family, rules))}), ou envoyer vos photos à l'équipe GREENPATTES.</p>`}
+      ${/^\d{8,14}$/.test(produit.code) ? `<a class="bouton-principal bloc" href="#/ajouter/${esc(produit.code)}">${icones.plus} Compléter ce produit</a>` : ''}`;
+  }
+  return `<section class="carte carte-score">${tete(produit, r)}${statut}${plus}</section>
+    ${alertes}${animal}${r.family === 'jouets' && r.matieres ? matieresHtml(r) : compositionHtml(r)}${fin}`;
 }
 
 function inconnuHtml(code) {
@@ -357,10 +162,10 @@ export function fiche(params, code) {
         const note = Number.isFinite(r.score);
         const animal = liste.profil;
         if (!liste.length && !note && !liste.incompatible) return;
-        const titre = liste.incompatible ? `Produits qui conviennent à ${esc(animal.name)}` : note ? 'Alternatives mieux notées' : 'Produits notés de la même catégorie';
-        const vide = liste.incompatible ? `Aucun produit de cette catégorie convenant à ${esc(animal.name)} trouvé pour l'instant.` : note && r.score >= 100 ? 'Ce produit a déjà la note maximale (100/100) : aucune alternative ne peut être mieux notée.' : 'Aucun produit mieux noté trouvé pour l\'instant dans cette catégorie.';
+        const titre = liste.incompatible ? `Autres produits, sans alerte pour ${esc(animal.name)}` : note ? 'Alternatives mieux notées' : 'Produits notés de la même catégorie';
+        const vide = liste.incompatible ? `Aucun autre produit sans alerte pour ${esc(animal.name)} trouvé pour l'instant.` : note && r.score >= 100 ? 'Ce produit a déjà la note maximale (100/100) : aucune alternative ne peut être mieux notée.' : 'Aucun produit mieux noté trouvé pour l\'instant dans cette catégorie.';
         zone.innerHTML = `<h2>${titre}</h2>
-          <p class="sous">Même espèce, même catégorie${liste.memeAge ? ', même âge' : ''}, triés uniquement par score Santé${animal ? `, sans ce qui ne convient pas à ${esc(animal.name)}` : ''}. <a href="#/classement-explique">Comment nous classons</a></p>
+          <p class="sous">Même espèce, même catégorie${liste.memeAge ? ', même âge' : ''}, triés uniquement par score Santé${animal ? `, sans ceux qui déclenchent une alerte pour ${esc(animal.name)}` : ''}. <a href="#/classement-explique">Comment nous classons</a></p>
           ${liste.length ? `<ol class="liste-histo">${liste.map(ligneProduit).join('')}</ol>` : `<p class="alt-vide">${vide}</p>`}`;
         zone.hidden = false;
       } catch { /* hors ligne : pas d'alternatives */ }
@@ -397,7 +202,7 @@ export function fiche(params, code) {
         const altPossible = r.status !== 'medicine' && r.species;
         zone.innerHTML = ficheHtml(produit, r, profil)
           + (altPossible ? '<section class="carte alternatives" id="alternatives" hidden></section>' : '')
-          + avertissementHtml(produit) + mentionsHtml(produit);
+          + mentionsHtml(produit);
         if (depuis === 'cache-ancien') {
           zone.querySelector('.carte')?.insertAdjacentHTML('afterend', `<p class="carte note-hors-ligne" role="status">${icones.info}<span>Hors connexion : fiche enregistrée sur ce téléphone${le ? ` le ${dateFr(new Date(le).toISOString())}` : ''}. Elle sera mise à jour à la prochaine connexion.</span></p>`);
         }

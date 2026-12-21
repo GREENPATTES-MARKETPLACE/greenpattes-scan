@@ -676,3 +676,56 @@ button.puce-age[aria-pressed="true"] { background: var(--accent); border-color: 
 .additifs { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; font-size: 14px; line-height: 1.45; }
 .additifs strong { display: block; font-size: 15px; }
 .constats { margin-top: 14px; }
+
+/* Fiche claire (21/12) : lignes d'état, analyse pour l'animal, calcul visible, matières */
+.lignes-etat { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 14px; }
+.lignes-etat li { display: flex; gap: 12px; align-items: flex-start; }
+.lignes-etat p { margin: 0; min-width: 0; font-size: 15px; line-height: 1.45; }
+.lignes-etat strong { display: block; font-weight: 600; }
+.lignes-etat .source, .matieres .source, .pourquoi .source { display: block; font-size: 13px; color: var(--texte-doux); }
+.etat { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; }
+.etat svg { width: 17px; height: 17px; }
+.etat-ok { background: #D9F4E8; color: #00614B; }
+.etat-attention { background: #FBDCDC; color: #A31F1F; }
+.etat-verif { background: #FFE8CC; color: #8A4B08; }
+.etat-info { background: #E1EEF2; color: #1F5563; }
+.etat-inconnu { background: #ECEFEE; color: #4D6563; }
+.pour-animal { border: 2px solid #BFE6D3; }
+.pour-animal.pa-attention { border-color: #F0B4B4; }
+.pour-animal.pa-partiel { border-color: #C5D6DC; }
+.pour-animal.pa-verif { border-color: #F5CF9F; }
+.animal-tete { display: flex; gap: 12px; align-items: center; }
+.animal-tete h2 { margin: 0; }
+.animal-tete p { margin: 2px 0 0; font-size: 13.5px; color: var(--texte-doux); }
+.badge-fiabilite { display: flex; gap: 8px; align-items: flex-start; margin: 12px 0 0; font-size: 14px; font-weight: 600; }
+.badge-fiabilite svg { width: 18px; height: 18px; flex: none; margin-top: 1px; }
+.badge-fiabilite.complet { color: #00614B; }
+.badge-fiabilite.partiel { color: #8A4B08; }
+.legende { list-style: none; margin: 10px 0 4px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.legende li { font-size: 13px; font-weight: 600; padding: 5px 10px; border-radius: 99px; }
+.g-animal { background: #FBDDD6; color: #7A2A18; }
+.g-cereale { background: #FCEBC4; color: #6B4A00; }
+.g-legumineuse, .g-protveg { background: #E3EDC8; color: #43560F; }
+.g-vegetal { background: #D3F0DB; color: #11552B; }
+.g-fibre { background: #E9E1D2; color: #5A4522; }
+.g-gras { background: #FFF3B8; color: #5E4D00; }
+.g-sucre { background: #F9DCEB; color: #7C1F50; }
+.g-mineral { background: #DCE7F5; color: #1E4473; }
+.g-levure { background: #EADFF3; color: #54307A; }
+.g-autre { background: #E6ECEB; color: #37504E; }
+.pourquoi .critere-texte { gap: 2px; }
+.liste-pourquoi { list-style: none; margin: 6px 0 0; padding: 0; }
+.liste-pourquoi > li + li { border-top: 1px solid #EAF3EE; }
+.liste-pourquoi .critere-texte small { white-space: normal; }
+.liste-pourquoi .jauge { display: block; margin-top: 6px; }
+.liste-pourquoi .critere-detail { padding-left: 0; }
+.critere-valeur.non-compte { color: var(--texte-doux); font-weight: 500; }
+.calcul { margin: 12px 0 0; padding: 12px 14px; background: #F2FAF6; border-radius: 12px; font-size: 14.5px; line-height: 1.5; }
+.matieres { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 14px; }
+.matieres p { margin: 0 0 4px; font-size: 15px; line-height: 1.45; }
+.etiq { display: inline-block; font-size: 12.5px; font-weight: 600; padding: 3px 9px; border-radius: 99px; background: #E6ECEB; color: #37504E; }
+.etiq-vegetale, .etiq-recycle { background: #D3F0DB; color: #11552B; }
+.etiq-animale { background: #FBDDD6; color: #7A2A18; }
+.etiq-petrole, .etiq-petrole-probable { background: #E1E3F0; color: #33396B; }
+.qui { margin: 10px 0; padding-left: 18px; font-size: 14px; line-height: 1.5; display: grid; gap: 4px; }
+.fiabilite .lien-fabricant { margin-top: 14px; }

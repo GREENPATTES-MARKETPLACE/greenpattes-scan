@@ -47,7 +47,7 @@ test('alimentation : un aliment complet correct obtient une note élevée et sou
   assert.deepEqual(r.criteria.map((c) => c.max), [30, 50, 20]);
   const comptes = r.criteria.filter((c) => c.evalue); // un critère non renseigné n'est pas compté
   assert.equal(Math.round((comptes.reduce((s, c) => s + c.points, 0) / comptes.reduce((s, c) => s + c.max, 0)) * 100), r.score);
-  assert.match(r.mentions.methode, /Méthode publique et sourcée, version 2\.0-provisoire — Ne remplace pas l'avis d'un vétérinaire/);
+  assert.match(r.mentions.methode, /Méthode publique et sourcée, version 2\.1-provisoire — Ne remplace pas l'avis d'un vétérinaire/);
   assert.match(r.mentions.odbl, /contributeurs Open Pet Food Facts/);
   assert.match(r.scoreLine, /^Score Santé : \d+\/100 selon la méthode GREENPATTES Scan, version/);
 });
@@ -83,7 +83,7 @@ test('règle 1 : mention négative « sans ail » ne déclenche pas d\'alerte', 
 
 test('règle 2 : produit non destiné à l\'espèce du profil → « Non adapté à [nom] »', () => {
   const r = analyze(croquettesChat, profilChien);
-  const line = r.compatibility.find((c) => c.type === 'alerte' && /Non adapté à Rex/.test(c.text));
+  const line = r.compatibility.find((c) => c.type === 'alerte' && /pas à Rex/.test(c.text));
   assert.ok(line, JSON.stringify(r.compatibility));
 });
 
@@ -115,7 +115,7 @@ test('additifs : évaluations de l\'EFSA pour les animaux, avec source, jamais q
   const add = r.criteria.find((c) => c.id === 'additifs');
   assert.equal(add.points, 20 - rules.additives.classes.nonetabli.penalty); // BHT ; le BHA est affiché sans effet
   for (const n of add.notes.filter((x) => x.type === 'moins')) {
-    assert.match(n.text, /non établie par l'EFSA/);
+    assert.match(n.text, /n'a pas pu dire s'il est sûr/);
     assert.doesNotMatch(n.text, /toxique/i);
     assert.ok(n.source);
   }
@@ -134,10 +134,10 @@ test('alimentation : taurine non déclarée pour un aliment complet chat', () =>
   assert.ok(r.infos.some((w) => /Taurine/.test(w.text) && w.source)); // information, sans effet sur la note
 });
 
-test('friandises : sucres et sel pénalisés', () => {
+test('friandises : sucre pénalisé, sel affiché sans effet sur la note', () => {
   const r = analyze({ name: 'Friandises pour chien', ingredientsText: 'Farine de blé, sucre, sel, viandes et sous-produits animaux', analysis: { protein: 10, fat: 5 } });
   const c = r.criteria.find((x) => x.id === 'sucresSel');
-  assert.equal(c.points, 35 - rules.treats.sugarPenalty - rules.treats.saltPenalty);
+  assert.equal(c.points, 20 - rules.treats.sugarPenalty);
 });
 
 test('soins : ingrédients à risque sourcés, biocide signalé', () => {
@@ -149,7 +149,7 @@ test('soins : ingrédients à risque sourcés, biocide signalé', () => {
   const sansParfum = analyze({ name: 'Shampooing pour chien', ingredientsText: 'Aqua, glycérine, sans parfum, coco-glucoside' });
   assert.equal(sansParfum.criteria.find((x) => x.id === 'risques').points, 60, '« sans parfum » n\'est pas pénalisé');
   const bio = analyze({ name: 'Spray répulsif pour chien', ingredientsText: 'Aqua, géraniol, alcool' });
-  assert.ok(bio.alerts.some((a) => /efficacité non évaluée/.test(a.text)));
+  assert.ok(bio.alerts.some((a) => /ne vérifie pas s'il est efficace/.test(a.text)));
 });
 
 test('litières : agglomérante déconseillée pour le lapin, résineux pour les rongeurs', () => {
@@ -157,11 +157,11 @@ test('litières : agglomérante déconseillée pour le lapin, résineux pour les
   const lapin = analyze({ name: 'Litière agglomérante bentonite pour lapin' }, { name: 'Pompon', species: 'lapin' });
   assert.equal(chat.status, 'scored');
   assert.ok(chat.score > lapin.score);
-  assert.ok(lapin.weaknesses.some((w) => /agglomérante/.test(w.text) && w.source));
+  assert.ok(lapin.weaknesses.some((w) => /forme des blocs/.test(w.text) && w.source));
   const pin = analyze({ name: 'Copeaux de pin pour rongeurs' });
-  assert.ok(pin.weaknesses.some((w) => /résineux/.test(w.text)));
+  assert.ok(pin.weaknesses.some((w) => /pin, sapin, cèdre/.test(w.text)));
   const nonAgglo = analyze({ name: 'Litière végétale non agglomérante chanvre pour lapin' });
-  assert.ok(!nonAgglo.weaknesses.some((w) => /agglomérante/.test(w.text)));
+  assert.ok(!nonAgglo.weaknesses.some((w) => /forme des blocs/.test(w.text)));
 });
 
 test('jouets : matériaux et petites pièces', () => {
@@ -237,7 +237,7 @@ test('méthode : chaque règle pénalisante cite une source existante', () => {
 test('méthode : version provisoire, niveaux et plafonds du cahier des charges, pas de note environnementale', () => {
   assert.match(rules.version, /provisoire/);
   assert.deepEqual(rules.levels.map((l) => [l.min, l.label]), [[75, 'Excellent'], [50, 'Bon'], [25, 'Médiocre'], [0, 'Mauvais']]);
-  assert.deepEqual(rules.caps, { toxic: 10, banned: 24 });
+  assert.deepEqual(rules.caps, { toxic: 10, banned: 24, doseInconnue: 49 });
   assert.ok(!('impact' in rules), 'aucun bloc de note environnementale');
   assert.doesNotMatch(JSON.stringify(rules), /comité vétérinaire|grades/i);
   const sums = Object.values(rules.families).filter((f) => !f.sansNote).map((f) => f.criteria.reduce((s, c) => s + c.max, 0));
@@ -267,7 +267,7 @@ test('relecture : le score ne dépend pas du profil ; la contre-indication appar
   const a = analyze(litiere, { name: 'Pompon', species: 'lapin' });
   const b = analyze(litiere, profilChat);
   assert.equal(a.score, b.score);
-  assert.ok(a.compatibility.some((c) => /Pompon/.test(c.text) && /agglomérante/.test(c.text)));
+  assert.ok(a.compatibility.some((c) => /Pompon/.test(c.text) && /forme des blocs/.test(c.text)));
 });
 
 test('relecture : additif interdit et toxique visibles dans la décomposition, plafond expliqué', () => {
@@ -275,7 +275,7 @@ test('relecture : additif interdit et toxique visibles dans la décomposition, p
   assert.equal(r.criteria.find((c) => c.id === 'additifs').points, 0);
   const t = analyze({ name: 'Pipette pour chat', ingredientsText: 'Perméthrine, solvant, eau' }, profilChat);
   assert.ok(!t.strengths.some((s) => /Aucun ingrédient/.test(s.text)));
-  assert.ok(t.infos.some((i) => /plafonné à 10\/100/.test(i.text)));
+  assert.ok(t.infos.some((i) => /limitée à 10\/100/.test(i.text)));
 });
 
 test('relecture : notes plus justes pour muesli, graines, cobaye sans vitamine C ; protéines élevées non pénalisées', () => {
@@ -290,10 +290,10 @@ test('relecture : notes plus justes pour muesli, graines, cobaye sans vitamine C
 // Corrections issues de la deuxième relecture (vrais produits)
 test('relecture 2 : pluriels et viandes courantes reconnus comme premier ingrédient', () => {
   const a = analyze({ name: 'Croquettes pour chat', ingredientsText: 'Sardines entières crues (28%), maquereau, foie', analysis: { protein: 38, fat: 18 } });
-  assert.ok(a.strengths.some((n) => /convient au régime de l'espèce/.test(n.text)));
+  assert.ok(a.strengths.some((n) => /vient d'un animal/.test(n.text)));
   const b = analyze({ name: 'Treats for dogs', categoriesTags: ['en:dog-treats'], ingredientsText: 'Pork, wheat flour, sugar', analysis: { protein: 20, fat: 10 } });
-  assert.ok(b.strengths.some((n) => /convient au régime de l'espèce/.test(n.text)));
-  assert.ok(b.weaknesses.some((n) => /Sucres ajoutés : sucre/.test(n.text)), 'mot anglais traduit');
+  assert.ok(b.strengths.some((n) => /vient d'un animal/.test(n.text)));
+  assert.ok(b.weaknesses.some((n) => /sucre ajouté : sucre/.test(n.text)), 'mot anglais traduit');
 });
 
 test('relecture 2 : une substance toxique pour l\'espèce du profil seulement ne change pas le score', () => {
@@ -314,7 +314,7 @@ test('relecture 2 : analyse invraisemblable → pas de note, donnée manquante e
   assert.equal(r.status, 'insufficient');
   assert.ok(r.missing.includes('implausible'));
   const r2 = analyze({ name: 'Terrine pour chat', ingredientsText: 'Saumon 14 %, viandes' });
-  assert.match(r2.missingText, /analyse nutritionnelle/);
+  assert.match(r2.missingText, /protéines et de graisses manquent/);
 });
 
 test('relecture 2 : mentions parasites retirées de la liste d\'ingrédients', () => {

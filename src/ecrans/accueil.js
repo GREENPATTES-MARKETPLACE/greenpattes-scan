@@ -40,11 +40,11 @@ function scoreHtml() {
     <h2>Comprendre le score Santé</h2>
     <ul class="echelle">${niveaux}</ul>
     <ul class="points-cles">
-      <li>${icones.ok}<span><strong>Composition, additifs, nutrition</strong> : la note dépend de ce qui est déclaré sur l'étiquette.</span></li>
-      <li>${icones.ok}<span><strong>Règles de sécurité</strong> : une substance toxique pour l'espèce limite la note à 10/100.</span></li>
-      <li>${icones.ok}<span><strong>Mêmes règles pour tous</strong>, chaque règle cite sa source.</span></li>
+      <li>${icones.ok}<span><strong>Toute l'étiquette est expliquée</strong> : chaque ingrédient, à quoi il sert, et ce qui a été ajouté.</span></li>
+      <li>${icones.ok}<span><strong>Une analyse pour votre animal</strong> : espèce, âge, allergies, ce qu'il doit éviter.</span></li>
+      <li>${icones.ok}<span><strong>Mêmes règles pour tous</strong>, avec les sources. Quand nous ne savons pas, nous le disons.</span></li>
     </ul>
-    <a class="lien-secondaire" href="#/methode">Voir la méthode complète</a>
+    <a class="lien-secondaire" href="#/methode">Comment nous notons</a>
   </section>`;
 }
 

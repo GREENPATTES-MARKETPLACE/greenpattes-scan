@@ -13,7 +13,8 @@ const alerte = (r) => r.compatibility.filter((c) => c.type === 'alerte').map((c)
 test('« chien et chat » : une substance signalée pour le chat compte et alerte, quel que soit le profil', () => {
   const p = soin('Shampooing pour chien et chat', "Eau, Huile essentielle d'eucalyptus, Glycérine, Miel");
   const r = analyze(p, null);
-  assert.ok(r.score <= rules.caps.toxic);
+  assert.equal(r.score, rules.caps.doseInconnue); // le PDSA juge le risque faible en très petite quantité ; la dose n'est pas donnée
+  assert.match(r.alerts.find((a) => a.type === 'toxique').text, /risque est faible quand il y en a très peu/);
   const t = r.alerts.find((a) => a.type === 'toxique');
   assert.match(t.text, /huile essentielle d'eucalyptus/);
   assert.match(t.text, /chat/);
@@ -21,7 +22,7 @@ test('« chien et chat » : une substance signalée pour le chat compte et alert
   assert.match(alerte(analyze(p, chat)), /Pour Minou : contient/);
   assert.equal(analyze(p, chat).score, r.score); // le score ne dépend jamais du profil
   // Même produit annoncé pour le chien seul : pas de plafond
-  assert.ok(analyze(soin('Shampooing pour chien', p.ingredientsText), null).score > rules.caps.toxic);
+  assert.ok(analyze(soin('Shampooing pour chien', p.ingredientsText), null).score > rules.caps.doseInconnue);
 });
 
 test('substance signalée pour les deux espèces : une seule alerte qui les nomme', () => {
@@ -34,10 +35,10 @@ test('substance signalée pour les deux espèces : une seule alerte qui les nomm
 
 test('soins : une composition non détaillée n’est pas « complète »', () => {
   const c = (txt) => analyze(soin('Shampooing pour chien', txt), null).criteria.find((x) => x.id === 'transparence');
-  const vague = c("Base lavante douce, Glycérine, Extrait de lavande");
-  assert.equal(vague.points, rules.care.partialList);
-  assert.match(vague.notes[0].text, /base lavante douce/);
-  assert.ok(vague.notes[0].source);
+  // Un mélange non détaillé : pas de note du tout
+  const vague = analyze(soin('Shampooing pour chien', 'Base lavante douce, Glycérine, Decyl glucoside'), null);
+  assert.equal(vague.score, null);
+  assert.deepEqual(vague.missing, ['soin']);
   assert.equal(c('Eau, Decyl glucoside, Glycérine, Acide citrique').points, rules.care.fullList);
 });
 
@@ -47,8 +48,12 @@ test('accessoires : pas de note, couture jamais signalée, fil libre signalé, s
   assert.equal(a('Cuir pleine fleur, Rivets / fil de couture').score, null);
   assert.equal(moins(a('Cuir pleine fleur, Bouclerie en acier, Rivets / fil de couture')), 0);
   assert.equal(moins(a('Coton, Plumes, Fil')), 1);
-  assert.match(a('Simili cuir, Bouclerie et rivets en métal').constats[0].text, /trop généraux/);
-  assert.match(a('Simili cuir, Doublure en coton').constats[0].text, /coton/);
+  // Matières expliquées, avec leur source ; le simili cuir n'est jamais présenté comme du cuir
+  assert.deepEqual(a('Simili cuir, Bouclerie et rivets en métal').matieres.map((m) => m.id), ['simili', 'metal']);
+  assert.deepEqual(a('Cuir pleine fleur, Doublure en coton').matieres.map((m) => m.id), ['cuir', 'coton']);
+  const n = a('Sangle nylon (polyamide), polyester recyclé');
+  assert.ok(n.matieres.every((m) => m.source?.url && m.type === 'petrole'));
+  assert.equal(n.matieres[1].recycle, true);
 });
 
 test('lot de plusieurs produits : pas de note ; « kitten » n’est pas un kit', () => {
