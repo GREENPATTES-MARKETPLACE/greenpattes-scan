@@ -792,6 +792,25 @@ export function analyze(product, profile = null, rules = defaultRules, sources =
   return { ...r, pourAnimal: analyserPourAnimal(r, profile, rules, sources) };
 }
 
+/** Complément alimentaire (huile de saumon, levure, plantes) : ni un repas, ni un « aliment complémentaire » comme une pâtée. */
+function estComplement(p, family, rules) {
+  const C = rules.complements;
+  return C.families.includes(family) && hasAny(`${p._name} | ${p._cat}`, C.words)
+    && !hasAny(p._all, rules.completeWords) && !hasAny(p._name, [...rules.nutrition.dryWords, ...rules.nutrition.wetHints]);
+}
+
+/** Pourquoi un produit n'a pas de note, en deux ou trois mots, pour les listes. Vide si le produit est noté. */
+export function statutCourt(r) {
+  if (r.status === 'medicine') return r.familyLabel === defaultRules.antiparasiteLabel ? 'Antiparasitaire' : 'Médicament';
+  if (r.status !== 'insufficient') return '';
+  const m = r.missing || [];
+  if (m.includes('sansNote')) return 'Accessoire, sans note';
+  if (m.includes('lot')) return 'Lot, non noté';
+  if (m.includes('complement')) return 'Complément, sans note';
+  if (m.length === 1 && m[0] === 'soin') return 'Soin, sans note';
+  return 'Infos manquantes';
+}
+
 function analyser(product, profile, rules, sources) {
   const p = prepare(product, rules);
   const family = detectFamily(p, rules);
@@ -825,7 +844,8 @@ function analyser(product, profile, rules, sources) {
     origine: origineDe(p, rules),
     stade: stadeDeVie(p, family, rules),
     complementaire: hasAny(p._all, rules.complementaryWords),
-    complement: hasAny(p._all, rules.complementaryWords) || hasAny(p._name, rules.complementaryNames),
+    supplement: estComplement(p, family, rules),
+    complement: estComplement(p, family, rules) || hasAny(p._all, rules.complementaryWords) || hasAny(p._name, rules.complementaryNames),
     tailleUtile: family === 'jouets' && hasAny(`${p._name} ${p._cat}`, rules.toys.tailles),
   };
 
@@ -898,6 +918,8 @@ function analyser(product, profile, rules, sources) {
     if (!toxicHit && melange) missing.push('soin');
     else if (!toxicHit && !rules.careRisks.some((x) => hasAny(p._ing, x.words)) && evaluables / Math.max(lecture.lignes.length, 1) < rules.care.partEvaluableMin) missing.push('soin');
   }
+  // Complément alimentaire : aucune grille ne s'applique, quelles que soient les informations présentes
+  if (estComplement(p, family, rules)) missing.splice(0, missing.length, 'complement');
   if (hasAny(p._name, rules.lots?.words || []) && rules.lots.families.includes(family)) missing.unshift('lot');
   if (missing.includes('analysis')) { /* analyse incomplète : pas de jugement de vraisemblance */ }
   else if (['alimentation', 'friandises'].includes(family) && analysisImplausible(p.analysis, rules, knownMoisture(p, rules))) missing.push('implausible');

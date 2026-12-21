@@ -39,6 +39,7 @@ export function analyserPourAnimal(r, profil, rules, sources) {
     if (!listeEspece.length) ajoute('inconnu', T.substances, fill(T.substancesSansListe, v));
     else if (!fiable) ajoute('inconnu', T.substances, T.substancesPartiel);
     else if (inconnus.length) ajoute('inconnu', T.substances, fill(T.substancesSauf, v));
+    else if (r.composition.lignes.some((l) => rules.care.sansAvis.includes(l.id))) ajoute('inconnu', T.substances, fill(T.substancesFleurs, v));
     else if (!r.risquesSoin?.length) ajoute('ok', T.substances, fill(cherche.length <= 3 ? T.substancesListeCourte : T.substancesOk, { ...v, liste: cherche.join(', ') }));
   } else if (r.family !== 'jouets') ajoute('inconnu', T.substances, T.substancesInconnues);
 
@@ -75,6 +76,8 @@ export function analyserPourAnimal(r, profil, rules, sources) {
     const bas = [r.nutriments.protein < pr ? 'protéines' : '', r.nutriments.fat < gr ? 'graisses' : ''].filter(Boolean);
     ajoute(bas.length ? 'attention' : 'ok', T.nutrition, fill(bas.length ? T.nutritionBas : T.nutritionOk, { ...v, qui, bas: bas.join(' et '), p: pct(r.nutriments.protein), pm: pct(pr), g: pct(r.nutriments.fat), gm: pct(gr) }), src('fediaf'));
   }
+
+  if (r.supplement) ajoute('inconnu', T.complement, fill(T.complementAvis, v));
 
   // 6. Poids annoncé sur l'étiquette
   for (const l of de('poids')) ajoute(etatDe(l), T.poids, l.text, l.source);

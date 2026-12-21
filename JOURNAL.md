@@ -1372,3 +1372,28 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - [ ] Dire si 49 au plus lui convient pour les huiles essentielles déconseillées au chat (règle d'origine : 10).
 - [ ] Demander aux vendeurs de greenpattes.com l'origine, l'emballage et les additifs : c'est ce qui manque le plus sur leurs fiches.
 - [ ] Faire relire la méthode par un vétérinaire et un avocat avant le lancement.
+
+## 21 décembre 2026, 12 h 59 (séance programmée de 12 h 49) — Compléments alimentaires, fleurs de Bach, notes identiques partout
+Aucune nouvelle demande de Chloé (journal, backlog, tickets du dépôt). Phase A : il ne reste que le rapport final du 31/12.
+### Constat
+- Les 8 compléments de greenpattes.com (huile de saumon, levure, plantes) affichaient « Pas encore de note : les taux de protéines manquent ». Faux motif : ces repères sont faits pour les repas. Un complément qui les aurait publiés aurait été noté comme un repas.
+- Fleurs de Bach : fleurs écrites en anglais, « nous ne connaissons pas cet ingrédient ».
+- Classements : la note gardée 24 h sur le téléphone pouvait différer de celle de la fiche après un changement de méthode.
+- Historique et favoris : accessoires et soins sans note marqués « Informations manquantes ».
+### Fait
+- **Méthode 2.2-provisoire** : complément alimentaire = pas de note, avec la raison. La composition, les alertes et l'analyse pour l'animal restent ; celle-ci renvoie au vétérinaire et ne dit jamais « Rien de gênant ». Un « aliment complémentaire » (pâtée, friandise) reste noté.
+- Fleurs : nom français puis nom de l'étiquette, « Prunus (cherry plum) ». L'appli dit qu'elle ne sait pas les évaluer.
+- « Vitamines », « huiles », « graisses » seuls : lus comme des noms flous. Quelques plantes, champignons et le calamar ajoutés au glossaire. L'écorce de saule reste « inconnue », faute de source lue.
+- Classements recalculés quand la méthode change ; raison exacte dans l'historique et les favoris.
+- Présentation : bouton « Ajouter mon animal » décollé du texte, encart GREENPATTES aligné, page Méthode aérée.
+### Vérifié
+- FEDIAF, chat : lignes protéines et graisses du tableau III-4a relues mot pour mot, mêmes valeurs que l'appli. Lu dans l'édition de **juillet 2024** ; celle de 2025 n'est pas lisible depuis la séance.
+- 463 fiches ouvertes comparées avant/après : 4 notes changent (trois de 1 point, « Biscuits puppy mix » 48 → 38, dont « huiles, graisses » était pris pour des noms précis). Catalogue GREENPATTES : 14 notés, aucune note ne change.
+- 260 tests (6 nouveaux), build sans avertissement, vocabulaire conforme, `npm run a11y` : 0 problème, captures 390 et 1280 px sans débordement ni erreur. Pas de relecture indépendante pour cette séance.
+- **Non vérifié** : lecture nocturne du catalogue. La copie en ligne date du 20/12 ; à contrôler après la nuit du 21 au 22.
+### Décision
+- Correspondance des 38 fleurs prise sur deux listes publiques ; trois noms diffèrent entre elles, j'ai gardé le nom botanique (scléranthe, dame-d'onze-heures, hottonie des marais).
+### Prochaine tâche
+- Contrôler la lecture nocturne du catalogue et les origines par ingrédient ; retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau : les questions de l'entrée précédente restent ouvertes.

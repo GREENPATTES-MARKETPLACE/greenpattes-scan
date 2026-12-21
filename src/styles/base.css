@@ -180,7 +180,7 @@ a { color: var(--vert); }
 .famille-bouton[aria-expanded="true"] .famille-icone { background: var(--accent); border-color: var(--vert); }
 .famille-detail { margin-top: 12px; scroll-margin-bottom: 96px; } /* au-dessus de la barre d'onglets */
 .famille-detail h3 { margin: 0 0 10px; font-family: var(--titre); font-size: 16px; font-weight: 600; }
-.crit-liste { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 8px; }
+.crit-liste { list-style: none; margin: 10px 0 12px; padding: 0; display: grid; gap: 8px; }
 .crit-liste li { display: grid; grid-template-columns: minmax(0, 1fr) 72px auto; align-items: center; gap: 10px; font-size: 14px; }
 .crit-nom { min-width: 0; }
 .crit-barre { height: 8px; border-radius: 99px; background: #E1F5EC; overflow: hidden; }

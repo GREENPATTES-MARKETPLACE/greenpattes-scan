@@ -23,6 +23,21 @@ export const groupes = {
   autre: { label: 'Autre', singulier: 'autre', pluriel: 'autres' },
 };
 
+// Essences de fleurs dont l'étiquette garde le nom anglais. Lues seulement si l'étiquette ou le nom du produit annonce des fleurs
+// (« noyer » ou « olive » seuls peuvent être autre chose). Noms français relevés sur deux listes publiques concordantes le 21/12/2026.
+export const fleursAnglais = {
+  annonce: /essences? florales?|fleurs? de bach|elixirs? floraux?|bach flower/,
+  prefixe: /^(extraits? d')?essences? florales? ?:? ?/,
+  noms: {
+    agrimony: 'aigremoine', aspen: 'tremble', beech: 'hêtre', centaury: 'centaurée', cerato: 'plumbago', 'cherry plum': 'prunus', 'chestnut bud': 'bourgeon de marronnier',
+    chicory: 'chicorée', clematis: 'clématite', 'crab apple': 'pommier sauvage', elm: 'orme', gentian: 'gentiane', gorse: 'ajonc', heather: 'bruyère', holly: 'houx',
+    honeysuckle: 'chèvrefeuille', hornbeam: 'charme', impatiens: 'impatiente', larch: 'mélèze', mimulus: 'mimule', mustard: 'moutarde', oak: 'chêne', olive: 'olivier', pine: 'pin',
+    'red chestnut': 'marronnier rouge', 'rock rose': 'hélianthème', 'rock water': 'eau de roche', scleranthus: 'scléranthe', 'star of bethlehem': 'dame-d\'onze-heures',
+    'sweet chestnut': 'châtaignier', vervain: 'verveine', vine: 'vigne', walnut: 'noyer', 'water violet': 'hottonie des marais', 'white chestnut': 'marronnier blanc',
+    'wild oat': 'folle-avoine', 'wild rose': 'églantier', willow: 'saule',
+  },
+};
+
 export const glossaire = [
   // ----- Catégories d'étiquetage (règlement 767/2009, article 17) -----
   { id: 'cat-viandes', re: /(viandes? et |^|dont )sous-produits? (animaux|d'origine animale)|viandes? et sous-produits?|animal derivatives|animal by-products|sous-produits? animaux/, nom: 'Viandes et sous-produits animaux', groupe: 'animal', categorie: true, source: 'reg767',
@@ -35,7 +50,7 @@ export const glossaire = [
     quoi: 'C\'est une grande famille autorisée par la loi, pas un ingrédient précis : ce qui reste quand on transforme des plantes (pulpe, son, coques…). On ne sait pas lesquelles.', role: 'Apporte surtout des fibres.' },
   { id: 'cat-protveg', re: /extraits? de proteines? vegetales?|vegetable protein extracts/, nom: 'Extraits de protéines végétales', groupe: 'protveg', categorie: true, source: 'reg767',
     quoi: 'C\'est une grande famille autorisée par la loi, pas un ingrédient précis : des protéines tirées de plantes. On ne sait pas lesquelles.', role: 'Apporte des protéines et donne de la tenue.' },
-  { id: 'cat-gras', re: /huiles? et graisses?|oils and fats/, nom: 'Huiles et graisses', groupe: 'gras', categorie: true, source: 'reg767',
+  { id: 'cat-gras', re: /huiles? et graisses?|oils and fats|^(huiles?|graisses?)$/, nom: 'Huiles et graisses', groupe: 'gras', categorie: true, source: 'reg767',
     quoi: 'C\'est une grande famille autorisée par la loi, pas un ingrédient précis : des graisses d\'animaux ou de plantes. On ne sait pas lesquelles.', role: 'Apporte de l\'énergie et du goût.' },
   { id: 'cat-lait', re: /laits? et (produits|sous-produits)|milk and milk derivatives|produits? laitiers?/, nom: 'Lait et produits de laiterie', groupe: 'animal', categorie: true, source: 'reg767',
     quoi: 'C\'est une grande famille autorisée par la loi, pas un ingrédient précis : lait, petit-lait ou fromage. On ne sait pas lequel.', role: 'Apporte des protéines et du goût.' },
@@ -49,6 +64,7 @@ export const glossaire = [
     quoi: 'C\'est une grande famille autorisée par la loi, pas un ingrédient précis : du sucre, sans dire lequel.', role: 'Donne de la couleur, du goût ou de l\'énergie.' },
   { id: 'cat-cereales', re: /^(differentes? )?cereales?$|^cereals?$/, nom: 'Céréales', groupe: 'cereale', categorie: true, source: 'reg767',
     quoi: 'C\'est une grande famille autorisée par la loi, pas un ingrédient précis : blé, maïs, riz, orge… On ne sait pas lesquelles.', role: 'Apporte de l\'énergie et fait tenir les croquettes.' },
+  { id: 'cat-vitamines', re: /^vitamin(e|es|s)$/, nom: 'Vitamines', groupe: 'autre', categorie: true, source: 'fediaf', quoi: 'Des vitamines ajoutées. L\'étiquette ne dit pas lesquelles.', role: 'Ajoutées pour compléter la recette.' },
   { id: 'cat-legumes', re: /^legumes?$|^vegetables?$/, nom: 'Légumes', groupe: 'vegetal', categorie: true, source: 'reg767', quoi: 'C\'est une grande famille autorisée par la loi, pas un ingrédient précis : on ne sait pas quels légumes.', role: 'Apporte des fibres.' },
   { id: 'cat-fruits', re: /^fruits?$/, nom: 'Fruits', groupe: 'vegetal', categorie: true, source: 'reg767', quoi: 'C\'est une grande famille autorisée par la loi, pas un ingrédient précis : on ne sait pas quels fruits.', role: 'Apporte des fibres et du sucre naturel.' },
   { id: 'cat-graines', re: /^graines?$|^seeds?$/, nom: 'Graines', groupe: 'vegetal', categorie: true, source: 'reg767', quoi: 'C\'est une grande famille autorisée par la loi, pas un ingrédient précis : on ne sait pas quelles graines.', role: 'Apporte des graisses, des protéines et des fibres.' },
@@ -82,7 +98,7 @@ export const glossaire = [
   { id: 'peau-os', re: /peaux? (de|d')|cuir de|\bos\b|oreilles?|tendons?|\bnerfs?|trachee|museau|sabots?|rawhide|bois de (cerf|chevreuil)/, nom: 'Peau, os ou tendon', groupe: 'animal', source: 'reg68', quoi: 'Un morceau d\'animal à mâcher : peau, os, oreille, tendon…', role: 'Apporte des protéines et s\'use en mâchant.' },
   { id: 'viandes-abats', re: /viandes? et abats/, nom: 'Viandes et abats', groupe: 'animal', source: 'reg68', quoi: 'De la viande et des organes (foie, cœur…).', role: 'Apporte des protéines et des graisses.' },
   { id: 'abats', re: /foies?\b|coeurs?\b|abats|rognons?|poumons?|gesiers?|estomacs?|\breins?\b|\bpanses?\b|tripes?|liver|heart|\brate\b/, nom: 'Abats', groupe: 'animal', source: 'reg68', quoi: 'Des organes d\'animaux : foie, cœur, poumon…', role: 'Apporte des protéines, des vitamines et du goût.' },
-  { id: 'poisson', re: /saumon|thon\b|poissons?\b|truite|hareng|sardines?|maquereau|anchois|cabillaud|colin\b|merlan|\blieu\b|sole\b|crevettes?|krill|moules?\b|salmon|tuna|\bfish|herring|\bcod\b|trout|shrimp|\blotte\b|coregone|sebaste|\blachs|anchov|forelle|thunfisch|\bfisch|\bpesce|salmone|\btonno|pescado|atun\b|\bzalm|\bvis\b/, nom: 'Poisson ou fruit de mer', groupe: 'animal', source: 'reg68', quoi: 'Du poisson ou des fruits de mer. Frais, il contient beaucoup d\'eau.', role: 'Apporte des protéines et des graisses.' },
+  { id: 'poisson', re: /saumon|thon\b|poissons?\b|truite|hareng|sardines?|maquereau|anchois|cabillaud|colin\b|merlan|\blieu\b|sole\b|crevettes?|calamars?|krill|moules?\b|salmon|tuna|\bfish|herring|\bcod\b|trout|shrimp|\blotte\b|coregone|sebaste|\blachs|anchov|forelle|thunfisch|\bfisch|\bpesce|salmone|\btonno|pescado|atun\b|\bzalm|\bvis\b/, nom: 'Poisson ou fruit de mer', groupe: 'animal', source: 'reg68', quoi: 'Du poisson ou des fruits de mer. Frais, il contient beaucoup d\'eau.', role: 'Apporte des protéines et des graisses.' },
   { id: 'insectes', re: /insectes?|larves?|insect/, nom: 'Insectes', groupe: 'animal', source: 'reg68', quoi: 'Des insectes d\'élevage, souvent séchés et broyés.', role: 'Apporte des protéines et des graisses.' },
   { id: 'viande', re: /poulets?\b|volailles?|dindes?\b|canards?\b|boeufs?\b|agneaux?\b|\bporcs?\b|lapins?\b|viandes?|gibier|cerf|sanglier|moutons?\b|\bveau\b|\boie\b|caille|autruche|kangourou|\bcheval\b|\bchair\b|chicken|poultry|turkey|\bduck|\bbeef|\blamb|\bpork|venison|\bmeat|buffle|bison|faisan|chevre|\bhuhn|hahnchen|geflugel|\brind|\blamm|\bente\b|\bpute|fleisch|\bpollo|manzo|\bcarne|tacchino|\bkip(filet)?\b|\brund\b|kalkoen/, nom: 'Viande', groupe: 'animal', source: 'reg68', quoi: 'La viande ou des morceaux de l\'animal nommé. Fraîche, elle contient beaucoup d\'eau.', role: 'Apporte des protéines et des graisses.' },
 
@@ -113,6 +129,7 @@ export const glossaire = [
   { id: 'cereale', re: /\bmais\b|\bbles?\b|\briz\b|\borge\b|avoine|seigle|epeautre|sorgho|millet|quinoa|sarrasin|\brice\b|\bwheat|\bmaize|\bcorn\b|barley|\boats?\b|\breis\b|\brijst|granen|getreide|\briso\b|arroz|weizen|\bgerste|hafer|\btrigo|frumento|\borzo|\bmaiz|farines? de cereales?|cereales?/, nom: 'Céréale', groupe: 'cereale', source: 'reg68', quoi: 'Une céréale, entière ou en farine.', role: 'Apporte de l\'énergie et fait tenir les croquettes.' },
 
   // ----- Levures, algues -----
+  { id: 'champignons', re: /mai?take|shii?take|\breishi\b|champignons?/, nom: 'Champignon', groupe: 'vegetal', quoi: 'Un champignon, le plus souvent séché et en poudre.', role: 'L\'appli n\'évalue pas l\'effet annoncé.' },
   { id: 'levure', re: /levures?|yeast|saccharomyces|beta-?glucanes?/, nom: 'Levure', groupe: 'levure', source: 'reg68', quoi: 'Un champignon minuscule, comme celui de la bière ou du pain. Il n\'est plus vivant.', role: 'Apporte des protéines, des vitamines B et du goût.' },
   { id: 'algues', re: /algues?|spiruline|varech|kelp|seaweed|ascophyllum|laminaire/, nom: 'Algue', groupe: 'vegetal', source: 'reg68', quoi: 'Une algue séchée et broyée.', role: 'Apporte des minéraux.' },
 
@@ -129,8 +146,8 @@ export const glossaire = [
   { id: 'yucca', re: /yucca/, nom: 'Yucca', groupe: 'vegetal', source: 'reg68', quoi: 'Une plante du désert, en poudre ou en jus.', role: 'Ajoutée en petite quantité. L\'appli n\'évalue pas l\'effet annoncé.' },
   { id: 'lin', re: /graines? de lin\b|\blin\b|linseed|flaxseed|chia/, nom: 'Graine de lin ou de chia', groupe: 'vegetal', source: 'reg68', quoi: 'De petites graines riches en huile.', role: 'Apporte des fibres et des graisses.' },
   { id: 'graines-ol', re: /tournesol|arachides?|cacahuetes?|colza|sesame|sunflower|peanut|\bchanvre/, nom: 'Graine riche en huile', groupe: 'vegetal', source: 'reg68', quoi: 'Une graine riche en huile : tournesol, arachide…', role: 'Apporte surtout des graisses.' },
-  { id: 'arome-plante', re: /romarin|\bthym\b|origan|persil|basilic|\bmenthe|sauge|curcuma|camomille|calendula|ortie|aneth|fenouil|fenugrec|pissenlit|the vert|rose d'inde|aloe|chardon|melisse|griffonia|passiflore|valeriane|harpagophytum|boswellia|cassis|plantain|bardane|artichaut|boldo|luzerne|gingembre|rosemary|parsley|thyme|marigold|turmeric|reglisse|propolis|herbe a chat|cataire|catnip|souci\b|marjolaine|eucalyptus|ginseng|feuilles? de |racines? de |lavande|guimauve|petersilie|thymian|rosmarin|lowenzahn|echinacea|camomile|anis\b|cannelle/, nom: 'Plante ou extrait de plante', groupe: 'vegetal', source: 'reg68', quoi: 'Une plante séchée ou son extrait.', role: 'Son rôle dépend de la plante et l\'étiquette ne le dit pas. L\'appli n\'évalue pas l\'effet annoncé.' },
-  { id: 'fruit', re: /pommes?\b|canneberges?|cranberr|airelles?|myrtilles?|bleuets?|framboises?|poires?\b|bananes?|raisins?\b|grenade|agrumes?|citrons?|oranges?|\bmures?\b|\bapples?\b|blueberr|fruits?|ananas|papaye|mangue|noix de coco|cynorrhodon|eglantier|sureau|\bbaies?\b|cerises?|abricots?|apfel|heidelbeer|mele\b/, nom: 'Fruit', groupe: 'vegetal', source: 'reg68', quoi: 'Un fruit frais ou séché.', role: 'Apporte des fibres et du sucre naturel, souvent en petite quantité.' },
+  { id: 'arome-plante', re: /romarin|\bthym\b|origan|persil|basilic|\bmenthe|sauge|curcuma|camomille|calendula|ortie|aneth|fenouil|fenugrec|pissenlit|the vert|rose d'inde|aloe|chardon|melisse|griffonia|passiflore|valeriane|harpagophytum|boswellia|cassis|plantain|bardane|artichaut|boldo|luzerne|gingembre|rosemary|parsley|thyme|marigold|turmeric|reglisse|propolis|herbe a chat|cataire|achillee|aubepine|pensee sauvage|salsepareille|fumeterre|cumin|\bcarvi\b|lapacho|camellia|boutons? de rose|catnip|souci\b|marjolaine|eucalyptus|ginseng|feuilles? de |racines? de |lavande|guimauve|petersilie|thymian|rosmarin|lowenzahn|echinacea|camomile|anis\b|cannelle/, nom: 'Plante ou extrait de plante', groupe: 'vegetal', source: 'reg68', quoi: 'Une plante séchée ou son extrait.', role: 'Son rôle dépend de la plante et l\'étiquette ne le dit pas. L\'appli n\'évalue pas l\'effet annoncé.' },
+  { id: 'fruit', re: /pommes?\b|canneberges?|cranberr|airelles?|myrtilles?|bleuets?|framboises?|poires?\b|bananes?|raisins?\b|grenade|agrumes?|citrons?|oranges?|\bmures?\b|\bapples?\b|blueberr|fruits?|ananas|papaye|mangue|noix de coco|cynorr?hodon|eglantiers?|eglantine|argousier|sureau|\bbaies?\b|cerises?|abricots?|apfel|heidelbeer|mele\b/, nom: 'Fruit', groupe: 'vegetal', source: 'reg68', quoi: 'Un fruit frais ou séché.', role: 'Apporte des fibres et du sucre naturel, souvent en petite quantité.' },
   { id: 'legume', re: /carottes?|epinards?|tomates?|potirons?|citrouilles?|courges?|courgettes?|brocolis?|\bchoux?\b|betteraves?|navets?|celeri|asperges?|legumes?|carrots?|spinach|pumpkin|tomato|vegetables?|endives?|panais|topinambour|salade|oseille|poivron|concombre|\bail\b|oignons?|karotten|spinat|gemuse|carot[ae]|caroube/, nom: 'Légume', groupe: 'vegetal', source: 'reg68', quoi: 'Un légume frais ou séché.', role: 'Apporte des fibres, souvent en petite quantité.' },
 
   // ----- Humectants, divers -----

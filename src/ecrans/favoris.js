@@ -17,7 +17,7 @@ export function ligneProduit(e) {
       <small>${esc([marque, e.detail].filter(Boolean).join(' · '))}</small>
       ${niveau
         ? `<span class="histo-score"><i style="background:${niveau.color}"></i>${e.score}/100<em style="color:${niveau.ink}">${esc(niveau.label)}</em></span>`
-        : `<span class="histo-score neutre"><i></i>${esc(['Médicament', 'Antiparasitaire'].includes(e.statut) ? `${e.statut}, non noté` : 'Informations manquantes')}</span>`}
+        : `<span class="histo-score neutre"><i></i>${esc(['Médicament', 'Antiparasitaire'].includes(e.statut) ? `${e.statut}, non noté` : e.statut && e.statut !== 'Infos manquantes' ? e.statut : 'Informations manquantes')}</span>`}
       ${(({ attention, verif, profil }) => (attention ? `<span class="histo-alerte">${icones.alerte}Ne convient pas à ${esc(profil || 'votre animal')}</span>` : verif ? `<span class="histo-alerte histo-verif">${icones.info}À vérifier pour ${esc(profil || 'votre animal')}</span>` : ''))(compatLigne(e))}
     </span>
     <span class="chevron">${icones.chevron}</span>

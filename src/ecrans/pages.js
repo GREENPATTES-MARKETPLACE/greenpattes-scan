@@ -79,6 +79,7 @@ export function pageMethode() {
         <li>Une substance refusée en Europe dans l'alimentation des animaux : la note ne dépasse pas ${rules.caps.banned}.</li>
         <li>Les médicaments et les antiparasitaires ne sont jamais notés.</li>
         <li>Il manque une information importante, un chiffre est impossible, ou l'étiquette est mal lue : pas de note.</li>
+        <li>Un complément alimentaire (huile, levure, plantes…) : pas de note, car nos repères sont faits pour les repas.</li>
         <li>Un kit de plusieurs produits différents : pas de note.</li>
       </ol>
     </section>

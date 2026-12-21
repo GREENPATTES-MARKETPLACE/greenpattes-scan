@@ -626,7 +626,7 @@ button.puce-age[aria-pressed="true"] { background: var(--accent); border-color: 
 .contributions .etat-publiee { color: var(--vert); }
 .contributions .etat-refusee { color: #B42323; }
 /* Disponible sur GREENPATTES (discret) */
-.encart-gp { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--texte); padding: 12px 14px; }
+.encart-gp { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--texte); padding: 14px 16px; }
 .encart-gp span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .encart-gp strong { font-size: 15px; color: var(--vert-fonce); }
 .encart-gp small { color: var(--texte-doux); font-size: 13px; }
@@ -691,6 +691,7 @@ button.puce-age[aria-pressed="true"] { background: var(--accent); border-color: 
 .etat-info { background: #E1EEF2; color: #1F5563; }
 .etat-inconnu { background: #ECEFEE; color: #4D6563; }
 .pour-animal { border: 2px solid #BFE6D3; }
+.pour-animal-vide .bouton-contour-vert { margin-top: 14px; }
 .pour-animal.pa-attention { border-color: #F0B4B4; }
 .pour-animal.pa-partiel { border-color: #C5D6DC; }
 .pour-animal.pa-verif { border-color: #F5CF9F; }

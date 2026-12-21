@@ -1,6 +1,6 @@
 // Recherche par nom et classements par catégorie, à partir des bases ouvertes.
 import { normalizeOff } from './normalize.js';
-import { analyze, usageAnnonce, findWords, norm, stadeDeVie, stadeConvient } from '../scoring/engine.js';
+import { analyze, statutCourt, usageAnnonce, findWords, norm, stadeDeVie, stadeConvient } from '../scoring/engine.js';
 import { lireAnalyse } from '../scoring/lecture-analyse.js';
 import rules from '../scoring/rules.js';
 import { lire, ecrire } from '../app/stockage.js';
@@ -100,7 +100,7 @@ function noterProduit(produit, r = analyze(produit, null)) {
   return {
     detail: r.family === 'litieres' ? matieresLitiere(produit) : '',
     cle: cleDoublon(produit, r.family), code: produit.code, name: produit.name, brand: produit.brand, image: produit.image, species: r.species,
-    score: r.score, color: r.level?.color, statut: r.status === 'medicine' ? 'Médicament' : r.missing?.includes('sansNote') ? 'Accessoire, sans note' : r.missing?.includes('lot') ? 'Lot, non noté' : r.status === 'insufficient' ? 'Infos manquantes' : '',
+    score: r.score, color: r.level?.color, statut: statutCourt(r),
     famille: r.family, horsAnimal: !!r.missing?.includes('notPet'), stade: stadeDeVie(produit, r.family),
   };
 }
@@ -181,6 +181,10 @@ export async function classement(categorieId, profil = null, age = null) {
   const cat = CATEGORIES.find((c) => c.id === categorieId) || CATEGORIES[0];
   const cle = `gp-classement11-${cat.id}`; // -11 : fiches avec composition seulement (21/12)
   const cache = lire(cle, null);
+  // La méthode a changé depuis cette copie : notes recalculées, pour ne jamais afficher deux notes différentes d'un même produit
+  if (cache?.items && cache.v !== rules.version) {
+    cache.items = cache.items.map(({ l, p }) => ({ l: { ...noterProduit(p), ...(l.gp ? { gp: true } : {}) }, p })).filter(({ l }) => Number.isFinite(l.score)).sort(parScore);
+  }
   const filtre = agesClassement(cat).some((a) => a.id === age) ? age : null;
   const lignes = (items) => items.filter(({ l }) => !filtre || stadeDuFiltre(l.stade, filtre)).slice(0, 30).map(({ l, p }) => avecCompat(l, p, profil));
   if (cache?.items && Date.now() - cache.t < 24 * 3600 * 1000) return lignes(cache.items);
@@ -201,14 +205,16 @@ export async function classement(categorieId, profil = null, age = null) {
       .map((p) => ({ l: { ...noterProduit(p), gp: true }, p })).filter(({ l }) => Number.isFinite(l.score)))
     .filter(({ l }) => { const k = cleDe(l); return vus.has(k) ? false : vus.add(k); })
     // Score seulement ; à égalité, ordre alphabétique (aucune préférence pour les produits vendus sur GREENPATTES)
-    .sort((a, b) => b.l.score - a.l.score || String(a.l.name).localeCompare(String(b.l.name), 'fr'));
+    .sort(parScore);
   // Copie locale : les 30 premiers de la liste complète et de chaque filtre par âge (pas toute la catégorie)
   const garder = new Set(tous.slice(0, 30));
   for (const a of agesClassement(cat)) for (const it of tous.filter(({ l }) => stadeDuFiltre(l.stade, a.id)).slice(0, 30)) garder.add(it);
   const items = tous.filter((it) => garder.has(it));
-  ecrire(cle, { t: Date.now(), items });
+  ecrire(cle, { t: Date.now(), v: rules.version, items });
   return lignes(items);
 }
+
+const parScore = (a, b) => b.l.score - a.l.score || String(a.l.name).localeCompare(String(b.l.name), 'fr');
 
 /**
  * « Selon ses besoins » : produits dont l'étiquette annonce l'usage du besoin, pour l'espèce du profil,
@@ -245,7 +251,7 @@ export async function produitsPourBesoin(profil, besoinId) {
       const incompatible = (r.compatibility || []).some((c) => c.type === 'alerte' || c.type === 'verif');
       return { ...noterProduit(p, r), incompatible, mots: usageAnnonce(p, besoinId) };
     })
-    .filter((p) => !p.incompatible && p.statut !== 'Médicament')
+    .filter((p) => !p.incompatible && !['Médicament', 'Antiparasitaire'].includes(p.statut))
     .filter((p) => { const k = cleDe(p); return vusNoms.has(k) ? false : vusNoms.add(k); })
     // Notés d'abord, du meilleur score au moins bon ; puis les produits aux informations manquantes (non notés)
     .sort((a, b2) => (Number.isFinite(b2.score) ? b2.score : -1) - (Number.isFinite(a.score) ? a.score : -1))

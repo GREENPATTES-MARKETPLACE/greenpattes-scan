@@ -1,5 +1,5 @@
 import rules from '../scoring/rules.js';
-import { analyze, hasGenericClaim } from '../scoring/engine.js';
+import { analyze, statutCourt, hasGenericClaim } from '../scoring/engine.js';
 import { lienSource, pourAnimalHtml, enBrefHtml, compositionHtml, matieresHtml, noteExpliqueeHtml, origineHtml, fiabiliteHtml, badgeFiabilite, sourcesHtml } from './fiche-blocs.js';
 export { compositionHtml };
 import { chercherProduit } from '../data/products.js';
@@ -106,6 +106,7 @@ function ficheHtml(produit, r, profil) {
   if (r.status === 'medicine') statut = `<div class="statut statut-medicament">${icones.info}<p><strong>${esc(r.familyLabel)} : pas de note</strong></p></div>`;
   else if (r.missing?.includes('sansNote')) statut = statutHtml('Accessoire : pas de note', rules.texts.sansNote);
   else if (r.missing?.includes('lot')) statut = statutHtml('Plusieurs produits ensemble : pas de note', rules.texts.lot);
+  else if (r.missing?.includes('complement')) statut = statutHtml('Complément : pas de note', rules.texts.complement);
   else if (r.missing?.length === 1 && r.missing[0] === 'soin') statut = statutHtml('Soin : pas de note', r.melanges.length ? rules.texts.soinMelange.replace('{liste}', r.melanges.map((x) => `« ${x} »`).join(', ')) : rules.texts.soinSansNote);
   else {
     statut = statutHtml('Pas encore de note', r.missingText || '');
@@ -196,7 +197,7 @@ export function fiche(params, code) {
         if (!r.missing?.includes('notPet')) ajouterHistorique({
           code, name: produit.name, brand: produit.brand, image: produit.image,
           score: r.score, color: r.level?.color, species: r.species, profil: profil?.name, attention: (r.compatibility || []).some((c) => c.type === 'alerte'), verif: (r.compatibility || []).some((c) => c.type === 'verif'),
-          statut: r.status === 'medicine' ? (r.familyLabel === 'Antiparasitaire' ? 'Antiparasitaire' : 'Médicament') : r.missing?.includes('sansNote') ? 'Accessoire, sans note' : r.missing?.includes('lot') ? 'Lot, non noté' : r.status === 'insufficient' ? 'Infos manquantes' : '',
+          statut: statutCourt(r),
         });
         if (!zone.isConnected) return;
         const altPossible = r.status !== 'medicine' && r.species;
@@ -213,7 +214,7 @@ export function fiche(params, code) {
           d.querySelector('summary').focus();
         });
         if (altPossible) this.alternatives(racine, produit, r, profil);
-        const entree = { code, name: produit.name, brand: produit.brand, image: produit.image, score: r.score, color: r.level?.color, species: r.species, profil: profil?.name, attention: (r.compatibility || []).some((c) => c.type === 'alerte'), verif: (r.compatibility || []).some((c) => c.type === 'verif'), statut: r.status === 'medicine' ? (r.familyLabel === 'Antiparasitaire' ? 'Antiparasitaire' : 'Médicament') : r.missing?.includes('sansNote') ? 'Accessoire, sans note' : r.missing?.includes('lot') ? 'Lot, non noté' : r.status === 'insufficient' ? 'Infos manquantes' : '' };
+        const entree = { code, name: produit.name, brand: produit.brand, image: produit.image, score: r.score, color: r.level?.color, species: r.species, profil: profil?.name, attention: (r.compatibility || []).some((c) => c.type === 'alerte'), verif: (r.compatibility || []).some((c) => c.type === 'verif'), statut: statutCourt(r) };
         // « Disponible sur GREENPATTES » : seulement sur la fiche du produit scanné, s'il est vendu sur le site (jamais sur les alternatives)
         venduSurGreenpattes(produit).then((gp) => {
           if (!gp?.url || !zone.isConnected) return;

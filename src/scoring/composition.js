@@ -2,7 +2,7 @@
 // Aucun texte ni seuil ici : le glossaire vit dans ingredients.js, les réglages dans rules.composition.lecture.
 import { norm, splitIngredients, hasWord, cleanIngredientsText, remettreEnListe, numerosE } from './texte.js';
 import { lireAnalyse } from './lecture-analyse.js';
-import { glossaire, glossaireSoins, glossaireLitieres, additifs, familleAdditif, groupes, lotsAdditifs } from './ingredients.js';
+import { glossaire, glossaireSoins, glossaireLitieres, fleursAnglais, additifs, familleAdditif, groupes, lotsAdditifs } from './ingredients.js';
 
 /** Sépare la composition proprement dite de la liste d'additifs imprimée à la suite (« Additifs : … »). */
 export function separerAdditifs(texte, rules) {
@@ -104,6 +104,7 @@ export function lireComposition(p, famille, espece, rules, sources = {}) {
   const { liste, suite, recettes } = remettreEnListe(brut);
   const sep = separerAdditifs(liste, rules);
   const compo = listeSeule(brut, rules).replace(/\s\*[^,;]{3,80}$/g, '').replace(/[\s.*]*ingr[ée]dients? (d['’]origine|naturels?).*$/i, '');
+  const annonceFleurs = soin && fleursAnglais.annonce.test(norm(`${p.name || ''} ${brut}`));
   const vus = new Set();
   const lignes = [];
   let rang = 0;
@@ -119,7 +120,9 @@ export function lireComposition(p, famille, espece, rules, sources = {}) {
     // Phrase d'emballage (consigne, argument de la marque) : ni un ingrédient, ni un texte que l'appli reprend
     if (hors.split(/\s+/).length > L.motsMax || /\b(nous|vous|votre|surveillez|veillez|always|your)\b/i.test(hors)) continue;
     const n = preparer(texte, rules);
-    const g = reconnaitre(n, soin ? glossaireSoins : litiere ? glossaireLitieres : glossaire);
+    // Fleur nommée en anglais : son nom français d'abord, le nom de l'étiquette entre parenthèses
+    const fleur = annonceFleurs ? fleursAnglais.noms[n.replace(fleursAnglais.prefixe, '')] : null;
+    const g = fleur ? glossaireSoins.find((x) => x.id === 's-fleurs') : reconnaitre(n, soin ? glossaireSoins : litiere ? glossaireLitieres : glossaire);
     if (litiere && !g && /\d/.test(hors)) continue; // pH, granulométrie, contenance
     // Une substance ajoutée citée au milieu de la liste (« taurine », « vitamines ») : rangée avec les additifs
     if (!soin && !litiere && (!g || g.id === 'mineral') && additifs.some((x) => x.re && x.re.test(sansDetail(n) || n))) continue;
@@ -138,7 +141,7 @@ export function lireComposition(p, famille, espece, rules, sources = {}) {
     const nomme = precision && !/^[\d.,\s%]*$/.test(precision) ? precision : '';
     // Catégorie d'étiquetage : toujours son nom français, quelle que soit la langue de l'étiquette
     const nomLu = propre(avantDont.replace(new RegExp(PC.source, 'g'), '')).replace(/^(de la |de l['’]|du |des |de |d['’])(?=[a-zà-ÿœ])/i, '');
-    const nom = (g?.categorie && !soin) ? g.nom : couper(nomLu || g?.nom || texte, L.longueurNom);
+    const nom = fleur ? `${fleur.charAt(0).toUpperCase()}${fleur.slice(1)} (${norm(texte).replace(fleursAnglais.prefixe, '')})` : (g?.categorie && !soin) ? g.nom : couper(nomLu || g?.nom || texte, L.longueurNom);
     // Même ingrédient répété dans plusieurs recettes : une seule ligne
     const cle = `${g?.id || ''}|${norm(nom)}`;
     if (vus.has(cle)) continue;

@@ -111,7 +111,7 @@ export function compositionHtml(r) {
   const legende = c.groupes.map((g) => `<li class="g-${g.id}">${g.nb} ${esc(g.nb > 1 ? g.pluriel : g.label)}</li>`).join('');
   return `<section class="carte composition" aria-labelledby="t-compo">
     <h2 id="t-compo">Ce qu'il y a dedans</h2>
-    <p class="sous">${pluriel(n, 'ingrédient')}${c.recettes > 1 ? `, dans ${c.recettes} recettes. Nous détaillons la première` : ''}. ${esc(aliment ? T.ordre : T.ordreSoin)}</p>
+    <p class="sous">${pluriel(n, 'ingrédient')}${c.recettes > 1 ? `, dans ${c.recettes} recettes. Nous détaillons la première` : ''}. ${esc(aliment && n > 1 ? T.ordre : T.ordreSoin)}</p>
     ${legende ? `<ul class="legende" aria-label="Répartition des ingrédients">${legende}</ul>` : ''}
     <ol class="ingredients">${liste(c.lignes.slice(0, VISIBLES))}</ol>
     ${n > VISIBLES ? `<details class="ing-suite"><summary>${n - VISIBLES > 1 ? `Voir les ${n - VISIBLES} autres ingrédients` : 'Voir le dernier ingrédient'}</summary><ol class="ingredients">${liste(c.lignes.slice(VISIBLES))}</ol><button type="button" class="replier">Replier la liste</button></details>` : ''}
@@ -180,7 +180,7 @@ export function fiabilite(r, produit) {
     if (!n || illisible(r)) L.push({ etat: 'inconnu', titre: 'Ingrédients', texte: 'La liste manque ou n\'a pas pu être lue.' });
     else L.push({ etat: r.family === 'soins' && (c.categories.length || r.melanges.length) ? 'verif' : lus === n && !c.categories.length ? 'ok' : lus / n >= rules.composition.lecture.precisionBonne ? 'info' : 'verif', titre: 'Ingrédients', texte: c.categories.length ? `${lus} sur ${n} ont été lus, dont ${c.categories.length} sous un nom général : on ne sait pas exactement ce qu'il y a dedans.` : lus === n ? `Les ${n} ont été lus et compris.`.replace('Les 1 ont été lus et compris', 'Le seul indiqué a été lu et compris') : `${lus} sur ${n} ont été compris.` });
   }
-  if (r.family === 'alimentation') L.push(r.nutriments ? { etat: r.nutriments.eauSupposee ? 'info' : 'ok', titre: 'Protéines et graisses', texte: r.nutriments.eauSupposee ? 'Les chiffres sont là, mais pas la quantité d\'eau : nous l\'avons estimée.' : 'Les chiffres sont sur la fiche.' } : { etat: 'inconnu', titre: 'Protéines et graisses', texte: 'Les chiffres manquent ou ne peuvent pas être utilisés.' });
+  if (r.family === 'alimentation' && !r.supplement) L.push(r.nutriments ? { etat: r.nutriments.eauSupposee ? 'info' : 'ok', titre: 'Protéines et graisses', texte: r.nutriments.eauSupposee ? 'Les chiffres sont là, mais pas la quantité d\'eau : nous l\'avons estimée.' : 'Les chiffres sont sur la fiche.' } : { etat: 'inconnu', titre: 'Protéines et graisses', texte: 'Les chiffres manquent ou ne peuvent pas être utilisés.' });
   if (['alimentation', 'friandises'].includes(r.family)) L.push(c?.additifsConnus ? { etat: 'ok', titre: 'Substances ajoutées', texte: 'La fiche en parle.' } : { etat: 'inconnu', titre: 'Substances ajoutées', texte: 'La fiche n\'en parle pas.' });
   const origine = produit?.source === 'greenpattes' ? 'Les informations viennent de la page du vendeur sur greenpattes.com.'
     : produit?.contribution ? 'Les informations ont été lues sur les photos d\'un utilisateur, puis vérifiées par l\'équipe GREENPATTES.'
