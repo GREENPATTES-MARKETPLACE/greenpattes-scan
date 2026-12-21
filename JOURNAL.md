@@ -1458,3 +1458,20 @@ Aucune nouvelle demande de Chloé (journal, backlog, tickets du dépôt). Phase 
 ### À faire par Chloé (sur greenpattes.com, je n'y touche pas)
 - [ ] Renommer le rayon « Compléments alimentaires » (chien et chat) en « Aliments complémentaires ».
 - [ ] Renommer les produits 11138 à 11142 (« Complément … ») et les kits 11215 et 11216. L'appli reprend les nouveaux noms la nuit suivante.
+
+## 21 décembre 2026, soir — Demande de Chloé : des soins d'autres marques, pas seulement ceux de greenpattes.com
+### Recherche
+- Bases ouvertes : 8 shampoings pour chien dans Open Products Facts, 2 avec composition, aucun exploitable en français. Open Beauty Facts non joignable depuis la séance.
+- Relevé un par un sur le site des fabricants (2 chez un vendeur) : **22 produits** de 19 marques, dans `public/releves.json`, avec l'adresse de la page et la date. 13 notés, 9 sans note (mélange non détaillé ou trop peu d'ingrédients évaluables).
+- Écartés : boutiques fermées ou en rupture, produit vendu au Canada, page de 2017, listes trop longues que je n'ai pas pu recopier en entier (Biogance Organissime, Savons du Léman, Dahü, Propolia, Dogcare).
+### Fait
+- Ces produits apparaissent dans « Hygiène et soins », la recherche et les alternatives, avec les mêmes règles, la date du relevé et le lien vers la page d'origine. Alternatives de soins : même sous-rayon seulement.
+- **Méthode 2.3-provisoire**. Propylène glycol : la règle vient de l'interdiction dans les aliments du chat, elle ne s'applique plus aux soins (elle aurait donné 10/100 à tort). Arbre à thé dans un soin sans dose : 49 au plus et non 10, car la source parle d'huile concentrée. Dans un aliment : toujours 10.
+### Vérifié
+- 278 tests, build sans avertissement, vocabulaire conforme, écrans en 390 et 1280 px. Aucune note des produits de greenpattes.com ne change.
+- Compositions lues par un outil de lecture et non sur l'emballage. Pas de relecture indépendante.
+### Limites
+- Un seul produit a un code-barres (Otifree). Les autres se trouvent dans les classements et la recherche, pas encore au scan.
+- Relevé à refaire de temps en temps, les recettes changent.
+### À faire par Chloé
+- [ ] Confirmer 49 au plus pour les huiles essentielles à dose inconnue, arbre à thé compris.

@@ -4,7 +4,7 @@ import { lire, ecrire } from './stockage.js';
 /** Adresse publique de l'appli : les liens partagés y mènent, même depuis la future application des stores. */
 export const URL_PUBLIQUE = 'https://greenpattes-marketplace.github.io/greenpattes-scan/';
 
-const CHEMIN_PRODUIT = /^#\/produit\/(\d{6,14}|gp\d{1,8})$/;
+const CHEMIN_PRODUIT = /^#\/produit\/(\d{6,14}|gp\d{1,8}|web-[a-z0-9-]{3,60})$/;
 const CLE_DESTINATION = 'gp-destination';
 const DUREE_DESTINATION = 24 * 3600 * 1000; // un lien ouvert hier ne s'impose plus à la connexion suivante
 

@@ -42,7 +42,7 @@ function alertesHtml(alertes) {
 function mentionsHtml(produit) {
   return `<footer class="pied pied-fiche">
     <p>${mentionHtml(fill(rules.mentions.methode, { version: rules.version }))}</p>
-    ${produit?.source === 'greenpattes' ? `<p>${esc(rules.mentions.greenpattes)}</p>` : produit?.contribution ? `<p>${esc(rules.mentions.contribution)}</p>` : produit ? `<p>${esc(rules.mentions.odbl)}${produit.url ? ` · <a href="${esc(produit.url)}" target="_blank" rel="noopener">Voir la fiche d'origine</a>` : ''}</p>` : ''}
+    ${produit?.source === 'greenpattes' ? `<p>${esc(rules.mentions.greenpattes)}</p>` : produit?.source === 'releve' ? `<p>${esc(fill(rules.mentions.releve, { site: produit.revendeur ? 'd\'un vendeur' : 'du fabricant', date: new Date(produit.releveLe).toLocaleDateString('fr-FR') }))} · <a href="${esc(produit.url)}" target="_blank" rel="noopener nofollow">Voir la page</a></p>` : produit?.contribution ? `<p>${esc(rules.mentions.contribution)}</p>` : produit ? `<p>${esc(rules.mentions.odbl)}${produit.url ? ` · <a href="${esc(produit.url)}" target="_blank" rel="noopener">Voir la fiche d'origine</a>` : ''}</p>` : ''}
   </footer>`;
 }
 

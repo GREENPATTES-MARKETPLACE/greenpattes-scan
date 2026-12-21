@@ -57,7 +57,7 @@ let ecranActuel = null;
 function route() {
   const [chemin, requete = ''] = (location.hash.replace(/^#/, '') || '/').split('?');
   const params = new URLSearchParams(requete);
-  const m = chemin.match(/^\/produit\/(\d{6,14}|gp\d{1,8})$/);
+  const m = chemin.match(/^\/produit\/(\d{6,14}|gp\d{1,8}|web-[a-z0-9-]{3,60})$/);
   if (chemin === '/intro') return intro();
   if (!estConnecte() && !SANS_COMPTE.test(chemin)) {
     // Lien de fiche partagé ouvert sans compte : la fiche s'ouvrira après la connexion ou l'inscription

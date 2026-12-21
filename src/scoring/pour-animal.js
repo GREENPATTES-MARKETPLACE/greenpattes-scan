@@ -45,7 +45,7 @@ export function analyserPourAnimal(r, profil, rules, sources) {
 
   // Soins : substances à connaître si l'animal se lèche, même quand elles ne sont pas sur sa liste
   if (!de('substance').length && !autreEspece) for (const x of r.risquesSoin || []) ajoute('verif', T.substances, fill(T.risqueSoin, x), x.source);
-  if (r.alerteAutre) ajoute('info', T.substances, fill(T.autreEspece, { ...v, article: r.alerteAutre }));
+  if (r.alerteAutre && !de('substance').some((l) => l.type === 'alerte')) ajoute('info', T.substances, fill(T.autreEspece, { ...v, article: r.alerteAutre }));
 
   // 3. Allergies déclarées
   if (aliment && convientEspece && (profil.allergies || []).length) {

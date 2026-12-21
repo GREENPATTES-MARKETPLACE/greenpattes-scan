@@ -183,6 +183,7 @@ export function fiabilite(r, produit) {
   if (r.family === 'alimentation' && !r.supplement) L.push(r.nutriments ? { etat: r.nutriments.eauSupposee ? 'info' : 'ok', titre: 'Protéines et graisses', texte: r.nutriments.eauSupposee ? 'Les chiffres sont là, mais pas la quantité d\'eau : nous l\'avons estimée.' : 'Les chiffres sont sur la fiche.' } : { etat: 'inconnu', titre: 'Protéines et graisses', texte: 'Les chiffres manquent ou ne peuvent pas être utilisés.' });
   if (['alimentation', 'friandises'].includes(r.family)) L.push(c?.additifsConnus ? { etat: 'ok', titre: 'Substances ajoutées', texte: 'La fiche en parle.' } : { etat: 'inconnu', titre: 'Substances ajoutées', texte: 'La fiche n\'en parle pas.' });
   const origine = produit?.source === 'greenpattes' ? 'Les informations viennent de la page du vendeur sur greenpattes.com.'
+    : produit?.source === 'releve' ? `Les informations viennent du site ${produit.revendeur ? 'd\'un vendeur' : 'du fabricant'}, lu le ${new Date(produit.releveLe).toLocaleDateString('fr-FR')}.`
     : produit?.contribution ? 'Les informations ont été lues sur les photos d\'un utilisateur, puis vérifiées par l\'équipe GREENPATTES.'
       : 'Les informations viennent d\'une base de données ouverte, remplie par des bénévoles.';
   L.push({ etat: 'info', titre: 'D\'où viennent les informations', texte: `${origine} Une erreur est possible : comparez avec l'emballage.` });

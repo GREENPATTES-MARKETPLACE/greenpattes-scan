@@ -232,14 +232,17 @@ export const additifs = [
 
 // Produits de soin : fonction usuelle de l'ingrédient dans un cosmétique (inventaire européen des ingrédients cosmétiques, décision 2006/257/CE).
 export const glossaireSoins = [
-  { id: 's-vague', re: /base (lavante|lactee|aqueuse)|^agents? |tensioactifs? doux|excipients?/, nom: 'Mélange non détaillé', categorie: true, source: 'codeConso', quoi: 'Un mélange dont l\'étiquette ne dit pas ce qu\'il contient.', role: 'On ne peut pas le savoir sans la liste complète.' },
+  { id: 's-vague', re: /base (lavante|lactee|aqueuse)|^agents? |tensioactifs? doux|excipients?|^conservateurs?$|^emulsifiants?\b/, nom: 'Mélange non détaillé', categorie: true, source: 'codeConso', quoi: 'Un mélange dont l\'étiquette ne dit pas ce qu\'il contient.', role: 'On ne peut pas le savoir sans la liste complète.' },
   { id: 's-arome', re: /arome/, nom: 'Arôme', source: 'inci', quoi: 'Une substance ajoutée pour l\'odeur ou le goût.', role: 'Donne de l\'odeur ou du goût.' },
   { id: 's-fleurs', re: /essences? florales?|fleurs? de bach/, nom: 'Préparation de fleurs', quoi: 'De l\'eau dans laquelle des fleurs ont trempé, très diluée.', role: 'L\'appli n\'évalue pas l\'effet annoncé.' },
   { id: 's-goudron', re: /goudron|huile de cade|coal tar/, nom: 'Goudron de bois', source: 'carlotti2005', quoi: 'Un liquide sombre obtenu en chauffant du bois.', role: 'Donne une odeur forte. À ne pas utiliser chez le chat.' },
   { id: 's-ail', re: /^(ail|oignon)\b/, nom: 'Ail ou oignon', source: 'allium', quoi: 'Une plante au goût fort.', role: 'L\'appli n\'évalue pas l\'effet annoncé. Avalé, il est signalé comme toxique pour le chien et le chat.' },
+  { id: 's-savon', re: /saponifi(?!cation)/, nom: 'Savon', source: 'inci', quoi: 'Une huile transformée en savon.', role: 'Lave et fait mousser.' },
+  { id: 's-soude', re: /soude\b/, nom: 'Soude', source: 'inci', quoi: 'Une base utilisée pour fabriquer le savon.', role: 'Transforme les huiles en savon pendant la fabrication.' },
+  { id: 's-amidon', re: /amidon|maltodextrine|starch/, nom: 'Amidon', source: 'inci', quoi: 'Une poudre tirée d\'une céréale ou d\'un tubercule.', role: 'Donne de la texture et absorbe.' },
   { id: 's-ess', re: /huiles? essentielles?|essential oil/, nom: 'Huile essentielle', source: 'pdsaHuiles', quoi: 'Un extrait de plante très concentré.', role: 'Parfume. Certaines sont toxiques pour les animaux, surtout le chat.' },
   { id: 's-parfum', re: /parfum|fragrance|linalo+l|limonene|geraniol|citronellol|\bcitral\b/, nom: 'Parfum ou composant parfumé', source: 'sccsParfums', quoi: 'Une substance qui sent bon.', role: 'Parfume. Peut provoquer des allergies de peau chez l\'humain. Peu étudié chez l\'animal.' },
-  { id: 's-hydrolat', re: /eau florale|hydrolat/, nom: 'Eau florale', source: 'inci', quoi: 'De l\'eau parfumée par une plante.', role: 'Sert de base au produit.' },
+  { id: 's-hydrolat', re: /eau florale|hydrolat|eau (aromatisee )?de (rose|bleuet|feuille|fruit|fleur)|(flower|stem|leaf)[a-z\/ ]* water|infusion/, nom: 'Eau florale', source: 'inci', quoi: 'De l\'eau parfumée par une plante.', role: 'Sert de base au produit.' },
   { id: 's-eau', re: /^eau\b|\baqua\b|^water/, nom: 'Base liquide', source: 'inci', quoi: 'Eau.', role: 'Dilue et dissout les autres ingrédients.' },
   { id: 's-sls', re: /lauryl ?sulfate|laurylsulfate|laureth sulfate/, nom: 'Produit lavant (sulfate)', source: 'inci', quoi: 'Un produit lavant.', role: 'Lave et fait mousser.' },
   { id: 's-tensio', re: /glucoside|betaine|coco-?sulfate|glutamate|isethionate|undeceth|glyceryl laurate|savon|sodium cocoate|potassium oleate|peg-\d+/, nom: 'Produit lavant', source: 'inci', quoi: 'Un produit lavant, ou qui aide l\'eau et l\'huile à se mélanger.', role: 'Lave, ou mélange l\'eau et l\'huile.' },
@@ -248,13 +251,13 @@ export const glossaireSoins = [
   { id: 's-ph', re: /acide citrique|citric acid|hydroxyde de sodium|sodium hydroxide|acide lactique|vinaigre|acetum/, nom: 'Règle l\'acidité', source: 'inci', quoi: 'Un acide, ou son contraire, en petite quantité.', role: 'Règle l\'acidité du produit.' },
   { id: 's-epaiss', re: /gomme|xanthan|carragh?enane|alkyl glucosides|cellulose|inuline/, nom: 'Épaississant', source: 'inci', quoi: 'Une gomme ou une fibre de plante.', role: 'Épaissit le produit.' },
   { id: 's-vite', re: /vitamine? e\b|tocopher/, nom: 'Vitamine E', source: 'inci', quoi: 'Une vitamine qui se mélange aux huiles.', role: 'Évite que les huiles rancissent.' },
-  { id: 's-humect', re: /glycerin|glycerol|sorbitol|panthenol|allantoin/, nom: 'Retient l\'eau', source: 'inci', quoi: 'Une substance qui retient l\'eau.', role: 'Évite que le produit sèche.' },
-  { id: 's-gras', re: /huiles?|beurre|\boil\b|butter|macerat|\bcires?\b|\bcera\b|lanoline/, nom: 'Huile, beurre ou cire', source: 'inci', quoi: 'Une huile, un beurre ou une cire.', role: 'Rend le produit gras et onctueux.' },
-  { id: 's-alcool', re: /alcool denat|alcohol/, nom: 'Alcool', source: 'inci', quoi: 'De l\'alcool rendu impropre à la boisson.', role: 'Mélange les ingrédients et sèche vite.' },
+  { id: 's-humect', re: /glycerin|glycerol|sorbitol|panthenol|allantoin|provitamine b5|propylene glycol/, nom: 'Retient l\'eau', source: 'inci', quoi: 'Une substance qui retient l\'eau.', role: 'Évite que le produit sèche.' },
+  { id: 's-gras', re: /huiles?|beurre|karite|triglyceride|\boil\b|butter|macerat|\bcires?\b|\bcera\b|lanoline/, nom: 'Huile, beurre ou cire', source: 'inci', quoi: 'Une huile, un beurre ou une cire.', role: 'Donne une texture grasse. Dans un savon, elle est transformée en savon.' },
+  { id: 's-alcool', re: /alcool denat|alcohol denat|^alco(ol|hol)$/, nom: 'Alcool', source: 'inci', quoi: 'De l\'alcool rendu impropre à la boisson.', role: 'Mélange les ingrédients et sèche vite.' },
   { id: 's-mineral', re: /oxyde de zinc|zinc oxide|ricinoleate|carbonate de calcium|argile|bicarbonate|diatom|kaolin|silice/, nom: 'Poudre ou sel minéral', source: 'inci', quoi: 'Une poudre minérale.', role: 'Nettoie en frottant, absorbe ou protège, selon la poudre.' },
   { id: 's-miel', re: /\bmiel\b|\bmel\b|propolis|gelee royale/, nom: 'Produit de la ruche', source: 'inci', quoi: 'Du miel, de la propolis ou de la gelée royale.', role: 'Donne de la texture et de l\'odeur.' },
   { id: 's-proteine', re: /proteines?|keratine/, nom: 'Protéine', source: 'inci', quoi: 'Une protéine de plante ou d\'animal.', role: 'Se dépose sur le poil.' },
-  { id: 's-plante', re: /extraits?|poudre de|aloe|calendula|avoine|camomille|ortie|lavande|\bthym\b|\bmenthe\b|romarin|fenugrec|guimauve|neem|bleuet/, nom: 'Plante ou extrait de plante', source: 'inci', quoi: 'Une plante en poudre ou son extrait.', role: 'Son rôle dépend de la plante et l\'étiquette ne le dit pas. L\'appli n\'évalue pas l\'effet annoncé.' },
+  { id: 's-plante', re: /extraits?|(leaf|flower|fruit|seed|root) extract|(poudre|jus) d|aloe|calendula|avoine|camomille|ortie|lavande|\bthym\b|\bmenthe\b|romarin|fenugrec|guimauve|neem|bleuet/, nom: 'Plante ou extrait de plante', source: 'inci', quoi: 'Une plante en poudre ou son extrait.', role: 'Son rôle dépend de la plante et l\'étiquette ne le dit pas. L\'appli n\'évalue pas l\'effet annoncé.' },
 ];
 
 // Litières : ce que fait la matière. Poussière et parfum : voir les règles et leurs sources dans rules.litter.

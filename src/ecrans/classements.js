@@ -180,11 +180,12 @@ async function htmlCatalogue(sous, profil, etat) {
   const montrees = await compatDuCatalogue([...notes, ...filtrees.slice(0, etat.visibles)], profil);
   const n = notes.length; const avec = !!profil;
   const reste = filtrees.length - etat.visibles;
-  return `<p class="sous intro-classement">Produits vendus sur greenpattes.com, notre boutique. <a href="#/classement-explique">Comment nous classons</a></p>
+  const ailleurs = [...notes, ...sansNote].some((p) => !p.gp);
+  return `<p class="sous intro-classement">${ailleurs ? 'Produits de greenpattes.com, notre boutique, et d\'autres marques, d\'après le site du fabricant.' : 'Produits vendus sur greenpattes.com, notre boutique.'} <a href="#/classement-explique">Comment nous classons</a></p>
     ${n ? `<h2 class="titre-section">${n > 1 ? 'Classés par score Santé' : 'Un seul produit noté'}</h2><ol class="carte liste-histo classement">${montrees.slice(0, n).map((p, i) => ligneDe(p, avec, n > 1 ? i + 1 : 0)).join('')}</ol>` : ''}
     ${sansNote.length ? `<h2 class="titre-section">${n ? 'Sans note' : 'Par ordre alphabétique'}</h2><p class="sous intro-classement">${esc(pourquoiSansNote(sansNote))}</p>
       ${matieres.length > 1 && sansNote.length >= PEU_DE_PRODUITS ? `<div class="filtres-liste">${choix('matiere', 'Matière', [['', 'Toutes'], ...matieres.map((m) => [m, m])], etat.matiere)}</div>` : ''}
       <ul class="carte liste-histo">${montrees.slice(n).map((p) => ligneDe(p, avec)).join('')}</ul>
       ${reste > 0 ? `<button type="button" class="bouton-contour-vert bloc-lien" id="plus-produits">Voir plus (${reste})</button>` : ''}` : ''}
-    <p class="pied">Données : fiches publiées par les vendeurs sur greenpattes.com</p>`;
+    <p class="pied">Données : fiches publiées par les vendeurs sur greenpattes.com${ailleurs ? ' et compositions publiées par les autres marques' : ''}</p>`;
 }

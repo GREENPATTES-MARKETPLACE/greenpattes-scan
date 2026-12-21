@@ -4,6 +4,7 @@ import { normalizeOff } from './normalize.js';
 import { lire, ecrire } from '../app/stockage.js';
 import { SUPABASE_URL } from '../app/premium-api.js';
 import { produitGreenpattes } from './greenpattes.js';
+import { produitReleve } from './releves.js';
 
 /** Fiche publiée après validation d'une contribution (base Supabase), ou null. Jamais bloquant. */
 async function fichePubliee(code) {
@@ -75,6 +76,8 @@ export async function chercherProduit(code) {
   // 1. produit vendu sur greenpattes.com dont la page publie la composition (données du vendeur),
   // 2. fiche publiée après validation d'une contribution, 3. bases ouvertes.
   if (/^gp/.test(code)) { const gp = await produitGreenpattes(code); return gp ? { produit: gp, depuis: 'greenpattes' } : { produit: null }; }
+  // Produit d'une autre marque relevé sur le site du fabricant (sans code-barres : identifiant « web-… »)
+  if (/^web-/.test(code)) { const rv = await produitReleve(code); return rv ? { produit: rv, depuis: 'releve' } : { produit: null }; }
   const pGp = produitGreenpattes(code).catch(() => null);
   const pPublie = fichePubliee(code);
   const pOuvert = chercherBasesOuvertes(code).catch((e) => e);
@@ -86,8 +89,12 @@ export async function chercherProduit(code) {
     // Hors connexion : dernière fiche enregistrée sur ce téléphone, même de plus d'une semaine, plutôt qu'un écran d'erreur
     const ancien = cache()[code];
     if (ancien?.p) return { produit: ancien.p, depuis: 'cache-ancien', le: ancien.t };
+    const rv = await produitReleve(code);
+    if (rv) return { produit: rv, depuis: 'releve' };
     throw ouvert;
   }
+  // Fiche ouverte absente ou sans composition : la composition publiée par le fabricant est plus utile
+  if (!ouvert.produit?.ingredientsText) { const rv = await produitReleve(code); if (rv) return { produit: rv, depuis: 'releve' }; }
   return ouvert;
 }
 

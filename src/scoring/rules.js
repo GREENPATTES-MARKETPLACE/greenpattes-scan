@@ -102,7 +102,7 @@ export const sources = {
 };
 
 export default {
-  version: '2.2-provisoire',
+  version: '2.3-provisoire',
   date: '2026-12-21',
   provisional: true,
   provisionalNotice: 'Méthode provisoire, publique et sourcée : elle peut évoluer. Elle ne remplace pas l\'avis d\'un vétérinaire.',
@@ -113,11 +113,13 @@ export default {
     { version: '2.0-provisoire', date: '2026-12-21', note: 'Composition lue ingrédient par ingrédient et comptée pour 50 points sur 100. Précision des noms pondérée par la place dans la liste. Nutrition du chien et du chat : seuls les minimums publiés par la FEDIAF comptent, selon l\'âge. Fibres, cendres et glucides sont affichés sans effet sur la note, car aucune limite n\'est publiée. Additifs jugés sur les avis de l\'EFSA propres aux animaux. Additifs non renseignés : critère non compté. Étiquette presque sans nom d\'ingrédient : 74/100 au plus. Jouets, accessoires et soins sans ingrédient évaluable : pas de note.' },
     { version: '2.1-provisoire', date: '2026-12-21', note: 'Fiche muette sur les substances ajoutées : 74/100 au plus. Huile essentielle déconseillée au chat par le PDSA, à dose inconnue : 49/100 au plus au lieu de 10. Soin contenant un mélange non détaillé : pas de note. Sources revérifiées une par une. Friandises : recette 60, sucre 20, substances ajoutées 20. Le sel et les graisses n\'enlèvent plus de points. Huiles essentielles à éviter chez le chat : liste du PDSA. Goudron chez le chat et oxyde de zinc signalés. Moins de 60 % des ingrédients compris : pas de note. Accessoires : matières expliquées. Origine affichée. Analyse propre à l\'animal enregistré.' },
     { version: '2.2-provisoire', date: '2026-12-21', note: 'Aliments complémentaires donnés en petite quantité (huile de saumon, levure de bière, plantes…) : pas de note, car les repères de protéines et de graisses sont faits pour les repas.' },
+    { version: '2.3-provisoire', date: '2026-12-21', note: 'Soins contenant de l\'huile essentielle d\'arbre à thé sans dose indiquée : 49/100 au plus au lieu de 10, comme les autres huiles essentielles, car les cas publiés concernent l\'huile concentrée. Dans un aliment, la limite reste 10. Propylène glycol : la règle ne vaut que pour les aliments du chat, comme sa source.' },
   ],
 
   mentions: {
     methode: 'Méthode publique et sourcée, version {version} — Ne remplace pas l\'avis d\'un vétérinaire',
     odbl: 'Données : (c) contributeurs Open Pet Food Facts / Open Products Facts, licence ODbL',
+    releve: 'Données : composition lue sur le site {site} le {date}. Elle a pu changer depuis : comparez avec l\'emballage.',
     greenpattes: 'Données : fiche du produit publiée sur greenpattes.com par le vendeur',
     contribution: 'Fiche ajoutée par un utilisateur de GREENPATTES Scan et vérifiée par l\'équipe GREENPATTES. Données : (c) contributeurs GREENPATTES Scan, licence ODbL',
     scoreLine: 'Score Santé : {score}/100 selon la méthode GREENPATTES Scan, version {version}',
@@ -842,9 +844,9 @@ export default {
   toxics: {
     chat: [
       { words: ['perméthrine', 'permethrin'], label: 'de la perméthrine', source: 'permethrineChat' },
-      { words: ['arbre à thé', 'tea tree', 'melaleuca'], label: 'de l\'huile essentielle d\'arbre à thé', text: 'Contient de l\'huile essentielle d\'arbre à thé, signalée comme toxique pour {article} par {source}. Les cas publiés concernent l\'huile concentrée. Si l\'étiquette ne donne pas la dose, demandez à votre vétérinaire.', source: 'arbreATthe' },
+      { words: ['arbre à thé', 'tea tree', 'melaleuca'], label: 'de l\'huile essentielle d\'arbre à thé', text: 'Contient de l\'huile essentielle d\'arbre à thé, signalée comme toxique pour {article} par {source}. Les cas publiés concernent l\'huile concentrée. Si l\'étiquette ne donne pas la dose, demandez à votre vétérinaire.', source: 'arbreATthe', capSoins: 'doseInconnue' },
       { words: ['paracétamol', 'acetaminophen'], label: 'du paracétamol', text: 'Contient du paracétamol, un médicament à ne jamais donner sans l\'avis d\'un vétérinaire ({source}).', source: 'avma' },
-      { words: ['propylène glycol', 'propylene glycol', 'e1520'], label: 'du propylène glycol', text: 'Contient du propylène glycol : son usage est interdit dans les aliments pour chats aux États-Unis ({source}), en raison de ses effets sur les globules rouges du chat.', source: 'propyleneGlycolChat' },
+      { familles: ['alimentation', 'friandises'], words: ['propylène glycol', 'propylene glycol', 'e1520'], label: 'du propylène glycol', text: 'Contient du propylène glycol : son usage est interdit dans les aliments pour chats aux États-Unis ({source}), en raison de ses effets sur les globules rouges du chat.', source: 'propyleneGlycolChat' },
       { words: ['oignon', 'oignons', 'ail', 'onion', 'garlic', 'poireau', 'leek', 'knoblauch', 'zwiebel', 'zwiebeln', 'lauch', 'knoflook', 'aglio', 'cipolla', 'cebolla'], label: 'de l\'ail, de l\'oignon ou une plante proche', text: 'Contient de l\'ail, de l\'oignon ou une plante proche (lu sur l\'étiquette : {trouve}). Avalées, ces plantes sont signalées comme toxiques pour {article} par {source}.', source: 'allium' },
       // Liste du PDSA (huiles à éviter « en particulier » chez le chat)
       { words: ['huile essentielle d\'eucalyptus', 'huile essentielle de menthe', 'huile essentielle de menthe poivrée', 'huile essentielle de cannelle', 'huile essentielle de citron', 'huile essentielle d\'orange', 'huile essentielle de mandarine', 'huile essentielle de pamplemousse', 'huile essentielle de bergamote', 'huile essentielle de clou de girofle', 'huile essentielle de girofle', 'huile essentielle de lavande', 'huile essentielle de lavande vraie', 'huile essentielle de ylang ylang', 'huile essentielle de ylang-ylang', 'huile essentielle de gaulthérie', 'huile essentielle de pin', 'huile essentielle de pin sylvestre', 'huile essentielle de bouleau', 'huile essentielle d\'écorce de citron', 'eucalyptus globulus oil', 'mentha piperita oil', 'lavandula angustifolia oil'], label: 'une huile essentielle signalée comme toxique pour le chat', text: 'Contient de l\'{trouve}, signalée comme toxique pour le chat par {source}. Cette association précise que le risque est faible quand il y en a très peu. Si la dose n\'est pas indiquée, demandez au fabricant ou à votre vétérinaire.', source: 'pdsaHuiles', cap: 'doseInconnue' },
@@ -856,7 +858,7 @@ export default {
       { words: ['raisin', 'raisins', 'raisins secs', 'grape', 'grapes', 'raisins sultanines'], except: ['pépins de raisin', 'grape seed', ...EXTRAITS_RAISIN], label: 'du raisin', source: 'raisinChien' },
       { words: ['oignon', 'oignons', 'ail', 'onion', 'garlic', 'poireau', 'leek', 'knoblauch', 'zwiebel', 'zwiebeln', 'lauch', 'knoflook', 'aglio', 'cipolla', 'cebolla'], label: 'de l\'ail, de l\'oignon ou une plante proche', text: 'Contient de l\'ail, de l\'oignon ou une plante proche (lu sur l\'étiquette : {trouve}). Avalées, ces plantes sont signalées comme toxiques pour {article} par {source}.', source: 'allium' },
       { words: ['noix de macadamia', 'macadamia'], label: 'de la noix de macadamia', source: 'macadamia' },
-      { words: ['arbre à thé', 'tea tree', 'melaleuca'], label: 'de l\'huile essentielle d\'arbre à thé', text: 'Contient de l\'huile essentielle d\'arbre à thé, signalée comme toxique pour {article} par {source}. Les cas publiés concernent l\'huile concentrée. Si l\'étiquette ne donne pas la dose, demandez à votre vétérinaire.', source: 'arbreATthe' },
+      { words: ['arbre à thé', 'tea tree', 'melaleuca'], label: 'de l\'huile essentielle d\'arbre à thé', text: 'Contient de l\'huile essentielle d\'arbre à thé, signalée comme toxique pour {article} par {source}. Les cas publiés concernent l\'huile concentrée. Si l\'étiquette ne donne pas la dose, demandez à votre vétérinaire.', source: 'arbreATthe', capSoins: 'doseInconnue' },
     ],
     lapin: [
       { words: ['chocolat', 'cacao', 'chocolate', 'cocoa'], except: ['beurre de cacao', 'cocoa butter'], label: 'du chocolat ou du cacao (théobromine)', source: 'efsaTheobromine' },

@@ -5,6 +5,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { CATEGORIES, construireClassement, construireCatalogue, plusScannes } from '../src/data/recherche.js';
 import { normalizeOff } from '../src/data/normalize.js';
 import { idProduit } from '../src/data/greenpattes.js';
+import { listeReleves } from '../src/data/releves.js';
 import { analyze } from '../src/scoring/engine.js';
 import rules from '../src/scoring/rules.js';
 import { lireAvecReessais, lirePrecedent, nouvelleListeAcceptable } from './donnees-publiees.mjs';
@@ -56,7 +57,9 @@ for (const cat of CATEGORIES) {
   console.log(`${cat.id} : ${items.length} produits notés`);
 }
 if (catalogue.length) {
-  const items = construireCatalogue(catalogue).map(compact);
+  const releves = listeReleves(lirePrecedent('public/releves.json'));
+  const items = construireCatalogue([...catalogue, ...releves]).map(compact);
+  console.log(`${releves.length} produits d'autres marques relevés sur le site des fabricants`);
   writeFileSync(`${DOSSIER}/catalogue.json`, JSON.stringify({ v: rules.version, maj, items }));
   console.log(`catalogue : ${catalogue.length} produits, ${items.length} lignes. Exemple d'image : ${catalogue.find((p) => p.image)?.image || 'aucune'}`);
 }

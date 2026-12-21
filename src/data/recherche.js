@@ -5,6 +5,7 @@ import { lireAnalyse } from '../scoring/lecture-analyse.js';
 import rules from '../scoring/rules.js';
 import { lire, ecrire } from '../app/stockage.js';
 import { rechercherGreenpattes, produitsGreenpattes } from './greenpattes.js';
+import { produitsReleves } from './releves.js';
 import { corrigerRequete, sansAccent, VOCABULAIRE } from './correction.js';
 import { produitsEnCache } from './products.js';
 import { dansRayon, SOUS_RAYONS } from './rayons.js';
@@ -148,11 +149,12 @@ export async function rechercher(texte, profil = null) {
   const horsLigne = !ok.length;
   const locaux = horsLigne ? requetes.flatMap((q) => produitsLocaux(q)).map((p) => avecCompat(noterProduit(p), p, profil)) : [];
   if (horsLigne && !gp.length && !locaux.length) throw new Error('hors-ligne');
+  const releves = (await produitsReleves()).filter((p) => requetes.some((q) => { const m = sansAccent(q).split(/[^a-z0-9]+/).filter((x) => x.length > 1); return m.length && m.every((x) => sansAccent(`${p.brand} ${p.name}`).includes(x)); })).map((p) => avecCompat(noterProduit(p), p, profil));
   const vusCode = new Set(), vusNom = new Set();
   // Espèce demandée (« croquettes chien ») : seuls les produits de cette espèce, ou d'espèce inconnue
   const espece = especeDeRequete(corrigee);
   // Ordre neutre : tous les résultats ensemble, par score (les non notés à la fin), sans priorité pour le catalogue GREENPATTES
-  const liste = [...ok.flatMap((r) => r.value), ...gp, ...locaux]
+  const liste = [...ok.flatMap((r) => r.value), ...gp, ...releves, ...locaux]
     .filter((p) => (vusCode.has(p.code) ? false : vusCode.add(p.code)))
     .filter((p) => { const k = cleDe(p); return vusNom.has(k) ? false : vusNom.add(k); })
     .filter((p) => !p.horsAnimal) // savon, livre… : pas un produit pour animal
@@ -248,7 +250,7 @@ export function construireCatalogue(produits) {
   const vus = new Map();
   for (const p of produits.filter((x) => x.name)) {
     const r = analyze(p, null);
-    const l = { ...noterProduit(p, r), gp: true };
+    const l = { ...noterProduit(p, r), gp: p.source === 'greenpattes' };
     const especes = [p.species, ...(r.alsoSpecies || []), ...rules.nac.species.filter((e) => annonceNac(p, e))];
     l.r = SOUS_RAYONS.filter((s) => dansRayon(p, s, especes)).map((s) => s.id);
     // Même marque, même nom hors version, mêmes matières, même note, mêmes rayons
@@ -266,7 +268,7 @@ let catalogueCalcule = null;
 export async function lignesCatalogue() {
   const prete = await listePreparee('catalogue');
   if (prete) return prete;
-  if (!catalogueCalcule) catalogueCalcule = produitsGreenpattes().then((p) => { if (!p.length) catalogueCalcule = null; return construireCatalogue(p); });
+  if (!catalogueCalcule) catalogueCalcule = Promise.all([produitsGreenpattes(), produitsReleves()]).then(([p, rv]) => { if (!p.length) catalogueCalcule = null; return construireCatalogue([...p, ...rv]); });
   return catalogueCalcule;
 }
 
@@ -280,7 +282,8 @@ export async function produitsDuRayon(sous) {
 export async function compatDuCatalogue(lignes, profil) {
   if (!profil || !lignes.length) return lignes;
   const codes = new Set(lignes.map((l) => l.code));
-  const produits = new Map((await produitsGreenpattes((p) => codes.has(p.code || `gp${p.gp}`)).catch(() => [])).map((p) => [p.code, p]));
+  const tous = [...await produitsGreenpattes((p) => codes.has(p.code || `gp${p.gp}`)).catch(() => []), ...(await produitsReleves()).filter((p) => codes.has(p.code))];
+  const produits = new Map(tous.map((p) => [p.code, p]));
   return lignes.map((l) => (produits.has(l.code) ? avecCompat(l, produits.get(l.code), profil) : l));
 }
 
@@ -366,6 +369,7 @@ const TAGS_ALTERNATIVES = {
  * Les produits signalés comme ne convenant pas au profil sont écartés. Jamais de lien de vente ici.
  */
 export async function alternatives(produit, r, profilActif) {
+  if (r?.family === 'soins' && r.status !== 'medicine' && r.species) return alternativesSoins(produit, r, profilActif);
   if (!r || r.status === 'medicine' || !r.species || !TAGS_ALTERNATIVES[r.family]) return [];
   // Produit annoncé aussi pour l'espèce de l'animal (« chien et chat ») : alternatives pour cette espèce
   if (profilActif && (r.alsoSpecies || []).includes(profilActif.species)) r = { ...r, species: profilActif.species };
@@ -437,6 +441,19 @@ export async function alternatives(produit, r, profilActif) {
     .sort((a, b) => b.score - a.score)
     .slice(0, 5);
   return rendre(liste);
+}
+
+/** Soins mieux notés du même sous-rayon (shampoings avec shampoings, yeux avec yeux), toutes marques confondues. */
+async function alternativesSoins(produit, r, profilActif) {
+  const especes = [r.species, ...(r.alsoSpecies || [])];
+  const profil = profilActif && especes.includes(profilActif.species) ? profilActif : null;
+  const incompatible = !!profil && (r.compatibility || []).some((c) => c.type === 'alerte' || c.type === 'verif');
+  const seuil = Number.isFinite(r.score) && !incompatible ? r.score : rules.alternatives.noteMin - 1;
+  const espece = profil?.species || r.species;
+  const rayons = new Set(SOUS_RAYONS.filter((s) => s.espece === espece && !s.titres && !s.famille && dansRayon(produit, s, especes)).map((s) => s.id));
+  const lignes = (await lignesCatalogue()).filter((l) => l.code !== produit.code && l.score > seuil && (l.r || []).some((x) => rayons.has(x)));
+  const choix = (await compatDuCatalogue(lignes, profil)).filter((l) => !l.attention && !l.verif).slice(0, 5);
+  return Object.assign(choix, { profil, incompatible, memeAge: false });
 }
 
 // ---------- Filtres de la recherche (dans l'appli, sur les résultats déjà reçus) ----------

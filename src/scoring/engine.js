@@ -112,7 +112,7 @@ export function detectAlsoSpecies(p, target, rules = defaultRules) {
   if (!target) return [];
   const tags = new Set(p.categoriesTags || []);
   const text = `${norm(p.name)} ${p._cat} ${p._desc}`;
-  const also = new Set();
+  const also = new Set((p.especes || []).filter((e) => e !== target && rules.species[e]));
   for (const m of rules.multiSpecies || []) {
     if (!m.species.includes(target)) continue;
     if (hasAny(text, m.words) || (m.tagsAll && m.tagsAll.every((t) => tags.has(t)))) m.species.filter((s) => s !== target).forEach((s) => also.add(s));
@@ -271,6 +271,7 @@ export function findToxics(p, speciesId, rules = defaultRules, sources = default
   const text = `${p._ing} ${p._descS} ${p._nameS}`;
   const found = [];
   for (const t of list) {
+    if (t.familles && p.family && !t.familles.includes(p.family)) continue; // règle propre aux aliments
     const cleaned = (t.except || []).reduce((acc, e) => removeWord(acc, e), text);
     const trouve = findWords(cleaned, t.words);
     if (trouve.length) found.push({ ...t, trouve: fr(trouve, rules), source: src(rules, sources, t.source) });
@@ -844,7 +845,7 @@ function analyser(product, profile, rules, sources) {
     mentions: { methode: fill(rules.mentions.methode, { version: rules.version }), odbl: rules.mentions.odbl },
     environment: environmentFacts(p, rules),
     composition: lecture,
-    melanges: family === 'soins' ? findWords(p._ing, rules.care.vagues) : [],
+    melanges: family === 'soins' ? [...new Set([...findWords(p._ing, rules.care.vagues), ...(p.melange ? [p.melange] : [])])] : [],
     risquesSoin: family === 'soins' ? rules.careRisks.filter((x) => x.animal && hasAny(p._ing, x.words)).map((x) => ({ quoi: x.animal, d: x.d, source: src(rules, sources, x.source) })) : [],
     origine: origineDe(p, rules),
     stade: stadeDeVie(p, family, rules),
@@ -879,7 +880,7 @@ function analyser(product, profile, rules, sources) {
   }
   for (const { t, especes } of parSubstance.values()) {
     toxicHit = true;
-    capSubstance = Math.min(capSubstance ?? 100, rules.caps[t.cap || 'toxic']);
+    capSubstance = Math.min(capSubstance ?? 100, rules.caps[(family === 'soins' && t.capSoins) || t.cap || 'toxic']);
     alerts.push({ type: 'toxique', especes, substance: t.label, text: fill(t.text || rules.texts.toxic, { substance: t.label, trouve: t.trouve, article: especes.map((sp) => rules.species[sp].article).join(' et '), source: t.source.court }), source: t.source });
   }
   for (const v of destinees.flatMap((sp) => vigilances(p, sp, rules, sources))) if (!alerts.some((a) => a.text === v.text)) alerts.push(v);
@@ -919,7 +920,7 @@ function analyser(product, profile, rules, sources) {
   if (family === 'soins' && p.ingredients.length && !missing.length) {
     const evaluables = lecture.lignes.filter((l) => l.reconnu && !rules.care.nonEvaluables.includes(l.id)).length;
     // Une substance signalée ou à risque connu se dit toujours, même si le reste n'est pas évaluable
-    const melange = (rules.care.vagues && hasAny(p._ing, rules.care.vagues)) || lecture.categories.length || hasAny(p._ing, rules.care.nonNotables);
+    const melange = p.melange || (rules.care.vagues && hasAny(p._ing, rules.care.vagues)) || lecture.categories.length || hasAny(p._ing, rules.care.nonNotables);
     if (!toxicHit && melange) missing.push('soin');
     else if (!toxicHit && !rules.careRisks.some((x) => hasAny(p._ing, x.words)) && evaluables / Math.max(lecture.lignes.length, 1) < rules.care.partEvaluableMin) missing.push('soin');
   }
