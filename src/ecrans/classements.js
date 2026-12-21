@@ -3,7 +3,7 @@
 import { esc, icones } from '../ui.js';
 import { illusEspece } from '../animaux-illus.js';
 import { iconesFamilles } from '../illustrations.js';
-import { CATEGORIES, classement, agesClassement, produitsDuRayon, lignesCatalogue, compatDuCatalogue, precharger } from '../data/recherche.js';
+import { CATEGORIES, classement, agesClassement, produitsDuRayon, lignesCatalogue, compatDuCatalogue, precharger, classementVide } from '../data/recherche.js';
 import { MENU, trouverRayon, animalDuMenu } from '../data/rayons.js';
 import { profilActif } from '../app/etat.js';
 import { barrePage } from './pages.js';
@@ -64,10 +64,12 @@ function pageMenu(params) {
       const completer = async () => {
         const lignes = await lignesCatalogue().catch(() => []);
         for (const r of animal.rayons) {
-          if (r.sous.some((s) => s.cat)) continue;
+          // Chien et chat : ces classements ne sont jamais vides, inutile de les lire ici
+          const cats = r.sous.filter((s) => s.cat);
+          if (cats.length && (['chien', 'chat'].includes(animal.id) || !(await Promise.all(cats.map((s) => classementVide(s.cat)))).every(Boolean))) continue;
           const plein = lignes.some((l) => r.sous.some((s) => l.r?.includes(s.id)));
           const a = liste.querySelector(`[data-rayon="${r.id}"]`);
-          if (a && !plein) { a.classList.add('rayon-vide'); a.querySelector('small').textContent = 'Aucun produit pour l\'instant'; }
+          if (a && !plein) { a.classList.add('rayon-vide'); a.querySelector('small').textContent = cats.length ? 'Aucun produit noté pour l\'instant' : 'Aucun produit pour l\'instant'; }
         }
         animal.rayons.flatMap((r) => r.sous).filter((s) => s.cat).slice(0, 1).forEach((s) => precharger(s.cat));
       };
@@ -181,7 +183,7 @@ async function htmlCatalogue(sous, profil, etat) {
   const n = notes.length; const avec = !!profil;
   const reste = filtrees.length - etat.visibles;
   const ailleurs = [...notes, ...sansNote].some((p) => !p.gp);
-  return `<p class="sous intro-classement">${ailleurs ? 'Produits de greenpattes.com, notre boutique, et d\'autres marques, d\'après le site du fabricant.' : 'Produits vendus sur greenpattes.com, notre boutique.'} <a href="#/classement-explique">Comment nous classons</a></p>
+  return `<p class="sous intro-classement">${ailleurs ? 'Produits de greenpattes.com, notre boutique, et d\'autres marques, d\'après le site du fabricant ou d\'un vendeur.' : 'Produits vendus sur greenpattes.com, notre boutique.'} <a href="#/classement-explique">Comment nous classons</a></p>
     ${n ? `<h2 class="titre-section">${n > 1 ? 'Classés par score' : 'Un seul produit noté'}</h2><ol class="carte liste-histo classement">${montrees.slice(0, n).map((p, i) => ligneDe(p, avec, n > 1 ? i + 1 : 0)).join('')}</ol>` : ''}
     ${sansNote.length ? `<h2 class="titre-section">${n ? 'Sans note' : 'Par ordre alphabétique'}</h2><p class="sous intro-classement">${esc(pourquoiSansNote(sansNote))}</p>
       ${matieres.length > 1 && sansNote.length >= PEU_DE_PRODUITS ? `<div class="filtres-liste">${choix('matiere', 'Matière', [['', 'Toutes'], ...matieres.map((m) => [m, m])], etat.matiere)}</div>` : ''}

@@ -127,7 +127,8 @@ export function notPetProduct(p, target, rules = defaultRules) {
   if (tags.length) return !tags.some((t) => (rules.notPetTagHints || []).some((h) => t.includes(h)));
   // Sans catégorie : rien dans le nom n'évoque un animal ni une famille de produits pour animaux
   const nom = `${norm(p.name)} ${p._desc}`; // sans la marque (« Fer à Cheval » n'est pas un cheval)
-  const motsAnimaux = [...Object.values(rules.species).flatMap((s) => s.words), ...Object.values(rules.familyWords).flat(), 'animal', 'animaux', 'pet', 'pets'];
+  // « Shampooing », « Baume » ou « Jouet » seuls ne suffisent pas : cette base contient surtout des produits pour humains
+  const motsAnimaux = [...Object.values(rules.species).flatMap((s) => s.words), ...rules.familyWords.litieres, ...rules.motsAnimauxSurs];
   return Boolean(norm(p.name)) && !hasAny(nom, motsAnimaux) && !hasAny(nom, rules.antiparasiteWords || []);
 }
 

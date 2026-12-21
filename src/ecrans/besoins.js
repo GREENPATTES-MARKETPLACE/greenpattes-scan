@@ -7,6 +7,7 @@ import { produitsPourBesoin } from '../data/recherche.js';
 import { profilParId, profilActif } from '../app/etat.js';
 import { barrePage } from './pages.js';
 import { ligneProduit } from './favoris.js';
+import { sourcesHtml } from './recherche.js';
 
 const fill = (t, v) => String(t).replace(/\{(\w+)\}/g, (_, k) => v[k] ?? '');
 
@@ -24,7 +25,7 @@ export function phraseSansBesoin(profil) {
 export function pageBesoins(id, params) {
   const profil = (id && profilParId(id)) || profilActif();
   const B = rules.besoins;
-  const mentions = `<p class="pied">${mentionHtml(fill(rules.mentions.methode, { version: rules.version }))}<br>${esc(rules.mentions.odbl)}</p>`;
+  const mentions = `<p class="pied">${mentionHtml(fill(rules.mentions.methode, { version: rules.version }))}<br><span id="besoin-sources">${esc(rules.mentions.odbl)}</span></p>`;
   if (!profil) {
     return {
       titre: 'Selon ses besoins', onglet: 'animaux',
@@ -67,12 +68,13 @@ export function pageBesoins(id, params) {
       racine.querySelector('.puce-cat.active')?.scrollIntoView({ inline: 'center', block: 'nearest' });
       try {
         const liste = await produitsPourBesoin(profil, choisi);
+        if (liste.length) racine.querySelector('#besoin-sources').innerHTML = sourcesHtml(liste);
         const notes = liste.filter((p) => Number.isFinite(p.score));
         const autres = liste.filter((p) => !Number.isFinite(p.score)).slice(0, 10);
         zone.innerHTML = liste.length
           ? `${notes.length ? `<ol class="carte liste-histo">${notes.map(ligneProduit).join('')}</ol>` : `<div class="carte vide-scans"><p><strong>Aucun produit noté pour l'instant</strong></p><p class="sous">Les produits trouvés pour cet usage n'ont pas encore assez d'informations pour être notés. Scannez ceux que vous utilisez : vous pourrez compléter leur fiche.</p></div>`}
-             ${autres.length ? `<h3 class="titre-section petit">Non notés : informations manquantes</h3><ul class="carte liste-histo">${autres.map(ligneProduit).join('')}</ul>` : ''}`
-          : `<div class="carte vide-scans"><p><strong>Aucun produit trouvé pour l'instant</strong></p><p class="sous">Les bases ouvertes ne contiennent pas encore de produit pour ${esc(rules.species[profil.species]?.label.toLowerCase())} qui annonce cet usage. Scannez les produits que vous utilisez : chaque fiche signale ce qui ne convient pas à ${esc(profil.name)}.</p></div>`;
+             ${autres.length ? `<h3 class="titre-section petit">Sans note</h3><ul class="carte liste-histo">${autres.map(ligneProduit).join('')}</ul>` : ''}`
+          : `<div class="carte vide-scans"><p><strong>Aucun produit trouvé pour l'instant</strong></p><p class="sous">${liste.ecartes ? `${liste.ecartes > 1 ? `${liste.ecartes} produits annoncent` : 'Un produit annonce'} cet usage, mais avec au moins un point à vérifier pour ${esc(profil.name)} : nous ne ${liste.ecartes > 1 ? 'les' : 'le'} proposons pas.` : `Aucun produit pour ${esc(rules.species[profil.species]?.label.toLowerCase())} n'annonce cet usage parmi ceux que nous connaissons.`} Scannez les produits que vous utilisez : chaque fiche signale ce qui ne convient pas à ${esc(profil.name)}.</p></div>`;
       } catch {
         zone.innerHTML = '<div class="carte vide-scans"><p><strong>Connexion impossible</strong></p><p class="sous">Vérifiez votre connexion internet puis réessayez.</p></div>';
       }

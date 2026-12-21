@@ -1,5 +1,5 @@
 // Rayons des classements : mêmes animaux, mêmes titres et même ordre que le menu de greenpattes.com (lu le 21/12/2026).
-// Un rayon s'ouvre sur « Tout », puis on affine avec ses sous-rayons, sans changer de page.
+// Un rayon s'ouvre sur « Tout » (« Tous les repas » pour les aliments : friandises et repas n'ont pas la même grille), puis on affine avec ses sous-rayons, sans changer de page.
 // - `cat` : classement par score (bases ouvertes + catalogue), `format` : croquettes ou pâtées seulement ;
 // - sans `cat` : produits du catalogue greenpattes.com rangés dans ce rayon (accessoires, soins, aliments complémentaires).
 // Le menu n'a pas de sous-rayon pour cheval, rongeurs, oiseaux, poissons et reptiles : on y sépare aliments, soins et accessoires.
@@ -11,14 +11,14 @@ const TOILETTE = ['Brosses et peignes', 'Shampoings et soins du pelage', 'Dents'
 // Terme légal pour les animaux (règlement (CE) n° 767/2009) : « aliment complémentaire ». `anciens` : titre du menu de la boutique au 21/12/2026.
 const COMPLEMENTAIRES = { libelle: 'Aliments complémentaires', anciens: ['Compléments alimentaires'] }; // lu-etiquette
 const aliments = (e) => R('Alimentation', 'alimentation', [
-  { libelle: 'Tout', id: `${e}-alimentation`, cat: `${e}-alimentation` },
+  { libelle: 'Tous les repas', id: `${e}-alimentation`, cat: `${e}-alimentation` },
   { libelle: 'Croquettes', cat: `${e}-alimentation`, format: 'sec' },
   { libelle: 'Pâtées et nourriture humide', cat: `${e}-alimentation`, format: 'humide' },
   { libelle: 'Friandises', cat: `${e}-friandises` },
   COMPLEMENTAIRES, 'Gamelles et accessoires repas',
 ], 'Croquettes, pâtées, friandises');
 const simple = (e, autres = []) => [
-  R('Alimentation', 'alimentation', [{ libelle: autres.length ? 'Tout' : 'Aliments', id: `${e}-alimentation`, cat: `${e}-alimentation` }, ...autres], 'Aliments'),
+  R('Alimentation', 'alimentation', [{ libelle: e === 'rongeur' ? 'Rongeurs' : 'Aliments', id: `${e}-alimentation`, cat: `${e}-alimentation` }, ...autres], 'Aliments'),
   R('Hygiène et soins', 'soins', [{ libelle: 'Tout', id: `${e}-hygiene-et-soins`, famille: 'soins' }], 'Shampoings, soins'),
   R('Accessoires', 'jouets', [{ libelle: 'Tout', id: `${e}-accessoires`, famille: 'jouets' }], 'Accessoires et jouets'),
 ];
@@ -53,7 +53,7 @@ export const MENU = MENU_BRUT.map((a) => ({
     const id = `${a.id}-${slug(r.libelle)}`;
     const sous = r.sous.map((s) => (typeof s === 'string' ? { libelle: s } : s)).map((s) => ({ ...s, id: s.id || `${a.id}-${slug(s.libelle)}`, espece: a.id }));
     // « Tout » pour les rayons du catalogue : le rayon entier et chacun de ses sous-rayons
-    if (sous[0].libelle !== 'Tout' && sous.length > 1) sous.unshift({ libelle: 'Tout', id, espece: a.id, titres: [r.libelle, ...sous.filter((s) => !s.cat).flatMap((s) => [s.libelle, ...(s.anciens || [])])] });
+    if (sous[0].libelle !== 'Tout' && !sous[0].cat && sous.length > 1) sous.unshift({ libelle: 'Tout', id, espece: a.id, titres: [r.libelle, ...sous.filter((s) => !s.cat).flatMap((s) => [s.libelle, ...(s.anciens || [])])] });
     return { ...r, id, espece: a.id, animal: a.libelle, sous };
   }),
 }));

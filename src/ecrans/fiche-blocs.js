@@ -21,7 +21,11 @@ const illisible = (r) => r.missing?.some((m) => ['unreadable', 'notPet', 'sansNo
 // Ce qui demande de l'attention d'abord. Ce qui va est résumé en une ligne, avec le détail au toucher.
 function lignesAnimal(lignes) {
   const ordre = ['attention', 'verif', 'inconnu', 'info'];
-  const aLire = lignes.filter((x) => x.etat !== 'ok').sort((x, y) => ordre.indexOf(x.etat) - ordre.indexOf(y.etat));
+  // Les remarques d'une même rubrique se suivent, la rubrique la plus importante d'abord
+  const rang = (x) => ordre.indexOf(x.etat);
+  const rubrique = (x) => Math.min(...lignes.filter((y) => y.titre === x.titre && y.etat !== 'ok').map(rang));
+  const premiere = (x) => lignes.findIndex((y) => y.titre === x.titre);
+  const aLire = lignes.filter((x) => x.etat !== 'ok').sort((x, y) => rubrique(x) - rubrique(y) || premiere(x) - premiere(y) || rang(x) - rang(y));
   const bien = lignes.filter((x) => x.etat === 'ok');
   const liste = (l) => `<ul class="lignes-etat">${l.map((x, i) => (i && l[i - 1].titre === x.titre ? ligne({ ...x, titre: '' }) : ligne(x))).join('')}</ul>`;
   if (!aLire.length || bien.length < 2) return liste([...aLire, ...bien]);

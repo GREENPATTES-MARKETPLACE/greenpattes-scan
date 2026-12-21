@@ -24,7 +24,12 @@ function compatTexte(r, profil) {
   const c = r.compatibility || [];
   if (c.some((x) => x.type === 'alerte')) return `<span class="cmp-compat non">${icones.alerte}Ne convient pas</span>`;
   if (c.some((x) => x.type === 'verif')) return `<span class="cmp-compat verif">${icones.info}À vérifier</span>`;
-  return `<span class="cmp-compat oui">${icones.ok}Rien à signaler</span>`;
+  // Même prudence que la fiche : « rien à signaler » seulement si tout a pu être vérifié
+  const v = r.pourAnimal?.verdict;
+  if (v === 'verif') return `<span class="cmp-compat verif">${icones.info}À vérifier</span>`;
+  if (v === 'partiel') return `<span class="cmp-compat inconnu">${icones.aide}Tout n'a pas pu être vérifié</span>`;
+  if (v === 'lire') return `<span class="cmp-compat inconnu">${icones.info}Pas d'alerte, voir les points de vigilance</span>`;
+  return `<span class="cmp-compat oui">${icones.ok}Rien de gênant trouvé</span>`;
 }
 
 function tableau(items, profil) {
@@ -83,7 +88,7 @@ export function pageComparateur(params) {
       const codes = comparaison();
       const attente = params.get('ajout');
       const plein = params.get('plein') === '1' ? `<p class="bandeau-demo" role="note">${icones.info}<span>Le comparateur contient déjà ${MAX_COMPARAISON} produits : retirez-en un, le nouveau produit prendra sa place.</span></p>` : '';
-      const actions = `<a class="bouton-contour-vert bloc-lien" href="#/comparer/favoris">${icones.etoile}<span>${codes.length >= 2 ? 'Changer la sélection avec mes favoris' : 'Choisir dans mes favoris'}</span></a>`;
+      const actions = `<a class="bouton-contour-vert bloc-lien" href="#/comparer/favoris">${icones.etoile}<span>${codes.length >= 2 ? 'Changer les produits' : 'Choisir dans mes favoris'}</span></a>`;
       if (codes.length < 2) {
         zone.innerHTML = `${plein}<section class="carte vide-scans">
           <span class="vide-icone">${icones.podium}</span>

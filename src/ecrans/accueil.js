@@ -2,7 +2,7 @@ import rules from '../scoring/rules.js';
 import { esc, icones, avatar } from '../ui.js';
 import { iconesFamilles } from '../illustrations.js';
 import { illustrationAccueil } from '../animaux-illus.js';
-import { profilActif, historique, produitsSuivis, ageTexte, effacerHistorique, MAX_HISTORIQUE_GRATUIT } from '../app/etat.js';
+import { profils, profilActif, choisirProfil, historique, produitsSuivis, ageTexte, effacerHistorique, MAX_HISTORIQUE_GRATUIT } from '../app/etat.js';
 import { estPremium } from '../app/premium-api.js';
 import { rappelsDesProduits, rappelVu } from '../app/rappels.js';
 import { ligneProduit } from './favoris.js';
@@ -11,6 +11,11 @@ import { categorieFamille } from '../data/recherche.js';
 function puceAnimal(p) {
   if (!p) return `<a class="puce-animal vide" href="#/animaux/nouveau">${icones.plus}<span>Mon animal</span></a>`;
   return `<a class="puce-animal" href="#/animaux" aria-label="Animal actif : ${esc(p.name)}">${avatar(p, 32)}<span>${esc(p.name)}</span></a>`;
+}
+
+/** Plusieurs animaux (Premium) : un appui choisit celui pour qui les produits sont analysés. */
+function choixAnimal(liste, actif) {
+  return `<div class="choix-animal" role="group" aria-label="Animal pour l'analyse">${liste.map((p) => `<button type="button" class="puce-animal${p.id === actif.id ? ' active' : ''}" data-animal-id="${esc(p.id)}" aria-pressed="${p.id === actif.id}">${avatar(p, 32)}<span>${esc(p.name)}</span></button>`).join('')}</div>`;
 }
 
 function etapesHtml(p) {
@@ -25,7 +30,7 @@ function etapesHtml(p) {
     <ol class="etapes">
       ${etape(1, p ? `Profil de ${esc(p.name)} enregistré` : 'Présentez votre animal', p ? esc([rules.species[p.species]?.label, ageTexte(p.ageMonths)].filter(Boolean).join(' · ')) : 'Espèce, âge, allergies : les alertes en tiennent compte.', !!p, p ? '' : '<a class="etape-lien" href="#/animaux/nouveau">Ajouter</a>')}
       ${etape(2, 'Scannez le code-barres', 'Aliment, friandise, soin, litière ou jouet.', false)}
-      ${etape(3, 'Lisez le score', 'Une note sur 100, expliquée critère par critère, avec ses sources.', false)}
+      ${etape(3, 'Lisez le score', 'Une note sur 100 quand l\'étiquette le permet. Pour un jouet ou un accessoire, ses matières.', false)}
     </ol>
   </section>`;
 }
@@ -77,6 +82,7 @@ const ligneHistorique = (e) => ligneProduit(e);
 
 export function accueil() {
   const p = profilActif();
+  const animaux = profils();
   const h = historique();
   const pour = p ? esc(p.name) : 'votre animal';
   return {
@@ -85,10 +91,10 @@ export function accueil() {
     barreHaut: true,
     html: `
     <header class="hero${h.length ? ' compact' : ''}">
-      <div class="hero-haut">${puceAnimal(p)}</div>
+      <div class="hero-haut">${animaux.length > 1 ? choixAnimal(animaux, p) : puceAnimal(p)}</div>
       ${h.length ? '' : illustrationAccueil(p?.species)}
       <h1>Ce produit convient-il à&nbsp;${pour}&nbsp;?</h1>
-      <p>Scannez le code-barres d'un produit : score sur 100 et alertes adaptées à ${pour}.</p>
+      <p>Scannez le code-barres d'un produit : sa composition expliquée, et des alertes adaptées à ${pour}.</p>
       <a class="bouton-hero" href="#/scan">${icones.scan}Scanner un produit</a>
       ${h.length ? '' : '<a class="lien-hero" href="#/scan?saisie=1">Saisir le code à la main</a>'}
     </header>
@@ -102,6 +108,13 @@ export function accueil() {
       </section>${scoreHtml()}` : `${etapesHtml(p)}${scoreHtml()}${famillesHtml()}`}
     </div>`,
     monter(racine) {
+      racine.querySelector('.choix-animal .active')?.scrollIntoView({ inline: 'center', block: 'nearest' });
+      racine.querySelector('.choix-animal')?.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-animal-id]');
+        if (!b || b.dataset.animalId === p.id) return;
+        choisirProfil(b.dataset.animalId);
+        window.dispatchEvent(new HashChangeEvent('hashchange'));
+      });
       // Rappels officiels : une information de sécurité, pour tous (Chloé, 21/12/2026)
       rappelsDesProduits(produitsSuivis()).then((liste) => {
         const zone = racine.querySelector('#alerte-rappels');

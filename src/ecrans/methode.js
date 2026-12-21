@@ -130,12 +130,13 @@ export function pageMethode() {
       <h2>Les règles de sécurité</h2>
       <ol class="regles">
         <li>Une substance signalée comme toxique pour l'animal visé : la note ne dépasse pas ${rules.caps.toxic}. Si le produit est fait pour le chien et le chat, nous vérifions pour les deux.</li>
-        <li>Exception, une huile essentielle déconseillée au chat par le PDSA : la note ne dépasse pas ${rules.caps.doseInconnue}. Ce n'est pas ${rules.caps.toxic}, car le PDSA juge le risque faible en très petite quantité, et l'étiquette donne rarement la dose.</li>
+        <li>Exception, une huile essentielle déconseillée au chat par le PDSA, ou de l'huile d'arbre à thé mélangée à un soin : la note ne dépasse pas ${rules.caps.doseInconnue}. Ce n'est pas ${rules.caps.toxic}, car le PDSA juge le risque faible en très petite quantité, les cas publiés pour l'arbre à thé concernent l'huile concentrée, et l'étiquette donne rarement la dose.</li>
         <li>Une substance refusée en Europe dans l'alimentation des animaux : la note ne dépasse pas ${rules.caps.banned}.</li>
         <li>Les médicaments et les antiparasitaires ne sont jamais notés.</li>
         <li>Il manque une information importante, un chiffre est impossible, ou l'étiquette est mal lue : pas de note.</li>
         <li>Un aliment complémentaire comme une huile, une levure ou des plantes : pas de note, car nos repères sont faits pour les repas.</li>
         <li>Un kit de plusieurs produits différents : pas de note.</li>
+        <li>Un parfum pour la pièce, vaporisé près de l'animal : pas de note, faute de source.</li>
       </ol>
     </section>
     <section class="carte">

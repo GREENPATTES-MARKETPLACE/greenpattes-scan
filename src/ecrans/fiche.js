@@ -107,7 +107,7 @@ function ficheHtml(produit, r, profil) {
   if (r.missing?.includes('notPet')) {
     return `<section class="carte carte-score">${tete(produit)}
       ${statutHtml('Pas un produit pour animal ?', r.missingText)}
-      <p class="sous">GREENPATTES Scan analyse les produits pour animaux. Si c'en est un, vous pouvez corriger ses catégories sur <a href="${esc(produit.url)}" target="_blank" rel="noopener">Open Products Facts</a>.</p>
+      <p class="sous">GREENPATTES Scan analyse les produits pour animaux. Si c'en est un, vous pouvez corriger ses catégories sur <a href="${esc(produit.url)}" target="_blank" rel="noopener">Open Products Facts</a>, ou <a href="#/ajouter/${esc(produit.code)}">nous envoyer ses photos</a>.</p>
       <a class="lien-secondaire" href="#/scan">Scanner un autre produit</a>
     </section>`;
   }
@@ -132,6 +132,14 @@ function inconnuHtml(code) {
     <div class="statut statut-analyse">${icones.info}<p><strong role="heading" aria-level="1">Produit envoyé, en vérification</strong><br>Merci ! Vous avez envoyé les photos de ce produit (code ${esc(code)}). L'équipe GREENPATTES vérifie les informations. Vous recevrez un e-mail dès que la fiche sera publiée.</p></div>
     <a class="bouton-principal bloc" href="#/compte">Voir mes contributions</a>
     <a class="lien-secondaire" href="#/scan">Scanner un autre produit</a>
+  </section>`;
+  }
+  // Fiche de greenpattes.com ou relevée chez une marque, retirée depuis : ce n'est pas un code-barres à ajouter
+  if (!/^\d+$/.test(code)) {
+    return `<section class="carte carte-score">
+    <div class="statut statut-analyse">${icones.info}<p><strong role="heading" aria-level="1">Cette fiche n'est plus disponible</strong><br>Le produit a été retiré de nos listes, ou le lien est incomplet.</p></div>
+    <a class="bouton-principal bloc" href="#/recherche">Rechercher un produit</a>
+    <a class="lien-secondaire" href="#/scan">Scanner un produit</a>
   </section>`;
   }
   return `<section class="carte carte-score">
@@ -185,7 +193,7 @@ export function fiche(params, code) {
         const titre = liste.incompatible ? `Autres produits, sans alerte pour ${esc(animal.name)}` : note ? 'Alternatives mieux notées' : 'Produits notés de la même catégorie';
         const vide = liste.incompatible ? `Aucun autre produit sans alerte pour ${esc(animal.name)} trouvé pour l'instant.` : note && r.score >= 100 ? 'Ce produit a déjà la note maximale (100/100) : aucune alternative ne peut être mieux notée.' : 'Aucun produit mieux noté trouvé pour l\'instant dans cette catégorie.';
         zone.innerHTML = `<h2>${titre}</h2>
-          <p class="sous">Même espèce, même catégorie${liste.memeAge ? ', même âge' : ''}, triés uniquement par score${animal ? `, sans ceux qui déclenchent une alerte pour ${esc(animal.name)}` : ''}. <a href="#/classement-explique">Comment nous classons</a></p>
+          <p class="sous">${liste.sansEspece ? 'Même catégorie' : 'Même espèce, même catégorie'}${liste.memeAge ? ', même âge' : ''}, triés uniquement par score${animal ? `, sans ceux qui déclenchent une alerte pour ${esc(animal.name)}` : ''}. <a href="#/classement-explique">Comment nous classons</a></p>
           ${liste.length ? `<ol class="liste-histo">${liste.map(ligneProduit).join('')}</ol>` : `<p class="alt-vide">${vide}</p>`}`;
         zone.hidden = false;
       } catch { /* hors ligne : pas d'alternatives */ }
@@ -219,7 +227,7 @@ export function fiche(params, code) {
           statut: statutCourt(r),
         });
         if (!zone.isConnected) return;
-        const altPossible = r.status !== 'medicine' && r.species;
+        const altPossible = r.status !== 'medicine' && (r.species || r.family === 'litieres');
         produit.especeAffichee = r.species;
         zone.innerHTML = ficheHtml(produit, r, profil)
           + (altPossible ? '<section class="carte alternatives" id="alternatives" hidden></section>' : '')

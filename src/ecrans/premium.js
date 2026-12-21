@@ -14,7 +14,7 @@ const ATOUTS = () => `<ul class="atouts">
   ${atout('Tous vos animaux', 'Un profil pour chacun, avec ses alertes et ses suggestions.')}
   ${atout('Comparateur', 'Deux ou trois produits côte à côte.')}
   ${atout('E-mail en cas de rappel', 'Un e-mail si un de vos produits fait l\'objet d\'un rappel officiel, même sans ouvrir l\'appli. L\'alerte dans l\'appli est gratuite pour tous.')}
-  ${atout('Historique et favoris illimités', 'Gardez tous vos scans, pas seulement les 30 derniers.')}
+  ${atout('Historique illimité', 'Gardez tous vos scans, pas seulement les 30 derniers.')}
   ${atout('Recherche par nom', 'Retrouvez un produit sans le code-barres (offerte à tous pendant le lancement).')}
 </ul>`;
 

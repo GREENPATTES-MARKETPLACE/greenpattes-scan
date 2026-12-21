@@ -3,6 +3,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { analyze } from '../src/scoring/engine.js';
 import { pointsFiche } from '../src/ecrans/fiche-points.js';
+import { formatAliment } from '../src/data/recherche.js';
+import { sourcesHtml } from '../src/ecrans/recherche.js';
+import { MENU } from '../src/data/rayons.js';
 
 const rex = { name: 'Rex', species: 'chien', ageMonths: 108, weightKg: 30, allergies: ['poulet'], machonneur: 'true' };
 const ligne = (r, titre) => r.pourAnimal.lignes.filter((l) => l.titre === titre);
@@ -62,4 +65,28 @@ test('soin au mélange non détaillé : pas de « rien à signaler », et les in
 test('parfum d’ambiance : pas un soin, pas de note', () => {
   const r = analyze({ source: 'greenpattes', name: 'Spray oiseaux – parfum d’ambiance', species: 'oiseau', family: 'soins', ingredientsText: 'Eau, Alcool dénaturé, Huile essentielle de lavandin, Huile essentielle de citron, Limonène' });
   assert.equal(r.score, null); assert.deepEqual(r.missing, ['ambiance']);
+});
+
+test('recherche : un shampoing pour humains n’est pas un produit pour animal', () => {
+  const m = (o) => analyze({ source: 'opf', ...o }).missing || [];
+  assert.ok(m({ name: 'Shampooing Antipelliculaire', brand: 'X' }).includes('notPet'));
+  assert.ok(!m({ name: 'Shampooing chien', brand: 'Biogance' }).includes('notPet'));
+  assert.ok(!m({ name: 'Litière végétale' }).includes('notPet'));
+  assert.ok(!m({ name: 'Gamelle inox' }).includes('notPet'));
+});
+
+test('format : croquettes ou pâtée d’après les protéines quand la fiche ne dit rien', () => {
+  const f = (protein, extra = {}) => formatAliment({ name: 'Poulet', categoriesTags: ['en:dog-food'], analysis: { protein, ...extra } });
+  assert.equal(f(27), 'sec'); assert.equal(f(8.5), 'humide'); assert.equal(f(16), null);
+  assert.equal(f(7, { moisture: 14.5 }), null); // friandise sèche : l'humidité déclarée prime
+  assert.equal(formatAliment({ name: 'Granulés', categoriesTags: ['en:rabbit-food'], analysis: { protein: 13 } }), 'sec');
+});
+
+test('recherche : seules les sources des fiches affichées sont citées', () => {
+  assert.doesNotMatch(sourcesHtml([{ source: 'releve' }]), /Open Pet Food Facts|greenpattes/);
+  assert.match(sourcesHtml([{ source: 'opff' }, { source: 'greenpattes' }]), /ODbL.*greenpattes\.com/);
+});
+
+test('rayon « Alimentation » : la première liste ne prétend pas tout contenir', () => {
+  for (const r of MENU.flatMap((a) => a.rayons)) if (r.sous[0].cat) assert.notEqual(r.sous[0].libelle, 'Tout');
 });

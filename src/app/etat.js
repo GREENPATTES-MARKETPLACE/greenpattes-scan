@@ -26,6 +26,7 @@ export function profilParId(id) { return profils().find((p) => p.id === id) || n
 export function enregistrerProfil(profil) {
   const liste = profils();
   const i = liste.findIndex((p) => p.id === profil.id);
+  const actif = profilActif()?.id;
   if (i >= 0) liste[i] = profil;
   else {
     if (liste.length >= maxProfils()) throw new Error('limite');
@@ -33,10 +34,14 @@ export function enregistrerProfil(profil) {
     liste.push(profil);
   }
   ecrire('gp-profils', liste);
-  ecrire('gp-profil-actif', profil.id);
+  // Un nouvel animal devient l'animal actif. Modifier un profil ne change pas l'animal choisi.
+  ecrire('gp-profil-actif', i >= 0 && actif ? actif : profil.id);
   signalerChangement();
   return profil;
 }
+
+/** Choisit l'animal pour lequel les fiches, les listes et le comparateur sont analysés. */
+export function choisirProfil(id) { if (profilParId(id)) ecrire('gp-profil-actif', id); return profilActif(); }
 
 export function supprimerProfil(id) {
   ecrire('gp-profils', profils().filter((p) => p.id !== id));

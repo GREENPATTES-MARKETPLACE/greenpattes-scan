@@ -146,6 +146,9 @@ export default {
   outils: ['tire-tique', 'tire-tiques', 'tire tique', 'tire tiques', 'tick twister', 'crochet à tiques'],
   // Alternatives proposées quand le produit scanné ne convient pas : note minimale
   alternatives: { noteMin: 50 },
+  // Croquettes ou pâtée, quand la fiche ne le dit pas : protéines telles quelles (chien et chat). Une pâtée, pleine d'eau, en a peu. Sert à
+  // ranger et à proposer des produits comparables, jamais à noter.
+  formatParProteines: { secMin: 20, humideMax: 13 },
   // Libellés des groupes d'ingrédients (glossaire : ingredients.js)
   groupesIngredients: Object.fromEntries(Object.entries(groupes).map(([k, g]) => [k, g.label])),
   pluriels: { chien: 'chiens', chat: 'chats', lapin: 'lapins', cobaye: 'cobayes', chinchilla: 'chinchillas', rongeur: 'rongeurs', furet: 'furets', oiseau: 'oiseaux', poisson: 'poissons', reptile: 'reptiles', cheval: 'chevaux' },
@@ -220,6 +223,7 @@ export default {
       autreEspece: 'L\'alerte de cette fiche concerne {article}, pas {nom}. Elle limite la note, car le produit est aussi vendu pour cet animal.',
       complement: 'En plus de ses repas', complementAvis: 'L\'appli ne peut pas dire si cet aliment complémentaire est utile à {nom}, ni en quelle quantité. Demandez à votre vétérinaire avant de le donner.',
       risqueSoin: 'Contient {quoi}. {d}',
+      substancesMelange: 'L\'étiquette ne détaille pas un mélange : nous ne pouvons pas vous rassurer sur ce point.',
       substancesPartiel: 'Une partie des ingrédients n\'a pas pu être lue : nous ne pouvons pas vous rassurer sur ce point.', substancesInconnues: 'La liste des ingrédients manque : impossible à vérifier.',
       allergies: 'Ses allergies', allergieAbsente: 'Pas trouvé dans la liste des ingrédients : {liste}.',
       age: 'Son âge', ageOk: 'Prévu pour {stade}. {nom} a {age}.', ageManquant: 'Ajoutez l\'âge de {nom} dans son profil pour vérifier.', ageInconnu: 'L\'étiquette ne précise pas pour quel âge. Vérifiez sur l\'emballage.',
@@ -488,6 +492,8 @@ export default {
   medicineTags: ['en:veterinary-drugs', 'en:veterinary-medicines'],
   // Fiche Open Products Facts dont aucune catégorie ne concerne les animaux (savon, livre…) : pas d'analyse
   notPetLabel: 'Produit non identifié',
+  // Mots qui ne s'emploient que pour un produit pour animal (fiche d'Open Products Facts sans catégorie)
+  motsAnimauxSurs: ['animal', 'animaux', 'pet', 'pets', 'griffoir', 'arbre à chat', 'gamelle', 'laisse', 'harnais', 'canne à chat', 'plumeau', 'corde à mâcher', 'à mâcher', 'os à mâcher', 'oreille de porc', 'oreilles de porc', 'nerf de bœuf', 'nerf de boeuf', 'peau de buffle', 'dentastix', 'anti-puces', 'antiparasitaire', 'soin des coussinets', 'sable pour chinchilla'],
   notPetTagHints: ['pet', 'animal', 'dog', 'cat-', 'cats', 'bird', 'fish', 'rodent', 'rabbit', 'horse', 'equine', 'litter', 'aquari', 'terrari', 'reptile', 'poultry', 'chien', 'chat', 'veterinar'],
   // Antiparasitaires (médicaments vétérinaires avec AMM ou biocides) : jamais notés, quelle que soit la famille reconnue
   antiparasiteLabel: 'Antiparasitaire',
@@ -622,6 +628,8 @@ export default {
       regime: { label: 'Régime alimentaire', options: { herbivore: 'Herbivore', insectivore: 'Insectivore', carnivore: 'Carnivore', omnivore: 'Omnivore' } },
     },
     // Poids maximal plausible par espèce (kg) : au-delà, saisie refusée (erreur de frappe probable) ; aucun effet sur les notes
+    // Âge au-delà duquel la saisie est sans doute une erreur de frappe (large exprès, ce n'est pas une espérance de vie)
+    ageMaxAns: { chien: 35, chat: 40, lapin: 25, cobaye: 20, chinchilla: 40, rongeur: 20, furet: 20, oiseau: 100, poisson: 100, reptile: 200, cheval: 70 },
     poidsMaxKg: { chien: 120, chat: 15, lapin: 12, cobaye: 2.5, chinchilla: 1.5, rongeur: 1.5, furet: 3, oiseau: 2, reptile: 150, cheval: 1300 },
     // Questions et listes proposées pour chaque espèce, étape par étape
     especes: {

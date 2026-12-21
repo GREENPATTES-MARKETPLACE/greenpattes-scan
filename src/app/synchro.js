@@ -1,5 +1,5 @@
 // Synchronisation des profils d'animaux, des favoris et de l'historique avec le compte (module PrestaShop ou démonstration).
-import { lire, ecrire } from './stockage.js';
+import { lire, ecrire, purgerCaches } from './stockage.js';
 import { estConnecte, moi, envoyerDonnees } from './compte-api.js';
 
 const MAX_HISTORIQUE_SYNCHRO = 500; // le nombre affiché reste celui de la formule (30 en gratuit)
@@ -33,4 +33,5 @@ export function signalerChangement() {
 /** Efface les données de l'appli gardées sur ce téléphone (après la suppression du compte). */
 export function effacerDonneesLocales() {
   for (const cle of ['gp-profils', 'gp-profil-actif', 'gp-favoris', 'gp-historique', 'gp-scannes', 'gp-suivi-rappels', 'gp-comparer']) ecrire(cle, cle === 'gp-profil-actif' ? null : []);
+  purgerCaches(); // les listes « selon ses besoins » disent l'espèce et un besoin de l'animal
 }

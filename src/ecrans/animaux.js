@@ -4,7 +4,7 @@ import { besoinsDuProfil } from '../scoring/engine.js';
 import { esc, icones, avatar, confirmer } from '../ui.js';
 import { illusEspece, illustrationAccueil } from '../animaux-illus.js';
 import { trouverRace } from '../app/races.js';
-import { profils, profilParId, enregistrerProfil, supprimerProfil, ageTexte, maxProfils } from '../app/etat.js';
+import { profils, profilActif, choisirProfil, profilParId, enregistrerProfil, supprimerProfil, ageTexte, maxProfils } from '../app/etat.js';
 
 const barre = (titre, retour) => `<div class="barre">
   ${retour ? `<a class="bouton-rond clair" href="${retour}" aria-label="Retour">${icones.retour}</a>` : '<span class="bouton-rond-vide"></span>'}
@@ -24,12 +24,13 @@ function resumeSante(p) {
     p.eau ? P.questions.eau.options[p.eau]?.toLowerCase() : '',
     p.regime ? P.questions.regime.options[p.regime]?.toLowerCase() : '',
   ].filter(Boolean);
-  return items.length ? `<small class="allergies-ligne">${esc(items.join(' · '))}</small>` : '';
+  return items.length ? `<small class="allergies-ligne">${esc(items.map((t) => t.charAt(0).toUpperCase() + t.slice(1)).join(' · '))}</small>` : '';
 }
 
 export function listeAnimaux({ limite = false } = {}) {
   const liste = profils();
   const plein = liste.length >= maxProfils();
+  const actif = profilActif();
   return {
     titre: 'Mes animaux',
     onglet: 'animaux',
@@ -42,6 +43,7 @@ export function listeAnimaux({ limite = false } = {}) {
           <span class="animal-texte"><strong>${esc(p.name)}</strong><small>${esc([rules.species[p.species]?.label, ageTexte(p.ageMonths), p.weightKg ? `${String(p.weightKg).replace('.', ',')} kg` : '', p.neutered === true ? (p.sexe === 'femelle' ? 'stérilisée' : 'stérilisé') : p.neutered === false ? (p.sexe === 'femelle' ? 'non stérilisée' : 'non stérilisé') : ''].filter(Boolean).join(' · '))}</small>${resumeSante(p)}</span>
           <span class="chevron">${icones.chevron}</span>
         </a>
+        ${liste.length < 2 ? '' : p.id === actif.id ? `<p class="animal-actif">${icones.ok}<span>Les fiches sont analysées pour ${esc(p.name)}</span></p>` : `<button type="button" class="bouton-contour-vert choisir-animal" data-choisir="${esc(p.id)}">Analyser les fiches pour ${esc(p.name)}</button>`}
         <a class="lien-besoins" href="#/besoins/${esc(p.id)}">${icones.patte}<span>${besoinsDuProfil(p).length ? `Produits selon les besoins de ${esc(p.name)}` : `Besoins de ${esc(p.name)}`}</span>${icones.chevron}</a></li>`).join('')}</ul>`
         : `<div class="carte vide-scans">
             ${illustrationAccueil()}
@@ -53,6 +55,14 @@ export function listeAnimaux({ limite = false } = {}) {
         : '<a class="bouton-principal bloc" href="#/animaux/nouveau">Ajouter un animal</a>'}
       <p class="note-locale">Ces informations sont enregistrées avec votre compte et servent aux alertes de chaque fiche.</p>
     </div>`,
+    monter(racine) {
+      racine.querySelector('.liste-animaux')?.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-choisir]'); if (!b) return;
+        const p = choisirProfil(b.dataset.choisir);
+        confirmer(`Animal choisi : ${p.name}`);
+        window.dispatchEvent(new HashChangeEvent('hashchange'));
+      });
+    },
   };
 }
 
@@ -84,9 +94,9 @@ function questionHtml(id, rep) {
     const enAns = Number.isFinite(rep.ageMonths) && rep.ageMonths >= 12 && rep.ageMonths % 12 === 0;
     const val = Number.isFinite(rep.ageMonths) ? (enAns ? rep.ageMonths / 12 : rep.ageMonths) : '';
     return `<div class="champ"><label for="f-age">Âge</label><div class="age">
-      <input id="f-age" name="age" inputmode="decimal" value="${val}" placeholder="—">
+      <input id="f-age" name="age" inputmode="decimal" value="${val}" placeholder="—" aria-describedby="e-age">
       <select name="ageUnite" aria-label="Unité de l'âge"><option value="ans"${enAns || !Number.isFinite(rep.ageMonths) ? ' selected' : ''}>ans</option><option value="mois"${Number.isFinite(rep.ageMonths) && !enAns ? ' selected' : ''}>mois</option></select>
-    </div></div>`;
+    </div><p class="erreur" id="e-age" role="alert"></p></div>`;
   }
   if (id === 'poids') return `<div class="champ"><label for="f-poids">Poids <span class="facultatif">kg</span></label><input id="f-poids" name="weight" inputmode="decimal" value="${rep.weightKg ? String(rep.weightKg).replace('.', ',') : ''}" placeholder="—" aria-describedby="e-poids"><p class="erreur" id="e-poids" role="alert"></p></div>`;
   const q = P.questions[id];
@@ -113,7 +123,7 @@ function etapeHtml(etape, rep) {
         <label for="f-race">${esc(E.race)} <span class="facultatif">facultatif</span></label>
         <input id="f-race" name="race" list="liste-races" value="${esc(rep.race || '')}" autocomplete="off" maxlength="50" placeholder="Commencez à taper…">
         <datalist id="liste-races">${Object.keys(races).map((r) => `<option value="${esc(r)}"></option>`).join('')}</datalist>
-        <p class="aide-race" id="aide-race">${rep.race && races[rep.race] && Object.keys(races[rep.race]).length ? 'Caractéristiques préremplies d\'après la race : vous pouvez les modifier.' : ''}</p>
+        <p class="aide-race" id="aide-race">${rep.race && races[rep.race] && Object.keys(races[rep.race]).length ? 'Caractéristiques préremplies d\'après la race : vous pouvez les modifier.' : 'Selon la race, une partie du profil est préremplie.'}</p>
       </div>` : ''}
       ${E.identite.map((q) => questionHtml(q, rep)).join('')}`;
   }
@@ -214,6 +224,7 @@ export function formulaireAnimal(id, params = new URLSearchParams()) {
           if (rep.weightKg > (P.poidsMaxKg?.[rep.species] ?? Infinity)) rep.weightKg = null;
           afficherEtape();
         }));
+        form.querySelector('.age')?.addEventListener('input', () => { racine.querySelector('#e-age').textContent = ''; form.querySelector('#f-age').removeAttribute('aria-invalid'); });
         const champPoids = form.querySelector('#f-poids');
         champPoids?.addEventListener('input', () => { racine.querySelector('#e-poids').textContent = ''; champPoids.removeAttribute('aria-invalid'); });
         form.querySelectorAll('input[name=sexe]').forEach((r) => r.addEventListener('change', () => { lire(); }));
@@ -226,7 +237,7 @@ export function formulaireAnimal(id, params = new URLSearchParams()) {
           if (attributs && Object.keys(attributs).length) {
             Object.assign(rep, attributs);
             aide.textContent = 'Caractéristiques préremplies d\'après la race : vous pouvez les modifier.';
-          } else aide.textContent = '';
+          } else aide.textContent = 'Selon la race, une partie du profil est préremplie.';
         });
       };
 
@@ -252,9 +263,22 @@ export function formulaireAnimal(id, params = new URLSearchParams()) {
         return false;
       };
 
+      // Même contrôle pour l'âge (« 300 ans »)
+      const ageValide = () => {
+        const max = P.ageMaxAns?.[rep.species];
+        if (!max || !(rep.ageMonths > max * 12)) return true;
+        i = etapesPour(rep.species).findIndex((e) => e.id === 'gabarit'); afficherEtape();
+        const champ = form.querySelector('#f-age');
+        racine.querySelector('#e-age').textContent = 'Cet âge semble trop élevé : vérifiez le nombre, et « ans » ou « mois ».';
+        champ.setAttribute('aria-invalid', 'true');
+        champ.focus();
+        return false;
+      };
+
       form.querySelector('#suivant').addEventListener('click', () => {
         lire();
         if (i === 0 && !nomValide()) return;
+        if (form.querySelector('#f-age') && !ageValide()) return;
         if (form.querySelector('#f-poids') && !poidsValide()) return;
         i += 1; afficherEtape(); window.scrollTo(0, 0);
       });
@@ -262,7 +286,7 @@ export function formulaireAnimal(id, params = new URLSearchParams()) {
       form.addEventListener('submit', (e) => {
         e.preventDefault();
         lire();
-        if (!nomValide() || !poidsValide()) return;
+        if (!nomValide() || !ageValide() || !poidsValide()) return;
         const E = P.especes[rep.species];
         const autorisees = new Set(['name', 'species', 'race', 'id', 'sante', 'allergies', 'sensibilites', ...E.identite, ...E.gabarit, ...E.vie].map((k) => ({ age: 'ageMonths', poids: 'weightKg' }[k] || k)));
         const profil = Object.fromEntries(Object.entries(rep).filter(([k]) => autorisees.has(k)));

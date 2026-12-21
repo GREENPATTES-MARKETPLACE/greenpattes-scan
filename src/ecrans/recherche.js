@@ -7,6 +7,14 @@ import { profilActif } from '../app/etat.js';
 
 const MSG_COURT = '<p class="compteur">Tapez au moins 2 lettres du nom ou de la marque.</p>';
 
+/** D'où viennent les fiches affichées : seulement les sources présentes dans la liste. */
+export function sourcesHtml(liste) {
+  const a = (...s) => liste.some((p) => s.includes(p.source));
+  return [a('opff', 'opf') ? esc(rules.mentions.odbl) : '',
+    a('greenpattes') ? 'Produits vendus sur greenpattes.com : fiche publiée par le vendeur' : '',
+    a('releve') ? 'Autres marques : composition lue sur le site du fabricant ou d\'un vendeur' : ''].filter(Boolean).join('<br>');
+}
+
 export function pageRecherche(params) {
   const q = params.get('q') || '';
   return {
@@ -16,7 +24,8 @@ export function pageRecherche(params) {
     <div class="contenu">
       <form class="recherche" id="form-recherche" role="search">
         <span class="recherche-icone">${icones.loupe}</span>
-        <input id="q" name="q" type="search" value="${esc(q)}" placeholder="Nom ou marque du produit" autocomplete="off" enterkeyhint="search" aria-label="Nom ou marque du produit">
+        <input id="q" name="q" type="search" value="${esc(q)}" placeholder="Nom ou marque" autocomplete="off" enterkeyhint="search" aria-label="Nom ou marque du produit">
+        <button class="recherche-ok" type="submit">Chercher</button>
       </form>
       <p class="offert"><span class="badge-bientot">Premium</span>Offert pendant le lancement.</p>
       <div id="resultats" aria-live="polite"></div>
@@ -52,7 +61,7 @@ export function pageRecherche(params) {
           const puces = (avecEspeces || avecNotes) ? `<div class="filtre-ages filtre-recherche" role="group" aria-label="Filtrer les résultats">${avecEspeces ? puce('data-espece', '', 'Toutes', !filtre.espece) + especes.map((e) => puce('data-espece', e.id, `${e.libelle} · ${e.n}`, filtre.espece === e.id)).join('') : ''}${avecNotes ? puce('data-notes', '1', `Notés · ${filtrerResultats(liste, { espece: filtre.espece, notes: true }).length}`, filtre.notes) : ''}</div>` : '';
           zone.innerHTML = `<p class="compteur">${liste.length} résultat${liste.length > 1 ? 's' : ''}${liste.corrigee ? ` · recherche élargie à « ${esc(liste.corrigee)} »` : ''}${vue.length !== liste.length ? ` · ${vue.length} affiché${vue.length > 1 ? 's' : ''}` : ''}</p>${liste.horsLigne ? '<p class="sous intro-classement">Hors connexion : résultats parmi le catalogue greenpattes.com et les fiches déjà consultées sur ce téléphone.</p>' : ''}${puces}${filtre.espece ? '<p class="sous intro-classement">Espèce lue sur l\'étiquette. Ordre et notes inchangés.</p>' : ''}${vue.length
             ? `<ul class="carte liste-histo">${vue.map(ligneProduit).join('')}</ul>`
-            : '<div class="carte vide-scans"><p><strong>Aucun produit avec ces filtres</strong></p><p class="sous">Touchez « Toutes » ou retirez « Notés » pour revoir tous les résultats.</p></div>'}<p class="pied">${esc(rules.mentions.odbl)}<br>Produits vendus sur greenpattes.com : ${esc(rules.mentions.greenpattes.replace(/^Données : /, '').toLowerCase())}.</p>`;
+            : '<div class="carte vide-scans"><p><strong>Aucun produit avec ces filtres</strong></p><p class="sous">Touchez « Toutes » ou retirez « Notés » pour revoir tous les résultats.</p></div>'}<p class="pied">${sourcesHtml(vue)}</p>`;
         };
         zone.addEventListener('click', (e) => {
           const b = e.target.closest('button[data-espece], button[data-notes]');

@@ -104,7 +104,7 @@ function noterProduit(produit, r = analyze(produit, null)) {
     detail: r.family === 'litieres' ? matieresLitiere(produit) : (r.matieres || []).map((m) => m.nom).slice(0, 3).join(', '),
     cle: cleDoublon(produit, r.family), code: produit.code, name: produit.name, brand: produit.brand, image: produit.image, species: r.species,
     score: r.score, color: r.level?.color, statut: statutCourt(r),
-    famille: r.family, horsAnimal: !!r.missing?.includes('notPet'), stade: stadeDeVie(produit, r.family),
+    source: produit.source, revendeur: !!produit.revendeur, famille: r.family, horsAnimal: !!r.missing?.includes('notPet'), stade: stadeDeVie(produit, r.family),
   };
 }
 
@@ -208,6 +208,8 @@ function listePreparee(nom) {
 }
 /** Prépare la liste avant l'appui (au survol du menu) : elle s'affiche aussitôt. */
 export const precharger = (nom) => { listePreparee(nom); };
+/** Classement préparé et vide ? (faux si on ne le sait pas) */
+export const classementVide = async (nom) => (await listePreparee(nom))?.length === 0;
 
 export async function classement(categorieId, profil = null, age = null, format = null) {
   const cat = CATEGORIES.find((c) => c.id === categorieId) || CATEGORIES[0];
@@ -317,18 +319,23 @@ export async function produitsPourBesoin(profil, besoinId) {
     produits = produits.filter((p) => usageAnnonce(p, besoinId).length && analyze(p, null).species === profil.species);
     ecrire(cle, { t: Date.now(), produits });
   }
+  // Produits notés de greenpattes.com et relevés chez les autres marques : mêmes règles et même tri que ceux des bases ouvertes
+  const autres = [...await produitsGreenpattes().catch(() => []), ...await produitsReleves()].filter((p) => usageAnnonce(p, besoinId).length)
+    .filter((p) => { const a = analyze(p, null); return Number.isFinite(a.score) && [a.species, ...(a.alsoSpecies || [])].includes(profil.species); });
   const vusNoms = new Set();
-  return produits
+  const tous = produits.concat(autres)
     .map((p) => {
       const r = analyze(p, profil);
       const incompatible = (r.compatibility || []).some((c) => c.type === 'alerte' || c.type === 'verif');
       return { ...noterProduit(p, r), incompatible, mots: usageAnnonce(p, besoinId) };
     })
-    .filter((p) => !p.incompatible && !['Médicament', 'Antiparasitaire'].includes(p.statut))
-    .filter((p) => { const k = cleDe(p); return vusNoms.has(k) ? false : vusNoms.add(k); })
+    .filter((p) => !['Médicament', 'Antiparasitaire'].includes(p.statut))
+    .filter((p) => { const k = cleDe(p); return vusNoms.has(k) ? false : vusNoms.add(k); });
+  const liste = tous.filter((p) => !p.incompatible)
     // Notés d'abord, du meilleur score au moins bon ; puis les produits aux informations manquantes (non notés)
     .sort((a, b2) => (Number.isFinite(b2.score) ? b2.score : -1) - (Number.isFinite(a.score) ? a.score : -1))
     .slice(0, 30);
+  return Object.assign(liste, { ecartes: tous.filter((p) => p.incompatible).length });
 }
 
 // ---------- Alternatives mieux notées ----------
@@ -349,6 +356,9 @@ export function formatAliment(produit) {
   // Ni le nom ni les catégories ne tranchent : humidité déclarée (aliment sec ≤ 14 %, humide ≥ 60 %)
   const h = produit.analysis?.moisture ?? lireAnalyse(produit.ingredientsText, rules)?.analysis.moisture;
   if (Number.isFinite(h)) return h <= 14 ? 'sec' : h >= 60 ? 'humide' : null;
+  // Dernier recours pour le chien et le chat : taux de protéines (croquettes : 20 % et plus, pâtées : 13 % au plus)
+  const pr = produit.analysis?.protein; const F = rules.formatParProteines;
+  if (Number.isFinite(pr) && /(dog|cat)-food/.test(tags) && !/treat/.test(tags)) return pr >= F.secMin ? 'sec' : pr <= F.humideMax ? 'humide' : null;
   return null;
 }
 
@@ -370,6 +380,9 @@ const TAGS_ALTERNATIVES = {
  */
 export async function alternatives(produit, r, profilActif) {
   if (r?.family === 'soins' && r.status !== 'medicine' && r.species) return alternativesSoins(produit, r, profilActif);
+  // Litière « pour animaux familiers » : comparée aux litières pour chat, comme dans le classement
+  const sansEspece = r?.family === 'litieres' && !r.species;
+  if (sansEspece) r = { ...r, species: 'chat' };
   if (!r || r.status === 'medicine' || !r.species || !TAGS_ALTERNATIVES[r.family]) return [];
   // Produit annoncé aussi pour l'espèce de l'animal (« chien et chat ») : alternatives pour cette espèce
   if (profilActif && (r.alsoSpecies || []).includes(profilActif.species)) r = { ...r, species: profilActif.species };
@@ -392,11 +405,11 @@ export async function alternatives(produit, r, profilActif) {
     if (stade !== 'tous') ageCible = L.ageTypique[stade || 'aucun'];
   }
   const vus = new Set([cleDoublon(produit, r.family)]);
-  const convient = (p, a) => a.species === r.species && a.family === r.family && Boolean(a.complement) === Boolean(r.complement) && a.score > seuil
+  const convient = (p, a) => (a.species === r.species || (r.family === 'litieres' && !a.species)) && a.family === r.family && Boolean(a.complement) === Boolean(r.complement) && a.score > seuil
     && (!format || formatAliment(p) === format)
     && (ageCible === null || stadeConvient(stadeDeVie(p, a.family), ageCible))
     && !(a.compatibility || []).some((c) => c.type === 'alerte' || c.type === 'verif');
-  const rendre = (liste) => Object.assign(liste, { profil, incompatible, memeAge: ageCible !== null });
+  const rendre = (liste) => Object.assign(liste, { profil, incompatible, memeAge: ageCible !== null, sansEspece });
   // Liste déjà notée et triée : on s'arrête dès que cinq produits conviennent
   const catListe = CATEGORIES.find((c) => c.espece === r.species && c.famille === r.family);
   const prete = catListe ? await listePreparee(catListe.id) : null;

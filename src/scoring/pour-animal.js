@@ -38,7 +38,7 @@ export function analyserPourAnimal(r, profil, rules, sources) {
   else if (autreEspece) { /* rien à rassurer */ }
   else if (r.composition?.lignes.length && !r.missing?.includes('unreadable') && r.family !== 'jouets') {
     if (!listeEspece.length) ajoute('inconnu', T.substances, fill(T.substancesSansListe, v));
-    else if (!fiable) ajoute('inconnu', T.substances, T.substancesPartiel);
+    else if (!fiable) ajoute('inconnu', T.substances, r.composition.partReconnue >= rules.composition.lecture.partFiable ? T.substancesMelange : T.substancesPartiel);
     else if (inconnus.length) ajoute('inconnu', T.substances, fill(T.substancesSauf, v));
     else if (r.composition.lignes.some((l) => rules.care.sansAvis.includes(l.id))) ajoute('inconnu', T.substances, fill(T.substancesFleurs, v));
     else if (!r.risquesSoin?.length) ajoute('ok', T.substances, fill(cherche.length <= 3 ? T.substancesListeCourte : T.substancesOk, { ...v, liste: cherche.join(', ') }));
