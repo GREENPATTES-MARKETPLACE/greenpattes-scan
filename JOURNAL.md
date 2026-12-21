@@ -1577,3 +1577,17 @@ Travail mené en même temps qu'une séance de Chloé (méthode 2.4, espace vét
 - Contrôler la lecture nocturne du catalogue (nuit du 21 au 22), les origines par ingrédient. Chercher une source vétérinaire sur l'écorce de saule. Relecture finale le 30/12, rapport le 31/12.
 ### À faire par Chloé
 - Rien de nouveau : les questions des entrées précédentes restent ouvertes.
+
+## 21 décembre 2026, 22 h 25 (séance programmée de 21 h 47) — Écorce de saule et titres plus mesurés
+### Fait
+- **Écorce de saule** (question ouverte depuis la séance de 18 h 47) : reconnue dans la composition des aliments et des soins (« L'écorce d'un arbre, le saule. C'est d'elle qu'on a tiré l'aspirine. »). Pour un chat, l'analyse affiche « à vérifier » : le chat est très sensible à l'aspirine et aux substances de sa famille. Source lue : VCA Animal Hospitals, fiche sur l'aspirine chez le chat (R. Schmid, A. Brutlag, R. Gollakner, mise à jour le 26/06/2026) : « Cats are especially sensitive to aspirin and salicylates ». Origine de l'aspirine : fiche VCA « White Willow Bark ». **Méthode 2.8-provisoire**, aucune note ne change.
+- **Analyse pour l'animal** : une simple vérification (écorce de saule, extrait de raisin pour le chien, oxyde de zinc d'un soin…) a maintenant le titre « Une substance à vérifier » au lieu de « Ce qu'il doit éviter ». Ce titre reste pour les vraies alertes. On ne dit pas plus que la source.
+### Décisions
+- Pas de pénalité : aucune dose n'est donnée sur les étiquettes, et la source parle de l'aspirine, pas de l'écorce elle-même. Rien pour le chien : la fiche VCA lue concerne le chat.
+- Adresse de la source autorisée dans `lint:textes` (elle contient « poisoning ») : c'est une adresse, pas un texte de l'appli.
+### Vérifié
+- 333 tests (3 nouveaux), build sans avertissement, vocabulaire conforme, accessibilité (axe-core) sans problème, fiche d'essai « chat + écorce de saule » capturée en 390 et 1280 px et regardée. Aucun produit des données publiées ne contient de saule : aucune fiche existante ne change. Pas de relecture indépendante (petit changement).
+### Prochaine tâche
+- Contrôler la lecture nocturne du catalogue (nuit du 21 au 22) et les origines par ingrédient. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau. Questions ouvertes : « protéines animales » comme nom flou, 49 au plus pour les huiles essentielles à dose inconnue, comparateur et alternatives sur la fiche.
