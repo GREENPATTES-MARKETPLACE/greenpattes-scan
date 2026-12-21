@@ -108,7 +108,9 @@ export function accueil() {
       </section>${scoreHtml()}` : `${etapesHtml(p)}${scoreHtml()}${famillesHtml()}`}
     </div>`,
     monter(racine) {
-      racine.querySelector('.choix-animal .active')?.scrollIntoView({ inline: 'center', block: 'nearest' });
+      // Seule la rangée défile : scrollIntoView ferait aussi glisser tout le bandeau vert
+      const rangee = racine.querySelector('.choix-animal'); const choisi = rangee?.querySelector('.active');
+      if (choisi) rangee.scrollLeft = choisi.offsetLeft - (rangee.clientWidth - choisi.offsetWidth) / 2;
       racine.querySelector('.choix-animal')?.addEventListener('click', (e) => {
         const b = e.target.closest('[data-animal-id]');
         if (!b || b.dataset.animalId === p.id) return;

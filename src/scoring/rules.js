@@ -180,7 +180,7 @@ export default {
     questions: [
       'Quelle place donner à la recette dans la note, alors que la liste des ingrédients dit peu de choses de leur qualité ?',
       'Le curseur des graisses change de couleur à 14 % hors eau pour le chien et 18 % pour le chat. Est-ce le bon repère ? Faut-il un jour retirer des points au-dessus ?',
-      'Existe-t-il des repères publiés assez solides pour les poissons et les reptiles ?',
+      'Existe-t-il des repères publiés assez solides pour les poissons, les reptiles et les oiseaux autres que les perroquets et les perruches ?',
       'Quelle limite pour un soin qui contient une huile essentielle sans en donner la dose ?',
       'Quelles informations demander aux fabricants (créateur de la recette, contrôles, digestibilité) ?',
     ],
@@ -732,8 +732,8 @@ export default {
       { si: 'gestation:true', familles: ['soins'], type: 'info', texte: 'Pendant la gestation ou l\'allaitement, demandez l\'avis de votre vétérinaire avant d\'utiliser un soin ou un antiparasitaire.' },
       { si: 'taille:mini', familles: ['alimentation', 'friandises'], mots: ['grande race', 'grandes races', 'large breed', 'maxi', 'giant', 'géant'], texte: 'Formulé pour les grands chiens. {name} est de petit gabarit (taille des croquettes, ration).' },
       { si: 'taille:petit', familles: ['alimentation', 'friandises'], mots: ['grande race', 'grandes races', 'large breed', 'maxi', 'giant', 'géant'], texte: 'Formulé pour les grands chiens. {name} est de petit gabarit (taille des croquettes, ration).' },
-      { si: 'taille:grand', familles: ['alimentation'], mots: ['mini', 'small breed', 'petite race', 'petites races', 'toy', 'x-small'], texte: 'Formulé pour les petits chiens. {name} est de grand gabarit.' },
-      { si: 'taille:geant', familles: ['alimentation'], mots: ['mini', 'small breed', 'petite race', 'petites races', 'toy', 'x-small'], texte: 'Formulé pour les petits chiens. {name} est de très grand gabarit.' },
+      { si: 'taille:grand', familles: ['alimentation'], mots: ['mini', 'small breed', 'petite race', 'petites races', 'toy', 'x-small'], sauf: ['large', 'grande race', 'grandes races', 'toutes tailles', 'toutes races', 'all breeds'], texte: 'Formulé pour les petits chiens. {name} est de grand gabarit.' },
+      { si: 'taille:geant', familles: ['alimentation'], mots: ['mini', 'small breed', 'petite race', 'petites races', 'toy', 'x-small'], sauf: ['large', 'grande race', 'grandes races', 'toutes tailles', 'toutes races', 'all breeds'], texte: 'Formulé pour les petits chiens. {name} est de très grand gabarit.' },
       { si: 'taille:grand', familles: ['alimentation'], ageMaxMois: 18, absents: ['grande race', 'grandes races', 'large breed', 'maxi', 'giant', 'géant'], type: 'info', texte: 'Chiot de grand gabarit : la FEDIAF recommande des apports en calcium adaptés à la croissance des grandes races. Vérifiez que l\'aliment est formulé pour elles.', source: 'fediaf' },
       { si: 'taille:geant', familles: ['alimentation'], ageMaxMois: 24, absents: ['grande race', 'grandes races', 'large breed', 'maxi', 'giant', 'géant'], type: 'info', texte: 'Chiot de très grand gabarit : la FEDIAF recommande des apports en calcium adaptés à la croissance des grandes races. Vérifiez que l\'aliment est formulé pour elles.', source: 'fediaf' },
       { si: 'foin:false', familles: ['alimentation', 'friandises'], type: 'info', texte: 'Le foin à volonté est la base de l\'alimentation de {name} : il use les dents et fait fonctionner la digestion.', source: 'lapinNutrition' },
@@ -833,6 +833,7 @@ export default {
   addedSugars: ['sucre', 'sucres', 'socker', 'zucker', 'azúcar', 'zucchero', 'glucose', 'sirop', 'caramel', 'mélasse', 'dextrose', 'fructose', 'saccharose', 'miel', 'sugar', 'molasses', 'honey', 'syrup', 'suiker', 'suikers', 'zuccheri', 'azúcares'],
   // Traduction à l'affichage des mots anglais reconnus
   displayFr: {
+    'poultry': 'volaille',
     'meat and animal by-products': 'viandes et sous-produits animaux', 'fleisch und tierische nebenerzeugnisse': 'viandes et sous-produits animaux', 'vlees en dierlijke bijproducten': 'viandes et sous-produits animaux', 'carni e derivati': 'viandes et sous-produits animaux', 'carnes y subproductos animales': 'viandes et sous-produits animaux',
     'vegetable by-products': 'sous-produits d\'origine végétale', 'pflanzliche nebenerzeugnisse': 'sous-produits d\'origine végétale', 'plantaardige bijproducten': 'sous-produits d\'origine végétale', 'bijproducten van plantaardige oorsprong': 'sous-produits d\'origine végétale', 'sottoprodotti di origine vegetale': 'sous-produits d\'origine végétale', 'subproductos de origen vegetal': 'sous-produits d\'origine végétale',
     'getreide': 'céréales', 'granen': 'céréales', 'cereali': 'céréales',
@@ -917,36 +918,36 @@ export default {
     ],
     chien: [
       { words: ['xylitol', 'e967'], label: 'du xylitol', source: 'xylitolChien' },
-      { words: ['chocolat', 'cacao', 'théobromine', 'chocolate', 'cocoa', 'schokolade', 'kakao', 'cioccolato'], except: ['beurre de cacao', 'cocoa butter'], label: 'du chocolat ou du cacao (théobromine)', source: 'efsaTheobromine' },
-      { words: ['raisin', 'raisins', 'raisins secs', 'grape', 'grapes', 'raisins sultanines'], except: ['pépins de raisin', 'grape seed', ...EXTRAITS_RAISIN], label: 'du raisin', source: 'raisinChien' },
+      { words: ['chocolat', 'cacao', 'théobromine', 'chocolate', 'cocoa', 'schokolade', 'kakao', 'cioccolato'], except: ['beurre de cacao', 'cocoa butter'], sauf: 'le beurre de cacao', label: 'du chocolat ou du cacao (théobromine)', source: 'efsaTheobromine' },
+      { words: ['raisin', 'raisins', 'raisins secs', 'grape', 'grapes', 'raisins sultanines'], except: ['pépins de raisin', 'grape seed', ...EXTRAITS_RAISIN], sauf: 'l\'extrait et les pépins, qui ne sont pas le fruit', label: 'du raisin', source: 'raisinChien' },
       { words: ['oignon', 'oignons', 'ail', 'onion', 'garlic', 'poireau', 'leek', 'knoblauch', 'zwiebel', 'zwiebeln', 'lauch', 'knoflook', 'aglio', 'cipolla', 'cebolla'], label: 'de l\'ail, de l\'oignon ou une plante proche', text: 'Contient de l\'ail, de l\'oignon ou une plante proche (lu sur l\'étiquette : {trouve}). Avalées, ces plantes sont signalées comme toxiques pour {article} par {source}.', source: 'allium' },
       { words: ['noix de macadamia', 'macadamia'], label: 'de la noix de macadamia', source: 'macadamia' },
       { words: ['arbre à thé', 'tea tree', 'melaleuca'], label: 'de l\'huile essentielle d\'arbre à thé', text: 'Contient de l\'huile essentielle d\'arbre à thé, signalée comme toxique pour {article} par {source}. Les cas publiés concernent l\'huile concentrée. Si l\'étiquette ne donne pas la dose, demandez à votre vétérinaire.', source: 'arbreATthe', capSoins: 'doseInconnue' },
     ],
     lapin: [
-      { words: ['chocolat', 'cacao', 'chocolate', 'cocoa'], except: ['beurre de cacao', 'cocoa butter'], label: 'du chocolat ou du cacao (théobromine)', source: 'efsaTheobromine' },
+      { words: ['chocolat', 'cacao', 'chocolate', 'cocoa'], except: ['beurre de cacao', 'cocoa butter'], sauf: 'le beurre de cacao', label: 'du chocolat ou du cacao (théobromine)', source: 'efsaTheobromine' },
       { words: ['avocat', 'avocado'], label: 'de l\'avocat', source: 'aspcaAliments' },
     ],
     cobaye: [
-      { words: ['chocolat', 'cacao', 'chocolate', 'cocoa'], except: ['beurre de cacao', 'cocoa butter'], label: 'du chocolat ou du cacao (théobromine)', source: 'efsaTheobromine' },
+      { words: ['chocolat', 'cacao', 'chocolate', 'cocoa'], except: ['beurre de cacao', 'cocoa butter'], sauf: 'le beurre de cacao', label: 'du chocolat ou du cacao (théobromine)', source: 'efsaTheobromine' },
       { words: ['avocat', 'avocado'], label: 'de l\'avocat', text: 'Contient de l\'avocat, signalé comme toxique pour les lapins, les chevaux et les oiseaux par {source}. Par prudence, évitez-le aussi pour cet animal.', source: 'aspcaAliments' },
     ],
-    chinchilla: [{ words: ['chocolat', 'cacao', 'chocolate', 'cocoa'], except: ['beurre de cacao', 'cocoa butter'], label: 'du chocolat ou du cacao (théobromine)', source: 'efsaTheobromine' }],
+    chinchilla: [{ words: ['chocolat', 'cacao', 'chocolate', 'cocoa'], except: ['beurre de cacao', 'cocoa butter'], sauf: 'le beurre de cacao', label: 'du chocolat ou du cacao (théobromine)', source: 'efsaTheobromine' }],
     rongeur: [
-      { words: ['chocolat', 'cacao', 'chocolate', 'cocoa'], except: ['beurre de cacao', 'cocoa butter'], label: 'du chocolat ou du cacao (théobromine)', source: 'efsaTheobromine' },
+      { words: ['chocolat', 'cacao', 'chocolate', 'cocoa'], except: ['beurre de cacao', 'cocoa butter'], sauf: 'le beurre de cacao', label: 'du chocolat ou du cacao (théobromine)', source: 'efsaTheobromine' },
       { words: ['avocat', 'avocado'], label: 'de l\'avocat', text: 'Contient de l\'avocat, signalé comme toxique pour les lapins, les chevaux et les oiseaux par {source}. Par prudence, évitez-le aussi pour cet animal.', source: 'aspcaAliments' },
     ],
-    furet: [{ words: ['chocolat', 'cacao', 'chocolate', 'cocoa'], except: ['beurre de cacao', 'cocoa butter'], label: 'du chocolat ou du cacao (théobromine)', source: 'efsaTheobromine' }],
+    furet: [{ words: ['chocolat', 'cacao', 'chocolate', 'cocoa'], except: ['beurre de cacao', 'cocoa butter'], sauf: 'le beurre de cacao', label: 'du chocolat ou du cacao (théobromine)', source: 'efsaTheobromine' }],
     oiseau: [
       { words: ['avocat', 'avocado'], label: 'de l\'avocat', source: 'aspcaAliments' },
-      { words: ['chocolat', 'cacao', 'chocolate', 'cocoa'], except: ['beurre de cacao', 'cocoa butter'], label: 'du chocolat ou du cacao (théobromine)', source: 'efsaTheobromine' },
+      { words: ['chocolat', 'cacao', 'chocolate', 'cocoa'], except: ['beurre de cacao', 'cocoa butter'], sauf: 'le beurre de cacao', label: 'du chocolat ou du cacao (théobromine)', source: 'efsaTheobromine' },
     ],
     poisson: [],
     reptile: [],
     cheval: [
       { words: ['avocat', 'avocado'], label: 'de l\'avocat', source: 'aspcaAliments' },
       { words: ['monensin', 'monensine', 'lasalocide', 'salinomycine', 'narasin'], label: 'un anticoccidien ionophore', source: 'ionophores' },
-      { words: ['chocolat', 'cacao', 'théobromine'], except: ['beurre de cacao', 'cocoa butter'], label: 'du chocolat ou du cacao (théobromine)', source: 'efsaTheobromine' },
+      { words: ['chocolat', 'cacao', 'théobromine'], except: ['beurre de cacao', 'cocoa butter'], sauf: 'le beurre de cacao', label: 'du chocolat ou du cacao (théobromine)', source: 'efsaTheobromine' },
     ],
   },
 

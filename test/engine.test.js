@@ -291,7 +291,7 @@ test('relecture 2 : pluriels et viandes courantes reconnus comme premier ingréd
   const a = analyze({ name: 'Croquettes pour chat', ingredientsText: 'Sardines entières crues (28%), maquereau, foie', analysis: { protein: 38, fat: 18 } });
   assert.ok(a.strengths.some((n) => /vient d'un animal/.test(n.text)));
   const b = analyze({ name: 'Treats for dogs', categoriesTags: ['en:dog-treats'], ingredientsText: 'Pork, wheat flour, sugar', analysis: { protein: 20, fat: 10 } });
-  assert.ok(b.strengths.some((n) => /vient d'un animal/.test(n.text)));
+  assert.ok(b.infos.some((n) => /vient d'un animal/.test(n.text)));
   assert.ok(b.weaknesses.some((n) => /sucre ajouté : sucre/.test(n.text)), 'mot anglais traduit');
 });
 

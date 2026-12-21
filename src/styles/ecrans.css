@@ -843,7 +843,7 @@ div.point { padding: 8px 0; }
 .sources-regles .repli + .repli { border-top: 1px solid #DCEBE4; }
 
 /* Plusieurs animaux : choix en un appui */
-.choix-animal { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -20px; padding: 2px 20px; width: calc(100% + 40px); }
+.choix-animal { position: relative; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -20px; padding: 2px 20px; width: calc(100% + 40px); }
 .choix-animal::-webkit-scrollbar { display: none; }
 .choix-animal .puce-animal { flex: none; max-width: 60%; border: 0; font: inherit; font-weight: 600; font-size: 15px; cursor: pointer; }
 .choix-animal .puce-animal.active { background: #fff; color: var(--vert); }
@@ -869,3 +869,4 @@ div.point { padding: 8px 0; }
 .curseur-legende span { display: inline-flex; align-items: center; gap: 5px; }
 .curseur-legende i { width: 9px; height: 9px; border-radius: 50%; }
 .curseur-legende .ici { font-weight: 700; color: var(--texte); }
+.intro-classement + .filtre-ages { margin-top: 10px; }

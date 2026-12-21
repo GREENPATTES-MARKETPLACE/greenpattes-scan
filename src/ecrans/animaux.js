@@ -51,7 +51,7 @@ export function listeAnimaux({ limite = false } = {}) {
             <p class="sous">Ajoutez votre animal : chaque fiche signalera ce qui ne lui convient pas (espèce, âge, allergies).</p>
           </div>`}
       ${plein
-        ? `<a class="carte offre-premium" href="#/premium">${limite ? '<strong>Un animal en version gratuite</strong>' : '<strong>Plusieurs animaux ?</strong>'}<span>Ajoutez tous vos compagnons avec GREENPATTES Scan Premium.</span><em>Découvrir Premium ${icones.chevron}</em></a>`
+        ? `<a class="carte offre-premium" href="#/premium">${limite ? '<strong>Un animal en version gratuite</strong>' : '<strong>Plusieurs animaux ?</strong>'}<span>${liste.length > 1 ? 'Vos profils sont gardés. Pour en ajouter d\'autres, il faut GREENPATTES Scan Premium.' : 'Ajoutez tous vos compagnons avec GREENPATTES Scan Premium.'}</span><em>Découvrir Premium ${icones.chevron}</em></a>`
         : '<a class="bouton-principal bloc" href="#/animaux/nouveau">Ajouter un animal</a>'}
       <p class="note-locale">Ces informations sont enregistrées avec votre compte et servent aux alertes de chaque fiche.</p>
     </div>`,

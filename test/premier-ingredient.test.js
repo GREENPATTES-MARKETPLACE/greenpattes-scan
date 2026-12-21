@@ -43,7 +43,7 @@ test('premier ingrédient non reconnu : pas de note plutôt qu\'un reproche', ()
 test('premier ingrédient reconnu : céréales « pas d\'origine animale », viandes dans d\'autres langues « adapté »', () => {
   assert.ok(chien('Céréales, viandes et sous-produits animaux').infos.some((n) => /n'est pas d'origine animale/.test(n.text)));
   for (const t of ['Kipfilet (37%), rijst', 'Fresh anchovies 26%, peas', 'Peau de bovin, sel']) {
-    assert.ok(chien(t).strengths.some((n) => /vient d'un animal/.test(n.text)), t);
+    assert.ok(chien(t).infos.some((n) => /vient d'un animal/.test(n.text)), t);
   }
 });
 

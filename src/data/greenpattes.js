@@ -41,7 +41,8 @@ export async function rechercherGreenpattes(texte) {
   const mots = sansAccent(texte).split(' ').filter((m) => m.length > 1);
   if (!mots.length) return [];
   const { produits } = await chargerCatalogue();
-  return produits.filter((p) => { const t = sansAccent(`${p.brand} ${p.name}`); return mots.every((m) => t.includes(m)); }).map((p) => ({ ...p, code: idProduit(p) }));
+  return produits.filter((p) => { const t = sansAccent(`${p.brand} ${p.name} ${p.categories || ''}`); // rayons compris : « jouet chien » trouve les balles
+    return mots.every((m) => t.includes(m)); }).map((p) => ({ ...p, code: idProduit(p) }));
 }
 
 export async function produitsGreenpattes(filtre = () => true) {

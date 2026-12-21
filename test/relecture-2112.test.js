@@ -1,9 +1,9 @@
 // Points trouvés par la relecture indépendante du 21/12/2026 (séance de 15 h 47).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { analyze } from '../src/scoring/engine.js';
+import { analyze, origineDe } from '../src/scoring/engine.js';
 import { pointsFiche } from '../src/ecrans/fiche-points.js';
-import { formatAliment } from '../src/data/recherche.js';
+import { formatAliment, motsPresents, filtrerResultats, especesResultats } from '../src/data/recherche.js';
 import { sourcesHtml } from '../src/ecrans/recherche.js';
 import { MENU } from '../src/data/rayons.js';
 
@@ -89,4 +89,25 @@ test('recherche : seules les sources des fiches affichées sont citées', () => 
 
 test('rayon « Alimentation » : la première liste ne prétend pas tout contenir', () => {
   for (const r of MENU.flatMap((a) => a.rayons)) if (r.sous[0].cat) assert.notEqual(r.sous[0].libelle, 'Tout');
+});
+
+test('chien : un ingrédient animal en premier est une information, pas une qualité ; chat : une qualité', () => {
+  const q = (species) => pointsFiche(analyze({ source: 'opff', name: 'Croquettes', species, ingredientsText: 'poulet 40 %, riz, maïs', analysis: { protein: 30, fat: 15 } })).qualites.some((x) => /ingrédient animal/.test(x.titre));
+  assert.equal(q('chien'), false); assert.equal(q('chat'), true);
+});
+
+test('recherche : tous les mots, sans confondre « chat » et « achat », avec les étiquettes anglaises', () => {
+  assert.ok(motsPresents('croquettes chat', 'Purizon en:dry-cat-food'));
+  assert.ok(!motsPresents('chat', 'Bon d’achat'));
+  assert.ok(!motsPresents('', 'tout'));
+});
+
+test('filtre d’espèce : un produit « chien et chat » est trouvé pour les deux', () => {
+  const liste = [{ species: 'chien', especes: ['chien', 'chat'] }, { species: 'chien', especes: ['chien'] }];
+  assert.equal(filtrerResultats(liste, { espece: 'chat' }).length, 1);
+  assert.deepEqual(especesResultats(liste).map((e) => e.n), [2, 1]);
+});
+
+test('pays écrit en anglais : nom français', () => {
+  assert.equal(origineDe({ origins: 'United States' }).ingredients, 'États-Unis');
 });

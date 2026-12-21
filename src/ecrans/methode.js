@@ -50,7 +50,7 @@ export function reglesPubliees() {
     ] },
     { titre: 'Règles de sécurité', regles: [
       ...Object.entries(rules.additives.bannedEU).map(([code, b]) => ({ nom: `${b.name} (${code.toUpperCase()}), refusé en Europe dans l'alimentation des animaux`, effet: max(rules.caps.banned), appui: 'loi', source: b.source })),
-      ...[...toxiques.values()].map(({ t, e }) => ({ nom: `Contient ${t.label} (${especes(e)})`, effet: plafond(t), appui: 'avis', source: t.source })),
+      ...[...toxiques.values()].map(({ t, e }) => ({ nom: `Contient ${t.label} (${especes(e)})${t.familles ? `, dans ${t.familles.map((f) => ({ alimentation: 'un aliment', friandises: 'une friandise', soins: 'un soin' }[f])).join(' ou ')}` : ''}${t.sauf ? `, sauf ${t.sauf}` : ''}`, effet: plafond(t), appui: 'avis', source: t.source })),
     ] },
   ];
 }

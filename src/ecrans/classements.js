@@ -69,6 +69,8 @@ function pageMenu(params) {
           if (cats.length && (['chien', 'chat'].includes(animal.id) || !(await Promise.all(cats.map((s) => classementVide(s.cat)))).every(Boolean))) continue;
           const plein = lignes.some((l) => r.sous.some((s) => l.r?.includes(s.id)));
           const a = liste.querySelector(`[data-rayon="${r.id}"]`);
+          // Repas : rien de noté, mais d'autres produits dans le rayon. L'appui ouvre directement ceux-là.
+          if (a && plein && cats.length) { const s = r.sous.find((x) => !x.cat && lignes.some((l) => l.r?.includes(x.id))); a.href = `#/classements?c=${s.id}`; a.querySelector('small').textContent = s.libelle; }
           if (a && !plein) { a.classList.add('rayon-vide'); a.querySelector('small').textContent = cats.length ? 'Aucun produit noté pour l\'instant' : 'Aucun produit pour l\'instant'; }
         }
         animal.rayons.flatMap((r) => r.sous).filter((s) => s.cat).slice(0, 1).forEach((s) => precharger(s.cat));

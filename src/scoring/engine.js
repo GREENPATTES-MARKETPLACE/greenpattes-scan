@@ -431,7 +431,8 @@ function scoreComposition(p, speciesId, max, grid, rules, sources, ctx) {
   const premier = L?.premier?.nom || p.ingredients[0]?.text || 'non déclaré';
   if (fi.ok || (/^carnivore/.test(fi.diet || '') && L?.premier?.groupe === 'animal')) {
     pts += grid.firstIngredient;
-    if (!fi.neutral) notes.push({ type: 'plus', titre: fi.diet === 'herbivore' ? 'Des fibres longues en premier' : 'Un ingrédient animal en premier', court: premier, text: fi.diet === 'herbivore' ? `Le premier ingrédient est une source de fibres longues : ${premier}` : `Le premier ingrédient, donc le plus présent, vient d'un animal : ${premier}` });
+    // Chien : un ingrédient animal en premier n'est ni exigé ni récompensé, c'est donc une information et non une qualité
+    if (!fi.neutral) notes.push({ type: c.firstIngredientPart?.[speciesId] === 1 ? 'info' : 'plus', titre: fi.diet === 'herbivore' ? 'Des fibres longues en premier' : 'Un ingrédient animal en premier', court: premier, text: fi.diet === 'herbivore' ? `Le premier ingrédient est une source de fibres longues : ${premier}` : `Le premier ingrédient, donc le plus présent, vient d'un animal : ${premier}` });
   } else {
     pts += grid.firstIngredient * (c.firstIngredientPart?.[speciesId] || 0);
     // Chien : aucune source ne fixe un premier ingrédient animal ; c'est une information, pas un reproche
@@ -601,10 +602,16 @@ export function hasGenericClaim(text, rules = defaultRules) {
 /** Origine déclarée : lieu de fabrication, origine des ingrédients. `connue` est faux quand rien n'est indiqué. */
 export function origineDe(p, rules = defaultRules) {
   const fabrication = environmentFacts(p, rules).find((f) => f.startsWith('Fabriqué en') || f.startsWith('Lieu de fabrication')) || null;
-  const propre = String(p.origins || '').replace(/\b[a-z]{2}:/g, '').replace(/\s*,\s*/g, ', ').trim();
+  const propre = String(p.origins || '').replace(/\b[a-z]{2}:/g, '').split(',').map((x) => paysFr(x, rules) || x.trim()).filter(Boolean).join(', ');
   const ingredients = propre && !/^(unknown|inconnue?|non .*)$/i.test(propre) && !hasGenericClaim(propre, rules) ? propre.slice(0, 160) : null;
   const details = (p.originesIngredients || []).filter((x) => x.nom && x.origine).slice(0, 30);
   return { fabrication, ingredients, details, connue: Boolean(fabrication || ingredients || details.length) };
+}
+
+/** « United States » ou « france » → nom français du pays, ou undefined. */
+function paysFr(texte, rules) {
+  const t = norm(texte).trim();
+  return Object.entries(rules.environment.countries).find(([k, c]) => norm(c) === t || k.replace('en:', '').replace(/-/g, ' ') === t)?.[1];
 }
 
 export function environmentFacts(p, rules = defaultRules) {
@@ -626,7 +633,7 @@ export function environmentFacts(p, rules = defaultRules) {
   const made = (p.manufacturingCountriesTags || []).map((t) => E.countries[t]).filter(Boolean);
   if (/^\s*(inconnue?s?|unknown|non .*)\s*$/i.test(p.manufacturingPlaces || '')) p = { ...p, manufacturingPlaces: '' };
   if (!made.length && p.manufacturingPlaces) {
-    const known = Object.values(E.countries).find((c) => norm(c) === norm(p.manufacturingPlaces));
+    const known = paysFr(p.manufacturingPlaces, rules);
     if (known) made.push(known);
   }
   if (made.length) facts.push(fill(E.texts.made, { country: made.join(', ') }));
@@ -955,7 +962,7 @@ function analyser(product, profile, rules, sources) {
   const missing = [];
   if (need.ingredients && !p.ingredients.length) missing.push('ingredients');
   else if (p.ingredients.length && compositionEstUneAnalyse(p, rules)) missing.push('ingredients');
-  else if (p.ingredients.length && ingredientsIllisibles(p)) missing.push('unreadable');
+  else if (p.ingredients.length && (ingredientsIllisibles(p) || (['alimentation', 'friandises'].includes(family) && !lecture.lignes.length))) missing.push('unreadable');
   else if (need.ingredients && target && ['alimentation', 'friandises'].includes(family) && premierIngredientInconnu(p, target, rules)) missing.push('mainIngredient');
   if (need.analysis && !need.analysis.every((k) => Number.isFinite(p.analysis[k]))) missing.push('analysis');
   if (need.material) {

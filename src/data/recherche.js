@@ -102,7 +102,7 @@ export function matieresLitiere(p) {
 function noterProduit(produit, r = analyze(produit, null)) {
   return {
     detail: r.family === 'litieres' ? matieresLitiere(produit) : (r.matieres || []).map((m) => m.nom).slice(0, 3).join(', '),
-    cle: cleDoublon(produit, r.family), code: produit.code, name: produit.name, brand: produit.brand, image: produit.image, species: r.species,
+    cle: cleDoublon(produit, r.family), especes: r.species ? [r.species, ...(r.alsoSpecies || [])] : [], code: produit.code, name: produit.name, brand: produit.brand, image: produit.image, species: r.species,
     score: r.score, color: r.level?.color, statut: statutCourt(r),
     source: produit.source, revendeur: !!produit.revendeur, famille: r.family, horsAnimal: !!r.missing?.includes('notPet'), stade: stadeDeVie(produit, r.family),
   };
@@ -110,6 +110,9 @@ function noterProduit(produit, r = analyze(produit, null)) {
 
 // Marques en plusieurs mots (« royal canin », « happy cat ») : leurs mots ne désignent pas l'espèce cherchée
 const MARQUES_COMPOSEES = VOCABULAIRE.filter((m) => m.includes(' '));
+
+/** Produit annoncé pour cette espèce, seule ou avec d'autres (« chien et chat »). */
+const estPour = (p, espece) => (p.especes || [p.species]).includes(espece);
 
 /** Espèce nommée dans la requête (« croquettes chien » → chien ; « royal canin » → aucune), ou null. */
 export function especeDeRequete(texte) {
@@ -134,13 +137,28 @@ export function produitsLocaux(texte, copies = produitsEnCache()) {
  * la requête corrigée (« wiskas » → « whiskas ») est cherchée en même temps que la requête tapée.
  * Renvoie un tableau ; `corrigee` indique la requête corrigée quand elle diffère.
  */
+const PAGE_RECHERCHE = 24;
+// Mots de l'utilisateur et étiquettes anglaises des bases ouvertes
+const SYNONYMES = { chien: ['dog'], chiens: ['dog'], chat: ['cat'], chats: ['cat'], croquette: ['dry'], croquettes: ['dry', 'croquette'], patee: ['wet'], patees: ['wet', 'patee'], litiere: ['litter'], litieres: ['litter', 'litiere'], friandise: ['treat'], friandises: ['treat', 'friandise'] };
+const VIDES = new Set(['pour', 'au', 'aux', 'de', 'la', 'le', 'les', 'des', 'du', 'et', 'avec']);
+/** Tous les mots de la requête sont-ils dans ce texte ? Mot entier ou début de mot (« chat » ne trouve pas « achat »). */
+export function motsPresents(requete, texte) {
+  const t = ` ${sansAccent(texte).replace(/[^a-z0-9]+/g, ' ')}`;
+  const mots = sansAccent(requete).split(/[^a-z0-9]+/).filter((m) => m.length > 1 && !VIDES.has(m));
+  return mots.length > 0 && mots.every((m) => [m, ...(SYNONYMES[m] || [])].some((x) => t.includes(` ${x}`)));
+}
+
 export async function rechercher(texte, profil = null) {
   const corrigee = corrigerRequete(texte);
   const requetes = [...new Set([texte.trim(), corrigee])];
+  let coupee = false; // une base a rempli sa page : il y a sans doute d'autres produits
   const appels = requetes.flatMap((q) => Object.entries(BASES).map(async ([base, url]) => {
-    const d = await lireJson(`${url}/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&json=1&page_size=24&fields=${CHAMPS}`);
-    return (d.products || []).filter((p) => p.code && (p.product_name || p.product_name_fr))
+    const d = await lireJson(`${url}/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&json=1&page_size=${PAGE_RECHERCHE}&fields=${CHAMPS}`);
+    const lignes = (d.products || []).filter((p) => p.code && (p.product_name || p.product_name_fr))
       .map((p) => { const prod = normalizeOff(p, base); return avecCompat(noterProduit(prod), prod, profil); });
+    // La suite des résultats n'intéresse que si cette page parle surtout d'animaux (« brosse » : surtout des brosses à dents)
+    if (Number(d.count) > PAGE_RECHERCHE && lignes.filter((l) => !l.horsAnimal).length >= PAGE_RECHERCHE / 2) coupee = true;
+    return lignes;
   }));
   const resultats = await Promise.allSettled(appels);
   const ok = resultats.filter((r) => r.status === 'fulfilled');
@@ -150,17 +168,20 @@ export async function rechercher(texte, profil = null) {
   const locaux = horsLigne ? requetes.flatMap((q) => produitsLocaux(q)).map((p) => avecCompat(noterProduit(p), p, profil)) : [];
   if (horsLigne && !gp.length && !locaux.length) throw new Error('hors-ligne');
   const releves = (await produitsReleves()).filter((p) => requetes.some((q) => { const m = sansAccent(q).split(/[^a-z0-9]+/).filter((x) => x.length > 1); return m.length && m.every((x) => sansAccent(`${p.brand} ${p.name}`).includes(x)); })).map((p) => avecCompat(noterProduit(p), p, profil));
+  // Produits notés des classements, déjà préparés : les bases ouvertes n'envoient qu'une page de résultats
+  const classes = (await Promise.all(CATEGORIES.map((c) => listePreparee(c.id)))).flatMap((l) => l || []).map(({ p }) => p)
+    .filter((p) => requetes.some((q) => motsPresents(q, `${p.brand || ''} ${p.name} ${p.categories || ''} ${(p.categoriesTags || []).join(' ')}`))).map((p) => avecCompat(noterProduit(p), p, profil));
   const vusCode = new Set(), vusNom = new Set();
   // Espèce demandée (« croquettes chien ») : seuls les produits de cette espèce, ou d'espèce inconnue
   const espece = especeDeRequete(corrigee);
   // Ordre neutre : tous les résultats ensemble, par score (les non notés à la fin), sans priorité pour le catalogue GREENPATTES
-  const liste = [...ok.flatMap((r) => r.value), ...gp, ...releves, ...locaux]
+  const liste = [...ok.flatMap((r) => r.value), ...gp, ...classes, ...releves, ...locaux]
     .filter((p) => (vusCode.has(p.code) ? false : vusCode.add(p.code)))
     .filter((p) => { const k = cleDe(p); return vusNom.has(k) ? false : vusNom.add(k); })
     .filter((p) => !p.horsAnimal) // savon, livre… : pas un produit pour animal
-    .filter((p) => !espece || !p.species || p.species === espece)
+    .filter((p) => !espece || !p.species || estPour(p, espece))
     .sort((a, b) => (Number.isFinite(b.score) ? b.score : -1) - (Number.isFinite(a.score) ? a.score : -1));
-  return Object.assign(liste, { corrigee: corrigee !== sansAccent(texte) ? corrigee : null, horsLigne });
+  return Object.assign(liste, { corrigee: corrigee !== sansAccent(texte) ? corrigee : null, horsLigne, coupee });
 }
 
 /** Classement d'une catégorie : produits notés, du meilleur score au moins bon (cache d'une journée). */
@@ -473,7 +494,7 @@ async function alternativesSoins(produit, r, profilActif) {
 /** Espèces reconnues dans les résultats, de la plus fréquente à la moins fréquente : [{ id, libelle, n }]. */
 export function especesResultats(liste) {
   const n = new Map();
-  for (const p of liste) if (p.species && rules.species[p.species]) n.set(p.species, (n.get(p.species) || 0) + 1);
+  for (const p of liste) for (const e of p.especes || [p.species]) if (rules.species[e]) n.set(e, (n.get(e) || 0) + 1);
   return [...n].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'fr'))
     .map(([id, k]) => ({ id, libelle: rules.species[id].label, n: k }));
 }
@@ -482,5 +503,5 @@ export function especesResultats(liste) {
  * et/ou seulement les produits notés. L'ordre (par score) et les notes ne changent jamais.
  */
 export function filtrerResultats(liste, { espece = null, notes = false } = {}) {
-  return liste.filter((p) => (!espece || p.species === espece) && (!notes || Number.isFinite(p.score)));
+  return liste.filter((p) => (!espece || estPour(p, espece)) && (!notes || Number.isFinite(p.score)));
 }
