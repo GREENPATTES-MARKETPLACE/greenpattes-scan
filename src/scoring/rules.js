@@ -111,8 +111,8 @@ export const sources = {
 };
 
 export default {
-  version: '2.13-provisoire',
-  date: '2026-12-21',
+  version: '2.14-provisoire',
+  date: '2026-12-22',
   provisional: true,
   provisionalNotice: 'Méthode provisoire, publique et sourcée : elle peut évoluer. Elle ne remplace pas l\'avis d\'un vétérinaire.',
   changelog: [
@@ -128,11 +128,12 @@ export default {
     { version: '2.6-provisoire', date: '2026-12-21', note: 'Curseurs des protéines et des graisses pour le chien et le chat. Aucune note ne change.' },
     { version: '2.7-provisoire', date: '2026-12-21', note: 'Savon ou shampoing dont la liste ne cite rien qui lave : pas de note, car la liste est sans doute incomplète. Bâtonnets à mâcher et crèmes à lécher : jugés comme des friandises, et non comme des repas.' },
     { version: '2.8-provisoire', date: '2026-12-21', note: 'Écorce de saule reconnue : un point « à vérifier » pour le chat, car elle contient de quoi faire de l\'aspirine et le chat y est très sensible. Aucune note ne change.' },
-    { version: '2.10-provisoire', date: '2026-12-22', note: 'Un foin rangé à la fois pour lapin et pour rongeurs vaut pour les deux. Un produit pour « les rongeurs » en général est « à vérifier » pour un cobaye ou un chinchilla, au lieu d\'une alerte. Aucune note ne change.' },
-    { version: '2.13-provisoire', date: '2026-12-22', note: 'Quantité du premier ingrédient mieux lue quand un mot l\'accompagne : « pommes de terre (séchées, 39 %) », « viandes (min 55 %) », « viandes (au total 95 %) », ou une parenthèse à part (« poulet (dont dos et coffre)(20 %) »). Une partie nommée (« dont poulet 4 % ») ne compte toujours pas comme la quantité de la catégorie. Quelques recettes gagnent les points de la quantité indiquée.' },
-    { version: '2.12-provisoire', date: '2026-12-22', note: 'Accessoires mieux reconnus (harnais et vêtements, chatières, tapis éducateurs, gamelles et mangeoires) : ils ne sont plus pris pour des aliments. « Spot on » sans trait d\'union reconnu comme antiparasitaire. « Chatière » rangée pour le chat. « Copeaux » seul ne suffit plus à faire d\'un produit sans catégorie un produit pour animal. Premier ingrédient animal écrit en allemand, néerlandais ou anglais en un seul mot (« Hühnerfleisch », « Entenbrustfilet », « carp ») reconnu, et lanières de viande séchée (« in Streifen », « strips ») rangées dans les friandises : quelques produits jusque-là « En cours d\'analyse » sont notés. Aucune note existante ne change.' },
-    { version: '2.11-provisoire', date: '2026-12-22', note: 'Substance signalée vue seulement dans le nom du produit (« Chocolat pour petit chien ») : l\'alerte dit que le nom l\'annonce, sans affirmer que le produit en contient. Aucune note ne change.' },
     { version: '2.9-provisoire', date: '2026-12-22', note: 'Un nom comme « lapin » ou « souris » ne suffit plus à dire qu\'un produit de la base de tous les produits est pour un animal. Une saveur dans le nom (« Pedigree Lapin ») ne fait plus croire à un aliment pour lapin. L\'analyse pour l\'animal ne parle plus que des points de santé qui concernent la famille du produit. Aucune note ne change.' },
+    { version: '2.10-provisoire', date: '2026-12-22', note: 'Un foin rangé à la fois pour lapin et pour rongeurs vaut pour les deux. Un produit pour « les rongeurs » en général est « à vérifier » pour un cobaye ou un chinchilla, au lieu d\'une alerte. Aucune note ne change.' },
+    { version: '2.11-provisoire', date: '2026-12-22', note: 'Substance signalée vue seulement dans le nom du produit (« Chocolat pour petit chien ») : l\'alerte dit que le nom l\'annonce, sans affirmer que le produit en contient. Aucune note ne change.' },
+    { version: '2.12-provisoire', date: '2026-12-22', note: 'Accessoires mieux reconnus (harnais et vêtements, chatières, tapis éducateurs, gamelles et mangeoires) : ils ne sont plus pris pour des aliments. « Spot on » sans trait d\'union reconnu comme antiparasitaire. « Chatière » rangée pour le chat. « Copeaux » seul ne suffit plus à faire d\'un produit sans catégorie un produit pour animal. Premier ingrédient animal écrit en allemand, néerlandais ou anglais en un seul mot (« Hühnerfleisch », « Entenbrustfilet », « carp ») reconnu, et lanières de viande séchée (« in Streifen », « strips ») rangées dans les friandises : quelques produits jusque-là « En cours d\'analyse » sont notés. Aucune note existante ne change.' },
+    { version: '2.13-provisoire', date: '2026-12-22', note: 'Quantité du premier ingrédient mieux lue quand un mot l\'accompagne : « pommes de terre (séchées, 39 %) », « viandes (min 55 %) », « viandes (au total 95 %) », ou une parenthèse à part (« poulet (dont dos et coffre)(20 %) »). Une partie nommée (« dont poulet 4 % ») ne compte toujours pas comme la quantité de la catégorie. Quelques recettes gagnent les points de la quantité indiquée.' },
+    { version: '2.14-provisoire', date: '2026-12-22', note: 'Espèce reconnue grâce à la race ou à la taille de race écrite dans le nom (« Pomeranian », « Chihuahua », « Maine Coon », « petites races ») et aux gammes Gourmet Perle et Gourmet Gold (pour chat), quand rien d\'autre ne dit l\'espèce. « Jerkies » et « lanières » rangées dans les friandises comme « jerky » et « strips » : une friandise n\'est plus jugée comme un repas complet. Une seule note change (Pedigree Ranchos jerkies, de 74 à 68, jugée comme une friandise).' },
   ],
 
   mentions: {
@@ -352,14 +353,21 @@ export default {
     proteinesMinSansHumidite: 15,
     especesHumidite: ['chien', 'chat', 'furet'],
   },
-  // Gammes vendues pour une seule espèce : utilisées seulement si ni les catégories, ni le nom, ni la dénomination ne disent l'espèce
+  // Gammes, races et tailles de race propres à une seule espèce : utilisées seulement si ni les catégories, ni le nom, ni la dénomination ne disent l'espèce
   // Noms d'espèce qui sont aussi des mots courants (saveur, personnage, objet) : dans Open Products Facts, ils ne suffisent pas à dire qu'un produit est pour animal
   // Mots de litière qui, seuls, ne suffisent pas pour une fiche sans catégorie (« Copeaux de savon de Marseille »)
   motsLitiereFaibles: ['copeaux', 'substrat', 'paillage'],
   motsEspeceFaibles: ['lapin', 'lapins', 'rabbit', 'rabbits', 'cheval', 'chevaux', 'horse', 'horses', 'poule', 'poules', 'souris', 'rat', 'rats'],
   gammesEspece: {
-    chat: ['whiskas', 'sheba', 'felix', 'catisfactions', 'kitekat', 'dreamies', 'coshida', 'leonardo'],
-    chien: ['pedigree', 'frolic', 'cesar', 'rinti', 'belcando', 'dentastix'],
+    chat: ['whiskas', 'sheba', 'felix', 'catisfactions', 'kitekat', 'dreamies', 'coshida', 'leonardo', 'gourmet perle', 'gourmet gold',
+      // Races de chat (gammes « race » des fabricants : « Royal Canin Maine Coon »)
+      'maine coon', 'persan', 'persian', 'british shorthair', 'sacré de birmanie', 'ragdoll', 'sphynx', 'siamois', 'norvégien'],
+    chien: ['pedigree', 'frolic', 'cesar', 'rinti', 'belcando', 'dentastix',
+      // Tailles de race : on ne parle de « petite race » que pour les chiens (22/12, « Senior petites races »)
+      'petite race', 'petites races', 'moyenne race', 'moyennes races', 'grande race', 'grandes races', 'small breed', 'medium breed', 'large breed', 'giant breed',
+      // Races de chien (gammes « race » des fabricants : « Royal Canin Pomeranian »)
+      'pomeranian', 'poméranien', 'labrador', 'golden retriever', 'yorkshire', 'chihuahua', 'berger allemand', 'german shepherd', 'jack russell', 'bouledogue', 'bulldog',
+      'teckel', 'dachshund', 'shih tzu', 'cavalier king charles', 'west highland', 'westie', 'carlin', 'beagle', 'rottweiler', 'caniche', 'poodle', 'bichon', 'cocker', 'épagneul'],
   },
   lisibilite: {
     partFragments: 0.35, // part maximale de fragments (mots de 1-2 lettres inconnus, mots sans voyelle)
@@ -512,7 +520,7 @@ export default {
     friandises: ['treat', 'snack', 'chew', 'biscuit'],
   },
   // Lanières de viande séchée (« Hühnerbrust in Streifen », « Chicken strips ») : des friandises, sauf si le nom parle de sauce ou de gelée (22/12)
-  friandisesLanieres: { words: ['streifen', 'strips', 'jerky'], sauf: ['sauce', 'soße', 'sosse', 'gelée', 'gelee', 'jelly', 'gravy', 'pâtée', 'nassfutter', 'wet', 'pouch'] },
+  friandisesLanieres: { words: ['streifen', 'strips', 'jerky', 'jerkies', 'lanière', 'lanières'], sauf: ['sauce', 'soße', 'sosse', 'gelée', 'gelee', 'jelly', 'gravy', 'pâtée', 'nassfutter', 'wet', 'pouch'] },
   familyWords: {
     friandises: ['friandise', 'friandises', 'treat', 'treats', 'snack', 'snacks', 'bâtonnet', 'bâtonnets', 'biscuit', 'biscuits', 'os à mâcher', 'à mâcher', 'récompense', 'récompenses', 'stick', 'sticks', 'dental', 'dentastix', 'dentalife', 'catisfactions', 'dreamies', 'lick', 'crème à lécher', 'trachée', 'trachées', 'oreille de porc', 'oreilles de porc', 'oreilles de lapin', 'nerf de bœuf', 'nerfs de bœuf', 'nerf de boeuf', 'tendon', 'tendons', 'sabot', 'sabots', 'peau de buffle', 'museau de bœuf', 'chew', 'chews', 'kauknochen', 'kausnack', 'staafjes', 'runderstaafjes', 'baguette', 'baguettes', 'kräcker', 'kracker', 'cracker', 'crackers', 'knabberstange', 'knabberstangen', 'drops'], // baguettes, Kräcker, drops : bâtonnets et bonbons pour rongeurs, lapins et oiseaux (18/12)
     soins: ['shampoing', 'shampooing', 'shampoo', 'lotion', 'spray', 'dentifrice', 'nettoyant auriculaire', 'pelage', 'répulsif', 'anti-puces', 'antiparasitaire', 'pipette', 'pipettes', 'baume', 'nettoyant', 'lingettes', 'soin des coussinets'],

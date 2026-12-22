@@ -1730,3 +1730,25 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
 ### À faire par Chloé
 - Rien de nouveau. Questions ouvertes : soin « Excellent » avec des ingrédients inconnus, « protéines animales » comme nom flou, 49 au plus pour les huiles essentielles à dose inconnue, comparateur et alternatives sur la fiche.
+
+## 22 décembre 2026, 18 h 58 (séance programmée de 18 h 47) — Espèce lue dans la race, friandises « jerkies »
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Phase A : il ne reste que le rapport final du 31/12.
+### Constat
+- Exploration de 200 nouveaux aliments et friandises parmi les plus scannés en France (pages 9 et 10 d'Open Pet Food Facts, les pages suivantes étaient refusées par le serveur), analysés pour un chien senior stérilisé en surpoids, allergique au poisson, et une chatonne de 3 mois allergique au poulet : aucune erreur de calcul, aucun texte cassé.
+- **Erreur trouvée** : « Ranchos jerkies » (Pedigree) était jugé comme un repas complet (« Ses besoins en protéines et en graisses »). Seul « jerky » au singulier était reconnu comme friandise.
+- 32 produits n'ont pas d'espèce connue, presque toujours faute de catégorie. Certains la disent pourtant clairement : « Pomeranian » et « Chihuahua adult » (Royal Canin), « Senior petites races », « Gourmet Perle ».
+### Fait
+- « Jerkies », « lanière » et « lanières » rangés dans les friandises, sauf en sauce ou en gelée.
+- Espèce reconnue grâce à une race (Pomeranian, Chihuahua, Yorkshire, Labrador, Maine Coon, Persan…), une taille de race (« petites races », « large breed ») ou les gammes Gourmet Perle et Gourmet Gold (pour chat). Seulement quand ni les catégories ni le nom ne disent l'espèce.
+- Historique des versions de la méthode remis dans l'ordre (les séances précédentes l'avaient mélangé), date de la méthode mise à jour.
+- **Méthode 2.14-provisoire**. Une seule note change : Ranchos jerkies passe de 74 à 68 (jugé comme une friandise : pas de quantité de sucre et graisses dites, substances non indiquées).
+### Vérifié
+- 600 produits (les 400 plus scannés en France et les 200 nouveaux), pour le chien et la chatonne, avant et après : seuls 5 produits changent (le jerky et les 4 dont l'espèce est maintenant connue).
+- 370 tests (3 nouveaux, `test/races-especes.test.js`), build sans avertissement, vocabulaire conforme, accessibilité (axe-core) sans problème.
+- Fiches Ranchos jerkies et Pomeranian capturées en 390 et 1280 px avec Rex enregistré, et page Méthode : lisibles, pas de débordement. Pas de relecture indépendante (petit changement).
+### Décision
+- Pas de race pour deviner l'espèce dans Open Products Facts (base de tous les produits) : trop incertain, comme avant.
+### Prochaine tâche
+- Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau. Questions ouvertes : soin « Excellent » avec des ingrédients inconnus, « protéines animales » comme nom flou, 49 au plus pour les huiles essentielles à dose inconnue, comparateur et alternatives sur la fiche.
