@@ -109,7 +109,7 @@ export const sources = {
 };
 
 export default {
-  version: '2.9-provisoire',
+  version: '2.10-provisoire',
   date: '2026-12-21',
   provisional: true,
   provisionalNotice: 'Méthode provisoire, publique et sourcée : elle peut évoluer. Elle ne remplace pas l\'avis d\'un vétérinaire.',
@@ -126,6 +126,7 @@ export default {
     { version: '2.6-provisoire', date: '2026-12-21', note: 'Curseurs des protéines et des graisses pour le chien et le chat. Aucune note ne change.' },
     { version: '2.7-provisoire', date: '2026-12-21', note: 'Savon ou shampoing dont la liste ne cite rien qui lave : pas de note, car la liste est sans doute incomplète. Bâtonnets à mâcher et crèmes à lécher : jugés comme des friandises, et non comme des repas.' },
     { version: '2.8-provisoire', date: '2026-12-21', note: 'Écorce de saule reconnue : un point « à vérifier » pour le chat, car elle contient de quoi faire de l\'aspirine et le chat y est très sensible. Aucune note ne change.' },
+    { version: '2.10-provisoire', date: '2026-12-22', note: 'Un foin rangé à la fois pour lapin et pour rongeurs vaut pour les deux. Un produit pour « les rongeurs » en général est « à vérifier » pour un cobaye ou un chinchilla, au lieu d\'une alerte. Aucune note ne change.' },
     { version: '2.9-provisoire', date: '2026-12-22', note: 'Un nom comme « lapin » ou « souris » ne suffit plus à dire qu\'un produit de la base de tous les produits est pour un animal. Une saveur dans le nom (« Pedigree Lapin ») ne fait plus croire à un aliment pour lapin. L\'analyse pour l\'animal ne parle plus que des points de santé qui concernent la famille du produit. Aucune note ne change.' },
   ],
 
@@ -226,7 +227,7 @@ export default {
     origineInconnue: 'L\'origine n\'est pas indiquée sur la fiche. Regardez l\'emballage.',
     animal: {
       espece: 'Son espèce', especeOk: 'Ce produit est fait pour les {pluriel}.', especeInconnue: 'L\'étiquette ne dit pas pour quel animal il est fait.',
-      substances: 'Ce qu\'il doit éviter', substancesAVerifier: 'Une substance à vérifier', substancesOk: 'Rien de notre liste à éviter pour les {pluriel} n\'apparaît dans les ingrédients.',
+      substances: 'Ce qu\'{il} doit éviter', substancesAVerifier: 'Une substance à vérifier', substancesOk: 'Rien de notre liste à éviter pour les {pluriel} n\'apparaît dans les ingrédients.',
       substancesFleurs: 'Rien de notre liste à éviter pour les {pluriel} n\'apparaît, mais nous ne savons pas évaluer les préparations de fleurs.',
       substancesSauf: 'Rien de notre liste à éviter pour les {pluriel} n\'apparaît, mais nous ne connaissons pas : {inconnus}.', allergieInconnue: 'Pas trouvé : {liste}. Mais nous n\'avons pas pu lire ou reconnaître : {inconnus}. Vérifiez sur l\'emballage.',
       substancesListeCourte: 'Notre liste pour les {pluriel} est encore courte. Nous avons cherché : {liste}. Rien de cela n\'apparaît dans les ingrédients.', substancesSansListe: 'Nous n\'avons pas encore de liste de substances à éviter pour les {pluriel}.',
@@ -257,6 +258,7 @@ export default {
     aCompleter: { ingredients: 'la liste des ingrédients', analysis: 'les constituants analytiques', material: 'la matière ou les matériaux' },
     toxic: 'Contient {substance} : substance signalée comme toxique pour {article} par {source}.',
     nac: 'L\'étiquette dit « NAC », sans préciser l\'espèce. Demandez au vendeur si ce produit convient à {name}.',
+    rongeursEnGeneral: 'Ce produit est indiqué pour les rongeurs en général, sans préciser l\'espèce. Demandez au vendeur s\'il convient à {name}.',
     notForSpecies: 'Ce produit est destiné {target}, pas à {name}.',
     banned: '{label} : additif dont l\'autorisation est refusée dans l\'Union européenne pour l\'alimentation animale ({source}). Score plafonné à {cap}/100.',
     insufficient: 'En cours d\'analyse : les informations disponibles ne suffisent pas pour calculer un score.',
@@ -377,6 +379,10 @@ export default {
   // Produits annoncés pour deux espèces (« Aliment complet pour chien et chat ») : pas d'alerte « non adapté » pour la seconde.
   // Reconnus par le nom ou quand les étiquettes de catégorie des deux espèces sont présentes. La note suit la première espèce.
   // « NAC » (nouveaux animaux de compagnie) : l'étiquette vise ces espèces sans les nommer
+  // Espèces dont les catégories des bases ouvertes se cumulent : un foin rangé dans « lapin » et « rongeurs » vaut pour les deux.
+  especesTagsCommuns: ['lapin', 'cobaye', 'chinchilla', 'rongeur'],
+  // Produit pour « les rongeurs » en général : pour un cobaye ou un chinchilla, « à vérifier » plutôt qu'une alerte
+  rongeursEnGeneral: { mots: ['rongeur', 'rongeurs', 'rodent', 'rodents'], profils: ['cobaye', 'chinchilla'] },
   nac: { words: ['nac', 'nacs', 'nouveaux animaux de compagnie'], species: ['lapin', 'cobaye', 'chinchilla', 'rongeur', 'furet'] },
   multiSpecies: [
     { species: ['chien', 'chat', 'rongeur'], words: ['chien, chat et rongeur', 'chiens, chats et rongeurs', 'chien, chat, rongeur'] },

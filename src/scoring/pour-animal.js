@@ -12,7 +12,8 @@ export function analyserPourAnimal(r, profil, rules, sources) {
   const T = rules.texts.animal;
   const nom = profil.name || 'votre animal';
   const E = rules.species[profil.species];
-  const v = { nom, espece: E.label.toLowerCase(), pluriel: rules.pluriels[profil.species], e: profil.sexe === 'femelle' ? 'e' : '' };
+  const v = { nom, espece: E.label.toLowerCase(), pluriel: rules.pluriels[profil.species], e: profil.sexe === 'femelle' ? 'e' : '', il: profil.sexe === 'femelle' ? 'elle' : 'il' };
+  const titreSubstances = fill(T.substances, v); // « Ce qu'elle doit éviter » pour une femelle
   const src = (k) => (sources[k] ? { key: k, titre: sources[k].titre, court: sources[k].court, url: sources[k].url } : undefined);
   const lignes = r.compatibility || [];
   const de = (sujet) => lignes.filter((l) => l.sujet === sujet);
@@ -36,21 +37,21 @@ export function analyserPourAnimal(r, profil, rules, sources) {
   const cherche = [...new Set(listeEspece.map((t) => t.label))];
   const fiable = r.composition && r.composition.partReconnue >= rules.composition.lecture.partFiable && !(r.family === 'soins' && (r.composition.categories.length || r.melanges?.length));
   // Une simple vérification n'est pas « ce qu'il doit éviter » : titre plus mesuré (ne pas affirmer plus que la source)
-  if (de('substance').length) for (const l of de('substance')) ajoute(etatDe(l), etatDe(l) === 'attention' ? T.substances : T.substancesAVerifier, l.text, l.source);
+  if (de('substance').length) for (const l of de('substance')) ajoute(etatDe(l), etatDe(l) === 'attention' ? titreSubstances : T.substancesAVerifier, l.text, l.source);
   else if (autreEspece) { /* rien à rassurer */ }
   else if (r.composition?.lignes.length && !r.missing?.includes('unreadable') && r.family !== 'jouets') {
-    if (!listeEspece.length) ajoute('inconnu', T.substances, fill(T.substancesSansListe, v));
-    else if (!fiable) ajoute('inconnu', T.substances, r.composition.partReconnue >= rules.composition.lecture.partFiable ? T.substancesMelange : T.substancesPartiel);
-    else if (inconnus.length) ajoute('inconnu', T.substances, fill(T.substancesSauf, v));
-    else if (r.family === 'soins' && r.missing?.some((m) => ['soin', 'lavant'].includes(m))) ajoute('inconnu', T.substances, fill(r.missing.includes('lavant') ? T.substancesLavant : T.substancesSoin, v));
-    else if (r.family === 'litieres' && r.composition.pourcentages === r.composition.lignes.length && r.composition.partDeclaree < 95) ajoute('inconnu', T.substances, fill(T.resteInconnu, { reste: Math.round(100 - r.composition.partDeclaree) }));
-    else if (r.composition.lignes.some((l) => rules.care.sansAvis.includes(l.id))) ajoute('inconnu', T.substances, fill(T.substancesFleurs, v));
-    else if (!r.risquesSoin?.length) ajoute('ok', T.substances, fill(cherche.length <= 3 ? T.substancesListeCourte : T.substancesOk, { ...v, liste: cherche.join(', ') }));
-  } else if (r.family !== 'jouets') ajoute('inconnu', T.substances, r.family === 'litieres' && r.status === 'scored' ? T.litiereMatiere : T.substancesInconnues);
+    if (!listeEspece.length) ajoute('inconnu', titreSubstances, fill(T.substancesSansListe, v));
+    else if (!fiable) ajoute('inconnu', titreSubstances, r.composition.partReconnue >= rules.composition.lecture.partFiable ? T.substancesMelange : T.substancesPartiel);
+    else if (inconnus.length) ajoute('inconnu', titreSubstances, fill(T.substancesSauf, v));
+    else if (r.family === 'soins' && r.missing?.some((m) => ['soin', 'lavant'].includes(m))) ajoute('inconnu', titreSubstances, fill(r.missing.includes('lavant') ? T.substancesLavant : T.substancesSoin, v));
+    else if (r.family === 'litieres' && r.composition.pourcentages === r.composition.lignes.length && r.composition.partDeclaree < 95) ajoute('inconnu', titreSubstances, fill(T.resteInconnu, { reste: Math.round(100 - r.composition.partDeclaree) }));
+    else if (r.composition.lignes.some((l) => rules.care.sansAvis.includes(l.id))) ajoute('inconnu', titreSubstances, fill(T.substancesFleurs, v));
+    else if (!r.risquesSoin?.length) ajoute('ok', titreSubstances, fill(cherche.length <= 3 ? T.substancesListeCourte : T.substancesOk, { ...v, liste: cherche.join(', ') }));
+  } else if (r.family !== 'jouets') ajoute('inconnu', titreSubstances, r.family === 'litieres' && r.status === 'scored' ? T.litiereMatiere : T.substancesInconnues);
 
   // Soins : substances à connaître si l'animal se lèche, même quand elles ne sont pas sur sa liste
   if (!de('substance').length && !autreEspece) for (const x of r.risquesSoin || []) ajoute('verif', T.substancesAVerifier, fill(T.risqueSoin, x), x.source);
-  if (r.alerteAutre && !de('substance').some((l) => l.type === 'alerte')) ajoute('info', T.substances, fill(T.autreEspece, { ...v, article: r.alerteAutre }));
+  if (r.alerteAutre && !de('substance').some((l) => l.type === 'alerte')) ajoute('info', titreSubstances, fill(T.autreEspece, { ...v, article: r.alerteAutre }));
 
   // 3. Allergies déclarées
   if (aliment && convientEspece && (profil.allergies || []).length) {

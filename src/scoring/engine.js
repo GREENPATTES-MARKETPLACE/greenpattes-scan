@@ -124,6 +124,16 @@ export function detectAlsoSpecies(p, target, rules = defaultRules) {
     if (!m.species.includes(target)) continue;
     if (hasAny(text, m.words) || (m.tagsAll && m.tagsAll.every((t) => tags.has(t)))) m.species.filter((s) => s !== target).forEach((s) => also.add(s));
   }
+  // Lapins et rongeurs : une fiche rangée à la fois dans « lapin » et « rongeurs » (foin, paille) vaut pour les deux,
+  // sauf si l'étiquette annonce une seule autre espèce sans jamais nommer celle-ci (« pour tous les rongeurs »).
+  const groupe = rules.especesTagsCommuns || [];
+  if (groupe.includes(target)) {
+    for (const s of groupe) {
+      if (s === target || also.has(s) || !(rules.species[s].tags || []).some((t) => tags.has(t))) continue;
+      const contredite = especeContredite(p, s, rules);
+      if (!contredite || contredite === s) also.add(s);
+    }
+  }
   return [...also];
 }
 
@@ -705,6 +715,17 @@ function minAgeMonths(p, rules) {
 /** Le nom dit « NAC » : l'espèce est peut-être visée, l'étiquette ne la nomme pas. */
 export const annonceNac = (p, espece, rules = defaultRules) => rules.nac.species.includes(espece) && hasAny(norm(p.name), rules.nac.words);
 
+/**
+ * Produit pour « les rongeurs » sans autre précision, et animal qui est un rongeur à part (cobaye, chinchilla) :
+ * on ne sait pas s'il lui convient. Si l'étiquette nomme un rongeur précis (hamster, rat…), l'alerte d'espèce reste.
+ */
+function rongeursEnGeneral(p, target, espece, rules) {
+  const R = rules.rongeursEnGeneral;
+  if (!R?.profils.includes(espece) || ![target, ...(p._also || [])].includes('rongeur')) return false;
+  const precis = rules.species.rongeur.words.filter((w) => !R.mots.includes(w));
+  return !hasAny(`${norm(p.name)} ${p._desc}`, precis);
+}
+
 function compatibility(p, profile, targetSpecies, rules, sources, { verdict = true } = {}) {
   if (!profile) return [];
   const lines = [];
@@ -713,6 +734,8 @@ function compatibility(p, profile, targetSpecies, rules, sources, { verdict = tr
   if (targetSpecies && profile.species && (p._also || []).includes(profile.species)) targetSpecies = profile.species;
   if (targetSpecies && profile.species && targetSpecies !== profile.species && annonceNac(p, profile.species, rules)) {
     lines.push({ sujet: 'espece', type: 'verif', text: fill(rules.texts.nac, { name }) });
+  } else if (targetSpecies && profile.species && targetSpecies !== profile.species && rongeursEnGeneral(p, targetSpecies, profile.species, rules)) {
+    lines.push({ sujet: 'espece', type: 'verif', text: fill(rules.texts.rongeursEnGeneral, { name }) });
   } else if (targetSpecies && profile.species && targetSpecies !== profile.species) {
     lines.push({ sujet: 'espece', type: 'alerte', text: fill(rules.texts.notForSpecies, { name, target: rules.species[targetSpecies].dative }) });
   }
