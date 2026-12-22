@@ -1768,3 +1768,21 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
 ### À faire par Chloé
 - Rien de nouveau. Questions ouvertes : soin « Excellent » avec des ingrédients inconnus, « protéines animales » comme nom flou, 49 au plus pour les huiles essentielles à dose inconnue, comparateur et alternatives sur la fiche.
+
+## 23 décembre 2026, 1 h 40 (séance programmée de 0 h 47) — Une seule ligne quand la liste des ingrédients manque
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Phase A : il ne reste que le rapport final du 31/12.
+### Constat
+- Revue en 390 et 1280 px de l'accueil, du scanner, des classements, de Mes animaux et de 6 fiches réelles (Purina, Perfect Fit, Whiskas, Pedigree, AMI Cat) avec une chatte stérilisée de 10 ans allergique au poulet. Fiche affichée en moins de 1 s après le scan (mesure Playwright, hors images). Rien de coupé, pas de débordement.
+- **Défaut de clarté** : sur une fiche sans liste des ingrédients (Perfect Fit Senior), l'analyse pour Mimi disait deux fois la même chose : « Ses allergies : composition non disponible, impossible de vérifier s'il contient du poulet… » puis « Ce qu'elle doit éviter : la liste des ingrédients manque, impossible à vérifier. »
+### Fait
+- Quand la liste manque, une seule ligne : « Ses allergies, ce qu'elle doit éviter. La liste des ingrédients manque : impossible de savoir s'il contient du poulet (allergie de Mimi) ou une substance à éviter pour les chats. Regardez l'emballage. » Accordée au masculin, et au pluriel avec plusieurs allergies (« du poulet ou du bœuf (allergies de Rex) »).
+- Rien ne change quand la liste existe, ni pour un animal sans allergie déclarée.
+### Vérifié
+- 372 tests (1 nouveau dans `test/pour-animal.test.js`, 1 adapté dans `test/relecture-2212.test.js`), build sans avertissement, vocabulaire conforme, accessibilité (axe-core) sans problème.
+- Fiche Perfect Fit capturée en 390 et 1280 px, regardée : une ligne au lieu de deux, lisible, pas de débordement. Pas de relecture indépendante (petit changement).
+### Décision
+- Version de la méthode inchangée (2.14-provisoire) : seul le texte de l'analyse pour l'animal change, aucune note ni règle.
+### Prochaine tâche
+- Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau. Questions ouvertes : soin « Excellent » avec des ingrédients inconnus, « protéines animales » comme nom flou, 49 au plus pour les huiles essentielles à dose inconnue, comparateur et alternatives sur la fiche.

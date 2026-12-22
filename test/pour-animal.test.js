@@ -114,3 +114,20 @@ test('soins : mélange non détaillé ou goudron, pas de note même avec un autr
   assert.equal(s('Huile de coco, Oxyde de zinc, Émulsifiant d\'origine végétale, Glycérine').score, null);
   assert.equal(s('Eau, Goudron / huile de cade 11,5 %, Acide citrique, Benzoate de sodium', 'oiseau').score, null);
 });
+
+test('liste des ingrédients absente : une seule ligne pour les allergies et les substances', () => {
+  const sans = croq('', { analysis: {} });
+  const mimi = { name: 'Mimi', species: 'chien', sexe: 'femelle', ageMonths: 48, allergies: ['poulet'] };
+  const r = analyze(sans, mimi);
+  const lignes = r.pourAnimal.lignes;
+  assert.equal(lignes.filter((l) => l.titre === rules.texts.animal.allergies).length, 0);
+  const une = lignes.filter((l) => l.titre === "Ses allergies, ce qu'elle doit éviter");
+  assert.equal(une.length, 1);
+  assert.equal(une[0].etat, 'verif');
+  assert.match(une[0].texte, /contient du poulet \(allergie de Mimi\) ou une substance à éviter pour les chiens/);
+  const deux = analyze(sans, { ...mimi, sexe: 'male', allergies: ['poulet', 'boeuf'] }).pourAnimal.lignes;
+  assert.match(deux.find((l) => /^Ses allergies, ce qu'il/.test(l.titre)).texte, /du poulet ou du bœuf \(allergies de Mimi\)/);
+  // Liste présente : les deux lignes restent séparées
+  const avec = analyze(croq(RECETTE), mimi).pourAnimal.lignes;
+  assert.ok(avec.some((l) => l.titre === rules.texts.animal.allergies));
+});

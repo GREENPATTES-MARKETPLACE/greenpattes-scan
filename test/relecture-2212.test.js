@@ -40,7 +40,10 @@ test('texte mal encodé dans la base réparé', () => {
 test('liste d\'ingrédients faite de valeurs nutritionnelles : aucun faux ingrédient, allergies impossibles à vérifier', () => {
   const r = analyze(normalizeOff({ code: '22128102', product_name: 'Aliment complet pour chien et chat', brands: 'canistar', categories_tags: ['en:dog-and-cat-food', 'en:cat-food', 'en:dog-food', 'en:pet-food'], ingredients_text: 'Glucides 17.25% - Sucres Totaux 0,62%' }, 'opff'), rex);
   assert.ok(!(r.composition?.lignes || []).length);
-  assert.deepEqual(etat(r, T.allergies), ['inconnu']);
+  // Depuis le 23/12 : allergies et substances réunies en une ligne quand la liste manque
+  const une = r.pourAnimal.lignes.filter((l) => /^Ses allergies, ce qu'/.test(l.titre));
+  assert.deepEqual(une.map((l) => l.etat), ['inconnu']);
+  assert.match(une[0].texte, /impossible de savoir/);
 });
 
 const croq = (plus = {}) => ({ source: 'opff', name: 'Croquettes adulte pour chat', brand: 'X', species: 'chat', family: 'alimentation', ingredientsText: 'Poulet déshydraté 40 %, riz, graisse de poulet, pulpe de betterave. Additifs : vitamine A 15000 UI', analysis: { protein: 36, fat: 20, moisture: 8 }, ...plus });

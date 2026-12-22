@@ -60,6 +60,17 @@ export function analyserPourAnimal(r, profil, rules, sources) {
     const absents = profil.allergies.filter((a) => rules.allergens[a] && !vues.includes(a)).map((a) => rules.allergens[a].label);
     const sansListe = !r.composition?.lignes?.length || r.missing?.some((m) => ['ingredients', 'unreadable'].includes(m));
     if (absents.length) ajoute(sansListe || inconnus.length ? 'inconnu' : 'ok', T.allergies, fill(sansListe ? T.allergieSansListe : inconnus.length ? T.allergieInconnue : T.allergieAbsente, { ...v, liste: absents.join(', ') }));
+    // Liste des ingrédients absente : une seule ligne pour les allergies et les substances, au lieu de deux qui disent la même chose
+    const ligneSub = out.find((o) => o.titre === titreSubstances && o.texte === T.substancesInconnues);
+    const lignesAll = out.filter((o) => o.titre === T.allergies);
+    const sansListeAll = (o) => o.etat !== 'attention' && !o.source && (o.texte === fill(T.allergieSansListe, { ...v, liste: absents.join(', ') }) || de('allergie').some((l) => l.type === 'verif' && l.text === fill(rules.texts.allergenUnknown, { allergen: rules.allergens[l.allergene]?.label, name: nom }) && o.texte === l.text));
+    if (ligneSub && lignesAll.length && lignesAll.every(sansListeAll)) {
+      const labels = profil.allergies.filter((a) => rules.allergens[a]).map((a) => rules.allergens[a].label);
+      const liste = labels.length > 1 ? `${labels.slice(0, -1).join(', ')} ou ${labels.at(-1)}` : labels[0];
+      const etat = lignesAll.some((o) => o.etat === 'verif') ? 'verif' : 'inconnu';
+      for (const o of lignesAll) out.splice(out.indexOf(o), 1);
+      Object.assign(ligneSub, { etat, titre: fill(T.allergiesEtSubstances, v), texte: fill(labels.length > 1 ? T.sansListePlusieurs : T.sansListeUne, { ...v, liste }) });
+    }
   }
 
   // 4. Âge
