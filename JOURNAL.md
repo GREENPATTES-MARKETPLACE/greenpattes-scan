@@ -1662,3 +1662,24 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
 ### À faire par Chloé
 - Rien de nouveau. Questions ouvertes : soin « Excellent » avec des ingrédients inconnus, « protéines animales » comme nom flou, 49 au plus pour les huiles essentielles à dose inconnue, comparateur et alternatives sur la fiche.
+
+## 22 décembre 2026, 9 h 58 (séance programmée de 9 h 47) — Substance annoncée seulement par le nom du produit
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Phase A : il ne reste que le rapport final du 31/12.
+### Constat
+- Exploration de 400 aliments et friandises chien et chat parmi les plus scannés en France (pages 2 et 3 d'Open Pet Food Facts), analysés pour une chatte stérilisée de 10 ans et un chiot allergique au poulet : aucune erreur de calcul, aucun texte cassé.
+- 68 % de ces produits restent « En cours d'analyse », presque toujours parce que la composition ou l'analyse manque, ou parce que les chiffres saisis sont impossibles (exemple : protéines 0,41 %). C'est voulu : on ne note pas sans données. L'ajout de produits par photos répond à ce manque.
+- **Erreur trouvée** : « Chocolat Mini-schoko pour petit chien » (Trixie), sans liste des ingrédients, affichait « Contient du chocolat ou du cacao (théobromine) ». Le mot ne vient que du nom. Les chocolats pour chien sont souvent faits sans cacao : on ne peut pas affirmer qu'il en contient.
+### Fait
+- Substance signalée vue seulement dans le nom (ou la description) : l'alerte reste, mais dit « Le nom du produit annonce du chocolat ou du cacao (théobromine), une substance signalée comme toxique pour le chien par EFSA (2008). La liste des ingrédients manque : impossible de savoir ce qu'il contient vraiment. Vérifiez sur l'emballage. » Variante si la liste existe mais n'en parle pas. Même chose dans l'analyse pour l'animal et le point de vigilance (« Annoncé par le nom du produit »).
+- Titre du point de vigilance corrigé : « Chocolat ou cacao (théobromine) » au lieu de « Chocolat ou du cacao ».
+- **Méthode 2.11-provisoire**, aucune note ne change.
+### Décisions
+- L'alerte et le plafond restent quand seul le nom parle de la substance : par prudence pour l'animal. Les substances qui ont leur propre texte (ail, etc.) ne changent pas : « Ail bio pour chien et chat » est bien de l'ail.
+### Vérifié
+- 352 tests (3 nouveaux), build sans avertissement, vocabulaire conforme, accessibilité (axe-core) sans problème.
+- 400 produits et 10 produits « chocolat, raisin, ail, cacao » comparés avant et après, pour un chien et un chat : seul le texte de l'alerte Trixie change, aucune note ne change.
+- Fiche Trixie capturée en 390 et 1280 px, détail ouvert, regardée : lisible, pas de débordement. Pas de relecture indépendante (petit changement).
+### Prochaine tâche
+- Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau. Questions ouvertes : soin « Excellent » avec des ingrédients inconnus, « protéines animales » comme nom flou, 49 au plus pour les huiles essentielles à dose inconnue, comparateur et alternatives sur la fiche.

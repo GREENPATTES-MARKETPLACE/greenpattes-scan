@@ -109,7 +109,7 @@ export const sources = {
 };
 
 export default {
-  version: '2.10-provisoire',
+  version: '2.11-provisoire',
   date: '2026-12-21',
   provisional: true,
   provisionalNotice: 'Méthode provisoire, publique et sourcée : elle peut évoluer. Elle ne remplace pas l\'avis d\'un vétérinaire.',
@@ -127,6 +127,7 @@ export default {
     { version: '2.7-provisoire', date: '2026-12-21', note: 'Savon ou shampoing dont la liste ne cite rien qui lave : pas de note, car la liste est sans doute incomplète. Bâtonnets à mâcher et crèmes à lécher : jugés comme des friandises, et non comme des repas.' },
     { version: '2.8-provisoire', date: '2026-12-21', note: 'Écorce de saule reconnue : un point « à vérifier » pour le chat, car elle contient de quoi faire de l\'aspirine et le chat y est très sensible. Aucune note ne change.' },
     { version: '2.10-provisoire', date: '2026-12-22', note: 'Un foin rangé à la fois pour lapin et pour rongeurs vaut pour les deux. Un produit pour « les rongeurs » en général est « à vérifier » pour un cobaye ou un chinchilla, au lieu d\'une alerte. Aucune note ne change.' },
+    { version: '2.11-provisoire', date: '2026-12-22', note: 'Substance signalée vue seulement dans le nom du produit (« Chocolat pour petit chien ») : l\'alerte dit que le nom l\'annonce, sans affirmer que le produit en contient. Aucune note ne change.' },
     { version: '2.9-provisoire', date: '2026-12-22', note: 'Un nom comme « lapin » ou « souris » ne suffit plus à dire qu\'un produit de la base de tous les produits est pour un animal. Une saveur dans le nom (« Pedigree Lapin ») ne fait plus croire à un aliment pour lapin. L\'analyse pour l\'animal ne parle plus que des points de santé qui concernent la famille du produit. Aucune note ne change.' },
   ],
 
@@ -257,6 +258,9 @@ export default {
     // Ce qu'il faut photographier pour compléter une fiche, selon les données minimales de la famille (affichage seulement)
     aCompleter: { ingredients: 'la liste des ingrédients', analysis: 'les constituants analytiques', material: 'la matière ou les matériaux' },
     toxic: 'Contient {substance} : substance signalée comme toxique pour {article} par {source}.',
+    // Substance vue seulement dans le nom ou la description (ex. « Chocolat pour petit chien ») : ne pas affirmer qu'il y en a
+    toxicNom: 'Le nom du produit annonce {substance}, une substance signalée comme toxique pour {article} par {source}. La liste des ingrédients manque : impossible de savoir ce qu\'il contient vraiment. Vérifiez sur l\'emballage.',
+    toxicNomAbsent: 'Le nom du produit annonce {substance}, une substance signalée comme toxique pour {article} par {source}. La liste des ingrédients que nous avons n\'en parle pas. Vérifiez sur l\'emballage.',
     nac: 'L\'étiquette dit « NAC », sans préciser l\'espèce. Demandez au vendeur si ce produit convient à {name}.',
     rongeursEnGeneral: 'Ce produit est indiqué pour les rongeurs en général, sans préciser l\'espèce. Demandez au vendeur s\'il convient à {name}.',
     notForSpecies: 'Ce produit est destiné {target}, pas à {name}.',
@@ -278,6 +282,8 @@ export default {
     allergenRecette: 'Une des {n} recettes de ce produit contient {allergen}, signalé comme allergie dans le profil de {name}.',
     cappedImprecis: 'La note est limitée à {cap}/100, car l\'étiquette ne dit presque pas ce qu\'il y a vraiment dedans. Sans cela, elle serait de {sum}/100.',
     toxicProfile: 'Pour {name} : contient {substance}, substance signalée comme toxique pour {article} par {source}.',
+    toxicProfileNom: 'Pour {name} : le nom du produit annonce {substance}, une substance signalée comme toxique pour {article} par {source}. Sans liste des ingrédients, impossible de savoir ce qu\'il contient vraiment.',
+    toxicProfileNomAbsent: 'Pour {name} : le nom du produit annonce {substance}, une substance signalée comme toxique pour {article} par {source}. La liste des ingrédients que nous avons n\'en parle pas : vérifiez sur l\'emballage.',
     allergenVague: 'L\'étiquette ne dit pas tout (« {words} ») : il peut y avoir {allergen}, signalé comme allergie dans le profil de {name}. Demandez au fabricant.',
     allergenUnknown: 'Composition non disponible : impossible de vérifier s\'il contient {allergen}, signalé comme allergie dans le profil de {name}.',
     missing: { lavant: 'la liste ne dit pas ce qui lave, elle est sans doute incomplète', ambiance: 'un parfum pour la pièce ne se compare pas à un soin', lecture: 'trop d\'ingrédients que l\'appli n\'arrive pas à lire ou à comprendre : une note ne serait pas fiable', soin: 'trop peu d\'ingrédients que nous savons évaluer', complement: 'un aliment complémentaire donné en petite quantité ne se compare pas à un repas', lot: 'plusieurs produits différents : chacun est à analyser à part', moisture: 'la quantité d\'eau n\'est pas indiquée : impossible de comparer les protéines', mainIngredient: 'nous ne savons pas évaluer le premier ingrédient pour cet animal', unreadable: 'la liste des ingrédients est illisible', ingredients: 'la liste des ingrédients manque', analysis: 'les taux de protéines et de graisses manquent', species: 'on ne sait pas pour quel animal il est fait', material: 'la matière n\'est pas indiquée, ou trop vague (« plastique » seul, par exemple)', implausible: 'les chiffres indiqués sont impossibles (sans doute une erreur de saisie)' },
@@ -297,6 +303,7 @@ export default {
     insufficientDetail: 'Il manque quelque chose : {list}.',
     notPet: 'Ce produit ne semble pas destiné aux animaux : ni ses catégories ni son nom dans Open Products Facts n\'indiquent un produit pour animal.',
     toxicNote: 'Contient {substance} (voir l\'alerte)',
+    toxicNoteNom: 'Le nom annonce {substance} (voir l\'alerte)',
     speciesConcern: 'Pour {name} : {text}.',
     complementary: 'Cet aliment complémentaire se donne en plus d\'un aliment complet, pas à la place.',
     energyIgnored: 'Énergie déclarée ({kcal} kcal pour 100 g) incohérente avec les protéines et matières grasses annoncées : erreur de saisie probable, valeur non utilisée (l\'énergie ne compte pas dans le score).',

@@ -62,8 +62,8 @@ export function pointsFiche(r) {
   // Substances signalées, d'abord : ce sont les points les plus importants
   const signalees = (r.alerts || []).filter((a) => a.type === 'toxique');
   for (const a of signalees) {
-    const titre = majuscule((a.nom || a.substance).replace(/^(de l'|de la |du |des |un |une )/, ''));
-    vigilances.push({ titre, court: `Signalé${feminin(titre) ? 'e' : ''} comme toxique pour ${(a.especes || []).map((e) => rules.species[e].article).join(' et ')}`, texte: `${a.text}${limite('substance')}`, source: a.source, alerte: true });
+    const titre = majuscule((a.nom || a.substance).replace(/^(de l'|de la |du |des |un |une )/, '').replace(/ ou (de l'|de la |du |des )/g, ' ou '));
+    vigilances.push({ titre, court: `${a.parNom ? `Annoncé${feminin(titre) ? 'e' : ''} par le nom du produit. ` : ''}Signalé${feminin(titre) ? 'e' : ''} comme toxique pour ${(a.especes || []).map((e) => rules.species[e].article).join(' et ')}`, texte: `${a.text}${limite('substance')}`, source: a.source, alerte: true });
   }
   for (const a of r.alerts || []) if (a.type === 'info' && r.status !== 'medicine' && a.text !== rules.texts.insufficient) infos.push(point(a));
   const huileNommee = signalees.some((a) => /huile essentielle/.test(`${a.nom} ${a.substance}`));
