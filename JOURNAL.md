@@ -1639,3 +1639,26 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 ### À faire par Chloé
 - [ ] Dire si un soin peut rester « Excellent » quand plusieurs ingrédients nous sont inconnus (exemple : mousse Disane pour chat, 90/100, 5 ingrédients inconnus, ce que la fiche dit). Proposition de Fred : 74 au plus, donc « Bon », tant qu'un ingrédient est inconnu.
 - Questions encore ouvertes : « protéines animales » comme nom flou, 49 au plus pour les huiles essentielles à dose inconnue, comparateur et alternatives sur la fiche.
+
+## 22 décembre 2026, 7 h 25 (séance programmée de 6 h 47) — Lapins, cobayes et rongeurs
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Phase A : il ne reste que le rapport final du 31/12.
+### Constat
+- Exploration de 96 vrais produits pour oiseaux, poissons, lapins, rongeurs, reptiles et chevaux (Open Pet Food Facts), chacun analysé pour un animal de son espèce et pour un chien : aucune erreur de calcul.
+- **Erreur trouvée** : un foin rangé à la fois dans « lapin » et « rongeurs » affichait « Attention, ce produit est destiné au lapin » pour un hamster, et pour un cobaye.
+- Contrôle des textes de l'analyse sur 1 200 analyses (300 produits, chien mâle, chatte, lapine, oiseau) : aucun texte cassé. Seul défaut vu : « Ce qu'il doit éviter » pour une femelle.
+### Fait
+- Une fiche rangée dans plusieurs catégories du groupe lapin, cobaye, chinchilla, rongeurs vaut pour chacune, sauf si l'étiquette annonce une seule autre espèce (« pour tous les rongeurs » ne devient pas un aliment pour lapin). Hors de ce groupe, rien ne change : une pâtée pour chat rangée aussi en « poisson » reste pour chat.
+- Produit pour « les rongeurs » en général : pour un cobaye ou un chinchilla, « à vérifier » (« Demandez au vendeur s'il convient à Noisette ») au lieu d'une alerte. Si l'étiquette nomme un hamster, un rat ou une gerbille, l'alerte reste.
+- Titre accordé : « Ce qu'elle doit éviter » pour une femelle.
+- **Méthode 2.10-provisoire**, aucune note ne change.
+### Vérifié
+- 349 tests (6 nouveaux), build sans avertissement, vocabulaire conforme, accessibilité (axe-core) sans problème.
+- Les 96 produits comparés avant et après : seuls les deux foins changent (alerte remplacée par « partiel » pour un rongeur). Aucune note ne change.
+- Fiche du foin avec une cobaye enregistrée capturée en 390 et 1280 px, regardée : lisible, pas de débordement. Pas de relecture indépendante (petit changement).
+### Décisions
+- Filets des boules de graisse pour oiseaux : la seule consigne trouvée est un dépliant de la LPO Nord, sans date, publié sur le site d'un collège. Source jugée trop faible : rien ajouté.
+- Additifs dits seulement par leur catégorie (« colorant, conservateur ») : la fiche le dit déjà honnêtement (« Rien à signaler parmi celles qui sont nommées »). Rien à changer.
+### Prochaine tâche
+- Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau. Questions ouvertes : soin « Excellent » avec des ingrédients inconnus, « protéines animales » comme nom flou, 49 au plus pour les huiles essentielles à dose inconnue, comparateur et alternatives sur la fiche.
