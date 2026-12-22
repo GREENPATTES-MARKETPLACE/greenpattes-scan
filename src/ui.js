@@ -121,3 +121,27 @@ export function confirmer(texte) {
   setTimeout(() => t.classList.add('sortie'), 2600);
   setTimeout(() => t.remove(), 3000);
 }
+
+/**
+ * Question avant une action qu'on ne peut pas annuler (supprimer un profil, effacer l'historique) : fenêtre de l'appli,
+ * et non la boîte grise du navigateur. Renvoie une promesse : true si la personne confirme.
+ */
+export function demanderConfirmation(question, { oui = 'Supprimer', non = 'Annuler', detail = '' } = {}) {
+  if (typeof document === 'undefined') return Promise.resolve(false);
+  document.querySelector('dialog.confirmation')?.remove();
+  const d = document.createElement('dialog');
+  d.className = 'confirmation';
+  d.setAttribute('aria-labelledby', 'confirmation-titre');
+  d.innerHTML = `<p class="confirmation-titre" id="confirmation-titre">${esc(question)}</p>${detail ? `<p class="sous">${esc(detail)}</p>` : ''}
+    <div class="confirmation-boutons"><button type="button" class="bouton-danger" value="oui">${esc(oui)}</button><button type="button" class="lien-secondaire" value="non">${esc(non)}</button></div>`;
+  document.body.appendChild(d);
+  return new Promise((resolve) => {
+    let reponse = false;
+    d.addEventListener('click', (e) => {
+      const b = e.target.closest('button');
+      if (b) { reponse = b.value === 'oui'; d.close(); } else if (e.target === d) d.close(); // appui hors de la fenêtre : annuler
+    });
+    d.addEventListener('close', () => { d.remove(); resolve(reponse); });
+    if (typeof d.showModal === 'function') { d.showModal(); d.querySelector('[value="non"]').focus(); } else { d.remove(); resolve(window.confirm(question)); }
+  });
+}

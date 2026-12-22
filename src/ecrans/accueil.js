@@ -1,5 +1,5 @@
 import rules from '../scoring/rules.js';
-import { esc, icones, avatar } from '../ui.js';
+import { esc, icones, avatar, demanderConfirmation } from '../ui.js';
 import { iconesFamilles } from '../illustrations.js';
 import { illustrationAccueil } from '../animaux-illus.js';
 import { profils, profilActif, choisirProfil, historique, produitsSuivis, ageTexte, effacerHistorique, MAX_HISTORIQUE_GRATUIT } from '../app/etat.js';
@@ -137,7 +137,7 @@ export function accueil() {
         if (ouvrir) detail.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
       });
       racine.querySelector('#effacer-histo')?.addEventListener('click', () => {
-        if (window.confirm('Effacer tout l\'historique des scans ?')) { effacerHistorique(); window.dispatchEvent(new HashChangeEvent('hashchange')); }
+        demanderConfirmation('Effacer tout l’historique des scans ?', { oui: 'Effacer' }).then((ok) => { if (ok) { effacerHistorique(); window.dispatchEvent(new HashChangeEvent('hashchange')); } });
       });
     },
   };

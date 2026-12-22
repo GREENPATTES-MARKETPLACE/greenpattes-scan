@@ -1,7 +1,7 @@
 import { prendreDestination } from '../app/partage.js';
 import rules from '../scoring/rules.js';
 import { besoinsDuProfil } from '../scoring/engine.js';
-import { esc, icones, avatar, confirmer } from '../ui.js';
+import { esc, icones, avatar, confirmer, demanderConfirmation } from '../ui.js';
 import { illusEspece, illustrationAccueil } from '../animaux-illus.js';
 import { trouverRace } from '../app/races.js';
 import { profils, profilActif, choisirProfil, profilParId, enregistrerProfil, supprimerProfil, ageTexte, maxProfils } from '../app/etat.js';
@@ -300,7 +300,7 @@ export function formulaireAnimal(id, params = new URLSearchParams()) {
         aller(depuisIntro ? (prendreDestination() || '#/scan') : '#/animaux');
       });
       racine.querySelector('#supprimer')?.addEventListener('click', () => {
-        if (window.confirm(`Supprimer le profil de ${rep.name} ?`)) { supprimerProfil(rep.id); aller('#/animaux'); }
+        demanderConfirmation(`Supprimer le profil de ${rep.name} ?`, { detail: 'Ses informations seront effacées de l’appli.' }).then((ok) => { if (ok) { supprimerProfil(rep.id); aller('#/animaux'); } });
       });
       afficherEtape();
     },

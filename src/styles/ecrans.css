@@ -874,3 +874,10 @@ div.point { padding: 8px 0; }
 .intro-classement + .filtre-ages { margin-top: 10px; }
 .voir-plus { display: block; width: 100%; margin: 12px 0 4px; padding: 0 16px; }
 .voir-plus:disabled { opacity: .6; }
+
+/* Fenêtre de confirmation (suppression d'un profil, historique effacé) */
+dialog.confirmation { border: 0; border-radius: var(--rayon); padding: 22px 20px 12px; width: min(360px, calc(100vw - 32px)); background: var(--carte); color: var(--texte); box-shadow: 0 12px 40px rgba(0, 0, 0, .25); }
+dialog.confirmation::backdrop { background: rgba(18, 48, 47, .45); }
+.confirmation-titre { margin: 0 0 6px; font-family: var(--titre); font-weight: 600; font-size: 18px; line-height: 1.35; }
+.confirmation-boutons { display: flex; flex-direction: column; gap: 4px; margin-top: 18px; }
+.confirmation-boutons .lien-secondaire { background: none; border: 0; font: inherit; font-weight: 600; margin: 0; cursor: pointer; }
