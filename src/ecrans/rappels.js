@@ -24,7 +24,7 @@ export function pageRappels() {
       if (!zone.isConnected) return;
       const recents = derniersRappels(d);
       liste.forEach((x) => marquerRappelVu(x.produit.code, x.rappel));
-      const maj = d.maj ? `Dernière mise à jour : ${dateFr(d.maj)}.` : 'Liste des rappels indisponible pour le moment.';
+      const maj = d.maj ? `Dernière mise à jour : ${dateFr(d.maj)}.` : ''; // liste non chargée : déjà dit plus haut
       zone.innerHTML = (liste.length
         ? liste.map(({ produit, rappel }) => `<section class="carte rappel-officiel">
             <p class="rappel-titre">${icones.alerte}<strong>${esc(produit.name || rappel.titre)}</strong></p>

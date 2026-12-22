@@ -109,7 +109,7 @@ export const sources = {
 };
 
 export default {
-  version: '2.8-provisoire',
+  version: '2.9-provisoire',
   date: '2026-12-21',
   provisional: true,
   provisionalNotice: 'Méthode provisoire, publique et sourcée : elle peut évoluer. Elle ne remplace pas l\'avis d\'un vétérinaire.',
@@ -126,6 +126,7 @@ export default {
     { version: '2.6-provisoire', date: '2026-12-21', note: 'Curseurs des protéines et des graisses pour le chien et le chat. Aucune note ne change.' },
     { version: '2.7-provisoire', date: '2026-12-21', note: 'Savon ou shampoing dont la liste ne cite rien qui lave : pas de note, car la liste est sans doute incomplète. Bâtonnets à mâcher et crèmes à lécher : jugés comme des friandises, et non comme des repas.' },
     { version: '2.8-provisoire', date: '2026-12-21', note: 'Écorce de saule reconnue : un point « à vérifier » pour le chat, car elle contient de quoi faire de l\'aspirine et le chat y est très sensible. Aucune note ne change.' },
+    { version: '2.9-provisoire', date: '2026-12-22', note: 'Un nom comme « lapin » ou « souris » ne suffit plus à dire qu\'un produit de la base de tous les produits est pour un animal. Une saveur dans le nom (« Pedigree Lapin ») ne fait plus croire à un aliment pour lapin. L\'analyse pour l\'animal ne parle plus que des points de santé qui concernent la famille du produit. Aucune note ne change.' },
   ],
 
   mentions: {
@@ -212,8 +213,8 @@ export default {
     },
     curseur: { basProt: 'Trop peu', juste: 'Un peu juste', assez: 'Assez', bas: 'Trop peu', modere: 'Modéré', gras: 'Plus gras' },
     graissesModere: 'C\'est une quantité modérée : elle reste sous le repère de {repere} % d\'un manuel vétérinaire, prévu pour {article} adulte qui a perdu du poids et ne doit pas en reprendre.',
-    graissesGras: 'C\'est plus que {repere} %, le repère d\'un manuel vétérinaire pour {article} adulte qui a perdu du poids et ne doit pas en reprendre. C\'est courant, et ce n\'est pas un défaut pour un animal mince et actif. S\'il grossit facilement, surveillez la quantité.',
-    graisses: 'Graisses : {v} % hors eau. L\'animal en a besoin, et le minimum conseillé est couvert ({min} %). Ce n\'est pas un bon point : les graisses apportent plus de deux fois plus d\'énergie que les protéines. Si la ration est trop grande, l\'animal prend du poids. {zone} Aucun maximum officiel n\'existe dans nos sources, donc cela ne change pas la note.',
+    graissesGras: 'C\'est plus que {repere} %, le repère d\'un manuel vétérinaire pour {article} adulte qui doit éviter de reprendre du poids. C\'est courant. Pour un animal mince et actif, ce n\'est pas gênant. S\'il grossit facilement, surveillez la quantité.',
+    graisses: 'Graisses : {v} % hors eau. Le minimum conseillé ({min} %) est couvert. Les graisses apportent plus de deux fois plus d\'énergie que les protéines : si la ration est trop grande, l\'animal prend du poids. {zone} Nos sources ne donnent pas de maximum, la note ne change donc pas.',
     horsEau: '« Hors eau » : on retire l\'eau du calcul pour comparer équitablement croquettes et pâtées.',
     sel: 'Contient du sel ajouté. Un animal en bonne santé s\'adapte à des quantités variables : cela ne compte pas dans la note. S\'il est malade du cœur ou des reins, demandez à votre vétérinaire.',
     recyclagePlante: 'Pour les restes de plante et de terreau, renseignez-vous auprès de votre commune.',
@@ -235,7 +236,7 @@ export default {
       substancesSoin: 'Rien de notre liste à éviter pour les {pluriel} n\'apparaît, mais nous n\'avons pas assez de sources pour évaluer ce produit.', substancesLavant: 'Rien de notre liste à éviter pour les {pluriel} n\'apparaît, mais la liste des ingrédients est sans doute incomplète.', litiereMatiere: 'La fiche donne la matière, mais pas la liste complète des ingrédients. Regardez l\'emballage.', quiAdulteTous: { chien: 'un chien adulte', chat: 'un chat adulte' }, resteInconnu: 'La fiche ne dit pas de quoi est fait le reste du produit ({reste} %). Regardez l\'emballage.',
       substancesMelange: 'L\'étiquette ne détaille pas un mélange : nous ne pouvons pas vous rassurer sur ce point.',
       substancesPartiel: 'Une partie des ingrédients n\'a pas pu être lue : nous ne pouvons pas vous rassurer sur ce point.', substancesInconnues: 'La liste des ingrédients manque : impossible à vérifier.',
-      allergies: 'Ses allergies', allergieAbsente: 'Pas trouvé dans la liste des ingrédients : {liste}.',
+      allergies: 'Ses allergies', allergieSansListe: 'La liste des ingrédients manque : impossible de savoir s\'il contient {liste}. Regardez l\'emballage.', allergieAbsente: 'Pas trouvé dans la liste des ingrédients : {liste}.',
       age: 'Son âge', ageOk: 'Prévu pour {stade}. {nom} a {age}.', ageManquant: 'Ajoutez l\'âge de {nom} dans son profil pour vérifier.', ageInconnu: 'L\'étiquette ne précise pas pour quel âge. Vérifiez sur l\'emballage.',
       stades: { tous: 'tous les âges', jeune: 'les jeunes animaux', senior: 'les animaux âgés', adulte: 'les adultes' },
       nutrition: 'Ses besoins en protéines et en graisses',
@@ -245,7 +246,7 @@ export default {
       nutritionJusteInconnu: 'Assez de protéines pour un animal actif, mais un peu juste pour {qui}. Le profil de {nom} ne dit pas comment il vit : complétez-le pour une réponse précise. Protéines : {p} hors eau (minimum conseillé : {pm}). Graisses : {g} (minimum : {gm}).',
       nutritionBas: 'Pas assez de {bas} pour {qui}. Protéines : {p} hors eau (minimum conseillé : {pm}). Graisses : {g} (minimum : {gm}).',
       quiTresJeune: { chien: 'un chiot de moins de 14 semaines', chat: 'un chaton' }, quiJeune: { chien: 'un chiot de plus de 14 semaines', chat: 'un chaton' }, quiCalme: { chien: 'un chien calme', chat: 'un chat calme, stérilisé ou d\'intérieur' }, quiAdulte: { chien: 'un chien adulte actif', chat: 'un chat adulte actif' },
-      besoins: 'Ses besoins', poidsGraisses: '{nom} a un peu de poids en trop, d\'après son profil. Cet aliment contient {g} de graisses hors eau, et les graisses apportent beaucoup d\'énergie.{repere} Demandez à votre vétérinaire la bonne quantité.', poidsSterilise: '{nom} est stérilisé, d\'après son profil. Un animal stérilisé prend plus facilement du poids. Cet aliment contient {g} de graisses hors eau.{repere} Ce qui compte surtout, c\'est la bonne quantité.', poids: 'Son poids', sante: 'Sa santé et son mode de vie',
+      besoins: 'Ses besoins', poidsGraisses: '{nom} a un peu de poids en trop, d\'après son profil. Cet aliment contient {g} de graisses hors eau, et les graisses apportent beaucoup d\'énergie.{repere} Demandez à votre vétérinaire la bonne quantité.', poidsSterilise: '{nom} est stérilisé{e}, d\'après son profil. Un animal stérilisé prend plus facilement du poids. Cet aliment contient {g} de graisses hors eau.{repere} Ce qui compte surtout, c\'est la bonne quantité.', poids: 'Son poids', sante: 'Sa santé et son mode de vie',
       santeInconnue: 'Dans son profil : {liste}. L\'étiquette ne suffit pas pour dire si ce produit lui convient : demandez à votre vétérinaire.',
       matieres: 'Les matières', matieresAbsentes: 'La fiche ne dit pas en quoi il est fait : nous ne pouvons rien vérifier.', matieresFloues: 'Une partie des matières n\'est pas précisée ou nous est inconnue. Demandez au vendeur.',
       machonne: '{nom} mâchonne beaucoup ses jouets. Vérifiez qu\'il ne peut ni l\'avaler ni en arracher des morceaux.',
@@ -283,7 +284,7 @@ export default {
     sansNote: 'Nous n\'avons trouvé aucune étude vétérinaire pour noter un accessoire. Nous vous expliquons plutôt ses matières.',
     ambiance: 'Ce produit parfume la pièce, il ne s\'applique pas sur l\'animal. Nous n\'avons pas de source sérieuse pour le noter. L\'appli ne vérifie pas les effets annoncés.',
     pvcNonCite: 'La fiche ne cite ni PVC, ni phtalates, ni bisphénol parmi les matières. Ce n\'est pas une analyse en laboratoire : en cas de doute, demandez au vendeur.',
-    soinMelange: 'L\'étiquette ne dit pas ce que contient : {liste}. Nous ne pouvons donc pas donner de note fiable. L\'appli ne vérifie pas les effets annoncés.',
+    soinMelange: 'L\'étiquette ne détaille pas ce qu\'il y a dans : {liste}. Nous ne pouvons donc pas donner de note fiable. L\'appli ne vérifie pas les effets annoncés.',
     soinLavant: 'La liste des ingrédients ne dit pas ce qui lave : elle est sans doute incomplète. Nous préférons ne pas donner de note.', ingredientInconnu: 'Nous ne connaissons pas encore : {liste}. La note ne dit donc rien sur ce point.',
     soinSansNote: 'Trop peu d\'ingrédients de ce soin peuvent être évalués avec des sources sérieuses. Nous préférons ne pas donner de note. L\'appli ne vérifie pas les effets annoncés.',
     additifsInconnus: 'La fiche n\'en parle pas. Regardez l\'emballage.', limite: 'La note est donc limitée à {cap}/100. Sans cela, elle serait de {sum}/100.',
@@ -339,6 +340,8 @@ export default {
     especesHumidite: ['chien', 'chat', 'furet'],
   },
   // Gammes vendues pour une seule espèce : utilisées seulement si ni les catégories, ni le nom, ni la dénomination ne disent l'espèce
+  // Noms d'espèce qui sont aussi des mots courants (saveur, personnage, objet) : dans Open Products Facts, ils ne suffisent pas à dire qu'un produit est pour animal
+  motsEspeceFaibles: ['lapin', 'lapins', 'rabbit', 'rabbits', 'cheval', 'chevaux', 'horse', 'horses', 'poule', 'poules', 'souris', 'rat', 'rats'],
   gammesEspece: {
     chat: ['whiskas', 'sheba', 'felix', 'catisfactions', 'kitekat', 'dreamies', 'coshida', 'leonardo'],
     chien: ['pedigree', 'frolic', 'cesar', 'rinti', 'belcando', 'dentastix'],
@@ -666,6 +669,8 @@ export default {
       dents: 'Dents, gencives', urinaire: 'Troubles urinaires', reins: 'Reins', coeur: 'Cœur', diabete: 'Diabète', respiration: 'Respiration, asthme',
       bouleDePoils: 'Boules de poils', plumage: 'Plumage abîmé', mue: 'Mue difficile', metabolique: 'Sensible à l\'amidon et aux sucres (fourbure)',
     },
+    // Points de santé dont l'analyse parle selon la famille du produit (aliments : tous) : une litière ne concerne pas les articulations
+    santeParFamille: { soins: ['peau', 'oreilles', 'plumage', 'mue', 'respiration'], litieres: ['respiration'], jouets: [] },
     sensibilites: { parfums: 'Parfums', huilesEssentielles: 'Huiles essentielles', aerosols: 'Aérosols et parfums' },
     // Races ou types : caractéristiques préremplies (modifiables)
     races: {
@@ -733,7 +738,7 @@ export default {
       { si: 'huilesEssentielles', familles: ['soins', 'litieres', 'alimentation', 'friandises'], mots: ['huile essentielle', 'huiles essentielles', 'essential oil', 'arbre à thé', 'tea tree', 'eucalyptus'], texte: 'Contient {trouve}. Vous avez signalé que {name} tolère mal les huiles essentielles.', source: 'arbreATthe' },
       { si: 'aerosols', familles: ['soins', 'litieres'], mots: ['spray', 'aérosol', 'vaporisateur', 'parfum', 'parfumée', 'fragrance'], type: 'info', texte: 'Spray ou produit parfumé : les oiseaux sont très sensibles aux aérosols et aux parfums. Ne l\'utilisez pas près de {name}.' },
       { si: 'respiration', familles: ['litieres'], mots: ['parfum', 'parfumée', 'lavande', 'senteur', 'scented', 'bentonite', 'argile', 'silice', 'clay', 'copeaux', 'sciure'], sauf: ['sans poussière', 'dépoussiéré', 'dust free', 'low dust'], texte: 'Litière parfumée, minérale ou en copeaux. {name} a des problèmes respiratoires.', source: 'asthmeFelin' },
-      { si: 'silhouette:surpoids', familles: ['friandises'], mots: ['sucre', 'sucres', 'sirop', 'mélasse', 'miel', 'sugar', 'glucose', 'graisse', 'graisses', 'huile', 'fat'], texte: 'Friandise contenant {trouve}. {name} est en surpoids : donnez-en peu.', source: 'glucides2024' },
+      { si: 'silhouette:surpoids', familles: ['friandises'], mots: ['sucre', 'sucres', 'sirop', 'mélasse', 'miel', 'sugar', 'glucose', 'graisse', 'graisses', 'huile', 'fat'], texte: 'Cette friandise contient : {trouve}. {name} est en surpoids : donnez-en peu.', source: 'glucides2024' },
       { si: 'diabete', familles: ['alimentation', 'friandises'], mots: ['sucre', 'sucres', 'sirop', 'mélasse', 'miel', 'sugar', 'glucose', 'dextrose', 'fructose', 'caramel'], texte: 'Contient des sucres ajoutés ({trouve}). {name} est diabétique : demandez l\'avis de votre vétérinaire.', source: 'glucides2024' },
       { si: 'metabolique', familles: ['alimentation', 'friandises'], mots: ['sucre', 'sucres', 'mélasse', 'sirop', 'céréales', 'avoine', 'orge', 'maïs', 'blé', 'amidon', 'floconné', 'floconnés'], texte: 'À regarder : {trouve}. {name} est sensible à l\'amidon et aux sucres : demandez l\'avis de votre vétérinaire.', source: 'nrc2007' },
       { si: 'machonneur:true', familles: ['jouets'], mots: ['ficelle', 'fil', 'plume', 'plumes', 'élastique', 'grelot', 'clochette', 'peluche', 'string', 'feather'], texte: 'Petites pièces ou fils ({trouve}). {name} mâchonne beaucoup : risque d\'ingestion.', source: 'corpsEtrangers' },
@@ -992,7 +997,7 @@ export default {
   careRisks: [
     { words: ['méthylisothiazolinone', 'methylisothiazolinone', 'methylchloroisothiazolinone'], label: 'Conservateurs de la famille des isothiazolinones', penalty: 20, d: 'Connus pour donner des allergies de peau chez l\'humain.', source: 'isothiazolinones' },
     { words: ['formaldéhyde', 'formaldehyde', 'dmdm hydantoin', 'bronopol', 'quaternium-15', 'imidazolidinyl urea', 'diazolidinyl urea'], label: 'Formaldéhyde, ou produit qui en libère', penalty: 20, d: 'Substance classée à risque pour la santé humaine en Europe.', source: 'formaldehyde' },
-    { words: ['parfum', 'fragrance', 'parfumé', 'linalool', 'limonene', 'citronellol', 'geraniol'], label: 'Parfum', penalty: 10, d: 'Les parfums donnent des allergies de peau chez l\'humain. Chez l\'animal, c\'est encore peu étudié. Les shampoings font partie des causes possibles d\'allergie.', source: 'dermatoUmn' },
+    { words: ['parfum', 'fragrance', 'parfumé', 'linalool', 'limonene', 'citronellol', 'geraniol'], label: 'Parfum', penalty: 10, d: 'Chez l\'humain, les parfums peuvent donner des allergies de peau. Chez l\'animal, c\'est encore peu étudié. Les shampoings font partie des causes possibles d\'allergie.', source: 'dermatoUmn' },
     { words: ['sodium lauryl sulfate', 'laurylsulfate de sodium', 'laurylsulfate'], label: 'Laurylsulfate de sodium (produit lavant)', penalty: 8, d: 'Classé irritant pour la peau et les yeux chez l\'humain. Avalé, il peut déranger le ventre de l\'animal.', source: 'vcaSoins' },
     { words: ['propylparaben', 'butylparaben', 'isopropylparaben', 'isobutylparaben', 'phenylparaben', 'benzylparaben', 'pentylparaben'], label: 'Certains parabènes', penalty: 6, d: 'Conservateurs limités ou interdits dans les produits de beauté pour humains en Europe.', source: 'parabenes' },
     { animal: 'une huile essentielle', animaux: 'des huiles essentielles', words: ['huile essentielle', 'huiles essentielles', 'essential oil'], label: 'Huile essentielle', penalty: 8, court: 'Certaines sont toxiques pour les animaux', d: 'Très concentrée. Certaines sont toxiques pour les animaux, surtout le chat.', source: 'pdsaHuiles' },

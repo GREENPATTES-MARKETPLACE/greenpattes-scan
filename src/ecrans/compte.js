@@ -88,7 +88,7 @@ export function compteBienvenue() {
       <div class="compte-accueil-corps">
         <div class="intro-illus">${illustrationAccueil()}</div>
         <h1>Votre compte GREENPATTES</h1>
-        <p>Il garde le profil de vos animaux et vos favoris, et vous donne accès à Premium. Un seul compte pour l'appli et greenpattes.com.</p>
+        <p>Il garde le profil de vos animaux et vos favoris, et vous donne accès à Premium. ${estDemo() ? 'Bientôt, le même compte servira pour l\'appli et greenpattes.com.' : 'Un seul compte pour l\'appli et greenpattes.com.'}</p>
       </div>
       <div class="intro-bas">
         <a class="bouton-hero" href="#/compte/inscription">Créer mon compte</a>
@@ -171,7 +171,7 @@ export function compteConnexion() {
         <button class="bouton-principal bloc" type="submit" id="l-envoyer">Se connecter</button>
       </form>
       <p class="centre lien-bas">Pas encore de compte ? <a href="#/compte/inscription">Créer mon compte</a></p>
-      <p class="note-locale">Utilisez le même e-mail et le même mot de passe que sur greenpattes.com.</p>
+      ${estDemo() ? '' : '<p class="note-locale">Utilisez le même e-mail et le même mot de passe que sur greenpattes.com.</p>'}
     </div>`,
     monter(racine, aller) {
       brancherVoir(racine);
@@ -222,7 +222,7 @@ export function compteOubli() {
             <a class="lien-secondaire" href="#/compte/connexion">Retour à la connexion</a>`;
         } else {
           corps.innerHTML = `<h2>Choisir un nouveau mot de passe</h2>
-            <p class="sous">Version de démonstration : le compte est enregistré sur ce téléphone, vous choisissez donc directement un nouveau mot de passe. Dans la version définitive, greenpattes.com vous enverra un lien par e-mail.</p>
+            <p class="sous">Vous choisissez directement un nouveau mot de passe. Dans la version définitive, greenpattes.com vous enverra un lien par e-mail.</p>
             <form class="formulaire form-oubli" id="form-oubli" novalidate>
               <div class="champ"><label for="o-email">E-mail du compte</label><input id="o-email" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="255" required></div>
               ${champMotDePasse('o-mdp', 'new-password', 'Nouveau mot de passe', '8 caractères au moins, avec des lettres et des chiffres.')}

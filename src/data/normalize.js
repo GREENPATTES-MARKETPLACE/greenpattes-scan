@@ -3,7 +3,12 @@
 
 const ENTITES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
 /** Décode les entités HTML parfois présentes dans les données ouvertes (« &gt; 270% »). */
-export const decode = (s) => String(s ?? '').replace(/&(#\d+|[a-z]+);/gi, (m, e) => (e[0] === '#' ? String.fromCharCode(parseInt(e.slice(1), 10)) : ENTITES[e.toLowerCase()] ?? m));
+// Texte UTF-8 lu comme du Latin-1 dans la base (« CrÃ©tins ») : remis en état quand c'est sans ambiguïté
+export function reparerEncodage(s) {
+  if (!/[ÃÂ][\u0080-\u00BF]/.test(s) || /[^\u0000-\u00FF]/.test(s)) return s;
+  try { return new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(s, (c) => c.charCodeAt(0))); } catch { return s; }
+}
+export const decode = (s) => reparerEncodage(String(s ?? '')).replace(/&(#\d+|[a-z]+);/gi, (m, e) => (e[0] === '#' ? String.fromCharCode(parseInt(e.slice(1), 10)) : ENTITES[e.toLowerCase()] ?? m));
 const first = (...vals) => vals.find((v) => v !== undefined && v !== null && v !== '');
 const num = (v) => {
   const n = typeof v === 'string' ? parseFloat(v.replace(',', '.')) : v;

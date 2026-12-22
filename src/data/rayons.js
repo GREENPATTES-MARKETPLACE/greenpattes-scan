@@ -41,7 +41,7 @@ const MENU_BRUT = [
     R('Habitat', 'couchage', ['Couchage', 'Griffoirs', 'Bac à litière', 'Arbres à chat', 'Enrichissement de l’habitat'], 'Couchage, griffoirs, bacs à litière'),
   ] },
   { id: 'cheval', libelle: 'Cheval', rayons: simple('cheval', [COMPLEMENTAIRES]) },
-  { id: 'rongeur', libelle: 'Rongeurs', aussi: ['lapin', 'cobaye', 'chinchilla'], rayons: simple('rongeur', [{ libelle: 'Lapin', id: 'lapin-alimentation', cat: 'lapin-alimentation' }]) },
+  { id: 'rongeur', libelle: 'Lapins et rongeurs', aussi: ['lapin', 'cobaye', 'chinchilla'], rayons: simple('rongeur', [{ libelle: 'Lapin', id: 'lapin-alimentation', cat: 'lapin-alimentation' }]) },
   { id: 'oiseau', libelle: 'Oiseaux', rayons: simple('oiseau') },
   { id: 'poisson', libelle: 'Poissons', rayons: simple('poisson') },
   { id: 'reptile', libelle: 'Reptiles', rayons: simple('reptile') },

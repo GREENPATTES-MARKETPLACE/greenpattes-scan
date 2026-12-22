@@ -10,7 +10,7 @@ import { familleDepuis } from '../scripts/catalogue.mjs';
 import rules from '../src/scoring/rules.js';
 
 test('menu : mêmes animaux que greenpattes.com, identifiants uniques, classements existants', () => {
-  assert.deepEqual(MENU.map((a) => a.libelle), ['Chien', 'Chat', 'Cheval', 'Rongeurs', 'Oiseaux', 'Poissons', 'Reptiles']);
+  assert.deepEqual(MENU.map((a) => a.libelle), ['Chien', 'Chat', 'Cheval', 'Lapins et rongeurs', 'Oiseaux', 'Poissons', 'Reptiles']);
   assert.equal(new Set(SOUS_RAYONS.map((r) => r.id)).size, SOUS_RAYONS.length);
   assert.ok(MENU.every((a) => a.rayons.length <= 6)); // tout tient sur un écran
   for (const r of SOUS_RAYONS) { assert.ok(rules.species[r.espece]); if (r.cat) assert.ok(CATEGORIES.some((c) => c.id === r.cat), r.cat); }

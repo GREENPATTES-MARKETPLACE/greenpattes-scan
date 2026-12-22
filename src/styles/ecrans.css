@@ -483,7 +483,7 @@ button.puce-age[aria-pressed="true"] { background: var(--accent); border-color: 
 .mdp-voir { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); min-height: 44px; min-width: 80px; padding: 0 10px; border: 0; border-radius: 10px; background: none; color: var(--vert); font-weight: 600; font-size: 14px; }
 .aide-champ { color: var(--texte-doux); font-size: 13px; }
 .coche { display: flex; align-items: flex-start; gap: 12px; font-size: 14.5px; line-height: 1.45; cursor: pointer; }
-.coche input { flex: none; width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--vert); }
+.coche input { flex: none; width: 24px; height: 24px; margin: 1px 0 0; accent-color: var(--vert); }
 .coche input[aria-invalid='true'] { outline: 2px solid var(--mauvais); outline-offset: 2px; }
 .erreur-form { margin: 0; padding: 10px 12px; border-radius: 12px; background: #FDECEC; color: #7A1A1A; font-weight: 600; font-size: 14.5px; }
 .erreur-form[hidden] { display: none; }

@@ -72,17 +72,24 @@ export function detectSpecies(p, rules = defaultRules) {
   for (const [id, sp] of Object.entries(rules.species)) if ((sp.tags || []).some((t) => tags.has(t))) return especeContredite(p, id, rules) || id;
   // Sans la marque : « Royal Canin » ne désigne pas une espèce (canin)
   const text = `${norm(p.name)} ${p._cat} ${p._desc}`;
-  let best = null, bestScore = 0;
+  let best = null, bestScore = 0, bestMots = [];
   for (const [id, sp] of Object.entries(rules.species)) {
-    let s = 0;
+    let s = 0; const mots = [];
     for (const w of sp.words) {
       const nw = norm(w);
       if (new RegExp(`(pour|for|special|spécial) (les |le |la |l'|votre |vos |jeunes |petits )?${escapeRe(nw)}(?=$|[^a-z0-9])`).test(text)) s += 3;
       else if (new RegExp(`(au|aux|a la|avec|with|saveur|gout) ${escapeRe(nw)}(?=$|[^a-z0-9])`).test(text)) s += 0; // saveur, pas espèce
       else if ((sp.ambigus || []).includes(w)) s += 0; // aussi un ingrédient (« Chicken & Ocean Fish ») : compte seulement après « pour »
-      else if (hasWord(text, nw)) s += 1;
+      else if (p.source === 'opf' && (rules.motsEspeceFaibles || []).includes(w)) s += 0; // base de tous les produits : « Bref mon beau lapin », « Les Lapins Crétins »
+      else if (hasWord(text, nw)) { s += 1; mots.push(w); }
     }
-    if (s > bestScore) { best = id; bestScore = s; }
+    if (s > bestScore) { best = id; bestScore = s; bestMots = mots; }
+  }
+  // Nom seul, sans « pour » : une gamme d'une seule espèce l'emporte (« Pedigree Lapin Carottes » est un aliment pour chien, saveur lapin)
+  // Seulement quand le mot trouvé est aussi une saveur ou un mot courant (« lapin ») : « Cesar gato » reste pour chat
+  if (best && bestScore < 3 && bestMots.every((w) => (rules.motsEspeceFaibles || []).includes(w))) {
+    const gammes = Object.entries(rules.gammesEspece || {}).filter(([, noms]) => hasAny(p._name || '', noms)).map(([k]) => k);
+    if (gammes.length === 1 && gammes[0] !== best) return gammes[0];
   }
   return best || especeAnnexe(p, rules);
 }
@@ -128,7 +135,8 @@ export function notPetProduct(p, target, rules = defaultRules) {
   // Sans catégorie : rien dans le nom n'évoque un animal ni une famille de produits pour animaux
   const nom = `${norm(p.name)} ${p._desc}`; // sans la marque (« Fer à Cheval » n'est pas un cheval)
   // « Shampooing », « Baume » ou « Jouet » seuls ne suffisent pas : cette base contient surtout des produits pour humains
-  const motsAnimaux = [...Object.values(rules.species).flatMap((s) => s.words), ...rules.familyWords.litieres, ...rules.motsAnimauxSurs];
+  const faibles = rules.motsEspeceFaibles || [];
+  const motsAnimaux = [...Object.values(rules.species).flatMap((s) => s.words).filter((w) => !faibles.includes(w)), ...rules.familyWords.litieres, ...rules.motsAnimauxSurs];
   return Boolean(norm(p.name)) && !hasAny(nom, motsAnimaux) && !hasAny(nom, rules.antiparasiteWords || []);
 }
 
@@ -435,7 +443,8 @@ function scoreComposition(p, speciesId, max, grid, rules, sources, ctx) {
   if (fi.ok || (/^carnivore/.test(fi.diet || '') && L?.premier?.groupe === 'animal')) {
     pts += grid.firstIngredient;
     // Chien : un ingrédient animal en premier n'est ni exigé ni récompensé, c'est donc une information et non une qualité
-    if (!fi.neutral) notes.push({ type: c.firstIngredientPart?.[speciesId] === 1 ? 'info' : 'plus', titre: fi.diet === 'herbivore' ? 'Des fibres longues en premier' : 'Un ingrédient animal en premier', court: premier, text: fi.diet === 'herbivore' ? `Le premier ingrédient est une source de fibres longues : ${premier}` : `Le premier ingrédient, donc le plus présent, vient d'un animal : ${premier}` });
+    // Premier ingrédient flou (« viandes et sous-produits animaux ») : information, pas une qualité (il est compté flou plus bas). Points inchangés.
+    if (!fi.neutral) notes.push({ type: c.firstIngredientPart?.[speciesId] === 1 || L?.premier?.categorie ? 'info' : 'plus', titre: fi.diet === 'herbivore' ? 'Des fibres longues en premier' : 'Un ingrédient animal en premier', court: premier, text: fi.diet === 'herbivore' ? `Le premier ingrédient est une source de fibres longues : ${premier}` : `Le premier ingrédient, donc le plus présent, vient d'un animal : ${premier}` });
   } else {
     pts += grid.firstIngredient * (c.firstIngredientPart?.[speciesId] || 0);
     // Chien : aucune source ne fixe un premier ingrédient animal ; c'est une information, pas un reproche
@@ -767,8 +776,10 @@ function compatibility(p, profile, targetSpecies, rules, sources, { verdict = tr
     for (const q of Object.keys(P.questions)) if (profile[q] !== undefined && profile[q] !== null) flags.add(`${q}:${profile[q]}`);
     // compatibilité avec les anciens profils
     if (profile.silhouette === 'surpoids') flags.add('silhouette:surpoids');
+    // Produit fait pour une autre espèce : l'alerte d'espèce suffit, pas de conseil de quantité ou de santé
+    const autreEspece = targetSpecies && profile.species && targetSpecies !== profile.species;
     for (const r of P.regles) {
-      if (!flags.has(r.si) || !r.familles.includes(p.family)) continue;
+      if (autreEspece || !flags.has(r.si) || !r.familles.includes(p.family)) continue;
       if (r.ageMaxMois && !(Number.isFinite(profile.ageMonths) && profile.ageMonths <= r.ageMaxMois)) continue;
       if (r.absents && hasAny(p._allRaw, r.absents)) continue;
       let trouve = [];

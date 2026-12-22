@@ -8,10 +8,11 @@ const pct = (n) => `${String(Math.round(n * 10) / 10).replace('.', ',')} %`;
 
 export function analyserPourAnimal(r, profil, rules, sources) {
   if (!profil?.species) return null;
+  if (r.missing?.includes('notPet')) return null; // pas un produit pour animal : aucune analyse pour lui
   const T = rules.texts.animal;
   const nom = profil.name || 'votre animal';
   const E = rules.species[profil.species];
-  const v = { nom, espece: E.label.toLowerCase(), pluriel: rules.pluriels[profil.species] };
+  const v = { nom, espece: E.label.toLowerCase(), pluriel: rules.pluriels[profil.species], e: profil.sexe === 'femelle' ? 'e' : '' };
   const src = (k) => (sources[k] ? { key: k, titre: sources[k].titre, court: sources[k].court, url: sources[k].url } : undefined);
   const lignes = r.compatibility || [];
   const de = (sujet) => lignes.filter((l) => l.sujet === sujet);
@@ -56,7 +57,8 @@ export function analyserPourAnimal(r, profil, rules, sources) {
     for (const l of de('allergie')) ajoute(etatDe(l), T.allergies, l.text, l.source);
     const vues = de('allergie').map((l) => l.allergene);
     const absents = profil.allergies.filter((a) => rules.allergens[a] && !vues.includes(a)).map((a) => rules.allergens[a].label);
-    if (absents.length) ajoute(inconnus.length ? 'inconnu' : 'ok', T.allergies, fill(inconnus.length ? T.allergieInconnue : T.allergieAbsente, { ...v, liste: absents.join(', ') }));
+    const sansListe = !r.composition?.lignes?.length || r.missing?.some((m) => ['ingredients', 'unreadable'].includes(m));
+    if (absents.length) ajoute(sansListe || inconnus.length ? 'inconnu' : 'ok', T.allergies, fill(sansListe ? T.allergieSansListe : inconnus.length ? T.allergieInconnue : T.allergieAbsente, { ...v, liste: absents.join(', ') }));
   }
 
   // 4. Âge
@@ -68,6 +70,10 @@ export function analyserPourAnimal(r, profil, rules, sources) {
     else ajoute('info', T.age, fill(T.ageInconnu, v));
   }
 
+  // Graisses au-dessus du repère d'un adulte qui doit éviter de reprendre du poids : jamais « vérifié, rien à signaler » sur ce point
+  const repereGras = rules.nutrition.curseurs.fat.repere[profil.species];
+  const grasPourLui = repereGras && Number.isFinite(profil.ageMonths) && profil.ageMonths > rules.lifeStages.young.maxMonths && r.nutriments?.fat > repereGras;
+  const surveilleGras = grasPourLui && (profil.silhouette === 'surpoids' || profil.neutered === true || String(profil.sterilise) === 'true');
   // 5. Protéines et graisses, comparées au minimum conseillé pour LUI (âge, activité)
   const ref = rules.nutrition.bySpecies[profil.species];
   if (r.family === 'alimentation' && convientEspece && ref?.jeune && r.nutriments && !r.complementaire && Number.isFinite(profil.ageMonths)) {
@@ -83,7 +89,7 @@ export function analyserPourAnimal(r, profil, rules, sources) {
     const bas = [r.nutriments.protein < pr ? 'protéines' : '', r.nutriments.fat < gr ? 'graisses' : ''].filter(Boolean);
     // Entre le minimum d'un animal actif et celui d'un animal calme : « un peu juste », comme sur le curseur, pas une alerte
     const juste = !jeune && bas.length === 1 && bas[0] === 'protéines' && r.nutriments.protein >= ref.protein[0];
-    ajoute(juste ? 'verif' : bas.length ? 'attention' : 'ok', T.nutrition, fill(juste ? (calme ? T.nutritionJuste : T.nutritionJusteInconnu) : bas.length ? T.nutritionBas : T.nutritionOk, { ...v, qui: bas.length ? quiBas : qui, bas: bas.join(' et '), p: pct(r.nutriments.protein), pm: pct(pr), g: pct(r.nutriments.fat), gm: pct(gr) }), src('fediaf'));
+    ajoute(juste ? 'verif' : bas.length ? 'attention' : surveilleGras ? 'info' : 'ok', T.nutrition, fill(juste ? (calme ? T.nutritionJuste : T.nutritionJusteInconnu) : bas.length ? T.nutritionBas : T.nutritionOk, { ...v, qui: bas.length ? quiBas : qui, bas: bas.join(' et '), p: pct(r.nutriments.protein), pm: pct(pr), g: pct(r.nutriments.fat), gm: pct(gr) }), src('fediaf'));
   }
 
   if (r.supplement) ajoute('inconnu', T.complement, fill(T.complementAvis, v));
@@ -97,8 +103,6 @@ export function analyserPourAnimal(r, profil, rules, sources) {
   for (const l of de('poids')) ajoute(etatDe(l), T.poids, l.text, l.source);
 
   // Surpoids : les graisses et la quantité comptent, même quand le minimum est couvert
-  const repereGras = rules.nutrition.curseurs.fat.repere[profil.species];
-  const grasPourLui = repereGras && Number.isFinite(profil.ageMonths) && profil.ageMonths > rules.lifeStages.young.maxMonths && r.nutriments?.fat > repereGras;
   const phraseRepere = grasPourLui ? ` C'est plus que le repère d'un manuel vétérinaire pour un adulte qui doit éviter de reprendre du poids (${repereGras} %).` : '';
   if (profil.silhouette === 'surpoids' && r.family === 'alimentation' && convientEspece && Number.isFinite(r.nutriments?.fat)) ajoute('verif', T.poids, fill(T.poidsGraisses, { ...v, g: pct(r.nutriments.fat), repere: phraseRepere }), src(grasPourLui ? 'tollObesite' : 'nrc2006'));
   else if ((profil.neutered === true || String(profil.sterilise) === 'true') && r.family === 'alimentation' && convientEspece && ['chien', 'chat'].includes(profil.species) && Number.isFinite(r.nutriments?.fat)) ajoute('info', T.poids, fill(T.poidsSterilise, { ...v, g: pct(r.nutriments.fat), repere: phraseRepere }), src(grasPourLui ? 'tollObesite' : 'verbruggheObesite'));
@@ -108,7 +112,8 @@ export function analyserPourAnimal(r, profil, rules, sources) {
   // Plusieurs remarques sur sa santé : une seule rubrique
   const vus = new Set();
   for (const l of autres) { if (vus.has(l.text)) continue; vus.add(l.text); ajoute(etatDe(l), T.sante, l.text, l.source); }
-  const points = (profil.sante || []).map((x) => rules.profil.sante[x]).filter(Boolean);
+  const pourFamille = rules.profil.santeParFamille?.[r.family];
+  const points = (profil.sante || []).filter((x) => !pourFamille || pourFamille.includes(x)).map((x) => rules.profil.sante[x]).filter(Boolean);
   if (points.length && r.family !== 'jouets' && !autreEspece) ajoute('inconnu', T.sante, fill(T.santeInconnue, { ...v, liste: points.join(', ').toLowerCase() }));
 
   // 8. Accessoires : ce que l'appli ne peut pas voir
