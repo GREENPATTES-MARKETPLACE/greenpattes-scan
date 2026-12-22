@@ -1710,3 +1710,23 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
 ### À faire par Chloé
 - Rien de nouveau. Questions ouvertes : soin « Excellent » avec des ingrédients inconnus, « protéines animales » comme nom flou, 49 au plus pour les huiles essentielles à dose inconnue, comparateur et alternatives sur la fiche.
+
+## 22 décembre 2026, 15 h 58 (séance programmée de 15 h 47) — Quantité du premier ingrédient mieux lue
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Phase A : il ne reste que le rapport final du 31/12.
+### Constat
+- Exploration de 800 aliments et friandises parmi les plus scannés en France (pages 1 à 8 d'Open Pet Food Facts, nouvelles pages 4 à 8), analysés pour un chien allergique au bœuf et une chatte stérilisée de 10 ans : aucune erreur de calcul, aucun texte cassé, aucun produit illisible noté.
+- Revue visuelle en 390 px de l'accueil, de l'aide, de l'espace vétérinaires, des pages fabricants, photo, favoris, rappels, besoins, Premium, CGU et compte : rien de coupé, rien qui déborde.
+- **Erreur trouvée** : « Mâch'sticks Pomme & Eucalyptus » (Edgard Cooper) affichait « Quantités en partie indiquées : pas celle du premier ingrédient » alors que l'étiquette dit « pommes de terre (séchées, 39 %) ». Même défaut pour « viandes (min 55 % dont veau min 4 %) », « viandes (au total 95 %, dont bœuf 26 %) » et « poulet (dont dos et coffre)(20 %) ».
+### Fait
+- Ces quatre façons d'écrire la quantité sont lues. Une partie nommée (« dont poulet 4 % ») ne compte toujours pas comme la quantité de toute la catégorie, ni « viandes (poulet, 4 %) ».
+- **Méthode 2.13-provisoire** : les recettes concernées gagnent les points de la quantité indiquée. Sur les 800 produits, aucune note affichée ne change (les deux produits notés concernés restent plafonnés à 74 par les substances ajoutées non indiquées, les deux autres restent « En cours d'analyse » faute d'analyse fiable).
+### Vérifié
+- 367 tests (4 nouveaux, `test/quantites.test.js`), build sans avertissement, vocabulaire conforme, accessibilité (axe-core) sans problème.
+- Les 800 produits comparés avant et après, pour le chien et la chatte : statut, note et verdict identiques.
+- Fiche Mâch'sticks capturée en 390 et 1280 px, regardée : « Quantité indiquée 39 % » dans les qualités, pas de débordement. Pas de relecture indépendante (petit changement).
+### Décision
+- Huile d'eucalyptus à 0,05 % dans une friandise pour chien : rien ajouté. Cela rejoint la question ouverte sur les huiles essentielles, en attente de Chloé.
+### Prochaine tâche
+- Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau. Questions ouvertes : soin « Excellent » avec des ingrédients inconnus, « protéines animales » comme nom flou, 49 au plus pour les huiles essentielles à dose inconnue, comparateur et alternatives sur la fiche.

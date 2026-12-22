@@ -111,7 +111,7 @@ export const sources = {
 };
 
 export default {
-  version: '2.12-provisoire',
+  version: '2.13-provisoire',
   date: '2026-12-21',
   provisional: true,
   provisionalNotice: 'Méthode provisoire, publique et sourcée : elle peut évoluer. Elle ne remplace pas l\'avis d\'un vétérinaire.',
@@ -129,6 +129,7 @@ export default {
     { version: '2.7-provisoire', date: '2026-12-21', note: 'Savon ou shampoing dont la liste ne cite rien qui lave : pas de note, car la liste est sans doute incomplète. Bâtonnets à mâcher et crèmes à lécher : jugés comme des friandises, et non comme des repas.' },
     { version: '2.8-provisoire', date: '2026-12-21', note: 'Écorce de saule reconnue : un point « à vérifier » pour le chat, car elle contient de quoi faire de l\'aspirine et le chat y est très sensible. Aucune note ne change.' },
     { version: '2.10-provisoire', date: '2026-12-22', note: 'Un foin rangé à la fois pour lapin et pour rongeurs vaut pour les deux. Un produit pour « les rongeurs » en général est « à vérifier » pour un cobaye ou un chinchilla, au lieu d\'une alerte. Aucune note ne change.' },
+    { version: '2.13-provisoire', date: '2026-12-22', note: 'Quantité du premier ingrédient mieux lue quand un mot l\'accompagne : « pommes de terre (séchées, 39 %) », « viandes (min 55 %) », « viandes (au total 95 %) », ou une parenthèse à part (« poulet (dont dos et coffre)(20 %) »). Une partie nommée (« dont poulet 4 % ») ne compte toujours pas comme la quantité de la catégorie. Quelques recettes gagnent les points de la quantité indiquée.' },
     { version: '2.12-provisoire', date: '2026-12-22', note: 'Accessoires mieux reconnus (harnais et vêtements, chatières, tapis éducateurs, gamelles et mangeoires) : ils ne sont plus pris pour des aliments. « Spot on » sans trait d\'union reconnu comme antiparasitaire. « Chatière » rangée pour le chat. « Copeaux » seul ne suffit plus à faire d\'un produit sans catégorie un produit pour animal. Premier ingrédient animal écrit en allemand, néerlandais ou anglais en un seul mot (« Hühnerfleisch », « Entenbrustfilet », « carp ») reconnu, et lanières de viande séchée (« in Streifen », « strips ») rangées dans les friandises : quelques produits jusque-là « En cours d\'analyse » sont notés. Aucune note existante ne change.' },
     { version: '2.11-provisoire', date: '2026-12-22', note: 'Substance signalée vue seulement dans le nom du produit (« Chocolat pour petit chien ») : l\'alerte dit que le nom l\'annonce, sans affirmer que le produit en contient. Aucune note ne change.' },
     { version: '2.9-provisoire', date: '2026-12-22', note: 'Un nom comme « lapin » ou « souris » ne suffit plus à dire qu\'un produit de la base de tous les produits est pour un animal. Une saveur dans le nom (« Pedigree Lapin ») ne fait plus croire à un aliment pour lapin. L\'analyse pour l\'animal ne parle plus que des points de santé qui concernent la famille du produit. Aucune note ne change.' },
@@ -846,6 +847,8 @@ export default {
       categoriePrecisee: 0.25, // « viandes et sous-produits animaux (dont poulet 4 %) » : une petite partie seulement est nommée
       precisionBonne: 0.8,     // au-dessus : point fort
       partFiable: 0.6,         // part d'ingrédients compris en dessous de laquelle aucune note n'est donnée
+      // Mots sur la préparation d'un ingrédient, suivis de sa quantité : « pommes de terre (séchées, 39 %) »
+      etatsIngredient: 's[ée]ch[ée]e?s?|d[ée]shydrat[ée]e?s?|fra[iî]s|fra[iî]che?s?|cuite?s?|crue?s?|en poudre|moulue?s?|broy[ée]e?s?|hydrolys[ée]e?s?|bio|dried|dehydrated|fresh|cooked|getrocknet|frisch',
     },
     source: { firstIngredient: 'macdonald1984', named: 'reg767', percentages: 'reg767', noSugar: 'glucides2024' },
     noSugarByDiet: { herbivore: 'lapinNutrition', granivore: 'koutsos2001' },

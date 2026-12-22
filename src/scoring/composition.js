@@ -56,6 +56,8 @@ function parentheses(t) {
 }
 const couper = (t, max) => (t.length > max ? `${t.slice(0, max).replace(/\s+\S*$/, '')}…` : t);
 const PC = /(\d+(?:[.,]\d+)?)\s*[%℅]/;
+// « min 55 % », « au total 95 % » : la quantité totale de l'ingrédient, annoncée avec un mot devant
+const PRE_PC = '(?:(?:min(?:imum)?\\.?|au total|total|env(?:iron)?\\.?)\\s*)?';
 const nb = (x) => parseFloat(String(x).replace(',', '.'));
 // Phrases d'emballage, constituants et répartitions du paquet : jamais des ingrédients
 const PAS_INGREDIENT = /^(www\.|servir |biologique$|\d?peche durable|mode d.{0,3}emploi)|^((contains?|contient) )?(no |sans |without |ohne |aucun)|^(proteines?( brutes?)? ?:? ?\d|(protein|fettgehalt|roh(asche|faser|fett|protein)|feuchtigkeit|calcium|phosphor)\b[^a-z]*\d|(taux d')?humidite|vitamines? ui|matieres? (grasses|inorganiques?|minerales? ?:? ?\d)|cendres|glucides?( totaux)?\b[^a-z]*\d|sucres? totaux|(cellulose|fibres?) brutes?|teneur|conformes? a la|adjuvants?$|constituants?|masse volumique|energie|omega|a (utiliser|consommer|conserver)|conserver|voir |peut contenir|kann spuren|may contain|ration|pour un |poids|par kg|lot\b|fabrique|tableau \d|granulometrie|consultez|recommandees? ?:|additi[a-z]* ?-|bouchees representant|\d[\d ]*([.,]\d+)? ?(u\.? ?i\.?|mg|iu)\b|sulfate de man|(minimum|maximum)$|\(?(i|mn|zn|se|cu|fe|co) ?: ?\d|ingredients? (naturel|d'origine)|(sech|deshydrat|entier|frais|fraiche)[a-z]*$|mg\/kg|pauvre en|(de |des )?(biscuits|croquettes|coeurs|carres|poissons|batonnets|morceaux|etoiles?)( [a-z]+)? (au |aux |a la |a l')|des (biscuits|croquettes)|aliment (complet|complementaire))/;
@@ -138,9 +140,15 @@ export function lireComposition(p, famille, espece, rules, sources = {}) {
     const apresDont = (hors.match(/\bdont\b.*$/i) || [''])[0];
     let percent = tete ? nb(tete[1]) : undefined;
     let precision = [apresDont, dans].filter(Boolean).join(' ; ');
-    const seul = dans.match(/^(\d+(?:[.,]\d+)?)\s*[%℅](.*)$/);
+    const seul = dans.match(new RegExp(`^${PRE_PC}(\\d+(?:[.,]\\d+)?)\\s*[%℅](.*)$`, 'i'));
     if (percent === undefined && PC.test(avantDont)) percent = nb(avantDont.match(PC)[1]);
     if (percent === undefined && seul && /^\s*($|[,;(]|dont|min|max|incl|env)/i.test(seul[2])) { percent = nb(seul[1]); precision = propre(seul[2]); }
+    // « pommes de terre (séchées, 39 %) » : un mot sur la préparation, puis la quantité de l'ingrédient lui-même
+    const etat = dans.match(new RegExp(`^(${L.etatsIngredient})\\s*,\\s*(\\d+(?:[.,]\\d+)?)\\s*[%℅]\\s*$`, 'i'));
+    if (percent === undefined && etat) { percent = nb(etat[2]); precision = propre(etat[1]); }
+    // « poulet (dont dos et coffre)(20 %) » : une parenthèse à part qui ne contient que la quantité
+    const aPart = dans.split(/\s*;\s*/).slice(1).find((x) => new RegExp(`^${PRE_PC}\\d+(?:[.,]\\d+)?\\s*[%℅]$`, 'i').test(x));
+    if (percent === undefined && aPart) { percent = nb(aPart.match(PC)[1]); precision = propre(dans.split(/\s*;\s*/).filter((x) => x !== aPart).join(', ')); }
     const parts = [...precision.matchAll(new RegExp(PC.source, 'g'))].map((m) => nb(m[1]));
     const somme = parts.reduce((x, y) => x + y, 0);
     if (percent === undefined && !g?.categorie && parts.length > 1 && !/\b(dont|incl|davon|min)|[ée]quival/i.test(precision) && somme <= 100) percent = Math.round(somme * 10) / 10;
