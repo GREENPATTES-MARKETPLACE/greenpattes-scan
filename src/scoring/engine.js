@@ -263,6 +263,8 @@ export function detectFamily(p, rules = defaultRules) {
   const aliment = (Number.isFinite(p.analysis?.protein) && Number.isFinite(p.analysis?.fat)) || Boolean(p._lue)
     // « Peau et pelage » dans la base des aliments : une gamme de croquettes, pas un soin
     || (p.source === 'opff' && findWords(text, rules.familyWords.soins).every((w) => w === 'pelage'));
+  const L = rules.friandisesLanieres;
+  if (L && hasAny(p._name, L.words) && !hasAny(`${p._name} ${p._cat}`, [...L.sauf, ...rules.nutrition.wetWords])) return 'friandises';
   for (const fam of ['litieres', 'soins', 'jouets', 'friandises']) if (!(aliment && fam === 'soins') && hasAny(fam === 'jouets' && deBase ? `${p._name} ${p._desc}` : text, rules.familyWords[fam])) return fam;
   return 'alimentation';
 }

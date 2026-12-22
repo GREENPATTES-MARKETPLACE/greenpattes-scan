@@ -1684,7 +1684,7 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 ### À faire par Chloé
 - Rien de nouveau. Questions ouvertes : soin « Excellent » avec des ingrédients inconnus, « protéines animales » comme nom flou, 49 au plus pour les huiles essentielles à dose inconnue, comparateur et alternatives sur la fiche.
 
-## 22 décembre 2026, 13 h 25 (séance programmée de 12 h 47) — Accessoires mieux reconnus
+## 22 décembre 2026, 13 h 05 (séance programmée de 12 h 47) — Accessoires mieux reconnus, étiquettes étrangères
 Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Phase A : il ne reste que le rapport final du 31/12.
 ### Constat
 - Exploration de 133 vrais soins, litières, jouets et accessoires (Open Products Facts et Open Pet Food Facts), analysés pour une chatte stérilisée de 10 ans. Pas d'erreur de calcul, mais des produits mal rangés :
@@ -1696,11 +1696,14 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Accessoires reconnus par leurs catégories (vêtements et harnais, chatières, tapis éducateurs, gamelles et mangeoires). « Spot on » reconnu comme antiparasitaire, donc jamais noté. « Chatière » rangée pour le chat.
 - La matière d'un accessoire n'est plus cherchée dans la marque. Matière devinée d'après le nom seul : l'analyse dit « Seul le nom du produit parle de sa matière. La fiche ne donne pas la liste complète : demandez au vendeur. » Jamais « Rien de gênant » dans ce cas.
 - « Copeaux » seul ne fait plus d'une fiche sans catégorie un produit pour animal (« Pas un produit pour animal ? »). « Litière copeaux de bois » reste une litière.
-- **Méthode 2.12-provisoire**, aucune note ne change.
+- **Étiquettes en allemand, néerlandais ou anglais** (exploration de 541 aliments parmi les plus scannés en Allemagne, Espagne, Belgique, Italie et Royaume-Uni) : un premier ingrédient animal écrit en un seul mot (« Hühnerfleisch », « Entenbrustfilet », « gevogelte-eiwit », « Fresh carp ») bloquait la note (« En cours d'analyse ») alors que toutes les données étaient là. Il est reconnu, et l'appli ne dit plus « nous ne connaissons pas : Entenbrustfilet ». Cacahuètes et sirop de glucose reconnus comme ingrédients non animaux.
+- **Lanières de viande séchée** (« Hühnerbrust in Streifen », « strips », « jerky ») rangées dans les friandises, sauf si le nom parle de sauce ou de gelée. Avant, une fois notée, la lanière de poulet aurait été jugée comme un repas complet (« Pas assez de graisses pour un chiot »).
+- **Méthode 2.12-provisoire**. Aucune note existante ne change. 3 produits jusque-là « En cours d'analyse » sont notés (lanières de poulet et de canard 74/100, croquettes Carnilove carpe et truite 74/100), et une friandise à mâcher en cuir (« rawhide ») 74/100.
 ### Vérifié
-- 359 tests (7 nouveaux), build sans avertissement, vocabulaire conforme, accessibilité (axe-core) sans problème.
-- 447 produits (133 ci-dessus et les 400 aliments les plus scannés en France), analysés pour une chatte, un chiot allergique au poulet et une cobaye, avant et après : seuls les 7 produits visés changent, **aucune note ne change**.
-- Fiches du harnais, de la chatière et du « Spot on » capturées en 390 et 1280 px avec une chatte enregistrée, regardées : lisibles, pas de débordement, aucune erreur. Pas de relecture indépendante (petit changement).
+- Les 988 produits (447 ci-dessus et 541 d'autres pays européens), pour une chatte et un chiot, avant et après la seconde partie : seuls ces 4 produits changent. Les étiquettes trop peu lisibles (néerlandais en grande partie) restent « En cours d'analyse ».
+- 363 tests (11 nouveaux), build sans avertissement, vocabulaire conforme, accessibilité (axe-core) sans problème.
+- 447 produits (133 ci-dessus et les 400 aliments les plus scannés en France), analysés pour une chatte, un chiot allergique au poulet et une cobaye, avant et après la première partie : seuls les 7 produits visés changent, **aucune note ne change**.
+- Fiches du harnais, de la chatière, du « Spot on », de la lanière de poulet et des croquettes Carnilove capturées en 390 et 1280 px avec une chatte enregistrée, regardées : lisibles, pas de débordement, aucune erreur. Pas de relecture indépendante (petit changement).
 ### Décisions
 - Litière avec un désinfectant (« chlorure d'alkyl diméthylbenzylammonium 0,1 % ») : aucune source vétérinaire trouvée sur ce produit dans une litière, rien ajouté.
 ### Prochaine tâche
