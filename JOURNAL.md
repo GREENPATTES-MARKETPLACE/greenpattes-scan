@@ -1683,3 +1683,27 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
 ### À faire par Chloé
 - Rien de nouveau. Questions ouvertes : soin « Excellent » avec des ingrédients inconnus, « protéines animales » comme nom flou, 49 au plus pour les huiles essentielles à dose inconnue, comparateur et alternatives sur la fiche.
+
+## 22 décembre 2026, 13 h 25 (séance programmée de 12 h 47) — Accessoires mieux reconnus
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Phase A : il ne reste que le rapport final du 31/12.
+### Constat
+- Exploration de 133 vrais soins, litières, jouets et accessoires (Open Products Facts et Open Pet Food Facts), analysés pour une chatte stérilisée de 10 ans. Pas d'erreur de calcul, mais des produits mal rangés :
+  - un harnais, une chatière, des tapis éducateurs et un perchoir avec gamelle étaient pris pour des **aliments** (« La liste des ingrédients manque »).
+  - « Spot on für Hunde » (pipette antiparasitaire) était pris pour un aliment : seul « spot-on » avec un trait d'union était reconnu.
+  - la marque « Vitakraft » était lue comme une matière (« kraft », donc « Carton ou papier »). Le harnais affichait alors « Rien de gênant trouvé pour Mimi » sans rien savoir de ses matières.
+  - « Copeaux de savon de Marseille » (sans catégorie) était pris pour une litière.
+### Fait
+- Accessoires reconnus par leurs catégories (vêtements et harnais, chatières, tapis éducateurs, gamelles et mangeoires). « Spot on » reconnu comme antiparasitaire, donc jamais noté. « Chatière » rangée pour le chat.
+- La matière d'un accessoire n'est plus cherchée dans la marque. Matière devinée d'après le nom seul : l'analyse dit « Seul le nom du produit parle de sa matière. La fiche ne donne pas la liste complète : demandez au vendeur. » Jamais « Rien de gênant » dans ce cas.
+- « Copeaux » seul ne fait plus d'une fiche sans catégorie un produit pour animal (« Pas un produit pour animal ? »). « Litière copeaux de bois » reste une litière.
+- **Méthode 2.12-provisoire**, aucune note ne change.
+### Vérifié
+- 359 tests (7 nouveaux), build sans avertissement, vocabulaire conforme, accessibilité (axe-core) sans problème.
+- 447 produits (133 ci-dessus et les 400 aliments les plus scannés en France), analysés pour une chatte, un chiot allergique au poulet et une cobaye, avant et après : seuls les 7 produits visés changent, **aucune note ne change**.
+- Fiches du harnais, de la chatière et du « Spot on » capturées en 390 et 1280 px avec une chatte enregistrée, regardées : lisibles, pas de débordement, aucune erreur. Pas de relecture indépendante (petit changement).
+### Décisions
+- Litière avec un désinfectant (« chlorure d'alkyl diméthylbenzylammonium 0,1 % ») : aucune source vétérinaire trouvée sur ce produit dans une litière, rien ajouté.
+### Prochaine tâche
+- Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau. Questions ouvertes : soin « Excellent » avec des ingrédients inconnus, « protéines animales » comme nom flou, 49 au plus pour les huiles essentielles à dose inconnue, comparateur et alternatives sur la fiche.

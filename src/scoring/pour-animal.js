@@ -122,6 +122,8 @@ export function analyserPourAnimal(r, profil, rules, sources) {
   if (r.family === 'jouets' && r.matieres) {
     if (!r.matieres.length && !r.autresMatieres?.length) ajoute('inconnu', T.matieres, T.matieresAbsentes);
     else if (r.autresMatieres?.length || r.matieres.some((m) => m.type === 'inconnue')) ajoute('inconnu', T.matieres, T.matieresFloues);
+    // Matière devinée d'après le nom seulement (« Chatière avec puce électronique ») : la liste complète n'est pas connue
+    else if (r.matieresDuNom) ajoute('inconnu', T.matieres, T.matieresDuNom);
     const mache = String(profil.machonneur) === 'true';
     if (mache && r.aMacher) ajoute('verif', T.sante, fill(T.machonne, v), src('corpsEtrangers'));
   }

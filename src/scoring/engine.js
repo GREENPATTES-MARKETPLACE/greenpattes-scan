@@ -146,7 +146,7 @@ export function notPetProduct(p, target, rules = defaultRules) {
   const nom = `${norm(p.name)} ${p._desc}`; // sans la marque (« Fer à Cheval » n'est pas un cheval)
   // « Shampooing », « Baume » ou « Jouet » seuls ne suffisent pas : cette base contient surtout des produits pour humains
   const faibles = rules.motsEspeceFaibles || [];
-  const motsAnimaux = [...Object.values(rules.species).flatMap((s) => s.words).filter((w) => !faibles.includes(w)), ...rules.familyWords.litieres, ...rules.motsAnimauxSurs];
+  const motsAnimaux = [...Object.values(rules.species).flatMap((s) => s.words).filter((w) => !faibles.includes(w)), ...rules.familyWords.litieres.filter((w) => !(rules.motsLitiereFaibles || []).includes(w)), ...rules.motsAnimauxSurs];
   return Boolean(norm(p.name)) && !hasAny(nom, motsAnimaux) && !hasAny(nom, rules.antiparasiteWords || []);
 }
 
@@ -256,7 +256,7 @@ export function detectFamily(p, rules = defaultRules) {
   const deBase = p.source === 'opff' || [...tags].some((t) => /(^|[-:])(foods?|feed)(-|$)/.test(t) && !rules.familyTagParts.jouets.some((x) => t.includes(x)));
   for (const [fam, parts] of Object.entries(rules.familyTagParts || {})) {
     if (fam === 'jouets' && deBase) continue;
-    if ([...tags].some((t) => !/food|feed/.test(t) && parts.some((part) => t.includes(part)))) return fam;
+    if ([...tags].some((t) => !/food|feed(?!ers?(-|$))/.test(t) && parts.some((part) => t.includes(part)))) return fam; // « feeders » (mangeoires) n'est pas un aliment
   }
   const text = `${p._name} ${p._cat} ${p._desc}`;
   // Un produit qui déclare ses protéines et ses matières grasses est un aliment, même s'il parle de pelage
@@ -1017,7 +1017,7 @@ function analyser(product, profile, rules, sources) {
 
   // Jouets et accessoires : matériaux et points à vérifier, sans note
   if (rules.families[family].sansNote) {
-    return { ...base, status: 'insufficient', missing: ['sansNote'], missingText: rules.texts.sansNote, score: null, level: null, criteria: [], constats: constatsJouet(p, rules, sources), sourcesMatieres: Object.fromEntries(['bacJaune', 'directiveVerte', 'chrome6'].map((k) => [k, src(rules, sources, k)])), ...(({ liste, autres }) => ({ matieres: liste, autresMatieres: autres }))(lireMatieres([p.ingredientsText, p.materials].filter(Boolean).join(', ') || p._desc || p._name, sources, Boolean(p.ingredientsText || p.materials))), alerts, compatibility: compat };
+    return { ...base, status: 'insufficient', missing: ['sansNote'], missingText: rules.texts.sansNote, score: null, level: null, criteria: [], constats: constatsJouet(p, rules, sources), sourcesMatieres: Object.fromEntries(['bacJaune', 'directiveVerte', 'chrome6'].map((k) => [k, src(rules, sources, k)])), ...(({ liste, autres }) => ({ matieres: liste, autresMatieres: autres }))(lireMatieres([p.ingredientsText, p.materials].filter(Boolean).join(', ') || p._desc || norm(p.name), sources, Boolean(p.ingredientsText || p.materials))), matieresDuNom: !(p.ingredientsText || p.materials || p._desc), alerts, compatibility: compat };
   }
 
   // Données suffisantes ?

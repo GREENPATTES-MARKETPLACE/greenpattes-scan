@@ -109,7 +109,7 @@ export const sources = {
 };
 
 export default {
-  version: '2.11-provisoire',
+  version: '2.12-provisoire',
   date: '2026-12-21',
   provisional: true,
   provisionalNotice: 'Méthode provisoire, publique et sourcée : elle peut évoluer. Elle ne remplace pas l\'avis d\'un vétérinaire.',
@@ -127,6 +127,7 @@ export default {
     { version: '2.7-provisoire', date: '2026-12-21', note: 'Savon ou shampoing dont la liste ne cite rien qui lave : pas de note, car la liste est sans doute incomplète. Bâtonnets à mâcher et crèmes à lécher : jugés comme des friandises, et non comme des repas.' },
     { version: '2.8-provisoire', date: '2026-12-21', note: 'Écorce de saule reconnue : un point « à vérifier » pour le chat, car elle contient de quoi faire de l\'aspirine et le chat y est très sensible. Aucune note ne change.' },
     { version: '2.10-provisoire', date: '2026-12-22', note: 'Un foin rangé à la fois pour lapin et pour rongeurs vaut pour les deux. Un produit pour « les rongeurs » en général est « à vérifier » pour un cobaye ou un chinchilla, au lieu d\'une alerte. Aucune note ne change.' },
+    { version: '2.12-provisoire', date: '2026-12-22', note: 'Accessoires mieux reconnus (harnais et vêtements, chatières, tapis éducateurs, gamelles et mangeoires) : ils ne sont plus pris pour des aliments. « Spot on » sans trait d\'union reconnu comme antiparasitaire. « Chatière » rangée pour le chat. « Copeaux » seul ne suffit plus à faire d\'un produit sans catégorie un produit pour animal. Aucune note ne change.' },
     { version: '2.11-provisoire', date: '2026-12-22', note: 'Substance signalée vue seulement dans le nom du produit (« Chocolat pour petit chien ») : l\'alerte dit que le nom l\'annonce, sans affirmer que le produit en contient. Aucune note ne change.' },
     { version: '2.9-provisoire', date: '2026-12-22', note: 'Un nom comme « lapin » ou « souris » ne suffit plus à dire qu\'un produit de la base de tous les produits est pour un animal. Une saveur dans le nom (« Pedigree Lapin ») ne fait plus croire à un aliment pour lapin. L\'analyse pour l\'animal ne parle plus que des points de santé qui concernent la famille du produit. Aucune note ne change.' },
   ],
@@ -250,7 +251,7 @@ export default {
       quiTresJeune: { chien: 'un chiot de moins de 14 semaines', chat: 'un chaton' }, quiJeune: { chien: 'un chiot de plus de 14 semaines', chat: 'un chaton' }, quiCalme: { chien: 'un chien calme', chat: 'un chat calme, stérilisé ou d\'intérieur' }, quiAdulte: { chien: 'un chien adulte actif', chat: 'un chat adulte actif' },
       besoins: 'Ses besoins', poidsGraisses: '{nom} a un peu de poids en trop, d\'après son profil. Cet aliment contient {g} de graisses hors eau, et les graisses apportent beaucoup d\'énergie.{repere} Demandez à votre vétérinaire la bonne quantité.', poidsSterilise: '{nom} est stérilisé{e}, d\'après son profil. Un animal stérilisé prend plus facilement du poids. Cet aliment contient {g} de graisses hors eau.{repere} Ce qui compte surtout, c\'est la bonne quantité.', poids: 'Son poids', sante: 'Sa santé et son mode de vie',
       santeInconnue: 'Dans son profil : {liste}. L\'étiquette ne suffit pas pour dire si ce produit lui convient : demandez à votre vétérinaire.',
-      matieres: 'Les matières', matieresAbsentes: 'La fiche ne dit pas en quoi il est fait : nous ne pouvons rien vérifier.', matieresFloues: 'Une partie des matières n\'est pas précisée ou nous est inconnue. Demandez au vendeur.',
+      matieres: 'Les matières', matieresAbsentes: 'La fiche ne dit pas en quoi il est fait : nous ne pouvons rien vérifier.', matieresFloues: 'Une partie des matières n\'est pas précisée ou nous est inconnue. Demandez au vendeur.', matieresDuNom: 'Seul le nom du produit parle de sa matière. La fiche ne donne pas la liste complète : demandez au vendeur.',
       machonne: '{nom} mâchonne beaucoup ses jouets. Vérifiez qu\'il ne peut ni l\'avaler ni en arracher des morceaux.',
       taille: 'Sa taille', tailleInconnue: 'L\'appli ne peut pas savoir si la taille convient à {nom} : mesurez avant d\'acheter.',
       verdict: { lire: 'Pas d\'alerte pour {nom}, mais lisez les points de vigilance', partiel: 'Nous ne pouvons pas tout vérifier pour {nom}', ok: 'Rien de gênant trouvé pour {nom}', verif: 'À vérifier pour {nom}', attention: 'Attention pour {nom}' },
@@ -350,6 +351,8 @@ export default {
   },
   // Gammes vendues pour une seule espèce : utilisées seulement si ni les catégories, ni le nom, ni la dénomination ne disent l'espèce
   // Noms d'espèce qui sont aussi des mots courants (saveur, personnage, objet) : dans Open Products Facts, ils ne suffisent pas à dire qu'un produit est pour animal
+  // Mots de litière qui, seuls, ne suffisent pas pour une fiche sans catégorie (« Copeaux de savon de Marseille »)
+  motsLitiereFaibles: ['copeaux', 'substrat', 'paillage'],
   motsEspeceFaibles: ['lapin', 'lapins', 'rabbit', 'rabbits', 'cheval', 'chevaux', 'horse', 'horses', 'poule', 'poules', 'souris', 'rat', 'rats'],
   gammesEspece: {
     chat: ['whiskas', 'sheba', 'felix', 'catisfactions', 'kitekat', 'dreamies', 'coshida', 'leonardo'],
@@ -371,7 +374,7 @@ export default {
 
   species: {
     chien: { label: 'Chien', article: 'le chien', dative: 'au chien', words: ['chien', 'chiens', 'chiot', 'chiots', 'dog', 'dogs', 'puppy', 'canin', 'canine', 'hund', 'hunde', 'hundefutter', 'hundesnack', 'welpe', 'hond', 'honden', 'perro', 'perros'], diet: 'carnivore-omnivore', tags: ['en:dog-food', 'en:dog-treats', 'en:dogs', 'en:dog-foods'] },
-    chat: { label: 'Chat', article: 'le chat', dative: 'au chat', words: ['chat', 'chats', 'chaton', 'chatons', 'cat', 'cats', 'kitten', 'félin', 'felin', 'feline', 'katze', 'katzen', 'katzenfutter', 'kätzchen', 'kat', 'katten', 'gatto', 'gatti', 'gato', 'gatos'], diet: 'carnivore', tags: ['en:cat-food', 'en:cat-treats', 'en:cats', 'en:cat-foods', 'en:cat-litter'] },
+    chat: { label: 'Chat', article: 'le chat', dative: 'au chat', words: ['chat', 'chats', 'chaton', 'chatons', 'chatière', 'chatières', 'cat', 'cats', 'kitten', 'félin', 'felin', 'feline', 'katze', 'katzen', 'katzenfutter', 'kätzchen', 'kat', 'katten', 'gatto', 'gatti', 'gato', 'gatos'], diet: 'carnivore', tags: ['en:cat-food', 'en:cat-treats', 'en:cats', 'en:cat-foods', 'en:cat-litter'] },
     lapin: { label: 'Lapin', article: 'le lapin', dative: 'au lapin', words: ['lapin', 'lapins', 'rabbit', 'rabbits', 'lapereau'], diet: 'herbivore', tags: ['en:rabbit-food', 'en:rabbit-foods'] },
     cobaye: { label: 'Cobaye', article: 'le cobaye', dative: 'au cobaye', words: ['cobaye', 'cobayes', 'cochon d\'inde', 'cochons d\'inde', 'guinea pig', 'guinea pigs'], diet: 'herbivore', tags: ['en:guinea-pig-food', 'en:guinea-pig-foods'] },
     chinchilla: { label: 'Chinchilla', article: 'le chinchilla', dative: 'au chinchilla', words: ['chinchilla', 'chinchillas'], diet: 'herbivore', tags: ['en:chinchilla-food'] },
@@ -502,7 +505,7 @@ export default {
   familyTagParts: {
     litieres: ['litter', 'litiere'],
     soins: ['shampoo', 'grooming', 'hygiene', 'fragrance', 'deodoriz', 'spray', 'pet-care', 'flea', 'cleaning'],
-    jouets: ['toy', 'collar', 'harness', 'leash', 'bowl', 'feeder', 'bed', 'carrier', 'scratch', 'cage', 'aquarium-equipment', 'accessor'],
+    jouets: ['toy', 'collar', 'harness', 'leash', 'bowl', 'feeder', 'bed', 'carrier', 'scratch', 'cage', 'aquarium-equipment', 'accessor', 'apparel', 'clothing', 'pet-door', 'cat-door', 'dog-door', 'training-pad'],
     friandises: ['treat', 'snack', 'chew', 'biscuit'],
   },
   familyWords: {
@@ -529,7 +532,7 @@ export default {
   notPetTagHints: ['pet', 'animal', 'dog', 'cat-', 'cats', 'bird', 'fish', 'rodent', 'rabbit', 'horse', 'equine', 'litter', 'aquari', 'terrari', 'reptile', 'poultry', 'chien', 'chat', 'veterinar'],
   // Antiparasitaires (médicaments vétérinaires avec AMM ou biocides) : jamais notés, quelle que soit la famille reconnue
   antiparasiteLabel: 'Antiparasitaire',
-  antiparasiteWords: ['antiparasitaire', 'antiparasitaires', 'anti-parasites', 'anti parasites', 'antiparasites', 'anti-puces', 'antipuces', 'anti puces', 'anti-tiques', 'antitiques', 'anti-poux', 'poux rouges', 'vermifuge', 'vermifuges', 'insecticide', 'insecticides', 'insectifuge', 'insectifuges', 'acaricide', 'spot-on', 'pipette antiparasitaire', 'collier antiparasitaire', 'flea', 'tick', 'dewormer', 'wormer'],
+  antiparasiteWords: ['antiparasitaire', 'antiparasitaires', 'anti-parasites', 'anti parasites', 'antiparasites', 'anti-puces', 'antipuces', 'anti puces', 'anti-tiques', 'antitiques', 'anti-poux', 'poux rouges', 'vermifuge', 'vermifuges', 'insecticide', 'insecticides', 'insectifuge', 'insectifuges', 'acaricide', 'spot-on', 'spot on', 'pipette antiparasitaire', 'collier antiparasitaire', 'flea', 'tick', 'dewormer', 'wormer'],
   antiparasiteTags: ['en:disease-control', 'en:pest-control', 'en:insecticides', 'en:pet-flea-tick-control', 'en:flea-and-tick-control'],
   // Noms de médicaments vétérinaires antiparasitaires autorisés en France (Index ANSES-ANMV)
   medicineBrands: ['seresto', 'frontline', 'advantix', 'advantage', 'advocate', 'bravecto', 'nexgard', 'simparica', 'credelio', 'stronghold', 'scalibor', 'effipro', 'fiprokil', 'milbemax', 'milpro', 'drontal', 'dolpac', 'broadline', 'profender', 'vectra', 'certifect', 'fipromedic', 'tri-act'],
