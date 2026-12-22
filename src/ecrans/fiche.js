@@ -102,6 +102,19 @@ function problemeHtml(produit, r) {
     <li><a href="#/fabricants">Je suis le fabricant</a></li></ul></details>`;
 }
 
+/**
+ * Invitation visible à compléter une fiche sans note faute de données (backlog : « En cours d'analyse »
+ * avec invitation à ajouter le produit). Pas pour les produits volontairement non notés (lot, parfum…).
+ */
+function completerHtml(produit, r) {
+  if (r.status !== 'insufficient' || !/^\d{8,14}$/.test(produit.code)) return '';
+  if (!(r.missing || []).some((x) => rules.texts.aCompleter?.[x])) return '';
+  const envoye = lire('gp-contributions', []).some((c) => c.code === produit.code);
+  if (envoye) return '<p class="completer-fiche sous">Merci, vous avez envoyé les photos de ce produit. L\'équipe GREENPATTES les vérifie.</p>';
+  return `<div class="completer-fiche"><p class="sous">Vous avez le produit sous la main&nbsp;? Envoyez 3 photos de l'étiquette. Après vérification par l'équipe GREENPATTES, la fiche sera complétée pour tous.</p>
+    <a class="lien-secondaire" href="#/ajouter/${esc(produit.code)}">${icones.plus} Compléter avec mes photos</a></div>`;
+}
+
 // Structure demandée par Chloé le 21/12/2026 : titre, marque, note, analyse pour l'animal, onglets
 // (composition ou matières, environnement), qualités, points de vigilance, puis méthode, sources, problème, mentions.
 function ficheHtml(produit, r, profil) {
@@ -119,7 +132,7 @@ function ficheHtml(produit, r, profil) {
     ${pourAnimalHtml(r, profil)}
     <section class="carte analyses">
       <div class="onglets-fiche" role="tablist" aria-label="Analyses">${onglet('compo', accessoire ? 'Matières' : 'Composition', true)}${onglet('env', 'Environnement', false)}</div>
-      <div role="tabpanel" id="p-compo" aria-labelledby="o-compo">${pointsHtml(r)}${compo || (r.status === 'medicine' ? '' : '<p class="sous">La liste des ingrédients manque ou n\'a pas pu être lue.</p>')}</div>
+      <div role="tabpanel" id="p-compo" aria-labelledby="o-compo">${pointsHtml(r)}${compo || (r.status === 'medicine' ? '' : '<p class="sous">La liste des ingrédients manque ou n\'a pas pu être lue.</p>')}${completerHtml(produit, r)}</div>
       <div role="tabpanel" id="p-env" aria-labelledby="o-env" hidden>${environnementHtml(r)}</div>
     </section>
     <div id="apres-analyses"></div>`;

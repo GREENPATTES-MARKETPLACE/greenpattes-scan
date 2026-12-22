@@ -1752,3 +1752,19 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
 ### À faire par Chloé
 - Rien de nouveau. Questions ouvertes : soin « Excellent » avec des ingrédients inconnus, « protéines animales » comme nom flou, 49 au plus pour les huiles essentielles à dose inconnue, comparateur et alternatives sur la fiche.
+
+## 22 décembre 2026, 22 h 15 (séance programmée de 21 h 47) — Invitation à compléter une fiche sans note remise en vue
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Phase A : il ne reste que le rapport final du 31/12.
+### Constat
+- Revue des fiches sans note en 390 et 1280 px (terrine Auchan sans constituants analytiques, shampooing Biogance sans ingrédients). Depuis la fiche refaite le 21/12, le lien « Compléter la fiche avec mes photos » n'était plus que dans le repli « Un problème sur ce produit ? ». Le backlog demande une invitation visible sur les fiches « En cours d'analyse ».
+### Fait
+- Dans l'onglet « Composition » (ou « Matières »), sous ce qui manque : « Vous avez le produit sous la main ? Envoyez 3 photos de l'étiquette. Après vérification par l'équipe GREENPATTES, la fiche sera complétée pour tous. » et le lien « Compléter avec mes photos ».
+- Seulement quand il manque ce qu'une photo peut apporter (ingrédients, constituants analytiques, matières) et que le produit a un vrai code-barres. Jamais pour les produits volontairement sans note (lots, parfums d'ambiance, médicaments). Photos déjà envoyées : « Merci, vous avez envoyé les photos de ce produit. L'équipe GREENPATTES les vérifie. »
+- Rien ajouté au-dessus de la note : la structure de la fiche reste celle de Chloé.
+### Vérifié
+- 371 tests (1 nouveau, `test/completer-fiche.test.js`), build sans avertissement, vocabulaire conforme, accessibilité (axe-core) sans problème.
+- Les deux fiches capturées en 390 et 1280 px, regardées : texte lisible, rien de coupé, pas de débordement. Pas de relecture indépendante (petit changement).
+### Prochaine tâche
+- Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau. Questions ouvertes : soin « Excellent » avec des ingrédients inconnus, « protéines animales » comme nom flou, 49 au plus pour les huiles essentielles à dose inconnue, comparateur et alternatives sur la fiche.
