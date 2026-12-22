@@ -1608,3 +1608,34 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Séance de 3 h 47 : vérifier que la lecture nocturne du 22/12 a abouti (date `maj` du catalogue en ligne, nombre de produits, audit). Relecture finale le 30/12, rapport le 31/12.
 ### À faire par Chloé
 - Rien de nouveau. Questions ouvertes : « protéines animales » comme nom flou, 49 au plus pour les huiles essentielles à dose inconnue, comparateur et alternatives sur la fiche.
+
+## 22 décembre 2026, 4 h 40 (séance programmée de 3 h 47) — Lecture nocturne vérifiée, relecture indépendante des comptes, profils et fiches
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Phase A : il ne reste que le rapport final du 31/12.
+### Lecture nocturne du catalogue
+- **Elle a eu lieu cette nuit** (tâche GitHub de 1 h 40 UTC, réussie, déployée) : 462 pages lues, catalogue du 22/12, 458 produits, 13 notés (10 Excellent, 2 Bon, 1 Médiocre), même résultat que le 20/12. Les protections ajoutées la nuit dernière ont marché.
+- Le site en ligne et l'artefact du déploiement ne sont pas lisibles depuis la séance : contrôle fait sur le journal de GitHub.
+### Relecture indépendante
+- Un relecteur qui n'a pas écrit le code a testé l'appli comme un utilisateur sur téléphone : compte (création, erreurs, connexion, oubli, suppression), questionnaire chien et chat, environ 25 fiches, recherche, classements, Premium, pages du menu. 20 points : 2 bloquants, 7 importants, 11 mineurs.
+### Fait
+- **Produits qui ne sont pas pour animaux (bloquant)** : une souris d'ordinateur, un livre « Les Lapins Crétins » ou un produit WC « mon beau lapin » étaient analysés pour l'animal (« Ne convient pas à Rex »). Dans Open Products Facts, « lapin », « souris », « cheval », « poule » ou « rat » seuls ne suffisent plus. Ces produits affichent « Pas un produit pour animal ? », sans analyse pour l'animal. Titres mal encodés réparés (« CrÃ©tins » devient « Crétins »).
+- **Espèce devinée à tort (bloquant)** : « Pedigree Lapin Carottes » était dit « destiné au lapin ». Quand l'espèce ne vient que d'un mot qui est aussi une saveur, la gamme (Pedigree, Whiskas…) l'emporte. « Cesar gato » reste pour chat.
+- **« Vérifié » sans preuve** : allergies dites vérifiées alors que la liste des ingrédients manque, maintenant « impossible de savoir s'il contient du poulet ». Une ligne de valeurs nutritionnelles (« Glucides 17,25 % - Sucres totaux ») n'est plus lue comme un ingrédient. Graisses au-dessus du repère pour un animal stérilisé ou en surpoids : la ligne protéines et graisses ne passe plus dans « Vérifié, rien à signaler ».
+- **Analyse hors sujet** : sur un soin, seuls la peau, les oreilles, le plumage, la mue et la respiration sont rappelés. Sur une litière, la respiration. Plus de « articulations » ou « reins » sous un shampoing ou une litière.
+- Produit fait pour une autre espèce : plus de conseil de quantité (« donnez-en peu ») ni de remarque de santé, l'alerte d'espèce suffit.
+- « Mimi est stérilisée » au féminin. Premier ingrédient flou (« viandes et sous-produits animaux ») : « Bon à savoir » et non plus une qualité, points inchangés. Texte « Graisses » raccourci et sans contradiction. « Les parfums peuvent donner des allergies » au lieu de « donnent ».
+- Compte en démonstration : plus de promesse « même mot de passe que sur greenpattes.com », un seul bandeau de démonstration sur « Mot de passe oublié ». Rappels : « indisponible » écrit une seule fois. Classements : « Lapins et rongeurs ». Case d'accord de l'ajout de produit agrandie.
+- Supprimer un profil ou effacer l'historique : vraie fenêtre de l'appli au lieu de la boîte grise du navigateur.
+- **Méthode 2.9-provisoire** (détection et textes, aucune note ne change).
+### Vérifié
+- 343 tests (8 nouveaux), build sans avertissement, vocabulaire conforme, accessibilité (axe-core) sans problème.
+- 410 fiches réelles (300 d'Open Pet Food Facts, 110 d'Open Products Facts) comparées avant et après : **aucune note ne change**. 18 produits d'Open Products Facts passent en « pas un produit pour animal », tous des souris d'ordinateur, livres, DVD ou claviers. Aucun aliment ne change d'espèce.
+- Fiches corrigées capturées en 390 et 1280 px avec un chien et une chatte enregistrés, regardées, sans débordement. Fenêtre de confirmation testée (Annuler garde le profil, Supprimer l'efface). Corrections revérifiées par moi, pas par le relecteur.
+### Non retenu ou non reproduit
+- Question « gestante ou allaitante » pour une chatte stérilisée : le code la masque bien quand « Stérilisée : oui » est choisi. Sur la capture du relecteur, rien n'était choisi.
+- Liens dans le texte de moins de 24 px de haut : permis par les règles d'accessibilité pour un lien dans une phrase.
+- « Cat & Kitten » dans le classement « Senior » : l'étiquette ne donne pas d'âge, le produit peut convenir à tous les âges.
+### Prochaine tâche
+- Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- [ ] Dire si un soin peut rester « Excellent » quand plusieurs ingrédients nous sont inconnus (exemple : mousse Disane pour chat, 90/100, 5 ingrédients inconnus, ce que la fiche dit). Proposition de Fred : 74 au plus, donc « Bon », tant qu'un ingrédient est inconnu.
+- Questions encore ouvertes : « protéines animales » comme nom flou, 49 au plus pour les huiles essentielles à dose inconnue, comparateur et alternatives sur la fiche.
