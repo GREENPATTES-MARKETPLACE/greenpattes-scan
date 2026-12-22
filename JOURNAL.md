@@ -1640,7 +1640,7 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - [ ] Dire si un soin peut rester « Excellent » quand plusieurs ingrédients nous sont inconnus (exemple : mousse Disane pour chat, 90/100, 5 ingrédients inconnus, ce que la fiche dit). Proposition de Fred : 74 au plus, donc « Bon », tant qu'un ingrédient est inconnu.
 - Questions encore ouvertes : « protéines animales » comme nom flou, 49 au plus pour les huiles essentielles à dose inconnue, comparateur et alternatives sur la fiche.
 
-## 22 décembre 2026, 7 h 25 (séance programmée de 6 h 47) — Lapins, cobayes et rongeurs
+## 22 décembre 2026, 6 h 58 (séance programmée de 6 h 47) — Lapins, cobayes et rongeurs
 Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Phase A : il ne reste que le rapport final du 31/12.
 ### Constat
 - Exploration de 96 vrais produits pour oiseaux, poissons, lapins, rongeurs, reptiles et chevaux (Open Pet Food Facts), chacun analysé pour un animal de son espèce et pour un chien : aucune erreur de calcul.
