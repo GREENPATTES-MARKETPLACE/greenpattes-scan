@@ -1881,3 +1881,24 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
 ### À faire par Chloé
 - Rien de nouveau. Questions ouvertes : soin « Excellent » avec des ingrédients inconnus (les aliments sont limités à 74 dans ce cas : faut-il faire pareil pour les soins ?), « protéines animales » comme nom flou, 49 au plus pour les huiles essentielles à dose inconnue, comparateur et alternatives sur la fiche.
+
+## 23 décembre 2026, 16 h 20 (séance programmée de 15 h 47) — Soins : jamais « Excellent » avec un ingrédient inconnu
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Déploiement de 12 h 59 réussi. Phase A : il ne reste que le rapport final du 31/12.
+### Constat
+- Les bases ouvertes sont joignables depuis cette séance : 420 fiches de soins lues dans Open Pet Food Facts et Open Products Facts. Presque toutes restent sans note (étiquette incomplète), ce qui est attendu.
+- **Défaut de fiabilité** : le shampoing Magic Coat Gentle Tearless (Four Paws) obtenait 90/100 « Excellent » avec une liste en anglais faite surtout de mélanges non détaillés (« Cleansing Agents », « Preservative », « Emulsifiers »). En français, ces mêmes mots donnent déjà « Pas de note ». Et rien n'empêchait un soin d'être « Excellent » avec un ingrédient inconnu, alors que c'est le cas pour les aliments depuis ce matin.
+### Fait
+- **Méthode 2.17-provisoire** : dans un soin, un ingrédient non reconnu limite la note à 74/100, comme pour les aliments. La raison est écrite en rouge dans « Les points de vigilance », avec le nom de l'ingrédient. Les familles concernées sont réglées dans `rules.js` (`plafondInconnusFamilles`). Page Méthode complétée (règle dans la liste des soins, phrase dans la carte « Les soins et l'hygiène »).
+- Mélanges non détaillés reconnus aussi en anglais (« cleansing agents », « conditioning agents », « surfactants », « emulsifiers », « preservative »…) : pas de note, comme en français.
+### Vérifié
+- Soins notés du catalogue GREENPATTES (repris du journal du dernier déploiement) : **une seule note change**, le dentifrice Phyto'Dent de La Phyto d'Anaïs passe de 100 à 74 à cause du « ferment de radis (Leuconostoc/Radish root ferment filtrate) ». Les 9 autres produits notés ne bougent pas. Mêmes règles pour tous, y compris les produits vendus sur GREENPATTES.
+- Bases ouvertes : Magic Coat passe de 90 à « Pas de note », les 2 autres soins notés ne changent pas. Les aliments ne sont pas touchés.
+- 397 tests (2 nouveaux, 1 remplacé dans `test/ingredients-inconnus.test.js`), build sans avertissement, vocabulaire conforme, accessibilité (axe-core) sans problème.
+- Fiche Magic Coat et page Méthode capturées en 390 et 1280 px, regardées : lisibles, pas de débordement. Pas de relecture indépendante (changement limité).
+### Décisions
+- J'ai tranché la question ouverte « soin Excellent avec des ingrédients inconnus » dans le sens de la consigne de Chloé du 21/12 (« ne jamais affirmer une chose dont on n'est pas sûr »). C'est un seul réglage dans `rules.js` si elle préfère revenir en arrière.
+- Le « ferment de radis » n'est pas ajouté aux ingrédients connus : je n'ai pas trouvé de source vérifiée sur sa fonction dans un soin pour animal.
+### Prochaine tâche
+- Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau. À confirmer : la limite à 74 pour les soins avec un ingrédient inconnu (le dentifrice Phyto'Dent passe de 100 à 74). Questions encore ouvertes : « protéines animales » comme nom flou, 49 au plus pour les huiles essentielles à dose inconnue, comparateur et alternatives sur la fiche.

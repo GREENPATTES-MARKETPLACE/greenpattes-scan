@@ -42,6 +42,7 @@ export function reglesPubliees() {
       ...rules.careRisks.map((r) => ({ nom: r.label, effet: pts(r.penalty), appui: SOURCES_HUMAINES.includes(r.source) ? 'humain' : 'avis', source: r.source })),
       { nom: 'Animal non indiqué sur l\'étiquette', effet: pts(C.speciesDeclared - C.speciesMissing), appui: 'choix', source: C.source.adaptation },
       { nom: 'Liste des ingrédients courte ou floue', effet: pts(C.fullList - C.partialList), appui: 'choix', source: C.source.transparence },
+      ...(rules.composition.plafondInconnusFamilles.includes('soins') ? [{ nom: 'Un ingrédient de la liste que l\'appli ne reconnaît pas', effet: max(rules.composition.plafondInconnus), appui: 'choix' }] : []),
     ] },
     { titre: 'Litières', regles: [
       { nom: 'Litière parfumée', effet: pts(L.perfumePenalty), appui: 'avis', source: L.perfumeSource },
@@ -108,7 +109,7 @@ export function pageMethode() {
       <h2>Les soins et l'hygiène</h2>
       <p>Nous analysons toute la composition, avec des sources de dermatologie vétérinaire et des listes de produits toxiques pour les animaux.</p>
       ${points('soins')}
-      <p>Certaines substances sont surtout étudiées chez l'humain : dans ce cas, nous l'écrivons. Si trop peu d'ingrédients peuvent être évalués, ou si l'étiquette ne détaille pas un mélange (« base lavante »…), il n'y a pas de note. C'est aussi le cas d'un savon ou d'un shampoing dont la liste ne cite rien qui lave. Exception : si une substance signalée comme toxique est présente, la note basse s'affiche quand même.</p>
+      <p>Certaines substances sont surtout étudiées chez l'humain : dans ce cas, nous l'écrivons. Si nous ne reconnaissons pas un ingrédient, la note ne dépasse pas ${rules.composition.plafondInconnus}. Si trop peu d'ingrédients peuvent être évalués, ou si l'étiquette ne détaille pas un mélange (« base lavante »…), il n'y a pas de note. C'est aussi le cas d'un savon ou d'un shampoing dont la liste ne cite rien qui lave. Exception : si une substance signalée comme toxique est présente, la note basse s'affiche quand même.</p>
     </section>
     <section class="carte">
       <h2>Les litières</h2>

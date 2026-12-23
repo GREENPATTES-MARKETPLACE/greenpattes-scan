@@ -28,9 +28,23 @@ test('une liste mal lue qui échappe au contrôle de lisibilité n\'est plus « 
   if (r.status === 'scored') assert.ok(r.score <= 74, `obtenu ${r.score}`);
 });
 
-test('les soins ne sont pas concernés (question encore ouverte pour Chloé)', () => {
-  const r = analyze({ source: 'greenpattes', code: 'gp2', name: 'Shampoing pour chien', brand: 'X', species: 'chien', family: 'soins', ingredientsText: 'Eau, Decyl glucoside, Glycérine, Extrait de zorglub' }, null);
-  assert.ok(!JSON.stringify(r).includes('nous ne reconnaissons pas tous les ingrédients'));
+test('soins (méthode 2.17) : un ingrédient inconnu limite aussi la note à 74, avec la raison', async () => {
+  assert.ok(rules.composition.plafondInconnusFamilles.includes('soins'));
+  const soin = (ing) => ({ source: 'greenpattes', code: 'gp2', name: 'Dentifrice naturel chien et chat', brand: 'X', species: 'chien', family: 'soins', ingredientsText: ing });
+  const BASE = 'Eau (Aqua), Hydrolat de menthe verte, Carbonate de calcium, Jus de feuille d\'aloe vera, Sorbitol, Glycérine végétale, Alcool benzylique, Acide déhydroacétique, Gomme xanthane, Carraghénane';
+  const tout = analyze(soin(BASE), null);
+  assert.equal(tout.status, 'scored');
+  assert.ok(tout.score > 74, `liste entièrement reconnue : ${tout.score}`);
+  const r = analyze(soin(BASE.replace('Sorbitol', 'Sorbitol, Ferment de radis (Leuconostoc/Radish root ferment filtrate)')), null);
+  assert.equal(r.score, 74);
+  assert.equal(r.plafond?.cause, 'inconnus');
+  const { pointsFiche } = await import('../src/ecrans/fiche-points.js');
+  const v = pointsFiche(r).vigilances.find((x) => /ne connaissons pas/.test(x.titre));
+  assert.ok(v && /ferment de radis/i.test(v.texte), 'raison dans les points de vigilance');
+});
+
+test('litières : pas concernées par ce plafond', () => {
+  assert.ok(!rules.composition.plafondInconnusFamilles.includes('litieres'));
 });
 
 test('« vitamines, E306 » : E306 est un additif à part (tocophérols), pas un ingrédient inconnu', () => {
@@ -58,4 +72,9 @@ test('la fiche dit pourquoi la note est limitée, dans les points de vigilance',
   assert.equal(v.court, 'La note est limitée à 74/100');
   assert.match(v.texte, /« msm »/);
   assert.doesNotMatch(v.texte, /;/);
+});
+
+test('soin en anglais : « Cleansing Agents, Preservative, Emulsifiers » est un mélange non détaillé, pas de note', () => {
+  const r = analyze({ source: 'opf', code: '0045663970062', name: 'Gentle Tearless Dog Shampoo', brand: 'X', species: 'chien', family: 'soins', ingredientsText: 'Soft Water, Cleansing Agents, Rinsing and Conditioning Agents, Lanolin, Preservative, Keratin, Emulsifiers, Fragrance' }, null);
+  assert.notEqual(r.status, 'scored');
 });

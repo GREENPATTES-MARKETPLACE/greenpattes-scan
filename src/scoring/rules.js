@@ -113,7 +113,7 @@ export const sources = {
 };
 
 export default {
-  version: '2.16-provisoire',
+  version: '2.17-provisoire',
   date: '2026-12-23',
   provisional: true,
   provisionalNotice: 'Méthode provisoire, publique et sourcée : elle peut évoluer. Elle ne remplace pas l\'avis d\'un vétérinaire.',
@@ -138,6 +138,7 @@ export default {
     { version: '2.14-provisoire', date: '2026-12-22', note: 'Espèce reconnue grâce à la race ou à la taille de race écrite dans le nom (« Pomeranian », « Chihuahua », « Maine Coon », « petites races ») et aux gammes Gourmet Perle et Gourmet Gold (pour chat), quand rien d\'autre ne dit l\'espèce. « Jerkies » et « lanières » rangées dans les friandises comme « jerky » et « strips » : une friandise n\'est plus jugée comme un repas complet. Une seule note change (Pedigree Ranchos jerkies, de 74 à 68, jugée comme une friandise).' },
     { version: '2.15-provisoire', date: '2026-12-23', note: 'Étiquettes en italien, espagnol, portugais et polonais : espèce reconnue (« per cani », « para cães », « dla kota »), titre de la liste retiré (« Composizione : »), premier ingrédient animal ou non reconnu (« carni e derivati », « buey », « wołowina », « zboża »). Les listes trop peu comprises restent sans note. Une seule note apparaît sur plus de 1 300 produits réels, aucune note existante ne change.' },
     { version: '2.16-provisoire', date: '2026-12-23', note: 'Aliments et friandises : si un ingrédient de la liste n\'est pas reconnu, la note ne dépasse pas 74/100 (jamais « Excellent »), car nous ne pouvons pas tout vérifier. Sur 800 produits parmi les plus scannés en France, aucune note ne change. Sur 900 d\'autres pays (Allemagne, Royaume-Uni, Espagne, Italie, Belgique), 4 notes passent à 74. « E306 » après « vitamines » est lu comme un additif (tocophérols). Grenade, noix de coco et glucosamine reconnues en anglais ou en italien. Liste des ingrédients illisible : la fiche invite à envoyer des photos de l\'étiquette.' },
+    { version: '2.17-provisoire', date: '2026-12-23', note: 'Soins et hygiène : comme pour les aliments, si un ingrédient de la liste n\'est pas reconnu, la note ne dépasse pas 74/100 (jamais « Excellent »). Sur les soins notés du catalogue GREENPATTES, une seule note change (dentifrice Phyto\'Dent, de 100 à 74, à cause du « ferment de radis »). Soin à l\'étiquette en anglais qui ne détaille pas ses mélanges (« cleansing agents », « preservative », « emulsifiers ») : pas de note, comme en français.' },
   ],
 
   mentions: {
@@ -856,6 +857,8 @@ export default {
     plafondImprecis: { sous: 0.3, max: 74 },
     // Un ingrédient de la recette que l'appli ne reconnaît pas : on ne sait pas tout, donc jamais « Excellent » (séance du 23/12/2026)
     plafondInconnus: 74,
+    // Familles concernées : aliments et friandises (2.16), soins et hygiène depuis la 2.17 (même raison : on ne peut pas dire « Excellent » de ce qu'on n'a pas vérifié)
+    plafondInconnusFamilles: ['alimentation', 'friandises', 'soins'],
     lecture: {
       intituleAdditifs: 'additifs?|additives?|zusatzstoffe|toevoegingsmiddelen|additivi|aditivos',
       finAdditifs: 'constituants?|composants? analytiques|composition|ingredients|mode d.emploi|conseils?|analytical|analytische',
@@ -1050,7 +1053,9 @@ export default {
     // Termes qui regroupent plusieurs ingrédients sans les nommer : la composition n'est pas complète
     // Mélange de goudrons : aucune source ne permet de le noter
     nonNotables: ['goudron', 'huile de cade', 'coal tar'],
-    vagues: ['base lavante', 'base lavante douce', 'base lactée', 'base lactée nettoyante', 'base aqueuse', 'base aqueuse nettoyante', 'agents conditionneurs', 'agents nettoyants', 'agents nettoyants doux', 'agents lavants', 'tensioactifs doux', 'excipient', 'excipients', 'conservateurs', 'émulsifiant d\'origine végétale', 'émulsifiants', 'actifs végétaux'],
+    vagues: ['base lavante', 'base lavante douce', 'base lactée', 'base lactée nettoyante', 'base aqueuse', 'base aqueuse nettoyante', 'agents conditionneurs', 'agents nettoyants', 'agents nettoyants doux', 'agents lavants', 'tensioactifs doux', 'excipient', 'excipients', 'conservateurs', 'émulsifiant d\'origine végétale', 'émulsifiants', 'actifs végétaux',
+      // Les mêmes, sur les étiquettes en anglais (ex. « Cleansing Agents, Preservative, Emulsifiers ») : séance du 23/12/2026
+      'cleansing agents', 'cleaning agents', 'conditioning agents', 'surfactants', 'mild surfactants', 'emulsifiers', 'preservative', 'preservatives'],
     source: { adaptation: 'codeConso', transparence: 'codeConso' },
     // Part minimale d'ingrédients dont la fonction et les risques connus peuvent être évalués ; en dessous, pas de note
     partEvaluableMin: 0.3,

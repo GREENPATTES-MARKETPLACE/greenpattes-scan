@@ -1110,7 +1110,7 @@ function analyser(product, profile, rules, sources) {
   if (imprecis) score = PI.max;
   // Ingrédient de la recette non reconnu : la note ne peut pas dire « Excellent »
   const PII = rules.composition.plafondInconnus;
-  const inconnus = ['alimentation', 'friandises'].includes(family) && Number.isFinite(PII) && (lecture.lignes || []).some((l) => !l.reconnu) && score > PII;
+  const inconnus = (rules.composition.plafondInconnusFamilles || []).includes(family) && Number.isFinite(PII) && (lecture.lignes || []).some((l) => !l.reconnu) && score > PII;
   if (inconnus) score = PII;
   const sousMinimum = Boolean(results.nutrition?.belowMin) && score > rules.caps.sousMinimum;
   if (sousMinimum) score = rules.caps.sousMinimum;
