@@ -264,8 +264,8 @@ export default {
       taille: 'Sa taille', tailleInconnue: 'L\'appli ne peut pas savoir si la taille convient à {nom} : mesurez avant d\'acheter.',
       verdict: { lire: 'Pas d\'alerte pour {nom}, mais lisez les points de vigilance', partiel: 'Nous ne pouvons pas tout vérifier pour {nom}', ok: 'Rien de gênant trouvé pour {nom}', verif: 'À vérifier pour {nom}', attention: 'Attention pour {nom}' },
     },
-    // Ce qu'il faut photographier pour compléter une fiche, selon les données minimales de la famille (affichage seulement)
-    aCompleter: { ingredients: 'la liste des ingrédients', analysis: 'les constituants analytiques', material: 'la matière ou les matériaux' },
+    // Ce qu'il faut photographier pour compléter une fiche, selon les données minimales de la famille (affichage seulement). Une liste illisible se relit sur la photo.
+    aCompleter: { ingredients: 'la liste des ingrédients', analysis: 'les constituants analytiques', material: 'la matière ou les matériaux', unreadable: 'une liste des ingrédients lisible' },
     toxic: 'Contient {substance} : substance signalée comme toxique pour {article} par {source}.',
     // Substance vue seulement dans le nom ou la description (ex. « Chocolat pour petit chien ») : ne pas affirmer qu'il y en a
     toxicNom: 'Le nom du produit annonce {substance}, une substance signalée comme toxique pour {article} par {source}. La liste des ingrédients manque : impossible de savoir ce qu\'il contient vraiment. Vérifiez sur l\'emballage.',
