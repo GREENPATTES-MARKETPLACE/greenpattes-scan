@@ -1912,6 +1912,7 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - **Méthode 2.18-provisoire** : si les cases de la base ne correspondent pas aux constituants analytiques recopiés de l'étiquette, l'appli garde ceux de l'étiquette, s'ils sont vraisemblables (mêmes contrôles que d'habitude : total possible, humidité, protéines plausibles). Sinon les cases restent. Réglage `lectureAnalyse.etiquetteFaitFoi` dans `rules.js`.
 - La fiche le dit : « Chiffres lus sur l'étiquette, produit tel quel : … La base indiquait d'autres chiffres à part. Nous gardons ceux de l'étiquette. »
 - Page Méthode : règle « Les chiffres de l'étiquette d'abord » dans « Les aliments ».
+- Fiche sans note : « Il manque quelque chose : … » devient « Pourquoi : … », qui convient à toutes les raisons (« un parfum pour la pièce ne se compare pas à un soin ») et évite « Il manque… manquent ». Capturé en 390 et 1280 px (boules de graisse Hami Form).
 ### Vérifié
 - 1 800 produits réels (800 les plus scannés en France, 1 000 dans le monde) et 143 aliments et friandises de lapins, rongeurs, oiseaux, chevaux et poissons, avant et après : **aucune note ne change**. Seuls les chiffres affichés de l'aliment Carrefour changent (graisses 4 % au lieu de 11,4 %, protéines 14,8 %, fibres 15,9 % maintenant affichées). Sa note reste 32/100.
 - 398 tests (test adapté et complété dans `test/analyse-texte.test.js`, avec ce cas réel), build sans avertissement, vocabulaire conforme, accessibilité (axe-core) sans problème.

@@ -315,7 +315,7 @@ export default {
     greenpattesMatiere: 'La page de ce produit sur greenpattes.com ne précise pas une matière que la méthode sait évaluer.',
     greenpattesAnalyse: 'La page de ce produit sur greenpattes.com ne publie pas toutes les informations nécessaires (composition complète et constituants analytiques).',
     greenpattesComposition: 'La page de ce produit sur greenpattes.com ne publie pas encore sa composition complète.',
-    insufficientDetail: 'Il manque quelque chose : {list}.',
+    insufficientDetail: 'Pourquoi : {list}.',
     notPet: 'Ce produit ne semble pas destiné aux animaux : ni ses catégories ni son nom dans Open Products Facts n\'indiquent un produit pour animal.',
     toxicNote: 'Contient {substance} (voir l\'alerte)',
     toxicNoteNom: 'Le nom annonce {substance} (voir l\'alerte)',
