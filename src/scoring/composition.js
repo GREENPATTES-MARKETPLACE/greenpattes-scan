@@ -134,7 +134,7 @@ export function lireComposition(p, famille, espece, rules, sources = {}) {
     const g = fleur ? glossaireSoins.find((x) => x.id === 's-fleurs') : reconnaitre(n, soin ? glossaireSoins : litiere ? glossaireLitieres : glossaire);
     if (litiere && !g && /\d/.test(hors)) continue; // pH, granulométrie, contenance
     // Une substance ajoutée citée au milieu de la liste (« taurine », « vitamines ») : rangée avec les additifs
-    if (!soin && !litiere && (!g || g.id === 'mineral') && additifs.some((x) => x.re && x.re.test(sansDetail(n) || n))) continue;
+    if (!soin && !litiere && (!g || g.id === 'mineral') && additifs.some((x) => (x.re && x.re.test(sansDetail(n) || n)) || x.code?.includes((sansDetail(n) || n).replace(/[\s-]/g, '')))) continue;
     // Quantité de l'ingrédient lui-même : « poulet 30 % », « viandes (57 %, dont agneau 4 %) », « viandes (agneau 56 %, jambon 10 %) »
     const avantDont = hors.split(/\bdont\b/i)[0];
     const apresDont = (hors.match(/\bdont\b.*$/i) || [''])[0];

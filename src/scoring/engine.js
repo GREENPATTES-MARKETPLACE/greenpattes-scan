@@ -1108,6 +1108,10 @@ function analyser(product, profile, rules, sources) {
   const PI = rules.composition.plafondImprecis;
   const imprecis = ['alimentation', 'friandises'].includes(family) && lecture.precisionReconnue < PI.sous && score > PI.max;
   if (imprecis) score = PI.max;
+  // Ingrédient de la recette non reconnu : la note ne peut pas dire « Excellent »
+  const PII = rules.composition.plafondInconnus;
+  const inconnus = ['alimentation', 'friandises'].includes(family) && Number.isFinite(PII) && (lecture.lignes || []).some((l) => !l.reconnu) && score > PII;
+  if (inconnus) score = PII;
   const sousMinimum = Boolean(results.nutrition?.belowMin) && score > rules.caps.sousMinimum;
   if (sousMinimum) score = rules.caps.sousMinimum;
   if (banned.length && score > rules.caps.banned) { score = rules.caps.banned; capsApplied.push('banned'); }
@@ -1120,8 +1124,9 @@ function analyser(product, profile, rules, sources) {
   const level = levelFor(score, rules);
   const notes = criteria.flatMap((c) => c.notes);
   if (imprecis && !capsApplied.length) notes.unshift({ type: 'info', text: fill(rules.texts.cappedImprecis, { cap: score, sum: rawTotal }), source: src(rules, sources, 'reg767') });
-  if (sousMinimum && !imprecis && !capsApplied.length) notes.unshift({ type: 'info', text: fill(rules.texts.cappedMinimum, { cap: score, sum: rawTotal }), source: src(rules, sources, rules.nutrition.bySpecies[speciesForRules]?.source) });
-  if (muette && score === PA && !imprecis && !sousMinimum && !capsApplied.length) notes.unshift({ type: 'info', text: fill(rules.texts.cappedAdditifs, { cap: score, sum: rawTotal }) });
+  if (inconnus && !imprecis && score === PII && !capsApplied.length) notes.unshift({ type: 'info', text: fill(rules.texts.cappedInconnus, { cap: score, sum: rawTotal }) });
+  if (sousMinimum && !imprecis && !inconnus && !capsApplied.length) notes.unshift({ type: 'info', text: fill(rules.texts.cappedMinimum, { cap: score, sum: rawTotal }), source: src(rules, sources, rules.nutrition.bySpecies[speciesForRules]?.source) });
+  if (muette && score === PA && !imprecis && !inconnus && !sousMinimum && !capsApplied.length) notes.unshift({ type: 'info', text: fill(rules.texts.cappedAdditifs, { cap: score, sum: rawTotal }) });
   if (capsApplied.length) {
     const vises = [...new Set(alerts.filter((a) => a.type === 'toxique').flatMap((a) => a.especes))].map((sp) => rules.species[sp].article).join(' et ');
     notes.unshift({ type: 'info', text: fill(capsApplied.includes('doseInconnue') ? rules.texts.cappedDose : rules.texts.capped, { cap: score, sum: rawTotal, article: vises }) });
@@ -1138,7 +1143,7 @@ function analyser(product, profile, rules, sources) {
     alerts,
     capsApplied,
     // Ce qui limite la note, pour le dire à côté du point concerné
-    plafond: score < rawTotal ? { score, sans: rawTotal, cause: capsApplied.includes('toxic') || capsApplied.includes('doseInconnue') ? 'substance' : capsApplied.includes('banned') ? 'interdit' : muette && score === PA ? 'additifs' : 'noms' } : null,
+    plafond: score < rawTotal ? { score, sans: rawTotal, cause: capsApplied.includes('toxic') || capsApplied.includes('doseInconnue') ? 'substance' : capsApplied.includes('banned') ? 'interdit' : muette && score === PA ? 'additifs' : inconnus && score === PII && !imprecis ? 'inconnus' : 'noms' } : null,
     rawTotal,
     compatibility: compatScored(),
   };

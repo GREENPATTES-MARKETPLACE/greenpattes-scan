@@ -1811,3 +1811,29 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
 ### À faire par Chloé
 - Rien de nouveau. Questions ouvertes : soin « Excellent » avec des ingrédients inconnus, « protéines animales » comme nom flou, 49 au plus pour les huiles essentielles à dose inconnue, comparateur et alternatives sur la fiche.
+
+## 23 décembre 2026, 7 h 40 (séance programmée de 6 h 47) — Jamais « Excellent » avec un ingrédient inconnu, invitation sur les listes illisibles
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Phase A : il ne reste que le rapport final du 31/12.
+### Constat
+- Parcours complet d'un nouvel utilisateur en 390 px (intro, création du compte, animal en 4 étapes, scanner, fiches, accueil) : rien de cassé, aucune erreur.
+- **Fiche Royal Canin Kitten (liste des ingrédients illisible)** : « Pas de note » sans l'invitation « Compléter avec mes photos », alors que des photos de l'étiquette sont justement la solution.
+- **Défaut de fiabilité** : une liste mal lue qui échappe au contrôle de lisibilité, avec 6 ingrédients inconnus sur 16, obtenait 95/100 « Excellent ». Aucune règle n'empêchait « Excellent » quand un ingrédient n'est pas reconnu. Sur les vrais produits, ces cas étaient presque toujours déjà limités à 74 par une autre règle, mais pas tous.
+- « vitamines, E306 » : E306 (tocophérols, connu de l'appli) était pris pour un ingrédient inconnu, et pas affiché dans les substances ajoutées.
+### Fait
+- Liste illisible : l'invitation à envoyer 3 photos s'affiche dans l'onglet Composition.
+- **Méthode 2.16-provisoire** : dans un aliment ou une friandise, un ingrédient non reconnu limite la note à 74/100. La fiche le dit en rouge dans « Les points de vigilance » (« Un ingrédient que nous ne connaissons pas · La note est limitée à 74/100 », avec son nom). Règle ajoutée sur la page Méthode (« Notre choix »). Les soins ne sont pas concernés : c'est la question encore ouverte pour Chloé.
+- E306 et les autres codes d'additifs connus, écrits seuls dans la liste, sont rangés avec les substances ajoutées.
+- Reconnus en plus : « pomegranate » (grenade), « coconut » (noix de coco, « coconut oil » reste une huile), « milet » (millet), « glucosamina ».
+### Vérifié
+- 800 produits parmi les plus scannés en France, pour une chatte de 10 ans et un chiot, avant et après : **aucune note ne change**.
+- 900 produits d'Allemagne, du Royaume-Uni, d'Espagne, d'Italie et de Belgique : **4 notes passent à 74** (Bravo Biscuits 100, Ydolo Healthy & Pure 100, Pedigree Tasty Minis Puppy 85, Dentastix 77), chacune avec un ingrédient vraiment non identifié (« sauce végétarienne », « MSM », « Humectant », « acids (…) »).
+- Catalogue GREENPATTES : les 2 aliments notés (VALYN) restent à 74, les soins ne changent pas.
+- 387 tests (7 nouveaux dans `test/ingredients-inconnus.test.js`, 1 dans `test/completer-illisible.test.js`), build sans avertissement, vocabulaire conforme, accessibilité (axe-core) sans problème.
+- Fiches Royal Canin Kitten et Ydolo, page Méthode, capturées en 390 et 1280 px, regardées : lisibles, pas de débordement. Pas de relecture indépendante (changement limité).
+### Décisions
+- Le plafond vaut pour tout ingrédient non reconnu, même un seul : on ne peut pas dire « Excellent » de ce qu'on n'a pas vérifié (consigne de Chloé du 21/12).
+- MSM, « humectant » et « sauce végétarienne » non ajoutés : pas de source sûre ou contenu inconnu.
+### Prochaine tâche
+- Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau. Questions ouvertes : soin « Excellent » avec des ingrédients inconnus (les aliments sont maintenant limités à 74 dans ce cas : faut-il faire pareil pour les soins ?), « protéines animales » comme nom flou, 49 au plus pour les huiles essentielles à dose inconnue, comparateur et alternatives sur la fiche.

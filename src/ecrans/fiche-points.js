@@ -84,6 +84,11 @@ export function pointsFiche(r) {
     vigilances.push(point(n, { texte: `${sansTitre(n.text, n.titre)}${n.cle === 'noms' ? limite('noms') : ''}${/refusé en Europe/i.test(n.court || '') ? limite('interdit') : ''}` }));
   }
   for (const c of r.criteria || []) if (!c.evalue && c.id === 'additifs') (r.composition?.premier?.percent >= 100 ? infos : vigilances).push({ titre: 'Substances ajoutées non indiquées', court: P?.cause === 'additifs' ? `La note est limitée à ${P.score}/100` : 'La fiche n\'en parle pas', texte: `${c.notes[0]?.text || ''}${limite('additifs')}` });
+  // Note limitée parce qu'un ingrédient n'est pas reconnu (méthode 2.16) : la raison est dite dans les points de vigilance
+  if (P?.cause === 'inconnus') {
+    const liste = (r.composition?.lignes || []).filter((l) => !l.reconnu).map((l) => `« ${l.nom} »`);
+    vigilances.push({ titre: liste.length > 1 ? 'Ingrédients que nous ne connaissons pas' : 'Un ingrédient que nous ne connaissons pas', court: `La note est limitée à ${P.score}/100`, texte: `Nous ne savons pas évaluer : ${liste.join(', ')}. Nous ne pouvons donc pas dire que tout va bien.${limite('inconnus')}` });
+  }
   return { qualites, vigilances, infos };
 }
 

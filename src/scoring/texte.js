@@ -108,7 +108,7 @@ export function numerosE(texteNormalise) {
   for (const m of String(texteNormalise).matchAll(/(^|[^a-z0-9])e( ?)(\d{3,4}[a-z]?)(?=$|[^a-z0-9])/g)) {
     const avant = texteNormalise.slice(Math.max(0, m.index - 14), m.index + m[1].length);
     const apres = texteNormalise.slice(m.index + m[0].length, m.index + m[0].length + 6);
-    if (/vit(amin[ea]?s?)?\.?[\s:,]*$/.test(avant)) continue;
+    if (/vit(amin[ea]?s?)?\.?[\s:]*$/.test(avant)) continue; // « vitamine E 300 » (mais « vitamines, E306 » est un autre ingrédient)
     if (m[2] && /^\s*(mg|ui|u\.i|iu|g\b|µg|ppm|%)/.test(apres)) continue;
     codes.add(`e${m[3]}`);
   }

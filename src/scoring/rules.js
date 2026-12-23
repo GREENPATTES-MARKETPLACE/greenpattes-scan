@@ -113,7 +113,7 @@ export const sources = {
 };
 
 export default {
-  version: '2.15-provisoire',
+  version: '2.16-provisoire',
   date: '2026-12-23',
   provisional: true,
   provisionalNotice: 'Méthode provisoire, publique et sourcée : elle peut évoluer. Elle ne remplace pas l\'avis d\'un vétérinaire.',
@@ -137,6 +137,7 @@ export default {
     { version: '2.13-provisoire', date: '2026-12-22', note: 'Quantité du premier ingrédient mieux lue quand un mot l\'accompagne : « pommes de terre (séchées, 39 %) », « viandes (min 55 %) », « viandes (au total 95 %) », ou une parenthèse à part (« poulet (dont dos et coffre)(20 %) »). Une partie nommée (« dont poulet 4 % ») ne compte toujours pas comme la quantité de la catégorie. Quelques recettes gagnent les points de la quantité indiquée.' },
     { version: '2.14-provisoire', date: '2026-12-22', note: 'Espèce reconnue grâce à la race ou à la taille de race écrite dans le nom (« Pomeranian », « Chihuahua », « Maine Coon », « petites races ») et aux gammes Gourmet Perle et Gourmet Gold (pour chat), quand rien d\'autre ne dit l\'espèce. « Jerkies » et « lanières » rangées dans les friandises comme « jerky » et « strips » : une friandise n\'est plus jugée comme un repas complet. Une seule note change (Pedigree Ranchos jerkies, de 74 à 68, jugée comme une friandise).' },
     { version: '2.15-provisoire', date: '2026-12-23', note: 'Étiquettes en italien, espagnol, portugais et polonais : espèce reconnue (« per cani », « para cães », « dla kota »), titre de la liste retiré (« Composizione : »), premier ingrédient animal ou non reconnu (« carni e derivati », « buey », « wołowina », « zboża »). Les listes trop peu comprises restent sans note. Une seule note apparaît sur plus de 1 300 produits réels, aucune note existante ne change.' },
+    { version: '2.16-provisoire', date: '2026-12-23', note: 'Aliments et friandises : si un ingrédient de la liste n\'est pas reconnu, la note ne dépasse pas 74/100 (jamais « Excellent »), car nous ne pouvons pas tout vérifier. Sur 800 produits parmi les plus scannés en France, aucune note ne change. Sur 900 d\'autres pays (Allemagne, Royaume-Uni, Espagne, Italie, Belgique), 4 notes passent à 74. « E306 » après « vitamines » est lu comme un additif (tocophérols). Grenade, noix de coco et glucosamine reconnues en anglais ou en italien. Liste des ingrédients illisible : la fiche invite à envoyer des photos de l\'étiquette.' },
   ],
 
   mentions: {
@@ -289,6 +290,7 @@ export default {
     cappedAdditifs: 'La note est limitée à {cap}/100, car la fiche ne dit rien des substances ajoutées. Sans cela, elle serait de {sum}/100.',
     cappedDose: 'La note est limitée à {cap}/100 : une substance est signalée pour {article} et l\'étiquette n\'en donne pas toujours la dose (voir l\'alerte). Sans cela, elle serait de {sum}/100.',
     allergenRecette: 'Une des {n} recettes de ce produit contient {allergen}, signalé comme allergie dans le profil de {name}.',
+    cappedInconnus: 'La note est limitée à {cap}/100, car nous ne reconnaissons pas tous les ingrédients de la liste. Sans cela, elle serait de {sum}/100.',
     cappedImprecis: 'La note est limitée à {cap}/100, car l\'étiquette ne dit presque pas ce qu\'il y a vraiment dedans. Sans cela, elle serait de {sum}/100.',
     toxicProfile: 'Pour {name} : contient {substance}, substance signalée comme toxique pour {article} par {source}.',
     toxicProfileNom: 'Pour {name} : le nom du produit annonce {substance}, une substance signalée comme toxique pour {article} par {source}. Sans liste des ingrédients, impossible de savoir ce qu\'il contient vraiment.',
@@ -850,6 +852,8 @@ export default {
     pourcentagePartiel: 0.5,
     // Étiquette presque sans nom d'ingrédient (précision sous `sous`) : le niveau ne peut pas dépasser « Bon »
     plafondImprecis: { sous: 0.3, max: 74 },
+    // Un ingrédient de la recette que l'appli ne reconnaît pas : on ne sait pas tout, donc jamais « Excellent » (séance du 23/12/2026)
+    plafondInconnus: 74,
     lecture: {
       intituleAdditifs: 'additifs?|additives?|zusatzstoffe|toevoegingsmiddelen|additivi|aditivos',
       finAdditifs: 'constituants?|composants? analytiques|composition|ingredients|mode d.emploi|conseils?|analytical|analytische',
