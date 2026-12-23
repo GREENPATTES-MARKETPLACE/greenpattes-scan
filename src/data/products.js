@@ -98,6 +98,37 @@ export async function chercherProduit(code) {
   return ouvert;
 }
 
+// Bases ouvertes des produits pour humains (aliments, cosmétiques) : consultées seulement quand le code
+// n'est dans aucune base de produits pour animaux, pour dire clairement ce qui a été scanné (23/12).
+const BASES_HUMAINS = [
+  { base: 'off', nom: 'Open Food Facts', genre: 'aliment', url: 'https://world.openfoodfacts.org' },
+  { base: 'obf', nom: 'Open Beauty Facts', genre: 'cosmetique', url: 'https://world.openbeautyfacts.org' },
+];
+// Fiche de la base des humains qui parle pourtant d'animaux (anciennes fiches d'aliments pour animaux)
+const POUR_ANIMAL_TAG = /(^|:)(pet-?foods?|pets?|dogs?|cats?|chiens?|chats?|aliments-pour-animaux)(-|$)/;
+
+/**
+ * Le code est-il celui d'un produit pour humains ? { base, nomBase, genre, nom, marque, url, pourAnimal } ou null.
+ * Jamais bloquant : null en cas d'erreur ou après 3 s.
+ */
+export async function produitPourHumains(code) {
+  if (!/^\d{6,14}$/.test(String(code))) return null;
+  const lectures = BASES_HUMAINS.map(async (b) => {
+    const d = await lireJson(`${b.url}/api/v2/product/${encodeURIComponent(code)}.json?fields=product_name,product_name_fr,brands,categories_tags`, 3000);
+    if (!(d && d.status === 1 && d.product)) return null;
+    const p = d.product;
+    const nom = String(p.product_name_fr || p.product_name || '').replace(/\s+/g, ' ').trim();
+    const marque = String(p.brands || '').split(',')[0].trim();
+    return {
+      base: b.base, nomBase: b.nom, genre: b.genre, nom, marque,
+      url: `${b.url}/product/${encodeURIComponent(code)}`,
+      pourAnimal: (p.categories_tags || []).some((t) => POUR_ANIMAL_TAG.test(String(t))),
+    };
+  });
+  const r = await Promise.allSettled(lectures);
+  return r.map((x) => (x.status === 'fulfilled' ? x.value : null)).find(Boolean) || null;
+}
+
 async function chercherBasesOuvertes(code) {
   let joint = false;
   for (const api of API) {

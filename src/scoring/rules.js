@@ -148,6 +148,8 @@ export default {
     greenpattes: 'Données : fiche du produit publiée sur greenpattes.com par le vendeur',
     contribution: 'Fiche ajoutée par un utilisateur de GREENPATTES Scan et vérifiée par l\'équipe GREENPATTES. Données : (c) contributeurs GREENPATTES Scan, licence ODbL',
     ia: 'Informations lues sur la photo par une IA : vérifiez-les',
+    // Produit pour humains reconnu dans une autre base ouverte (23/12) : seul son nom est repris
+    odblHumains: 'Données : (c) contributeurs {base}, licence ODbL',
   },
 
   // Lecture du score : la couleur est toujours doublée du mot.

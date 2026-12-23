@@ -1837,3 +1837,25 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
 ### À faire par Chloé
 - Rien de nouveau. Questions ouvertes : soin « Excellent » avec des ingrédients inconnus (les aliments sont maintenant limités à 74 dans ce cas : faut-il faire pareil pour les soins ?), « protéines animales » comme nom flou, 49 au plus pour les huiles essentielles à dose inconnue, comparateur et alternatives sur la fiche.
+
+## 23 décembre 2026, 10 h 40 (séance programmée de 9 h 47) — Produit pour les humains scanné : l'appli le dit
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Phase A : il ne reste que le rapport final du 31/12.
+### Constat
+- Revue en 390 et 1280 px de la recherche, des classements, des rappels, du compte, de Premium et de fiches. Rien de coupé, pas de débordement.
+- **Défaut de clarté** : un code-barres de pâte à tartiner ou de shampooing pour humains affichait « Produit introuvable… Ce n'est peut-être pas un produit pour animal », avec « Ajouter ce produit » en gros. L'utilisateur ne savait pas ce qu'il avait scanné et était poussé à envoyer des photos inutiles.
+- Croquettes Purina One « bœuf spécial chat stérilisé » à 99/100 : vérifié, le calcul suit bien la méthode (les céréales ne sont pas pénalisées, faute de source). Rien changé.
+### Fait
+- Quand le code n'est ni dans Open Pet Food Facts ni dans Open Products Facts, l'appli le cherche aussi dans **Open Food Facts** (aliments pour humains) et **Open Beauty Facts** (soins pour humains), 3 s au plus, sans bloquer.
+  - Trouvé : « Aliment pour les humains » ou « Soin pour les humains », avec le nom et la marque, « GREENPATTES Scan analyse seulement les produits pour animaux », et « Avant de donner un aliment pour humains à votre animal, demandez conseil à votre vétérinaire. » Bouton « Scanner un autre produit », lien discret « C'est un produit pour animal ? Ajoutez-le ».
+  - Ancienne fiche d'aliment pour animaux restée dans Open Food Facts : « Produit pas encore analysé » et l'invitation à l'ajouter en photos.
+  - Mention « Données : (c) contributeurs Open Food Facts, licence ODbL » (ou Open Beauty Facts) et lien vers la fiche d'origine. Seuls le nom et la marque sont repris, rien n'est noté.
+- Page Confidentialité et Mentions légales complétées (ces deux bases reçoivent le code-barres seulement dans ce cas).
+### Vérifié
+- 392 tests (5 nouveaux, `test/produit-humains.test.js`), build sans avertissement, vocabulaire conforme, accessibilité (axe-core) sans problème.
+- Fiches d'un aliment, d'un soin et d'une ancienne fiche d'aliment pour chien capturées en 390 et 1280 px (réponses des bases simulées, ces sites ne sont pas joignables depuis l'environnement de Fred), regardées : lisibles, pas de débordement, aucune erreur. Code inconnu partout : écran « Produit introuvable » inchangé. Pas de relecture indépendante (petit changement).
+### Décision
+- Pas de liste de produits toxiques sur cet écran : seul le conseil de demander au vétérinaire, sans affirmation non sourcée.
+### Prochaine tâche
+- Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau. Questions ouvertes : soin « Excellent » avec des ingrédients inconnus (les aliments sont limités à 74 dans ce cas : faut-il faire pareil pour les soins ?), « protéines animales » comme nom flou, 49 au plus pour les huiles essentielles à dose inconnue, comparateur et alternatives sur la fiche.

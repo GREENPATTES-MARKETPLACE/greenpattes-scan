@@ -3,7 +3,7 @@ import { analyze, statutCourt, hasGenericClaim } from '../scoring/engine.js';
 import { pourAnimalHtml, compositionHtml, matieresHtml, environnementHtml, methodeHtml, sourcesHtml } from './fiche-blocs.js';
 import { pointsHtml } from './fiche-points.js';
 export { compositionHtml };
-import { chercherProduit } from '../data/products.js';
+import { chercherProduit, produitPourHumains } from '../data/products.js';
 import { alternatives } from '../data/recherche.js';
 import { ligneProduit } from './favoris.js';
 import { profilActif, ajouterHistorique, estFavori, basculerFavori, comparaison, dansComparaison, ajouterComparaison, MAX_COMPARAISON } from '../app/etat.js';
@@ -139,7 +139,37 @@ function ficheHtml(produit, r, profil) {
 }
 const basHtml = (produit, r) => (r.missing?.includes('notPet') ? '' : `<section class="carte replis">${methodeHtml(r)}${sourcesHtml(r, produit)}${problemeHtml(produit, r)}</section>`);
 
-function inconnuHtml(code) {
+/** Code inconnu des bases pour animaux mais trouvé dans Open Food Facts ou Open Beauty Facts (23/12). */
+function pourHumainsHtml(code, h) {
+  const quoi = h.nom ? `« ${esc(h.nom)} »${h.marque ? ` (${esc(h.marque)})` : ''}` : 'un produit';
+  const ajout = `<a class="bouton-principal bloc" href="#/ajouter/${esc(code)}">${icones.plus} Ajouter ce produit</a>`;
+  if (h.pourAnimal) {
+    return `<section class="carte carte-score">
+    <div class="statut statut-analyse">${icones.info}<p><strong role="heading" aria-level="1">Produit pas encore analysé</strong><br>Ce code correspond à ${quoi} dans ${esc(h.nomBase)}, la base des produits pour les humains. Sa fiche n'est pas dans Open Pet Food Facts : nous ne pouvons pas l'analyser.</p></div>
+    <p class="sous">Ajoutez-le en 3 photos : après vérification par l'équipe GREENPATTES, sa fiche sera disponible pour tous.</p>
+    ${ajout}
+    <a class="lien-secondaire" href="#/scan">Scanner un autre produit</a>
+  </section>`;
+  }
+  const genre = h.genre === 'cosmetique'
+    ? { titre: 'Soin pour les humains', nature: 'un produit d\'hygiène ou de beauté pour les humains', conseil: 'Avant d\'utiliser un soin pour humains sur votre animal, demandez conseil à votre vétérinaire.' }
+    : { titre: 'Aliment pour les humains', nature: 'un aliment pour les humains', conseil: 'Avant de donner un aliment pour humains à votre animal, demandez conseil à votre vétérinaire.' };
+  return `<section class="carte carte-score">
+    <div class="statut statut-analyse">${icones.info}<p><strong role="heading" aria-level="1">${genre.titre}</strong><br>Ce code correspond à ${quoi}, ${genre.nature} (base ${esc(h.nomBase)}). GREENPATTES Scan analyse seulement les produits pour animaux.</p></div>
+    <p class="sous">${genre.conseil}</p>
+    <a class="bouton-principal bloc" href="#/scan">Scanner un autre produit</a>
+    <a class="lien-secondaire" href="#/ajouter/${esc(code)}">C'est un produit pour animal&nbsp;? Ajoutez-le</a>
+  </section>`;
+}
+
+function mentionsHumains(h) {
+  return `<footer class="pied pied-fiche">
+    <p>${mentionHtml(rules.mentions.methode)}</p>
+    <p>${esc(fill(rules.mentions.odblHumains, { base: h.nomBase }))} · <a href="${esc(h.url)}" target="_blank" rel="noopener">Voir la fiche d'origine</a></p>
+  </footer>`;
+}
+
+function inconnuHtml(code, humain = null) {
   const envoye = lire('gp-contributions', []).some((c) => c.code === code);
   if (envoye) {
     return `<section class="carte carte-score">
@@ -156,6 +186,7 @@ function inconnuHtml(code) {
     <a class="lien-secondaire" href="#/scan">Scanner un produit</a>
   </section>`;
   }
+  if (humain) return pourHumainsHtml(code, humain);
   return `<section class="carte carte-score">
     <div class="statut statut-analyse">${icones.info}<p><strong role="heading" aria-level="1">Produit introuvable</strong><br>Le code ${esc(code)} n'est ni dans Open Pet Food Facts ni dans Open Products Facts. Ce n'est peut-être pas un produit pour animal.</p></div>
     <p class="sous">C'est un produit pour animal&nbsp;? Ajoutez-le en 3 photos : après vérification par l'équipe GREENPATTES, sa fiche sera disponible pour tous.</p>
@@ -229,7 +260,10 @@ export function fiche(params, code) {
         const { produit, depuis, le } = await chercherProduit(code);
         if (!produit) {
           if (!zone.isConnected) return;
-          zone.innerHTML = inconnuHtml(code) + mentionsHtml(null);
+          // Pas un produit pour animal ? Les bases ouvertes des produits pour humains le disent souvent (3 s au plus)
+          const humain = /^\d+$/.test(code) && !lire('gp-contributions', []).some((c) => c.code === code) ? await produitPourHumains(code).catch(() => null) : null;
+          if (!zone.isConnected) return;
+          zone.innerHTML = inconnuHtml(code, humain) + (humain ? mentionsHumains(humain) : mentionsHtml(null));
           titreAuFocus();
           return;
         }
