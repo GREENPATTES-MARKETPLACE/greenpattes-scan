@@ -1812,7 +1812,7 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 ### À faire par Chloé
 - Rien de nouveau. Questions ouvertes : soin « Excellent » avec des ingrédients inconnus, « protéines animales » comme nom flou, 49 au plus pour les huiles essentielles à dose inconnue, comparateur et alternatives sur la fiche.
 
-## 23 décembre 2026, 7 h 40 (séance programmée de 6 h 47) — Jamais « Excellent » avec un ingrédient inconnu, invitation sur les listes illisibles
+## 23 décembre 2026, 7 h 10 (séance programmée de 6 h 47) — Jamais « Excellent » avec un ingrédient inconnu, invitation sur les listes illisibles
 Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Phase A : il ne reste que le rapport final du 31/12.
 ### Constat
 - Parcours complet d'un nouvel utilisateur en 390 px (intro, création du compte, animal en 4 étapes, scanner, fiches, accueil) : rien de cassé, aucune erreur.
