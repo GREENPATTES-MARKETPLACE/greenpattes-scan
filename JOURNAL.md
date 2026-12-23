@@ -1923,3 +1923,24 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
 ### À faire par Chloé
 - Rien de nouveau. À confirmer : la limite à 74 pour les soins avec un ingrédient inconnu. Questions encore ouvertes : « protéines animales » comme nom flou, 49 au plus pour les huiles essentielles à dose inconnue, comparateur et alternatives sur la fiche.
+
+## 23 décembre 2026, 22 h 30 (séance programmée de 21 h 47) — Autres produits proposés seulement quand on sait ce qu'est le produit
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Déploiement de 18 h 59 réussi. Phase A : il ne reste que le rapport final du 31/12.
+### Constat
+- Revue de fiches réelles en 390 px avec un profil de chiot (5 mois) allergique au poulet : Biscrok et Markies (Pedigree), pâté Whiskas.
+- **Défaut de fiabilité** : Markies, une friandise, n'a ni liste d'ingrédients ni catégorie précise, et ses chiffres sont impossibles. La fiche proposait pourtant des pâtées complètes « de la même catégorie » (Atavik, Edgard Cooper). Le format était deviné à partir de ces chiffres faux. Sur les 58 aliments les plus scannés en France, une quinzaine sont dans ce cas (Whiskas Temptations, Felix Party Mix, Catisfactions… comparés à des repas).
+- Le nom « Pâté chat » n'était pas reconnu comme un aliment humide (seul « pâtée » l'était).
+### Fait
+- Alternatives : quand une fiche d'aliment n'a ni note, ni liste d'ingrédients, ni nom ou catégorie qui dise ce qu'est le produit (croquettes, pâtée, friandise, aliment complet…), la fiche ne propose plus d'autres produits. Le format n'est plus deviné d'après des chiffres dans ce cas (`src/data/recherche.js`).
+- « pâté », « pâtés » et « mousseline » reconnus comme aliments humides.
+- Page « Comment nous classons » : une phrase explique ce choix.
+- Aucune règle de notation ne change : version de la méthode inchangée (2.18-provisoire), aucune note ne bouge.
+### Vérifié
+- 401 tests (3 nouveaux, `test/alternatives-type-inconnu.test.js`, avec le cas réel Markies, qui échoue sans la correction), build sans avertissement, vocabulaire conforme, accessibilité (axe-core) sans problème.
+- Fiches Markies et pâté Whiskas capturées en 390 et 1280 px avec le profil du chiot, regardées : Markies sans alternatives, Whiskas avec 5 pâtées pour chat bien notées. Page « Comment nous classons » en 390 et 1280 px : lisible, pas de débordement. Pas de relecture indépendante (changement limité).
+### Décision
+- Mieux vaut ne rien proposer que comparer une friandise à des repas : consigne de Chloé du 21/12 (« ne jamais affirmer une chose dont on n'est pas sûr »). Dès qu'un utilisateur complète la fiche avec ses photos, les alternatives reviennent.
+### Prochaine tâche
+- Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau. À confirmer : la limite à 74 pour les soins avec un ingrédient inconnu. Questions encore ouvertes : « protéines animales » comme nom flou, 49 au plus pour les huiles essentielles à dose inconnue, comparateur et alternatives sur la fiche.

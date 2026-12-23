@@ -375,18 +375,25 @@ export async function produitsPourBesoin(profil, besoinId) {
 // ---------- Alternatives mieux notées ----------
 // « Même catégorie » = même espèce, même famille et, pour les aliments, même format (sec ou humide) quand il est connu.
 const SEC = ['croquette', 'croquettes', 'kibble', 'dry', 'sec', 'biscuits', 'granules', 'granulés', 'extrudes', 'extrudés'];
-const HUMIDE = ['patee', 'pâtée', 'pâtées', 'terrine', 'mousse', 'emince', 'émincé', 'émincés', 'effiles', 'effilés', 'sachet', 'sachets', 'boite', 'boîte', 'gelee', 'gelée', 'sauce', 'wet', 'pouch', 'humide', 'bouchees', 'bouchées', 'tin', 'conserve', 'canette'];
+const HUMIDE = ['patee', 'pâtée', 'pâtées', 'pate', 'pâté', 'pâtés', 'mousseline', 'terrine', 'mousse', 'emince', 'émincé', 'émincés', 'effiles', 'effilés', 'sachet', 'sachets', 'boite', 'boîte', 'gelee', 'gelée', 'sauce', 'wet', 'pouch', 'humide', 'bouchees', 'bouchées', 'tin', 'conserve', 'canette'];
 const contientMot = (texte, mots) => mots.some((m) => new RegExp(`(^|[^a-z])${sansAccent(m)}(?=$|[^a-z])`).test(texte));
 
-/** 'sec', 'humide' ou null, d'après les catégories puis le nom. */
-export function formatAliment(produit) {
+/** 'sec' ou 'humide' d'après les catégories puis le nom seulement, sinon null. */
+function formatAnnonce(produit) {
   const tags = (produit.categoriesTags || []).join(' ');
   if (/dry-/.test(tags)) return 'sec';
   if (/wet-/.test(tags)) return 'humide';
   const t = sansAccent(`${produit.name || ''} ${produit.categories || ''}`);
   const sec = contientMot(t, SEC);
   const hum = contientMot(t, HUMIDE);
-  if (sec !== hum) return sec ? 'sec' : 'humide';
+  return sec !== hum ? (sec ? 'sec' : 'humide') : null;
+}
+
+/** 'sec', 'humide' ou null, d'après les catégories puis le nom. */
+export function formatAliment(produit) {
+  const parMots = formatAnnonce(produit);
+  if (parMots) return parMots;
+  const tags = (produit.categoriesTags || []).join(' ');
   // Ni le nom ni les catégories ne tranchent : humidité déclarée (aliment sec ≤ 14 %, humide ≥ 60 %)
   const h = produit.analysis?.moisture ?? lireAnalyse(produit.ingredientsText, rules)?.analysis.moisture;
   if (Number.isFinite(h)) return h <= 14 ? 'sec' : h >= 60 ? 'humide' : null;
@@ -424,6 +431,10 @@ export async function alternatives(produit, r, profilActif) {
   const profil = profilActif && profilActif.species === r.species ? profilActif : null;
   // Produit qui ne convient pas à l'animal : les meilleurs produits qui lui conviennent, même moins bien notés
   const incompatible = !!profil && (r.compatibility || []).some((c) => c.type === 'alerte' || c.type === 'verif');
+  // Ni note, ni liste d'ingrédients, ni nom ou catégorie qui dise ce qu'est le produit (croquettes, pâtée, friandise…) :
+  // « la même catégorie » est inconnue, on ne propose rien plutôt que des repas à la place d'une friandise (Markies, 23/12)
+  if (r.family === 'alimentation' && !Number.isFinite(r.score) && !String(produit.ingredientsText || '').trim() && !r.complement
+    && !formatAnnonce(produit) && !contientMot(sansAccent(`${produit.name || ''} ${produit.categories || ''}`), rules.completeWords)) return [];
   // (humidité non déclarée et protéines trop basses pour un aliment sec : aliment humide)
   const format = r.family === 'alimentation' ? formatAliment(produit) ?? (r.missing?.includes('moisture') ? 'humide' : null) : null;
   const tags = TAGS_ALTERNATIVES[r.family](r.species, format);
