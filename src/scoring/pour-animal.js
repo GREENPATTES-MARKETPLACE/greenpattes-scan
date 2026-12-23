@@ -13,6 +13,8 @@ export function analyserPourAnimal(r, profil, rules, sources) {
   const nom = profil.name || 'votre animal';
   const E = rules.species[profil.species];
   const v = { nom, espece: E.label.toLowerCase(), pluriel: rules.pluriels[profil.species], e: profil.sexe === 'femelle' ? 'e' : '', il: profil.sexe === 'femelle' ? 'elle' : 'il' };
+  // Liste présente mais illisible : ne pas écrire qu'elle manque
+  v.listeEtat = r.missing?.includes('unreadable') ? T.listeIllisible : T.listeManque;
   const titreSubstances = fill(T.substances, v); // « Ce qu'elle doit éviter » pour une femelle
   const src = (k) => (sources[k] ? { key: k, titre: sources[k].titre, court: sources[k].court, url: sources[k].url } : undefined);
   const lignes = r.compatibility || [];
@@ -47,7 +49,7 @@ export function analyserPourAnimal(r, profil, rules, sources) {
     else if (r.family === 'litieres' && r.composition.pourcentages === r.composition.lignes.length && r.composition.partDeclaree < 95) ajoute('inconnu', titreSubstances, fill(T.resteInconnu, { reste: Math.round(100 - r.composition.partDeclaree) }));
     else if (r.composition.lignes.some((l) => rules.care.sansAvis.includes(l.id))) ajoute('inconnu', titreSubstances, fill(T.substancesFleurs, v));
     else if (!r.risquesSoin?.length) ajoute('ok', titreSubstances, fill(cherche.length <= 3 ? T.substancesListeCourte : T.substancesOk, { ...v, liste: cherche.join(', ') }));
-  } else if (r.family !== 'jouets') ajoute('inconnu', titreSubstances, r.family === 'litieres' && r.status === 'scored' ? T.litiereMatiere : T.substancesInconnues);
+  } else if (r.family !== 'jouets') ajoute('inconnu', titreSubstances, r.family === 'litieres' && r.status === 'scored' ? T.litiereMatiere : fill(T.substancesInconnues, v));
 
   // Soins : substances à connaître si l'animal se lèche, même quand elles ne sont pas sur sa liste
   if (!de('substance').length && !autreEspece) for (const x of r.risquesSoin || []) ajoute('verif', T.substancesAVerifier, fill(T.risqueSoin, x), x.source);
@@ -61,7 +63,7 @@ export function analyserPourAnimal(r, profil, rules, sources) {
     const sansListe = !r.composition?.lignes?.length || r.missing?.some((m) => ['ingredients', 'unreadable'].includes(m));
     if (absents.length) ajoute(sansListe || inconnus.length ? 'inconnu' : 'ok', T.allergies, fill(sansListe ? T.allergieSansListe : inconnus.length ? T.allergieInconnue : T.allergieAbsente, { ...v, liste: absents.join(', ') }));
     // Liste des ingrédients absente : une seule ligne pour les allergies et les substances, au lieu de deux qui disent la même chose
-    const ligneSub = out.find((o) => o.titre === titreSubstances && o.texte === T.substancesInconnues);
+    const ligneSub = out.find((o) => o.titre === titreSubstances && o.texte === fill(T.substancesInconnues, v));
     const lignesAll = out.filter((o) => o.titre === T.allergies);
     const sansListeAll = (o) => o.etat !== 'attention' && !o.source && (o.texte === fill(T.allergieSansListe, { ...v, liste: absents.join(', ') }) || de('allergie').some((l) => l.type === 'verif' && l.text === fill(rules.texts.allergenUnknown, { allergen: rules.allergens[l.allergene]?.label, name: nom }) && o.texte === l.text));
     if (ligneSub && lignesAll.length && lignesAll.every(sansListeAll)) {

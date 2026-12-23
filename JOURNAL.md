@@ -1944,3 +1944,21 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
 ### À faire par Chloé
 - Rien de nouveau. À confirmer : la limite à 74 pour les soins avec un ingrédient inconnu. Questions encore ouvertes : « protéines animales » comme nom flou, 49 au plus pour les huiles essentielles à dose inconnue, comparateur et alternatives sur la fiche.
+
+## 24 décembre 2026, 1 h 15 (séance programmée de 0 h 47) — Liste illisible : l'analyse pour l'animal ne dit plus qu'elle « manque »
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Déploiement de 21 h 55 réussi. Phase A : il ne reste que le rapport final du 31/12.
+### Constat
+- Revue en 390 px de l'accueil, de l'aide, du compte, de Mes animaux, de Premium, des favoris, des rappels, du scanner, des classements, de la page fabricants et de l'écran photo : rien de coupé, pas de débordement.
+- Les bases ouvertes, le site déployé et Supabase ne sont pas joignables depuis cette séance (réseau fermé) : fiches revues avec les fiches réelles enregistrées dans `test/fixtures` (réponses simulées).
+- **Défaut d'exactitude** : fiche Royal Canin Kitten (liste des ingrédients présente mais illisible), profil d'un chaton allergique au poulet. L'en-tête disait bien « la liste des ingrédients est illisible », mais « À vérifier pour Moka » affirmait « La liste des ingrédients manque », et l'onglet Composition hésitait (« manque ou n'a pas pu être lue »).
+### Fait
+- Dans l'analyse pour l'animal, quand la liste existe mais n'a pas pu être lue : « La liste des ingrédients n'a pas pu être lue : impossible de savoir s'il contient… ». Quand elle manque vraiment : texte inchangé. Les deux débuts de phrase sont dans `rules.js` (`listeManque`, `listeIllisible`).
+- Onglet Composition : une seule phrase, la bonne selon le cas.
+- Aucune règle de notation ne change : version de la méthode inchangée (2.18-provisoire), aucune note ne bouge.
+### Vérifié
+- 403 tests (2 nouveaux, `test/liste-illisible-animal.test.js`, avec la fiche réelle Royal Canin, qui échoue sans la correction), build sans avertissement, vocabulaire conforme, accessibilité (axe-core) sans problème.
+- Fiche Royal Canin Kitten capturée en 390 et 1280 px avec le profil du chaton, regardée : textes justes, lisibles, pas de débordement, aucune erreur. Pas de relecture indépendante (petit changement de texte).
+### Prochaine tâche
+- Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau. À confirmer : la limite à 74 pour les soins avec un ingrédient inconnu. Questions encore ouvertes : « protéines animales » comme nom flou, 49 au plus pour les huiles essentielles à dose inconnue, comparateur et alternatives sur la fiche.
