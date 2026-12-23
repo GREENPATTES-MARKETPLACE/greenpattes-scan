@@ -77,7 +77,7 @@ export function detectSpecies(p, rules = defaultRules) {
     let s = 0; const mots = [];
     for (const w of sp.words) {
       const nw = norm(w);
-      if (new RegExp(`(pour|for|special|spécial) (les |le |la |l'|votre |vos |jeunes |petits )?${escapeRe(nw)}(?=$|[^a-z0-9])`).test(text)) s += 3;
+      if (new RegExp(`(pour|for|special|spécial|per|para|dla) (les |le |la |l'|votre |vos |jeunes |petits |o |os |el |los |i )?${escapeRe(nw)}(?=$|[^a-z0-9])`).test(text)) s += 3;
       else if (new RegExp(`(au|aux|a la|avec|with|saveur|gout) ${escapeRe(nw)}(?=$|[^a-z0-9])`).test(text)) s += 0; // saveur, pas espèce
       else if ((sp.ambigus || []).includes(w)) s += 0; // aussi un ingrédient (« Chicken & Ocean Fish ») : compte seulement après « pour »
       else if (p.source === 'opf' && (rules.motsEspeceFaibles || []).includes(w)) s += 0; // base de tous les produits : « Bref mon beau lapin », « Les Lapins Crétins »
@@ -108,7 +108,7 @@ function especeContredite(p, id, rules) {
 /** Espèce lue ailleurs quand catégories, nom et dénomination ne la disent pas : « aliment complet pour chats » dans le texte, puis gamme d'une seule espèce. */
 function especeAnnexe(p, rules) {
   if (p.source === 'opf') return null; // base de tous les produits : trop incertain
-  const annoncees = Object.entries(rules.species).filter(([, sp]) => sp.words.some((w) => new RegExp(`(^|[^a-z])(pour|for|fur|voor) (les |jeunes |adult )?${escapeRe(norm(w))}(?=$|[^a-z0-9])`).test(p._ing || ''))).map(([id]) => id);
+  const annoncees = Object.entries(rules.species).filter(([, sp]) => sp.words.some((w) => new RegExp(`(^|[^a-z])(pour|for|fur|voor|per|para|dla) (les |jeunes |adult |los |os |i )?${escapeRe(norm(w))}(?=$|[^a-z0-9])`).test(p._ing || ''))).map(([id]) => id);
   if (annoncees.length) return annoncees.length === 1 ? annoncees[0] : null;
   const gammes = Object.entries(rules.gammesEspece || {}).filter(([, noms]) => hasAny(p._name || '', noms)).map(([id]) => id);
   return gammes.length === 1 ? gammes[0] : null;

@@ -45,6 +45,17 @@ export function cleanIngredientsText(text) {
   return t;
 }
 
+/**
+ * Titre de la liste en italien, espagnol, portugais, néerlandais, polonais ou croate (23/12), retiré du texte brut de l'étiquette :
+ * seulement après une phrase sans virgule (« Alimento umido completo per gatti adulti. Composizione : »),
+ * jamais après des ingrédients écrits dans une autre langue (étiquette en plusieurs langues).
+ */
+export function sansTitreEtranger(text) {
+  const t = String(text || '');
+  const m = t.match(/^([^,]{0,120}?)(composizione|composici[óo]n|composi[çc][ãa]o|ingredientes|ingredienti|samenstelling|sk[łl]ad|sastav)\s*:\s*/i);
+  return m ? t.slice(m[0].length) : t;
+}
+
 export function splitIngredients(text) {
   if (!text) return [];
   text = cleanIngredientsText(text);

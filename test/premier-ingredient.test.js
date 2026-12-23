@@ -32,12 +32,18 @@ test('extrait de raisin dans un aliment pour chat : rien à signaler', () => {
 });
 
 test('premier ingrédient non reconnu : pas de note plutôt qu\'un reproche', () => {
-  for (const t of ['Clementes conservantes Utilizar prefer antes, derivat vegetall one, umidita', 'Skin and muscles healthv, strong teeth', 'Meso i prerađevine životinjskog podrijetla 85%, povrće']) {
+  for (const t of ['Clementes conservantes Utilizar prefer antes, derivat vegetall one, umidita', 'Skin and muscles healthv, strong teeth']) {
     const r = chien(t);
     assert.equal(r.status, 'insufficient', t);
     assert.deepEqual(r.missing, ['mainIngredient']);
     assert.equal(r.score, null);
   }
+});
+
+test('premier ingrédient en croate reconnu, mais liste trop peu comprise : pas de note (23/12)', () => {
+  const r = chien('Meso i prerađevine životinjskog podrijetla 85%, povrće');
+  assert.equal(r.status, 'insufficient');
+  assert.deepEqual(r.missing, ['lecture']);
 });
 
 test('premier ingrédient reconnu : céréales « pas d\'origine animale », viandes dans d\'autres langues « adapté »', () => {

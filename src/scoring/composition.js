@@ -1,6 +1,6 @@
 // Lecture détaillée de la composition : chaque ingrédient et chaque substance ajoutée, avec ce que c'est et à quoi ça sert.
 // Aucun texte ni seuil ici : le glossaire vit dans ingredients.js, les réglages dans rules.composition.lecture.
-import { norm, splitIngredients, hasWord, cleanIngredientsText, remettreEnListe, numerosE } from './texte.js';
+import { norm, splitIngredients, hasWord, cleanIngredientsText, remettreEnListe, numerosE, sansTitreEtranger } from './texte.js';
 import { lireAnalyse } from './lecture-analyse.js';
 import { glossaire, glossaireSoins, glossaireLitieres, fleursAnglais, additifs, familleAdditif, groupes, lotsAdditifs } from './ingredients.js';
 
@@ -24,7 +24,7 @@ const sansConsignes = (t) => { const i = t.search(/mode d.{0,3}emploi|(num[ée]r
 
 /** Liste d'ingrédients seule : ni constituants analytiques, ni additifs, ni titres de recettes. */
 export function listeSeule(texte, rules) {
-  const { liste } = remettreEnListe(texte);
+  const { liste } = remettreEnListe(sansTitreEtranger(texte));
   const sep = separerAdditifs(liste, rules);
   sep.composition = sansConsignes(sep.composition);
   const lue = lireAnalyse(sep.composition, rules);
@@ -60,7 +60,7 @@ const PC = /(\d+(?:[.,]\d+)?)\s*[%℅]/;
 const PRE_PC = '(?:(?:min(?:imum)?\\.?|au total|total|env(?:iron)?\\.?)\\s*)?';
 const nb = (x) => parseFloat(String(x).replace(',', '.'));
 // Phrases d'emballage, constituants et répartitions du paquet : jamais des ingrédients
-const PAS_INGREDIENT = /^(www\.|servir |biologique$|\d?peche durable|mode d.{0,3}emploi)|^((contains?|contient) )?(no |sans |without |ohne |aucun)|^(proteines?( brutes?)? ?:? ?\d|(protein|fettgehalt|roh(asche|faser|fett|protein)|feuchtigkeit|calcium|phosphor)\b[^a-z]*\d|(taux d')?humidite|vitamines? ui|matieres? (grasses|inorganiques?|minerales? ?:? ?\d)|cendres|glucides?( totaux)?\b[^a-z]*\d|sucres? totaux|(cellulose|fibres?) brutes?|teneur|conformes? a la|adjuvants?$|constituants?|masse volumique|energie|omega|a (utiliser|consommer|conserver)|conserver|voir |peut contenir|kann spuren|may contain|ration|pour un |poids|par kg|lot\b|fabrique|tableau \d|granulometrie|consultez|recommandees? ?:|additi[a-z]* ?-|bouchees representant|\d[\d ]*([.,]\d+)? ?(u\.? ?i\.?|mg|iu)\b|sulfate de man|(minimum|maximum)$|\(?(i|mn|zn|se|cu|fe|co) ?: ?\d|ingredients? (naturel|d'origine)|(sech|deshydrat|entier|frais|fraiche)[a-z]*$|mg\/kg|pauvre en|(de |des )?(biscuits|croquettes|coeurs|carres|poissons|batonnets|morceaux|etoiles?)( [a-z]+)? (au |aux |a la |a l')|des (biscuits|croquettes)|aliment (complet|complementaire))/;
+const PAS_INGREDIENT = /^(www\.|servir |biologique$|\d?peche durable|mode d.{0,3}emploi)|^((contains?|contient) )?(no |sans |without |ohne |aucun)|^(proteines?( brutes?)? ?:? ?\d|(protein|fettgehalt|roh(asche|faser|fett|protein)|feuchtigkeit|calcium|phosphor)\b[^a-z]*\d|(taux d')?humidite|vitamines? ui|matieres? (grasses|inorganiques?|minerales? ?:? ?\d)|cendres|glucides?( totaux)?\b[^a-z]*\d|sucres? totaux|(cellulose|fibres?) brutes?|teneur|conformes? a la|adjuvants?$|constituants?|masse volumique|energie|omega|a (utiliser|consommer|conserver)|conserver|voir |peut contenir|kann spuren|may contain|ration|pour un |poids|par kg|lot\b|fabrique|tableau \d|granulometrie|consultez|recommandees? ?:|additi[a-z]* ?-|bouchees representant|\d[\d ]*([.,]\d+)? ?(u\.? ?i\.?|mg|iu)\b|sulfate de man|(minimum|maximum)$|\(?(i|mn|zn|se|cu|fe|co) ?: ?\d|ingredients? (naturel|d'origine)|(sech|deshydrat|entier|frais|fraiche)[a-z]*$|mg\/kg|pauvre en|(de |des )?(biscuits|croquettes|coeurs|carres|poissons|batonnets|morceaux|etoiles?)( [a-z]+)? (au |aux |a la |a l')|des (biscuits|croquettes)|aliment (complet|complementaire)|bocconcini (di solito|rappresent)|con [a-z]+( [a-z]+)?$)/; // 23/12 : note et titre de recette italiens (« Bocconcini di solito il 43 % », « con agnello »)
 
 /** Texte d'un ingrédient ramené au français pour les catégories d'étiquetage étrangères, orthographe unifiée. */
 function preparer(texte, rules) {

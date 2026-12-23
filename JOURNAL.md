@@ -1786,3 +1786,28 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
 ### À faire par Chloé
 - Rien de nouveau. Questions ouvertes : soin « Excellent » avec des ingrédients inconnus, « protéines animales » comme nom flou, 49 au plus pour les huiles essentielles à dose inconnue, comparateur et alternatives sur la fiche.
+
+## 23 décembre 2026, 4 h 50 (séance programmée de 3 h 47) — Étiquettes en italien, espagnol, portugais et polonais
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Phase A : il ne reste que le rapport final du 31/12.
+### Constat
+- Exploration de 653 produits parmi les plus scannés en Espagne, Italie, Portugal et Pologne (Open Pet Food Facts), analysés pour une chatte stérilisée de 10 ans allergique au poulet et un chiot allergique au bœuf : aucune erreur de calcul, aucun texte cassé.
+- **Défauts trouvés** :
+  - 35 aliments sans espèce reconnue alors que le nom ou la catégorie la dit : « Al. Cães Vitta Natural », « Ração seca para cães », « Cibo per cane », « Crocchette per cani », « Karma dla kociąt », « Jedzenie dla psa ».
+  - « Whiskas pranzetti » : la phrase « Alimento umido completo per gatti adulti » était prise pour le premier ingrédient (« Composizione : » n'était pas reconnu). La fiche disait « nous ne connaissons pas le premier ingrédient ».
+  - Premier ingrédient non reconnu en italien, espagnol, polonais ou croate (« Carni e derivati », « Buey », « Wołowina », « Mięso i produkty… », « zboża »), donc un message faux sur le premier ingrédient.
+### Fait
+- Espèce lue en portugais (« cão », « cães »), italien (« cane », « cani »), polonais (« psa », « kota », « kociąt ») et après « per », « para », « dla ». « Cane » (aussi « cane sugar ») et « kot » (aussi un mot allemand) ne comptent qu'après « per » ou « dla », et jamais seuls dans la base de tous les produits.
+- Titre de la liste retiré en italien, espagnol, portugais, néerlandais, polonais et croate, seulement s'il suit une phrase sans virgule : sur une étiquette en plusieurs langues, rien n'est perdu (vérifié sur « Felix Soup », français et néerlandais).
+- Note de bas d'étiquette italienne (« Bocconcini di solito il 43 % ») et titre de recette (« con agnello ») plus pris pour des ingrédients inconnus.
+- Premiers ingrédients animaux et non animaux ajoutés dans ces langues. Les listes trop peu comprises restent « En cours d'analyse » (on ne note pas ce qu'on ne comprend pas) : le message dit maintenant la vraie raison.
+- **Méthode 2.15-provisoire**.
+### Vérifié
+- 1 364 produits (les 653 ci-dessus, 800 parmi les plus scannés en France et en Allemagne, 111 accessoires d'Open Products Facts), pour la chatte et le chiot, avant et après : **aucune note existante ne change**. Une note apparaît (Whiskas pranzetti, 74/100, plafonnée pour étiquette floue, comme ses équivalents français), 35 espèces reconnues, 9 messages « premier ingrédient inconnu » remplacés par la vraie raison.
+- 378 tests (6 nouveaux dans `test/langues-europe.test.js`, 1 adapté), build sans avertissement, vocabulaire conforme, accessibilité (axe-core) sans problème.
+- Fiches Whiskas pranzetti et « Al. Cães Vitta Natural » et page Méthode capturées en 390 et 1280 px, regardées : lisibles, pas de débordement, pas d'erreur. Pas de relecture indépendante (petit changement).
+### Décision
+- « pies » (chien en polonais, mais aussi « tartes » en anglais) non ajouté : trop ambigu.
+### Prochaine tâche
+- Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau. Questions ouvertes : soin « Excellent » avec des ingrédients inconnus, « protéines animales » comme nom flou, 49 au plus pour les huiles essentielles à dose inconnue, comparateur et alternatives sur la fiche.
