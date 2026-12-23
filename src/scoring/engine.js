@@ -225,19 +225,33 @@ function retenirAnalyse(p, species, rules) {
   if (!lue || !['alimentation', 'friandises'].includes(p.family)) return null;
   if (!analyseADefaut(p, species, rules)) {
     const pareil = ['protein', 'fat'].every((k) => Math.abs(p.analysis[k] - lue[k]) <= R.tolerance);
-    const ajout = pareil ? Object.fromEntries(Object.entries(lue).filter(([k]) => !Number.isFinite(p.analysis[k]))) : {};
+    if (!pareil) {
+      // Cases de la base et étiquette recopiée en désaccord (cases remplies au hasard, valeurs par portion…) :
+      // l'étiquette fait foi si sa lecture est vraisemblable, sinon les cases restent
+      if (!R.etiquetteFaitFoi || !lectureVraisemblable(p, lue, species, rules)) return null;
+      p.analysis = { ...lue };
+      p._desaccordAnalyse = true;
+      return lue;
+    }
+    const ajout = Object.fromEntries(Object.entries(lue).filter(([k]) => !Number.isFinite(p.analysis[k])));
     if (!Object.keys(ajout).length) return null;
     p.analysis = { ...p.analysis, ...ajout };
     return ajout;
   }
+  if (!lectureVraisemblable(p, lue, species, rules)) return null;
+  p.analysis = { ...lue };
+  return lue;
+}
+
+/** Analyse lue dans le texte assez sûre pour être retenue (humidité connue ou probable, total possible, protéines plausibles). */
+function lectureVraisemblable(p, lue, species, rules) {
+  const R = rules.lectureAnalyse;
   const essai = { ...p, analysis: lue };
   const { value, assumed } = moistureOf(essai, rules);
   const humide = value === rules.nutrition.defaultMoisture.humide;
-  if (assumed && !humide && knownMoisture(essai, rules) === null && R.especesHumidite.includes(species) && lue.protein < R.proteinesMinSansHumidite) return null;
+  if (assumed && !humide && knownMoisture(essai, rules) === null && R.especesHumidite.includes(species) && lue.protein < R.proteinesMinSansHumidite) return false;
   const seche = ['protein', 'fat', 'fiber', 'ash'].reduce((s, k) => s + (lue[k] || 0), 0);
-  if ((seche / (100 - value)) * 100 > R.sommeMax || analyseADefaut(essai, species, rules)) return null;
-  p.analysis = { ...lue };
-  return lue;
+  return !((seche / (100 - value)) * 100 > R.sommeMax || analyseADefaut(essai, species, rules));
 }
 
 /** Le premier élément de la « composition » est en fait une analyse (« Glucides 17,25 % ») : composition inutilisable. */
@@ -1095,7 +1109,7 @@ function analyser(product, profile, rules, sources) {
   const critAnalyse = results.nutrition || results.sucresSel;
   if (lus && critAnalyse) {
     const list = Object.entries(lus).map(([k, v]) => `${k === 'moisture' ? 'humidité' : rules.nutrition.nutrientLabels[k].toLowerCase()} ${String(v).replace('.', ',')} %`).join(', ');
-    critAnalyse.notes.push({ type: 'info', text: fill(rules.texts.analyseLue, { list }) });
+    critAnalyse.notes.push({ type: 'info', text: fill(rules.texts.analyseLue, { list }) + (p._desaccordAnalyse ? ` ${rules.texts.analyseLueDesaccord}` : '') });
   }
   const eau = moistureOf(p, rules).value;
   if (family === 'alimentation' && Number.isFinite(p.analysis.protein) && Number.isFinite(p.analysis.fat)) base.nutriments = { protein: (p.analysis.protein / (100 - eau)) * 100, fat: (p.analysis.fat / (100 - eau)) * 100, eauSupposee: !Number.isFinite(p.analysis.moisture) };

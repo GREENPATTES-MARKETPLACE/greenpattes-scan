@@ -43,9 +43,22 @@ test('fiche sans analyse saisie : notée avec l\'étiquette, et la fiche le dit'
   assert.ok(!saisi.infos.some((i) => /lus dans/.test(i.text)));
 });
 
-test('analyse saisie utilisable : elle reste prioritaire, la lecture ne fait que la compléter', () => {
+test('analyse saisie différente de l\'étiquette recopiée : l\'étiquette fait foi, et la fiche le dit', () => {
   const differente = analyze(pour({ analysis: { protein: 12, fat: 4, moisture: 80 } }));
-  assert.ok(!differente.infos.some((i) => /lus dans/.test(i.text)));
+  const infos = differente.infos.map((i) => i.text).join(' ');
+  assert.match(infos, /lus sur l'étiquette, produit tel quel : protéines 10 %, graisses 5 %/);
+  assert.match(infos, /La base indiquait d'autres chiffres à part\. Nous gardons ceux de l'étiquette\./);
+  assert.equal(differente.score, analyze(pour({ analysis: { protein: 10, fat: 5, fiber: 0.4, ash: 2, moisture: 81 } })).score);
+  // Cas réel (Carrefour, lapins nains) : toutes les cases à 10, étiquette à 13 % de protéines et 3,5 % de matières grasses
+  const lapin = analyze({ code: '3608141629738', name: 'Lapins nains Avec un mélange de graines et céréales', categoriesTags: ['en:rabbit-food'],
+    ingredientsText: 'Sous-produits d\'origine végétale, céréales 29% (dont blé 8%), graines 4.2%, fruits, légumes, substances minérales, extraits de protéines végétales, sucres, huiles et graisses. _Constituants analytiques :_ Protéine brute : 13%, Matières grasses brutes : 3,5%, cellulose brute : 14%, Cendres brutes : 6,5%, humidité : 12%, Calcium 0,9%, Phosphore 0,5%. _Additifs :_ conservateurs, antioxygènes.',
+    analysis: { protein: 10, fat: 10, moisture: 10 } });
+  assert.ok(Math.abs(lapin.nutriments.fat - 3.98) < 0.01, `graisses en matière sèche : ${lapin.nutriments.fat}`);
+  // Lecture invraisemblable : les cases restent
+  assert.doesNotMatch(analyze(pour({ ingredientsText: `${COMPO} Constituants analytiques : Protéine brute : 20%, Matières grasses brutes : 10%.`, analysis: { protein: 10, fat: 5, moisture: 81 } })).infos.map((i) => i.text).join(' '), /Nous gardons/);
+});
+
+test('analyse saisie pareille à l\'étiquette : la lecture ne fait que la compléter', () => {
   const pareille = analyze(pour({ analysis: { protein: 10, fat: 5 } }));
   assert.match(pareille.infos.map((i) => i.text).join(' '), /humidité 81 %/);
   // Cases impossibles (portion au lieu de 100 g) : l'étiquette les remplace

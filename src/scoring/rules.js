@@ -113,7 +113,7 @@ export const sources = {
 };
 
 export default {
-  version: '2.17-provisoire',
+  version: '2.18-provisoire',
   date: '2026-12-23',
   provisional: true,
   provisionalNotice: 'Méthode provisoire, publique et sourcée : elle peut évoluer. Elle ne remplace pas l\'avis d\'un vétérinaire.',
@@ -139,6 +139,7 @@ export default {
     { version: '2.15-provisoire', date: '2026-12-23', note: 'Étiquettes en italien, espagnol, portugais et polonais : espèce reconnue (« per cani », « para cães », « dla kota »), titre de la liste retiré (« Composizione : »), premier ingrédient animal ou non reconnu (« carni e derivati », « buey », « wołowina », « zboża »). Les listes trop peu comprises restent sans note. Une seule note apparaît sur plus de 1 300 produits réels, aucune note existante ne change.' },
     { version: '2.16-provisoire', date: '2026-12-23', note: 'Aliments et friandises : si un ingrédient de la liste n\'est pas reconnu, la note ne dépasse pas 74/100 (jamais « Excellent »), car nous ne pouvons pas tout vérifier. Sur 800 produits parmi les plus scannés en France, aucune note ne change. Sur 900 d\'autres pays (Allemagne, Royaume-Uni, Espagne, Italie, Belgique), 4 notes passent à 74. « E306 » après « vitamines » est lu comme un additif (tocophérols). Grenade, noix de coco et glucosamine reconnues en anglais ou en italien. Liste des ingrédients illisible : la fiche invite à envoyer des photos de l\'étiquette.' },
     { version: '2.17-provisoire', date: '2026-12-23', note: 'Soins et hygiène : comme pour les aliments, si un ingrédient de la liste n\'est pas reconnu, la note ne dépasse pas 74/100 (jamais « Excellent »). Sur les soins notés du catalogue GREENPATTES, une seule note change (dentifrice Phyto\'Dent, de 100 à 74, à cause du « ferment de radis »). Soin à l\'étiquette en anglais qui ne détaille pas ses mélanges (« cleansing agents », « preservative », « emulsifiers ») : pas de note, comme en français.' },
+    { version: '2.18-provisoire', date: '2026-12-23', note: 'Quand les chiffres saisis à part dans la base ne correspondent pas aux constituants analytiques recopiés de l\'étiquette, ce sont ceux de l\'étiquette qui comptent, s\'ils sont vraisemblables. La fiche le dit. Exemple : un aliment pour lapins dont toutes les cases valaient 10 % affichait trop de matières grasses (11 % au lieu de 4 %). Sur 1 800 produits réels, aucune note ne change.' },
   ],
 
   mentions: {
@@ -322,6 +323,7 @@ export default {
     complementary: 'Cet aliment complémentaire se donne en plus d\'un aliment complet, pas à la place.',
     energyIgnored: 'Énergie déclarée ({kcal} kcal pour 100 g) incohérente avec les protéines et matières grasses annoncées : erreur de saisie probable, valeur non utilisée (l\'énergie ne compte pas dans le score).',
     analyseLue: 'Chiffres lus sur l\'étiquette, produit tel quel : {list}.',
+    analyseLueDesaccord: 'La base indiquait d\'autres chiffres à part. Nous gardons ceux de l\'étiquette.',
     additive: 'additif classé {classe} par la méthode GREENPATTES Scan, d\'après {source}.',
   },
 
@@ -357,6 +359,9 @@ export default {
     libellesSansIntitule: 4, // sans intitulé, nombre de constituants chiffrés à la suite
     // Analyse saisie et analyse lue identiques à cette tolérance près : la lecture complète fibres, cendres et humidité
     tolerance: 0.15,
+    // Cases de la base différentes de l'étiquette recopiée (cases remplies au hasard, chiffres par portion) : l'étiquette fait foi,
+    // si sa lecture est vraisemblable (règlement (CE) n° 767/2009, art. 17 et annexe VII : constituants analytiques obligatoires sur l'étiquette)
+    etiquetteFaitFoi: true,
     // Humidité obligatoire sur l'étiquette au-dessus de 14 % (règlement 767/2009). Sous ce taux de protéines, un aliment pour
     // chien, chat ou furet sans humidité lue ni format connu est sans doute humide : analyse non retenue
     proteinesMinSansHumidite: 15,

@@ -1902,3 +1902,23 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
 ### À faire par Chloé
 - Rien de nouveau. À confirmer : la limite à 74 pour les soins avec un ingrédient inconnu (le dentifrice Phyto'Dent passe de 100 à 74). Questions encore ouvertes : « protéines animales » comme nom flou, 49 au plus pour les huiles essentielles à dose inconnue, comparateur et alternatives sur la fiche.
+
+## 23 décembre 2026, 19 h 20 (séance programmée de 18 h 47) — Les chiffres de l'étiquette passent avant les cases de la base
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Déploiement de 15 h 56 réussi. Phase A : il ne reste que le rapport final du 31/12.
+### Constat
+- Revue de fiches de plusieurs espèces (chat, lapin, oiseaux) en 390 px avec les vraies bases.
+- **Défaut de fiabilité** : l'aliment Carrefour « Lapins nains » affichait « Graisses 11,4 % · C'est beaucoup pour cette espèce ». Dans Open Pet Food Facts, toutes les cases chiffrées valent 10 (remplies au hasard), alors que l'étiquette recopiée dit 13 % de protéines et 3,5 % de matières grasses. Quand les deux ne correspondaient pas, l'appli gardait les cases.
+### Fait
+- **Méthode 2.18-provisoire** : si les cases de la base ne correspondent pas aux constituants analytiques recopiés de l'étiquette, l'appli garde ceux de l'étiquette, s'ils sont vraisemblables (mêmes contrôles que d'habitude : total possible, humidité, protéines plausibles). Sinon les cases restent. Réglage `lectureAnalyse.etiquetteFaitFoi` dans `rules.js`.
+- La fiche le dit : « Chiffres lus sur l'étiquette, produit tel quel : … La base indiquait d'autres chiffres à part. Nous gardons ceux de l'étiquette. »
+- Page Méthode : règle « Les chiffres de l'étiquette d'abord » dans « Les aliments ».
+### Vérifié
+- 1 800 produits réels (800 les plus scannés en France, 1 000 dans le monde) et 143 aliments et friandises de lapins, rongeurs, oiseaux, chevaux et poissons, avant et après : **aucune note ne change**. Seuls les chiffres affichés de l'aliment Carrefour changent (graisses 4 % au lieu de 11,4 %, protéines 14,8 %, fibres 15,9 % maintenant affichées). Sa note reste 32/100.
+- 398 tests (test adapté et complété dans `test/analyse-texte.test.js`, avec ce cas réel), build sans avertissement, vocabulaire conforme, accessibilité (axe-core) sans problème.
+- Fiche Carrefour « Lapins nains » et page Méthode capturées en 390 et 1280 px, regardées : lisibles, pas de débordement. Pas de relecture indépendante (changement limité).
+### Décision
+- L'étiquette recopiée est ce qui est imprimé sur le paquet (constituants analytiques obligatoires, règlement (CE) n° 767/2009). Les cases saisies à part sont plus souvent fausses (valeurs par portion, cases remplies au hasard). En cas de doute sur la lecture, rien ne change.
+### Prochaine tâche
+- Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau. À confirmer : la limite à 74 pour les soins avec un ingrédient inconnu. Questions encore ouvertes : « protéines animales » comme nom flou, 49 au plus pour les huiles essentielles à dose inconnue, comparateur et alternatives sur la fiche.
