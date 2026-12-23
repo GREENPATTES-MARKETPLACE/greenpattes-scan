@@ -17,8 +17,10 @@ const aliments = (e) => R('Alimentation', 'alimentation', [
   { libelle: 'Friandises', cat: `${e}-friandises` },
   COMPLEMENTAIRES, 'Gamelles et accessoires repas',
 ], 'Croquettes, pâtées, friandises');
+// `friandises` : sous-rayon des friandises (classement par score), pour les animaux dont les bases ouvertes en ont de notées
+const FRIANDISES = (e, libelle = 'Friandises') => ({ libelle, id: `${e}-friandises`, cat: `${e}-friandises` });
 const simple = (e, autres = []) => [
-  R('Alimentation', 'alimentation', [{ libelle: e === 'rongeur' ? 'Rongeurs' : 'Aliments', id: `${e}-alimentation`, cat: `${e}-alimentation` }, ...autres], 'Aliments'),
+  R('Alimentation', 'alimentation', [{ libelle: e === 'rongeur' ? 'Rongeurs' : 'Aliments', id: `${e}-alimentation`, cat: `${e}-alimentation` }, ...autres], autres.some((s) => s.cat?.endsWith('-friandises')) ? 'Aliments, friandises' : 'Aliments'),
   R('Hygiène et soins', 'soins', [{ libelle: 'Tout', id: `${e}-hygiene-et-soins`, famille: 'soins' }], 'Shampoings, soins'),
   R('Accessoires', 'jouets', [{ libelle: 'Tout', id: `${e}-accessoires`, famille: 'jouets' }], 'Accessoires et jouets'),
 ];
@@ -40,9 +42,9 @@ const MENU_BRUT = [
     R('Jeux et jouets', 'jouets', ['Jouets d’occupation', 'Cannes à pêche', 'Balles', 'Peluches', 'Herbe à chat'], 'Balles, peluches, herbe à chat'),
     R('Habitat', 'couchage', ['Couchage', 'Griffoirs', 'Bac à litière', 'Arbres à chat', 'Enrichissement de l’habitat'], 'Couchage, griffoirs, bacs à litière'),
   ] },
-  { id: 'cheval', libelle: 'Cheval', rayons: simple('cheval', [COMPLEMENTAIRES]) },
-  { id: 'rongeur', libelle: 'Lapins et rongeurs', aussi: ['lapin', 'cobaye', 'chinchilla'], rayons: simple('rongeur', [{ libelle: 'Lapin', id: 'lapin-alimentation', cat: 'lapin-alimentation' }]) },
-  { id: 'oiseau', libelle: 'Oiseaux', rayons: simple('oiseau') },
+  { id: 'cheval', libelle: 'Cheval', rayons: simple('cheval', [FRIANDISES('cheval'), COMPLEMENTAIRES]) },
+  { id: 'rongeur', libelle: 'Lapins et rongeurs', aussi: ['lapin', 'cobaye', 'chinchilla'], rayons: simple('rongeur', [{ libelle: 'Lapin', id: 'lapin-alimentation', cat: 'lapin-alimentation' }, FRIANDISES('rongeur', 'Friandises rongeurs'), FRIANDISES('lapin', 'Friandises lapin')]) },
+  { id: 'oiseau', libelle: 'Oiseaux', rayons: simple('oiseau', [FRIANDISES('oiseau')]) },
   { id: 'poisson', libelle: 'Poissons', rayons: simple('poisson') },
   { id: 'reptile', libelle: 'Reptiles', rayons: simple('reptile') },
 ];

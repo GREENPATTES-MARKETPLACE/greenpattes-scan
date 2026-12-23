@@ -23,13 +23,22 @@ export const CATEGORIES = [
   { id: 'chat-friandises', espece: 'chat', famille: 'friandises', libelle: 'Friandises pour chat', base: 'opff', tags: ['en:cat-treats', 'en:cat-food'] },
   { id: 'chien-friandises', espece: 'chien', famille: 'friandises', libelle: 'Friandises pour chien', base: 'opff', tags: ['en:dog-food'] },
   { id: 'chat-litieres', espece: 'chat', famille: 'litieres', libelle: 'Litières pour chat', base: 'opf', tags: ['en:cat-litter', 'en:pet-litter'], note: 'Comprend les litières « pour animaux familiers » dont l\'étiquette ne précise pas l\'espèce. Celles annoncées pour une autre espèce sont exclues.' },
-  { id: 'lapin-alimentation', espece: 'lapin', famille: 'alimentation', libelle: 'Aliments pour lapin', base: 'opff', tags: ['en:rabbit-food'] },
-  { id: 'rongeur-alimentation', espece: 'rongeur', famille: 'alimentation', libelle: 'Aliments pour rongeurs', base: 'opff', tags: ['en:rodent-food'] },
-  { id: 'oiseau-alimentation', espece: 'oiseau', famille: 'alimentation', libelle: 'Aliments pour oiseaux', base: 'opff', tags: ['en:bird-food'] },
-  { id: 'poisson-alimentation', espece: 'poisson', famille: 'alimentation', libelle: 'Aliments pour poissons', base: 'opff', tags: ['en:fish-food'] },
-  { id: 'reptile-alimentation', espece: 'reptile', famille: 'alimentation', libelle: 'Aliments pour reptiles', base: 'opff', tags: ['en:reptile-food', 'en:turtle-food'] },
-  { id: 'cheval-alimentation', espece: 'cheval', famille: 'alimentation', libelle: 'Aliments pour chevaux', base: 'opff', tags: ['en:horse-food'] },
+  // Autres animaux : très peu de fiches complètes vendues en France dans les bases ouvertes. Les fiches de tous les pays
+  // sont donc lues (`monde`), sinon ces rayons restaient vides. Leurs friandises sont triées par le moteur, comme pour le chien.
+  { id: 'lapin-alimentation', espece: 'lapin', famille: 'alimentation', libelle: 'Aliments pour lapin', base: 'opff', tags: ['en:rabbit-food'], monde: true },
+  { id: 'lapin-friandises', espece: 'lapin', famille: 'friandises', libelle: 'Friandises pour lapin', base: 'opff', tags: ['en:rabbit-food'], monde: true },
+  { id: 'rongeur-alimentation', espece: 'rongeur', famille: 'alimentation', libelle: 'Aliments pour rongeurs', base: 'opff', tags: ['en:rodent-food'], monde: true },
+  { id: 'rongeur-friandises', espece: 'rongeur', famille: 'friandises', libelle: 'Friandises pour rongeurs', base: 'opff', tags: ['en:rodent-food'], monde: true },
+  { id: 'oiseau-alimentation', espece: 'oiseau', famille: 'alimentation', libelle: 'Aliments pour oiseaux', base: 'opff', tags: ['en:bird-food'], monde: true },
+  { id: 'oiseau-friandises', espece: 'oiseau', famille: 'friandises', libelle: 'Friandises pour oiseaux', base: 'opff', tags: ['en:bird-food'], monde: true },
+  { id: 'poisson-alimentation', espece: 'poisson', famille: 'alimentation', libelle: 'Aliments pour poissons', base: 'opff', tags: ['en:fish-food'], monde: true },
+  { id: 'reptile-alimentation', espece: 'reptile', famille: 'alimentation', libelle: 'Aliments pour reptiles', base: 'opff', tags: ['en:reptile-food', 'en:turtle-food'], monde: true },
+  { id: 'cheval-alimentation', espece: 'cheval', famille: 'alimentation', libelle: 'Aliments pour chevaux', base: 'opff', tags: ['en:horse-food'], monde: true },
+  { id: 'cheval-friandises', espece: 'cheval', famille: 'friandises', libelle: 'Friandises pour chevaux', base: 'opff', tags: ['en:horse-food'], monde: true },
 ];
+
+/** Fiches de tous les pays pour les animaux autres que le chien et le chat (voir CATEGORIES). */
+export const lireMonde = (espece) => Boolean(espece) && !['chien', 'chat'].includes(espece);
 
 /**
  * Classement d'une famille pour l'espèce de l'animal actif (accueil) : celui de son espèce, sinon rien.
@@ -61,10 +70,10 @@ async function lireJson(url, delai = 12000) {
  * `avecComposition` : seulement les fiches dont la composition est renseignée (deux fois plus de produits notés pour autant de requêtes).
  * Échoue seulement si aucune page n'a pu être lue ; une page en échec (limite de requêtes) est simplement ignorée.
  */
-export async function plusScannes(base, tags, pages = PAGES_CATEGORIE, lecteur = lireJson, avecComposition = false) {
+export async function plusScannes(base, tags, pages = PAGES_CATEGORIE, lecteur = lireJson, avecComposition = false, monde = false) {
   // Aliments et friandises : sans composition, pas de note ; on ne demande donc que les fiches qui en ont une
-  const filtre = avecComposition ? '&states_tags=en:ingredients-completed' : '';
-  const appels = Array.from({ length: pages }, (_, i) => lecteur(`${BASES[base]}/api/v2/search?categories_tags=${tags.join('|')}&countries_tags=en:france${filtre}&sort_by=unique_scans_n&page_size=100&page=${i + 1}&fields=${CHAMPS}`));
+  const filtre = (avecComposition ? '&states_tags=en:ingredients-completed' : '') + (monde ? '' : '&countries_tags=en:france');
+  const appels = Array.from({ length: pages }, (_, i) => lecteur(`${BASES[base]}/api/v2/search?categories_tags=${tags.join('|')}${filtre}&sort_by=unique_scans_n&page_size=100&page=${i + 1}&fields=${CHAMPS}`));
   const res = await Promise.allSettled(appels);
   const ok = res.filter((r) => r.status === 'fulfilled');
   if (!ok.length) throw res[0].reason;
@@ -242,7 +251,7 @@ export async function classement(categorieId, profil = null, age = null, format 
   const lignes = (items) => items.filter(({ l, p }) => (!filtre || stadeDuFiltre(l.stade, filtre)) && (!format || formatAliment(p) === format)).slice(0, 30).map(({ l, p }) => avecCompat(l, p, profil));
   const prete = await listePreparee(cat.id);
   if (prete) return lignes(prete);
-  const cle = `gp-classement12-${cat.id}`; // -12 : croquettes et pâtées séparées (21/12)
+  const cle = `gp-classement12-${cat.id}${cat.monde ? '-monde' : ''}`; // -12 : croquettes et pâtées séparées (21/12)
   const cache = lire(cle, null);
   // La méthode a changé depuis cette copie : notes recalculées, pour ne jamais afficher deux notes différentes d'un même produit
   if (cache?.items && cache.v !== rules.version) {
@@ -251,7 +260,7 @@ export async function classement(categorieId, profil = null, age = null, format 
   if (cache?.items && Date.now() - cache.t < 24 * 3600 * 1000) return lignes(cache.items);
   let produits;
   try {
-    produits = await plusScannes(cat.base, cat.tags, PAGES_CATEGORIE, lireJson, FAMILLES_COMPOSITION.includes(cat.famille));
+    produits = await plusScannes(cat.base, cat.tags, PAGES_CATEGORIE, lireJson, FAMILLES_COMPOSITION.includes(cat.famille), Boolean(cat.monde));
   } catch (e) {
     // Base ouverte lente ou injoignable : dernier classement connu, même ancien, plutôt qu'un écran d'erreur
     if (cache?.items?.length) return lignes(cache.items);
@@ -448,13 +457,14 @@ export async function alternatives(produit, r, profilActif) {
     }
     return rendre(choix);
   }
-  const cle = `gp-alt9-${base}-${tags[0]}`; // -9 : fiches avec composition seulement (21/12)
+  const monde = base === 'opff' && lireMonde(r.species);
+  const cle = `gp-alt9-${base}-${tags[0]}${monde ? '-monde' : ''}`; // -9 : fiches avec composition seulement (21/12)
   const cache = lire(cle, null);
   let candidats = cache && Date.now() - cache.t < 24 * 3600 * 1000 ? cache.produits : null;
   let panne = null;
   if (!candidats) {
     try {
-      candidats = (await plusScannes(base, tags, PAGES_CATEGORIE, lireJson, FAMILLES_COMPOSITION.includes(r.family))).filter((p) => p.code && (p.product_name || p.product_name_fr)).map((p) => normalizeOff(p, base))
+      candidats = (await plusScannes(base, tags, PAGES_CATEGORIE, lireJson, FAMILLES_COMPOSITION.includes(r.family), monde)).filter((p) => p.code && (p.product_name || p.product_name_fr)).map((p) => normalizeOff(p, base))
         .filter((p) => Number.isFinite(analyze(p, null).score));
       ecrire(cle, { t: Date.now(), produits: candidats });
     } catch (e) {

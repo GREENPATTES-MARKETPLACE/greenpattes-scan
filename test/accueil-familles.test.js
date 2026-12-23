@@ -8,7 +8,8 @@ import { detailFamille } from '../src/ecrans/accueil.js';
 test('categorieFamille : classement de l\'espèce de l\'animal, jamais celui d\'une autre espèce', () => {
   assert.equal(categorieFamille('alimentation', 'lapin').id, 'lapin-alimentation');
   assert.equal(categorieFamille('litieres', 'chat').id, 'chat-litieres');
-  assert.equal(categorieFamille('friandises', 'lapin'), null);
+  assert.equal(categorieFamille('friandises', 'lapin').id, 'lapin-friandises');
+  assert.equal(categorieFamille('friandises', 'poisson'), null);
   assert.equal(categorieFamille('litieres', 'chien'), null);
   assert.equal(categorieFamille('soins', 'chat'), null);
   // Sans animal : premier classement de la famille

@@ -66,9 +66,16 @@ function pageMenu(params) {
         for (const r of animal.rayons) {
           // Chien et chat : ces classements ne sont jamais vides, inutile de les lire ici
           const cats = r.sous.filter((s) => s.cat);
-          if (cats.length && (['chien', 'chat'].includes(animal.id) || !(await Promise.all(cats.map((s) => classementVide(s.cat)))).every(Boolean))) continue;
-          const plein = lignes.some((l) => r.sous.some((s) => l.r?.includes(s.id)));
+          if (cats.length && ['chien', 'chat'].includes(animal.id)) continue;
+          const vides = await Promise.all(cats.map((s) => classementVide(s.cat)));
           const a = liste.querySelector(`[data-rayon="${r.id}"]`);
+          if (vides.some((v) => !v)) {
+            // Autres animaux : aliments encore sans note mais friandises notées. L'appui ouvre directement celles-ci.
+            const s = cats[vides.indexOf(false)];
+            if (a && vides[0] && s) { a.href = `#/classements?c=${s.id}`; a.querySelector('small').textContent = s.libelle; }
+            continue;
+          }
+          const plein = lignes.some((l) => r.sous.some((s) => l.r?.includes(s.id)));
           // Repas : rien de noté, mais d'autres produits dans le rayon. L'appui ouvre directement ceux-là.
           if (a && plein && cats.length) { const s = r.sous.find((x) => !x.cat && lignes.some((l) => l.r?.includes(x.id))); a.href = `#/classements?c=${s.id}`; a.querySelector('small').textContent = s.libelle; }
           if (a && !plein) { a.classList.add('rayon-vide'); a.querySelector('small').textContent = cats.length ? 'Aucun produit noté pour l\'instant' : 'Aucun produit pour l\'instant'; }

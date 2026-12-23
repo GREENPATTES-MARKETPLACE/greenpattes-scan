@@ -1859,3 +1859,25 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
 ### À faire par Chloé
 - Rien de nouveau. Questions ouvertes : soin « Excellent » avec des ingrédients inconnus (les aliments sont limités à 74 dans ce cas : faut-il faire pareil pour les soins ?), « protéines animales » comme nom flou, 49 au plus pour les huiles essentielles à dose inconnue, comparateur et alternatives sur la fiche.
+
+## 23 décembre 2026, 13 h 50 (séance programmée de 12 h 47) — Classements des autres animaux remplis, friandises à part
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Phase A : il ne reste que le rapport final du 31/12.
+### Constat
+- Audit du catalogue GREENPATTES publié ce matin (458 produits, journal du déploiement) : 13 notés, rien d'anormal (soins vérifiés un par un, antiparasitaires non notés, accessoires sans note).
+- **Rayons vides** : dans Classements, oiseaux, poissons, reptiles et chevaux affichaient « Aucun produit noté pour l'instant ». Deux causes. Seules les fiches vendues en France étaient lues, et ces animaux en ont très peu de complètes. Et leurs friandises notées (Kräcker Vitakraft, friandises pour chevaux Decathlon…) n'avaient aucun rayon : elles étaient écartées des aliments, sans aller ailleurs.
+### Fait
+- Lapins, rongeurs, oiseaux, poissons, reptiles et chevaux : les fiches de tous les pays sont lues (classements et alternatives). Chien et chat : toujours celles vendues en France.
+- Nouveaux sous-rayons « Friandises » pour les oiseaux et les chevaux, « Friandises rongeurs » et « Friandises lapin ». Quand les aliments n'ont encore aucune note mais les friandises si, l'appui sur « Alimentation » ouvre directement les friandises.
+- Listes relues dès la prochaine mise en ligne (marqueur de lecture dans `classements/bases.json`), sans attendre la nuit. Une même recherche n'est faite qu'une fois pour les aliments et les friandises d'un animal.
+- Page « Comment nous classons » complétée (tous les pays pour ces animaux, car les fiches complètes sont rares).
+- Aucune règle de notation ne change : version de la méthode inchangée (2.16-provisoire).
+### Vérifié
+- Calcul des classements avec les vraies bases : oiseaux 3 friandises notées (avant 0), chevaux 2 friandises (avant 0), poissons 1 aliment (avant 0), rongeurs 1 aliment et 2 friandises, lapins 1 aliment et 1 friandise. Chien et chat inchangés. Reptiles : toujours aucun produit noté (une seule fiche, illisible).
+- 395 tests (3 nouveaux, `test/autres-animaux-classements.test.js`, 1 adapté), build sans avertissement, vocabulaire conforme, accessibilité (axe-core) sans problème.
+- Menus Oiseaux, Chevaux, Poissons, Lapins et rongeurs, listes de friandises et page « Comment nous classons » capturés en 390 et 1280 px, regardés : lisibles, pas de débordement. Appui sur « Alimentation » des oiseaux vérifié avec Playwright : la liste des friandises s'ouvre. Pas de relecture indépendante (changement limité).
+### Décision
+- Les friandises de ces animaux sont mélangées aux aliments dans les bases ouvertes. Elles sont triées par le moteur, comme pour le chien : rien de nouveau à décider.
+### Prochaine tâche
+- Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau. Questions ouvertes : soin « Excellent » avec des ingrédients inconnus (les aliments sont limités à 74 dans ce cas : faut-il faire pareil pour les soins ?), « protéines animales » comme nom flou, 49 au plus pour les huiles essentielles à dose inconnue, comparateur et alternatives sur la fiche.
