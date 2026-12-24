@@ -39,7 +39,9 @@ export function analyserPourAnimal(r, profil, rules, sources) {
   const cherche = [...new Set(listeEspece.map((t) => t.label))];
   // Sans note, pas de critère calculé : on regarde alors la composition, comme l'onglet Composition
   const critereAdd = (r.criteria || []).find((c) => c.id === 'additifs');
-  const additifsNonDits = critereAdd ? !critereAdd.evalue : Boolean(r.composition && !r.composition.additifs?.length && !r.composition.additifsConnus);
+  // Recette à 100 % d'un seul ingrédient (« 100 % de blanc de poulet ») : rien d'autre n'a pu être ajouté (même règle que le verdict plus bas)
+  const unSeul100 = r.composition?.premier?.percent >= 100 && r.composition.lignes.length === 1;
+  const additifsNonDits = !unSeul100 && (critereAdd ? !critereAdd.evalue : Boolean(r.composition && !r.composition.additifs?.length && !r.composition.additifsConnus));
   // Substances de la liste qui sont des additifs : rien ne peut être affirmé si la fiche ne dit rien des substances ajoutées
   const additifsAVoir = [...new Set(listeEspece.filter((t) => t.additif && (!t.familles || t.familles.includes(r.family))).map((t) => t.label))];
   const fiable = r.composition && r.composition.partReconnue >= rules.composition.lecture.partFiable && !(r.family === 'soins' && (r.composition.categories.length || r.melanges?.length));

@@ -2000,3 +2000,20 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
 ### À faire par Chloé
 - Rien de nouveau.
+
+## 24 décembre 2026, 4 h 40 (même séance) — Recette à 100 % d'un seul ingrédient : plus de renvoi à l'emballage pour les substances ajoutées
+### Constat
+- Même échantillon réel. Friandise « 100% de blanc de poulet » (4062911020207) et friandise « 100% crevettes lyophilisées » (4011905427553) : l'analyse pour l'animal disait « la fiche ne dit rien des substances ajoutées… Regardez l'emballage », et l'onglet Composition affichait « Substances ajoutées non indiquées · La fiche n'en parle pas ». Or une recette à 100 % d'un seul ingrédient ne laisse la place à rien d'autre. Le moteur le savait déjà (aucune limite de note dans ce cas), l'affichage non.
+### Fait
+- Analyse pour l'animal (`pour-animal.js`) : dans ce cas, « ce qu'il doit éviter » reste vérifié.
+- Onglet Composition (`fiche-points.js`) : « Bon à savoir · Un seul ingrédient, à 100 % · Rien d'autre dans la recette » (« L'étiquette annonce blanc de poulet à 100 % : rien d'autre ne figure dans la recette. »).
+- Deux ingrédients, ou un seul sans pourcentage : rien ne change, on renvoie toujours à l'emballage.
+- Aucune règle de notation ne change : version de la méthode inchangée (2.18-provisoire), aucune note ne bouge.
+### Vérifié
+- 394 fiches réelles de chat ou de chien : seules ces 2 friandises changent. Avec la correction précédente, 64 fiches (au lieu de 68) renvoient à l'emballage pour les substances ajoutées.
+- 409 tests (2 nouveaux dans `test/liste-illisible-animal.test.js`, qui échouent sans la correction), build sans avertissement, vocabulaire conforme, accessibilité (axe-core) sans problème.
+- Fiche 4062911020207 capturée en 390 et 1280 px avec le profil d'un chat allergique au poulet, données réelles : l'encadré et l'onglet disent la même chose, lisible, pas de débordement, aucune erreur. Pas de relecture indépendante (petit changement).
+### Prochaine tâche
+- Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau.

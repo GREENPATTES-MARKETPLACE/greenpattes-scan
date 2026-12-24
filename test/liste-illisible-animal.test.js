@@ -81,3 +81,26 @@ test('onglet Composition : « 40 kcal » n\'est pas montré comme un ingrédient
   assert.match(html, /La liste des ingrédients manque\. La fiche indique seulement ce qui a été ajouté à la recette\./);
   assert.match(html, /Ce qui a été ajouté à la recette/);
 });
+
+// Recette à 100 % d'un seul ingrédient : rien d'autre n'a pu être ajouté, « ce qu'il doit éviter » reste vérifié
+// (séance du 24/12/2026, friandises 4062911020207 « 100% de blanc de poulet » et 4011905427553 « 100% crevettes lyophilisées »).
+test('un seul ingrédient à 100 % : pas de renvoi à l\'emballage pour les substances ajoutées', () => {
+  const friandise = (ingredientsText) => ({ source: 'opff', code: '3000000000005', name: 'Friandises pour chat', brand: 'X', species: 'chat', family: 'friandises', categoriesTags: ['en:cat-treats'], ingredientsText });
+  const seul = analyze(friandise('100% crevettes lyophilisées'), { name: 'Moka', species: 'chat', ageMonths: 48 });
+  assert.equal(substances(seul)[0].etat, 'ok', textes(seul));
+  // Deux ingrédients, ou un seul sans pourcentage : la fiche peut cacher des substances ajoutées
+  for (const t of ['Crevettes lyophilisées', 'Crevettes lyophilisées 90 %, farine de riz']) {
+    const r = analyze(friandise(t), { name: 'Moka', species: 'chat', ageMonths: 48 });
+    assert.equal(substances(r)[0].etat, 'inconnu', textes(r));
+  }
+});
+
+test('onglet Composition : un seul ingrédient à 100 % n\'affiche plus « Substances ajoutées non indiquées »', async () => {
+  const { pointsFiche } = await import('../src/ecrans/fiche-points.js');
+  const seul = analyze({ source: 'opff', code: '3000000000006', name: 'Friandises pour chat', brand: 'X', species: 'chat', family: 'friandises', categoriesTags: ['en:cat-treats'], ingredientsText: '100% de blanc de poulet' }, { name: 'Moka', species: 'chat', ageMonths: 48 });
+  const tout = JSON.stringify(pointsFiche(seul));
+  assert.doesNotMatch(tout, /Substances ajoutées non indiquées/);
+  assert.match(tout, /Un seul ingrédient, à 100 %/);
+  const deux = analyze({ source: 'opff', code: '3000000000007', name: 'Friandises pour chat', brand: 'X', species: 'chat', family: 'friandises', categoriesTags: ['en:cat-treats'], ingredientsText: 'Blanc de poulet 90 %, farine de riz' }, { name: 'Moka', species: 'chat', ageMonths: 48 });
+  assert.match(JSON.stringify(pointsFiche(deux)), /Substances ajoutées non indiquées/);
+});

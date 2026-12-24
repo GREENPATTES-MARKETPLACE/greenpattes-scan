@@ -83,7 +83,10 @@ export function pointsFiche(r) {
     }
     vigilances.push(point(n, { texte: `${sansTitre(n.text, n.titre)}${n.cle === 'noms' ? limite('noms') : ''}${/refusé en Europe/i.test(n.court || '') ? limite('interdit') : ''}` }));
   }
-  for (const c of r.criteria || []) if (!c.evalue && c.id === 'additifs') (r.composition?.premier?.percent >= 100 ? infos : vigilances).push({ titre: 'Substances ajoutées non indiquées', court: P?.cause === 'additifs' ? `La note est limitée à ${P.score}/100` : 'La fiche n\'en parle pas', texte: `${c.notes[0]?.text || ''}${limite('additifs')}` });
+  // Un seul ingrédient à 100 % : rien d'autre ne figure dans la recette (même lecture que l'analyse pour l'animal, séance du 24/12/2026)
+  const unSeul100 = r.composition?.premier?.percent >= 100 && r.composition.lignes.length === 1;
+  for (const c of r.criteria || []) if (!c.evalue && c.id === 'additifs' && unSeul100) infos.push({ titre: 'Un seul ingrédient, à 100 %', court: 'Rien d\'autre dans la recette', texte: `L'étiquette annonce ${r.composition.lignes[0].nom} à 100 % : rien d'autre ne figure dans la recette.` });
+  else if (!c.evalue && c.id === 'additifs') (r.composition?.premier?.percent >= 100 ? infos : vigilances).push({ titre: 'Substances ajoutées non indiquées', court: P?.cause === 'additifs' ? `La note est limitée à ${P.score}/100` : 'La fiche n\'en parle pas', texte: `${c.notes[0]?.text || ''}${limite('additifs')}` });
   // Note limitée parce qu'un ingrédient n'est pas reconnu (méthode 2.16) : la raison est dite dans les points de vigilance
   if (P?.cause === 'inconnus') {
     const liste = (r.composition?.lignes || []).filter((l) => !l.reconnu).map((l) => `« ${l.nom} »`);
