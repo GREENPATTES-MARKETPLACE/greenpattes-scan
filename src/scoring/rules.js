@@ -113,8 +113,8 @@ export const sources = {
 };
 
 export default {
-  version: '2.19-provisoire',
-  date: '2026-12-23',
+  version: '2.20-provisoire',
+  date: '2026-12-24',
   provisional: true,
   provisionalNotice: 'Méthode provisoire, publique et sourcée : elle peut évoluer. Elle ne remplace pas l\'avis d\'un vétérinaire.',
   changelog: [
@@ -141,6 +141,7 @@ export default {
     { version: '2.17-provisoire', date: '2026-12-23', note: 'Soins et hygiène : comme pour les aliments, si un ingrédient de la liste n\'est pas reconnu, la note ne dépasse pas 74/100 (jamais « Excellent »). Sur les soins notés du catalogue GREENPATTES, une seule note change (dentifrice Phyto\'Dent, de 100 à 74, à cause du « ferment de radis »). Soin à l\'étiquette en anglais qui ne détaille pas ses mélanges (« cleansing agents », « preservative », « emulsifiers ») : pas de note, comme en français.' },
     { version: '2.18-provisoire', date: '2026-12-23', note: 'Quand les chiffres saisis à part dans la base ne correspondent pas aux constituants analytiques recopiés de l\'étiquette, ce sont ceux de l\'étiquette qui comptent, s\'ils sont vraisemblables. La fiche le dit. Exemple : un aliment pour lapins dont toutes les cases valaient 10 % affichait trop de matières grasses (11 % au lieu de 4 %). Sur 1 800 produits réels, aucune note ne change.' },
     { version: '2.19-provisoire', date: '2026-12-24', note: 'Litière en bois pour un rongeur ou un lapin : quand l\'étiquette ne dit pas de quel bois il s\'agit (« copeaux de bois », « sciure »), ou qu\'il s\'agit d\'un bois résineux sur lequel nous n\'avons pas de source (épicéa, mélèze, douglas), la note ne dépasse pas 74/100 (jamais « Excellent ») et l\'analyse pour l\'animal invite à vérifier. Bois nommés (hêtre, peuplier, tremble, bouleau, chêne, épicéa…) reconnus comme matière : ces litières, jusque-là « En cours d\'analyse », sont notées. Les contre-indications d\'une litière (blocs pour le lapin, bois résineux) sont aussi dites dans l\'analyse pour l\'animal quand la litière est faite pour son espèce.' },
+    { version: '2.20-provisoire', date: '2026-12-24', note: 'Graines des mélanges pour oiseaux reconnues, en français, en anglais et en allemand : alpiste, niger, navette, chènevis, carthame, milo et dari (noms du catalogue européen des matières premières). Une recette d\'oiseau qui n\'en contient pas d\'autres peut donc être notée au lieu de rester « En cours d\'analyse ». La « navette » n\'est plus prise pour un légume. Aucune règle de notation ne change.' },
   ],
 
   mentions: {
