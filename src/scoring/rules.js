@@ -34,6 +34,7 @@ export const sources = {
   nrc1995: { court: 'NRC (1995)', titre: 'National Research Council, Nutrient Requirements of Laboratory Animals, 4e éd. (1995) — besoins nutritionnels des rongeurs et du cobaye', url: 'https://nap.nationalacademies.org/catalog/4758' },
   nrc2007: { court: 'NRC (2007)', titre: 'National Research Council, Nutrient Requirements of Horses, 6e éd. (2007)', url: 'https://nap.nationalacademies.org/catalog/11653' },
   lapinNutrition: { court: 'De Blas et Wiseman, Nutrition of the Rabbit (2010)', titre: 'De Blas C., Wiseman J. (dir.), Nutrition of the Rabbit, 2e éd. (CABI, 2010)', url: 'https://www.cabidigitallibrary.org/doi/book/10.1079/9781845936693.0000' },
+  keeble2023: { court: 'Keeble (2023)', titre: 'Keeble E., « Clinical review – Guinea pig nutrition – what do we know? », In Practice 45 (2023) 200-210 (revue vétérinaire : le muesli est déconseillé, le tri est mesuré chez le lapin, à étudier chez le cobaye)', url: 'https://doi.org/10.1002/inpr.309' },
   prebble2014: { court: 'Prebble et Meredith (2014)', titre: 'Prebble J.L., Meredith A.L., « Food and water intake and selective feeding in rabbits on four feeding regimes », J. Anim. Physiol. Anim. Nutr. 98 (2014) 991-1000', url: 'https://doi.org/10.1111/jpn.12163' },
   furet: { court: 'Fox et Marini, Biology and Diseases of the Ferret (2014)', titre: 'Fox J.G., Marini R.P. (dir.), Biology and Diseases of the Ferret, 3e éd. (Wiley, 2014) — le furet est un carnivore strict', url: 'https://onlinelibrary.wiley.com/doi/book/10.1002/9781118782699' },
   reptiles: { court: 'Mader, Reptile Medicine and Surgery (2006)', titre: 'Mader D.R. (dir.), Reptile Medicine and Surgery, 2e éd. (Saunders Elsevier, 2006) — besoins alimentaires selon le régime de l\'espèce', url: 'https://www.sciencedirect.com/book/9780721693279/reptile-medicine-and-surgery' },
@@ -114,8 +115,17 @@ export const sources = {
   methode: { court: 'Méthode GREENPATTES Scan', titre: 'Méthode GREENPATTES Scan (choix de pondération publié, sans pénalité propre)', url: '' },
 };
 
+// Indices d'un mélange de type muesli (graines, céréales floconnées, maïs soufflé). Les flocons de légumes
+// (« flocons de pois ») ne comptent pas seuls : on les trouve aussi broyés dans des granulés.
+const MOTS_MUESLI = ['mélange de graines', 'mélange de céréales', 'graines de tournesol', 'tournesol', 'arachide', 'cacahuète', 'cacahouète', 'maïs soufflé', 'muesli', 'flocons de céréales', 'céréales floconnées', 'flocons d\'avoine', 'flocons de maïs', 'flocons de blé', 'flocons d\'orge', 'flocons d\'épeautre'];
+// Tournesol transformé (huile, tourteau, farine, lécithine) : ce n'est pas une graine entière à trier
+const TOURNESOL_TRANSFORME = ['huile de tournesol', 'huiles de tournesol', 'tourteau d\'extraction de tournesol', 'aliment de tourteau d\'extraction de tournesol', 'tourteau de tournesol', 'farine de graines de tournesol', 'farine de tournesol', 'lécithine de tournesol', 'protéine de tournesol', 'protéines de tournesol'];
+
+// Un ingrédient qui est lui-même des granulés ou des extrudés, à côté d'autres : le produit est un mélange
+const COMPOSANTS_MELANGE = ['granulés', 'granulé', 'extrudés', 'extrudé'];
+
 export default {
-  version: '2.24-provisoire',
+  version: '2.25-provisoire',
   date: '2026-12-24',
   provisional: true,
   provisionalNotice: 'Méthode provisoire, publique et sourcée : elle peut évoluer. Elle ne remplace pas l\'avis d\'un vétérinaire.',
@@ -148,6 +158,7 @@ export default {
     { version: '2.22-provisoire', date: '2026-12-24', note: 'Soins : le « ferment de radis » (Leuconostoc/Radish Root Ferment Filtrate) est reconnu, avec sa fonction d\'agent antimicrobien selon la fiche CosmileEurope. Un soin dont c\'était le seul ingrédient inconnu n\'est plus limité à 74/100. Fleurs de Bach nommées en anglais : « aspen » (tremble) et « beech » (hêtre) de nouveau reconnues. Aucune autre règle ne change.' },
     { version: '2.23-provisoire', date: '2026-12-24', note: 'Mélanges pour oiseaux : « cacahouète » (autre orthographe de cacahuète), « huile végétal » (faute de frappe), graines et céréales écrites en néerlandais (pinda, zonnebloem, gierst) et en italien (girasole, miglio, panico) reconnues. Propionate de calcium et ses proches (E280 à E283) reconnus comme conservateurs, d\'après l\'avis de l\'EFSA. Une « cacahouète » compte comme une cacahuète dans la règle des mélanges de graines. Aucune autre règle ne change.' },
     { version: '2.24-provisoire', date: '2026-12-24', note: 'Noms d\'ingrédients mal écrits ou en néerlandais reconnus : « sous produits d origine végétale », « dérivés d\'origine végétale », « taurin », « Calciumcarbonat », « gist » (levure), « smaakstoffen » (arômes). Aucune règle de notation ne change.' },
+    { version: '2.25-provisoire', date: '2026-12-24', note: 'Mélange de type muesli (lapin, cobaye) : « flocons de pois », « huile de tournesol » ou « tourteau de tournesol » ne suffisent plus à le reconnaître, car on les trouve aussi dans des granulés. « Mélange de céréales » et les céréales floconnées comptent. Cobaye : texte et source propres (revue vétérinaire Keeble, 2023), le tri n\'étant mesuré que chez le lapin. Chinchilla : règle retirée, faute de source.' },
   ],
 
   mentions: {
@@ -954,8 +965,11 @@ export default {
   // Les sources sur les oiseaux ne portent que sur les perroquets et les perruches
   psittacides: ['perroquet', 'perroquets', 'perruche', 'perruches', 'psittacidés', 'cacatoès', 'calopsitte', 'calopsittes', 'inséparable', 'inséparables', 'conure', 'conures', 'gris du gabon', 'parrot', 'parrots', 'parakeet', 'budgie', 'cockatiel'],
   speciesRules: [
-    { id: 'seedMixHerbivore', species: ['lapin', 'cobaye', 'chinchilla'], words: ['mélange de graines', 'graines de tournesol', 'tournesol', 'arachide', 'cacahuète', 'cacahouète', 'maïs soufflé', 'flocons', 'muesli'], penalty: 12, capNutrition: true, source: 'prebble2014', text: 'Mélange de type muesli : le lapin trie et laisse une partie des ingrédients, son repas n\'est alors plus équilibré.' },
-    { id: 'seedMixBird', species: ['oiseau'], psittacides: true, words: ['mélange de graines', 'graines de tournesol', 'tournesol', 'arachide', 'cacahuète', 'cacahouète'], unless: ['extrudé', 'extrude', 'granulés complets', 'pellets', 'monocomposant'], penalty: 15, capNutrition: true, source: 'merckPerroquets', text: 'Mélange de graines : donné seul, il ne couvre pas tous les besoins des perroquets et perruches (vitamine A, calcium, protéines).' },
+    // Mélange de type muesli (24/12, méthode 2.25) : « flocons de pois » ou « huile de tournesol » ne suffisent plus,
+    // ce sont aussi des ingrédients de granulés. Chinchilla retiré : aucune source trouvée pour lui.
+    { id: 'seedMixHerbivore', species: ['lapin'], words: MOTS_MUESLI, ignorer: TOURNESOL_TRANSFORME, composants: COMPOSANTS_MELANGE, penalty: 12, capNutrition: true, source: 'prebble2014', text: 'Mélange de type muesli : le lapin trie et laisse une partie des ingrédients, son repas n\'est alors plus équilibré.' },
+    { id: 'seedMixCobaye', species: ['cobaye'], words: MOTS_MUESLI, ignorer: TOURNESOL_TRANSFORME, composants: COMPOSANTS_MELANGE, penalty: 12, capNutrition: true, source: 'keeble2023', text: 'Mélange de type muesli : des vétérinaires le déconseillent pour le cobaye, qui peut trier et ne manger que ce qu\'il préfère. Ce tri a été mesuré chez le lapin, pas encore chez le cobaye.' },
+    { id: 'seedMixBird', species: ['oiseau'], psittacides: true, words: ['mélange de graines', 'graines de tournesol', 'tournesol', 'arachide', 'cacahuète', 'cacahouète'], ignorer: TOURNESOL_TRANSFORME, unless: ['extrudé', 'extrude', 'granulés complets', 'pellets', 'monocomposant'], penalty: 15, capNutrition: true, source: 'merckPerroquets', text: 'Mélange de graines : donné seul, il ne couvre pas tous les besoins des perroquets et perruches (vitamine A, calcium, protéines).' },
     { id: 'vitaminC', species: ['cobaye'], requireAny: ['vitamine c', 'acide ascorbique', 'ascorbyl', 'e300', 'e301', 'e304', '3a300', '3a312'], penalty: 12, capNutrition: true, source: 'nrc1995', text: 'Vitamine C non déclarée : le cobaye ne la synthétise pas et doit la trouver dans sa ration' },
     { id: 'taurine', species: ['chat'], completeOnly: true, requireAny: ['taurine'], penalty: 0, source: 'fediaf', text: 'Taurine ajoutée non mentionnée. Elle est indispensable au chat. Elle peut aussi venir des viandes et poissons de la recette (sans effet sur la note).' },
     { id: 'ferretPlant', species: ['furet'], firstWords: ['maïs', 'blé', 'riz', 'céréales', 'pois', 'pomme de terre', 'corn', 'wheat', 'rice'], penalty: 12, source: 'furet', text: 'Premier ingrédient végétal pour un carnivore strict' },

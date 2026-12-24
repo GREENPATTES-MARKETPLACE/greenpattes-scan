@@ -518,7 +518,10 @@ function scoreComposition(p, speciesId, max, grid, rules, sources, ctx) {
     if (r.psittacides && !hasAny(`${p._name} ${p._cat}`, rules.psittacides)) continue;
     if (r.completeOnly && !ctx.complete) continue;
     let hit = false;
-    if (r.words) hit = hasAny(p._all, r.words) && !(r.unless && hasAny(p._all, r.unless));
+    // `ignorer` : expressions retirées avant la recherche (« huile de tournesol » n'est pas une graine de tournesol)
+    if (r.words) { const t = (r.ignorer || []).reduce((x, w) => removeWord(x, w), p._all); hit = hasAny(t, r.words) && !(r.unless && hasAny(p._all, r.unless)); }
+    // `composants` : des granulés donnés comme un ingrédient parmi d'autres, c'est un mélange (« Granulés (…), blé, maïs »)
+    if (!hit && r.composants && p.ingredients.length > 1) hit = p.ingredients.some((i) => r.composants.some((c) => norm(i.text || '').startsWith(norm(c))));
     if (r.requireAny) hit = !hasAny(p._all, r.requireAny);
     if (r.firstWords) hit = hasAny(norm(p.ingredients[0]?.text || ''), r.firstWords);
     if (hit) { if (r.capNutrition) ctx.nutritionCap = rules.nutrition.belowMinCap; pts -= r.penalty; notes.push({ type: r.penalty ? 'moins' : 'info', cle: 'espece', text: r.text, source: src(rules, sources, r.source) }); }
