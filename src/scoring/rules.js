@@ -115,7 +115,7 @@ export const sources = {
 };
 
 export default {
-  version: '2.23-provisoire',
+  version: '2.24-provisoire',
   date: '2026-12-24',
   provisional: true,
   provisionalNotice: 'Méthode provisoire, publique et sourcée : elle peut évoluer. Elle ne remplace pas l\'avis d\'un vétérinaire.',
@@ -147,6 +147,7 @@ export default {
     { version: '2.21-provisoire', date: '2026-12-24', note: 'Espèce reconnue dans les mots composés allemands et néerlandais qui commencent par elle (« Kattenhalsband », collier pour chat, « Hundeleine »). Aucune note ne change.' },
     { version: '2.22-provisoire', date: '2026-12-24', note: 'Soins : le « ferment de radis » (Leuconostoc/Radish Root Ferment Filtrate) est reconnu, avec sa fonction d\'agent antimicrobien selon la fiche CosmileEurope. Un soin dont c\'était le seul ingrédient inconnu n\'est plus limité à 74/100. Fleurs de Bach nommées en anglais : « aspen » (tremble) et « beech » (hêtre) de nouveau reconnues. Aucune autre règle ne change.' },
     { version: '2.23-provisoire', date: '2026-12-24', note: 'Mélanges pour oiseaux : « cacahouète » (autre orthographe de cacahuète), « huile végétal » (faute de frappe), graines et céréales écrites en néerlandais (pinda, zonnebloem, gierst) et en italien (girasole, miglio, panico) reconnues. Propionate de calcium et ses proches (E280 à E283) reconnus comme conservateurs, d\'après l\'avis de l\'EFSA. Une « cacahouète » compte comme une cacahuète dans la règle des mélanges de graines. Aucune autre règle ne change.' },
+    { version: '2.24-provisoire', date: '2026-12-24', note: 'Noms d\'ingrédients mal écrits ou en néerlandais reconnus : « sous produits d origine végétale », « dérivés d\'origine végétale », « taurin », « Calciumcarbonat », « gist » (levure), « smaakstoffen » (arômes). Aucune règle de notation ne change.' },
   ],
 
   mentions: {

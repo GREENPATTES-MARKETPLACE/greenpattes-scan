@@ -46,7 +46,7 @@ export const glossaire = [
     note: { texte: '« Sous-produit » ne veut pas dire « mauvais » : dans une étude, des chiens ont digéré environ 93 à 95 % des protéines de carcasses de volaille. Mais on ne sait pas ce qui est utilisé ici.', source: 'chuppava2023' } },
   { id: 'cat-poissons', re: /poissons? et sous-produits?|fish derivatives|sous-produits? de poissons?/, nom: 'Poissons et sous-produits de poissons', groupe: 'animal', categorie: true, source: 'reg767',
     quoi: 'C\'est une grande famille autorisée par la loi, pas un ingrédient précis : poissons ou morceaux de poissons. On ne sait pas lesquels.', role: 'Apporte des protéines et des graisses.' },
-  { id: 'cat-sousveg', re: /sous-produits? (d'origine )?vegeta|derivatives of vegetable origin|vegetable by-products/, nom: 'Sous-produits d\'origine végétale', groupe: 'fibre', categorie: true, source: 'reg767',
+  { id: 'cat-sousveg', re: /sous[- ]produits? (d['’ ]? ?origine )?vegeta|derives? d['’ ]?origine vegeta|derivatives of vegetable origin|vegetable by-products/, nom: 'Sous-produits d\'origine végétale', groupe: 'fibre', categorie: true, source: 'reg767',
     quoi: 'C\'est une grande famille autorisée par la loi, pas un ingrédient précis : ce qui reste quand on transforme des plantes (pulpe, son, coques…). On ne sait pas lesquelles.', role: 'Apporte surtout des fibres.' },
   { id: 'cat-protveg', re: /extraits? de proteines? vegetales?|vegetable protein extracts/, nom: 'Extraits de protéines végétales', groupe: 'protveg', categorie: true, source: 'reg767',
     quoi: 'C\'est une grande famille autorisée par la loi, pas un ingrédient précis : des protéines tirées de plantes. On ne sait pas lesquelles.', role: 'Apporte des protéines et donne de la tenue.' },
@@ -70,7 +70,7 @@ export const glossaire = [
   { id: 'cat-graines', re: /^graines?$|^seeds?$/, nom: 'Graines', groupe: 'vegetal', categorie: true, source: 'reg767', quoi: 'C\'est une grande famille autorisée par la loi, pas un ingrédient précis : on ne sait pas quelles graines.', role: 'Apporte des graisses, des protéines et des fibres.' },
   { id: 'cat-herbes', re: /^(melange d')?(herbes?|plantes?)( sechees?| aromatiques?)?$|melange (d'herbes|de plantes)/, nom: 'Herbes ou plantes', groupe: 'vegetal', categorie: true, source: 'reg767', quoi: 'Un mélange de plantes. On ne sait pas lesquelles.', role: 'Donne du goût ou de l\'odeur.' },
 
-  { id: 'arome', re: /\baromes?\b|aromatisant|flavou?r/, nom: 'Arôme', groupe: 'autre', source: 'reg1831', quoi: 'Une substance ajoutée pour l\'odeur ou le goût.', role: 'Donne de l\'odeur ou du goût.' },
+  { id: 'arome', re: /\baromes?\b|aromatisant|flavou?r|smaakstof/, nom: 'Arôme', groupe: 'autre', source: 'reg1831', quoi: 'Une substance ajoutée pour l\'odeur ou le goût.', role: 'Donne de l\'odeur ou du goût.' },
   { id: 'sorbitol', re: /sorbitol|maltitol/, nom: 'Sorbitol', groupe: 'autre', source: 'reg1831', quoi: 'Un produit au goût sucré, tiré de sucres de plantes.', role: 'Garde l\'aliment moelleux et donne un goût sucré.' },
   { id: 'argile', re: /argiles?|bentonite|zeoli|clinoptilolite|kaolin|montmorillonite/, nom: 'Argile', groupe: 'mineral', source: 'reg1831', quoi: 'Une poudre de roche.', role: 'Fait tenir l\'aliment ou évite que les grains collent.' },
   { id: 'bicarbonate', re: /bicarbonate/, nom: 'Bicarbonate', groupe: 'mineral', source: 'reg68', quoi: 'Une poudre minérale, comme celle de la cuisine.', role: 'Règle l\'acidité.' },
@@ -131,14 +131,14 @@ export const glossaire = [
 
   // ----- Levures, algues -----
   { id: 'champignons', re: /mai?take|shii?take|\breishi\b|champignons?/, nom: 'Champignon', groupe: 'vegetal', quoi: 'Un champignon, le plus souvent séché et en poudre.', role: 'L\'appli n\'évalue pas l\'effet annoncé.' },
-  { id: 'levure', re: /levures?|yeast|saccharomyces|beta-?glucanes?/, nom: 'Levure', groupe: 'levure', source: 'reg68', quoi: 'Un champignon minuscule, comme celui de la bière ou du pain. Il n\'est plus vivant.', role: 'Apporte des protéines, des vitamines B et du goût.' },
+  { id: 'levure', re: /levures?|yeast|\bgist\b|saccharomyces|beta-?glucanes?/, nom: 'Levure', groupe: 'levure', source: 'reg68', quoi: 'Un champignon minuscule, comme celui de la bière ou du pain. Il n\'est plus vivant.', role: 'Apporte des protéines, des vitamines B et du goût.' },
   { id: 'algues', re: /algues?|spirulin[ae]|varech|kelp|seaweed|ascophyllum|laminaire/, nom: 'Algue', groupe: 'vegetal', source: 'reg68', quoi: 'Une algue séchée et broyée.', role: 'Apporte des minéraux.' },
 
   // ----- Minéraux -----
   { id: 'phosphates-sodium', re: /^(?!.*ascorbyl).*((tri)?polyphosphates?|phosphate (mono|di|tri)?-?(sodique|potassique)|phosphates? de (sodium|potassium)|sodium phosphate)/, nom: 'Phosphate de sodium ou de potassium', groupe: 'mineral', source: 'reg68', quoi: 'Un sel qui contient du phosphore et fond bien dans l\'eau.', role: 'Apporte du phosphore, aide à la texture.',
     note: { especes: ['chat'], texte: 'Chez le chat, de fortes doses de ces sels ont modifié le fonctionnement des reins dans des essais. Aucune donnée ne montre cet effet avec les aliments du commerce, et aucune limite n\'est fixée. L\'étiquette ne donne pas la dose.', source: 'laflamme2020' } },
   { id: 'phosphate-calcium', re: /phosphates?|dicalcique|bicalcique/, nom: 'Phosphate de calcium', groupe: 'mineral', source: 'reg68', quoi: 'Un minéral tiré d\'os ou de roches.', role: 'Apporte du calcium et du phosphore.' },
-  { id: 'calcium', re: /carbonates? de calcium|calcium carbonate|coquilles?/, nom: 'Carbonate de calcium', groupe: 'mineral', source: 'reg68', quoi: 'Du calcaire broyé ou des coquilles.', role: 'Apporte du calcium.' },
+  { id: 'calcium', re: /carbonates? de calcium|calcium carbonate|calciumcarbonat|coquilles?/, nom: 'Carbonate de calcium', groupe: 'mineral', source: 'reg68', quoi: 'Du calcaire broyé ou des coquilles.', role: 'Apporte du calcium.' },
   { id: 'chlorure-potassium', re: /chlorures? de potassium|potassium chloride/, nom: 'Chlorure de potassium', groupe: 'mineral', source: 'reg68', quoi: 'Un sel de potassium.', role: 'Apporte du potassium.' },
   { id: 'sel', re: /\bsels?\b|chlorures? de sodium|\bsalt\b|sodium chloride/, nom: 'Sel', groupe: 'mineral', source: 'reg68', quoi: 'Le même sel que dans la cuisine.', role: 'Apporte du sodium et du goût.' },
   { id: 'mineral', re: /mineraux|mineral|sulfate de (calcium|magnesium)|oxyde de magnesium|citrates?/, nom: 'Minéral', groupe: 'mineral', source: 'reg68', quoi: 'Un sel minéral.', role: 'Complète la recette en minéraux.' },
@@ -182,7 +182,7 @@ export const additifs = [
   { id: 'vit-k', lot: 'vitamines', re: /vitamine k ?\d?\b|menadione/, nom: 'Vitamine K', famille: 'nutritionnel', role: VIT, source: 'reg1831' },
   { id: 'vit-b', lot: 'vitamines', re: /vitamines? b ?\d*\b|vitamins? b ?\d*\b|thiamine|riboflavine|\bniacin|acide (folique|pantothenique|nicotinique)|pantothenate|biotine|biotin\b|cobalamine|pyridoxine|\be101i?\b|\be375\b/, nom: 'Vitamines B', famille: 'nutritionnel', role: VIT, source: 'reg1831' },
   { id: 'choline', re: /choline/, nom: 'Choline', famille: 'nutritionnel', role: 'Proche des vitamines. Ajoutée pour compléter la recette.', source: 'reg1831' },
-  { id: 'taurine', re: /taurin[ea]/, nom: 'Taurine', famille: 'nutritionnel', role: 'Le chat en a besoin dans son alimentation, car son corps n\'en fabrique pas assez.', source: 'macdonald1984' },
+  { id: 'taurine', re: /taurin[ea]?\b/, nom: 'Taurine', famille: 'nutritionnel', role: 'Le chat en a besoin dans son alimentation, car son corps n\'en fabrique pas assez.', source: 'macdonald1984' },
   { id: 'aa', re: /\bmethionine|\blysine|tryptophane|threonine|arginine/, nom: 'Acides aminés', famille: 'nutritionnel', role: 'De petits morceaux de protéines, ajoutés pour compléter la recette.', source: 'reg1831' },
   { id: 'carnitine', re: /carnitine/, nom: 'L-carnitine', famille: 'nutritionnel', role: 'Une substance classée avec les vitamines. L\'appli n\'évalue pas l\'effet annoncé.', source: 'reg1831' },
   { id: 'zinc', lot: 'oligo', re: /\bzin(c|co|k)\b|3b60\d/, nom: 'Zinc', famille: 'nutritionnel', role: `Zinc ${OLIGO}`, source: 'fediaf' },

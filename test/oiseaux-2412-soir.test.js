@@ -44,3 +44,8 @@ test('fiche notée avec un additif refusé : l\'alerte garde le plafond', () => 
   if (r.status === 'scored') assert.match(r.alerts.find((a) => a.type === 'interdit').text, /plafonn/i);
   assert.equal(r.pourAnimal.verdict, 'attention');
 });
+
+test('noms mal écrits ou en néerlandais reconnus (échantillon des 400 fiches les plus scannées en France)', () => {
+  const r = analyze({ source: 'opff', name: 'Croquettes pour chat', categoriesTags: ['en:cat-food'], ingredientsText: 'Viandes et sous-produits animaux, sous produits d origine végétale, dérivés d\'origine végétales, Calciumcarbonat, gist, smaakstoffen, taurin 1000mg/kg' }, { name: 'Moka', species: 'chat', ageMonths: 36 });
+  assert.deepEqual(r.composition.lignes.filter((l) => !l.reconnu).map((l) => l.nom), []);
+});
