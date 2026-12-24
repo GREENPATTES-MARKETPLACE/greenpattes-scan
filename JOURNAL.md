@@ -2112,3 +2112,32 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
 ### À faire par Chloé
 - Rien de nouveau.
+
+## 24 décembre 2026, 19 h 40 (séance programmée de 18 h 47) — Mélange de type muesli : plus reconnu à tort sur des granulés, texte juste pour le cobaye
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Déploiement de 16 h 03 réussi. Phase A : il ne reste que le rapport final du 31/12.
+### Constat
+- Open Pet Food Facts répond : 340 fiches réelles relues (catégories et recherches « lapin », « cobaye », « hamster », « rongeur », « chinchilla », « cheval », « poisson », « tortue », « furet »…), 641 analyses avec des profils de lapin, rongeur, cobaye, chinchilla, cheval, poisson, reptile et furet.
+- **Défaut de fiabilité** : Science Selective « Balanced Guinea Pig Food » (0730582000524), des granulés, était traité comme un « mélange de type muesli » (38/100) parce que la liste contient « flocons de petits pois ». « Tourteau d'extraction de tournesol », « huile de tournesol » ou « farine de graines de tournesol » suffisaient aussi.
+- **Erreur de texte** : pour un cobaye, la ligne disait « le lapin trie et laisse une partie des ingrédients ».
+- **Source inadaptée** : le cobaye et le chinchilla étaient pénalisés avec une étude faite sur le lapin (Prebble et Meredith, 2014).
+### Sources lues cette séance
+- Keeble E., « Clinical review – Guinea pig nutrition – what do we know? », In Practice 45 (2023) 200-210 : le muesli est déconseillé par les vétérinaires pour le cobaye. Le tri est mesuré chez le lapin, l'autrice demande des études chez le cobaye.
+- Association vétérinaire australienne, « Feeding rabbits and guinea pigs », et PDSA, « Your guinea pigs' diet » : muesli déconseillé, sans étude propre au cobaye.
+- Aucune de ces sources ne parle du chinchilla.
+### Fait (méthode 2.25-provisoire)
+- Les flocons de légumes seuls (« flocons de pois ») ne comptent plus. Comptent : mélange de graines ou de céréales, graines de tournesol, arachide, maïs soufflé, muesli, céréales floconnées (avoine, maïs, blé, orge, épeautre).
+- Tournesol transformé (huile, tourteau, farine, lécithine, protéines) retiré avant la recherche, pour le lapin, le cobaye et la règle des perroquets (`ignorer` dans `rules.js`, lu par `engine.js`).
+- Nouvel indice : un ingrédient « Granulés (…) » ou « Extrudés (…) » à côté d'autres composants, c'est un mélange (`composants`). Le « Simpl Mix lapins nains » de Carrefour, reconnu jusque-là par hasard grâce au tourteau de tournesol, reste donc reconnu.
+- Cobaye : règle séparée, avec son texte (« des vétérinaires le déconseillent pour le cobaye, qui peut trier… Ce tri a été mesuré chez le lapin, pas encore chez le cobaye. ») et la source Keeble (2023). Même pénalité.
+- Chinchilla : règle retirée, faute de source.
+- Page Méthode : les deux règles et l'entrée 2.25 de l'historique s'affichent d'elles-mêmes.
+### Vérifié
+- 641 analyses avant et après : seule la fiche Science Selective change (38 → 53, toujours pénalisée parce que la vitamine C n'est pas déclarée). Catalogue GREENPATTES non relu : greenpattes.com est refusé par le réseau de cette séance.
+- 439 tests (5 nouveaux, `test/muesli-herbivores.test.js`, dont 4 échouent sans la correction), build sans avertissement, vocabulaire conforme, accessibilité (axe-core) sans problème.
+- Captures 390 et 1280 px regardées avec un profil de cobaye, données réelles : Science Selective (plus de ligne muesli, rien de coupé) et Carrefour « Rongeurs herbivores » (inchangée). Page Méthode en 390 px : la règle du cobaye est lisible avec sa source. Pas de relecture indépendante (changement limité à une règle).
+### Décision
+- Le cobaye garde la pénalité : trois avis vétérinaires publiés vont dans le même sens. Le texte dit honnêtement que le tri n'a été mesuré que chez le lapin.
+### Prochaine tâche
+- Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau.
