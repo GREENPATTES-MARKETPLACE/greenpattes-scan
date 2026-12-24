@@ -2107,7 +2107,7 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - 113 fiches d'oiseaux avant et après : seules 3 fiches changent (Fidelio, Pinda & zonnebloem, Belcanto). 306 fiches les plus scannées en France (Open Pet Food Facts) × chat et chien allergiques au poulet : aucune note ni aucun verdict ne change.
 - 434 tests (5 nouveaux, `test/oiseaux-2412-soir.test.js`, qui échouent sans les corrections), build sans avertissement, vocabulaire conforme, accessibilité (axe-core) sans problème.
 - Fiches Belcanto et Fidelio capturées en 390 et 1280 px avec un profil d'oiseau (données réelles servies à l'appli) : encadré rouge lisible, source affichée, pas de débordement, aucune erreur. Page Méthode : version 2.24 du 24/12. Pas de relecture indépendante (changements limités).
-- **Non vérifié** : le catalogue GREENPATTES (site déployé injoignable cette séance). L'audit du déploiement le relira.
+- Catalogue GREENPATTES (site déployé injoignable d'ici) : l'audit du déploiement de 16 h donne les mêmes totaux qu'avant (13 produits notés sur 458, mêmes niveaux). Déploiements des 3 envois réussis.
 ### Prochaine tâche
 - Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
 ### À faire par Chloé
