@@ -2141,3 +2141,30 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
 ### À faire par Chloé
 - Rien de nouveau.
+
+## 24 décembre 2026, 22 h 30 (séance programmée de 21 h 47) — Âge annoncé sur l'étiquette : plus de fausse alerte pour « adultes et chiots »
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Déploiement de 18 h 58 réussi. Phase A : il ne reste que le rapport final du 31/12.
+### Constat
+- Écrans principaux recapturés en 390 et 1280 px (accueil, scanner, recherche, classements, compte, Premium, rappels, aide, favoris) : rien de cassé.
+- Open Pet Food Facts répond : 1 002 fiches réelles relues (recherches « chiot », « puppy », « chaton », « kitten », « junior », « senior », « mature », « ageing », « cachorro », « cucciolo », « babycat »…) avec 6 profils : chiot de 3 mois, chien de 4 ans, chien de 10 ans, chaton de 4 mois, chat de 4 ans, chat de 12 ans.
+- **Fausse alerte en rouge** : un produit « pour adultes et chiots » (« sensitive adult dog puppy », « For Adult Cats & Kittens », « Adult/Junior Regal'Stick » d'Auchan) affichait « Attention pour Rex : formulé pour les jeunes animaux en croissance » pour un chien adulte. Le mot « chiot » suffisait, même quand l'étiquette dit aussi « adulte ».
+- « Mother & Babycat » (Royal Canin, pour la mère et ses chatons) : rangé « pour adultes » par une catégorie mal remplie de la base, avec une alerte rouge pour un chaton de 4 mois.
+- **Mauvaise espèce** : « Royal Canin » écrit dans le nom du produit (« Royal Canin Mother & Babycat », « Royal canin kitten ») faisait lire « canin », donc chien. Un chat voyait « Ce produit est destiné au chien ».
+- Non reconnus : « ageing » (gamme senior de Royal Canin), et les mots des jeunes en allemand, italien, espagnol et portugais (« Welpen », « cucciolo », « cachorro », « filhote »).
+### Fait (méthode 2.26-provisoire)
+- Nouveau stade « jeunes et adultes » quand le nom annonce les deux, ou pour « Mother & Babycat » : aucune alerte d'âge, ligne « Son âge : Prévu pour les jeunes et les adultes ». Lu sur le nom et la dénomination seulement (les catégories de la base sont souvent mal remplies). Accepté dans les filtres « Chiot » et « Adulte » des classements.
+- La compatibilité avec le profil lit maintenant le stade avec la même fonction que la fiche, les classements et les alternatives (`stadeDeVie`) : plus deux lectures différentes.
+- « ageing », « aging », « vieillissant » = senior. « puppies », « Welpe(n) », « Kätzchen », « cucciolo », « gattino », « filhote », « babycat », « babydog » = jeune. « adulto », « adulti » = adulte.
+- « cachorro » veut dire chiot en espagnol mais simplement chien au Brésil : il ne compte comme « jeune » que si l'étiquette ne dit pas « adulte » ou « senior » (réglage `ambigus`).
+- « Royal Canin » retiré du nom avant de chercher l'espèce (`marquesDansLeNom`). « babycat », « gattino » ajoutés aux mots du chat, « babydog », « Welpen » à ceux du chien.
+- Toutes les valeurs dans `rules.js`. Entrée 2.26 dans l'historique de la page Méthode. Aucune règle de note ne change.
+### Vérifié
+- 1 002 fiches × 7 profils, avant et après : 48 produits changent. 27 fausses alertes d'âge retirées, 100 alertes justes ajoutées (gammes « ageing » pour un jeune animal, « cachorro », « filhote » pour un adulte…). 9 produits pour chat ne sont plus présentés comme pour chien. Un pâté italien « umido per gattino » est maintenant reconnu pour chat et noté (74/100, mêmes règles).
+- **Perte assumée** : 2 fiches Royal Canin pour chien (« Sênior Mini Indoor », « Médium Aceing 10+ ») étaient reconnues pour chien grâce au mot « Canin » de la marque. Leur espèce est maintenant « inconnue » : l'appli dit qu'elle ne sait pas, au lieu d'avoir raison par hasard.
+- 306 fiches les plus scannées en France × 7 profils : une seule change (Biscrok, « alimento complementare per cani adulti » : alerte d'âge juste pour un chiot de 3 mois). Aucune note ne change.
+- 446 tests (7 nouveaux, `test/stades-de-vie.test.js`, 6 échouent sans la correction), build sans avertissement, vocabulaire conforme, accessibilité (axe-core) sans problème.
+- Fiches réelles capturées en 390 et 1280 px : « sensitive adult dog puppy » avec un chien de 4 ans (plus d'alerte, « Vérifié, rien à signaler : son espèce, son âge ») et « Royal Canin Mother & Babycat » avec un chaton de 4 mois (icône chat, plus de « destiné au chien »). Lisibles, pas de débordement, aucune erreur. Page Méthode : version 2.26 du 24/12. Pas de relecture indépendante (changement limité à la lecture de l'âge et de l'espèce).
+### Prochaine tâche
+- Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau.
