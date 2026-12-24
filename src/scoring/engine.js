@@ -1043,7 +1043,9 @@ function analyser(product, profile, rules, sources) {
   for (const c of banned) {
     const b = rules.additives.bannedEU[c];
     const s = src(rules, sources, b.source);
-    alerts.push({ type: 'interdit', text: fill(rules.texts.banned, { label: `${c.toUpperCase()} ${b.name}`, source: s.court, cap: rules.caps.banned }), source: s });
+    const vals = { label: `${c.toUpperCase()} ${b.name}`, source: s.court, cap: rules.caps.banned };
+    // textSansNote : même alerte quand la fiche n'a pas de note (pas de « Score plafonné » sans score)
+    alerts.push({ type: 'interdit', label: vals.label, text: fill(rules.texts.banned, vals), textSansNote: fill(rules.texts.bannedSansNote, vals), source: s });
   }
   if (family === 'soins' && hasAny(p._all, rules.biocideWords)) alerts.push({ type: 'info', text: rules.texts.biocide, source: src(rules, sources, rules.biocideSource) });
   const compat = compatibility(p, profile, target, rules, sources, { verdict: false });
@@ -1091,7 +1093,7 @@ function analyser(product, profile, rules, sources) {
     const detail = fill(rules.texts.insufficientDetail, { list: missing.map((m) => rules.texts.missing[m]).join(', ') });
     // Soin sans note : les ingrédients à surveiller se disent quand même
     const constats = family === 'soins' && p.ingredients.length && !missing.includes('unreadable') ? risquesDuSoin(p, rules, sources) : undefined;
-    return { ...base, status: 'insufficient', missing, missingText: detail, score: null, level: null, criteria: [], ...(constats ? { constats } : {}), alerts: [...alerts, { type: 'info', text: rules.texts.insufficient }], compatibility: compat };
+    return { ...base, status: 'insufficient', missing, missingText: detail, score: null, level: null, criteria: [], ...(constats ? { constats } : {}), alerts: [...alerts.map((a) => (a.textSansNote ? { ...a, text: a.textSansNote } : a)), { type: 'info', text: rules.texts.insufficient }], compatibility: compat };
   }
 
   // Grille

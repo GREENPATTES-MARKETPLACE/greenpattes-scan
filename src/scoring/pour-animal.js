@@ -140,6 +140,9 @@ export function analyserPourAnimal(r, profil, rules, sources) {
   const points = (profil.sante || []).filter((x) => !pourFamille || pourFamille.includes(x)).map((x) => rules.profil.sante[x]).filter(Boolean);
   if (points.length && r.family !== 'jouets' && !autreEspece) ajoute('inconnu', T.sante, fill(T.santeInconnue, { ...v, liste: points.join(', ').toLowerCase() }));
 
+  // Additif refusé dans l'Union européenne : une alerte pour tous les animaux, même quand la fiche n'a pas de note
+  for (const a of (r.alerts || []).filter((x) => x.type === 'interdit')) ajoute('attention', T.additifRefuse, fill(T.additifRefuseTexte, { ...v, label: a.label || '' }), a.source);
+
   // 8. Accessoires : ce que l'appli ne peut pas voir
   // Matière inconnue ou non indiquée : jamais « rien de gênant »
   if (r.family === 'jouets' && r.matieres) {
