@@ -2068,3 +2068,24 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
 ### À faire par Chloé
 - Rien de nouveau.
+
+## 24 décembre 2026, 13 h 20 (séance programmée de 12 h 47) — Catalogue GREENPATTES relu : fleurs de Bach « aspen » et « beech » de nouveau reconnues, « ferment de radis » expliqué
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Déploiement de 10 h 06 réussi. Phase A : il ne reste que le rapport final du 31/12.
+### Constat
+- Open Pet Food Facts ne répond toujours pas : l'effet de la 2.20 (graines pour oiseaux) n'est pas encore mesuré. Le catalogue de greenpattes.com a été relu en entier cette séance (458 produits, 455 avec composition, lecture seule, une page à la fois).
+- **Régression de la 2.19** : la traduction des bois de litière (« aspen » → « tremble », « beech » → « hêtre ») s'appliquait aussi aux fleurs de Bach. Sur 2 fiches Velbecia, la première fleur s'affichait « Extraits d'essences florales : ASPEN » au lieu de « Tremble (aspen) ».
+- Dentifrice Phyto'Dent (gp11201) : « Ferment de radis (Leuconostoc/Radish root ferment filtrate) » affiché « Nous ne connaissons pas encore cet ingrédient », note limitée à 74.
+- Jouets : « fibre de coco » et « cataire séchée » rangées dans « Aussi indiqué, que nous ne savons pas encore expliquer ».
+### Fait
+- Nom anglais de la fleur lu sur le texte de l'étiquette, avant les traductions des litières (`composition.js`). Une litière en « aspen » reste lue comme du tremble.
+- **Méthode 2.22-provisoire** : entrée « Ferment de radis » dans le glossaire des soins. Ce que c'est (racine de radis fermentée par des bactéries, puis filtrée) et sa fonction d'agent antimicrobien, d'après la fiche CosmileEurope relue cette séance (nouvelle source `cosmileRadis`). La fonction « antiséborrhéique » de la même fiche n'est pas reprise (ce serait une allégation). Le Phyto'Dent passe de 74 à 100/100 avec les règles existantes : c'était son seul ingrédient inconnu. Historique de la page Méthode complété.
+- « Fibre de coco », « cataire » et « nepeta » reconnues comme fibres de plantes (`matieres.js`).
+- « URGENCE » (mélange tout prêt de fleurs de Bach) reste inconnu, comme décidé le 21/12 : on ne sait pas quelles fleurs il contient.
+### Vérifié
+- Catalogue entier × 6 profils (chien, chat allergique au poulet, cheval, rongeur, oiseau, sans profil), avant et après : changent seulement 8 fiches Velbecia (noms des fleurs), le Phyto'Dent (74 → 100) et 4 jouets (matières). Aucun autre verdict ni aucune autre note.
+- 429 tests (`test/catalogue-2412.test.js`, 6 tests, dont 4 échouent sans la correction). Le test de la 2.17 utilisait le ferment de radis comme exemple d'inconnu : il utilise maintenant un nom inventé. Build sans avertissement, vocabulaire conforme, accessibilité (axe-core) sans problème.
+- Captures 390 et 1280 px regardées : Velbecia gp11326, souris en coton et coco gp11304, Phyto'Dent gp11201. Lisibles, pas de débordement, aucune erreur. Pas de relecture indépendante (petits changements de lecture).
+### Prochaine tâche
+- Améliorer l'appli en attendant les retours de Chloé. Mesurer l'effet de la 2.20 sur Open Pet Food Facts dès que la base répond. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau.
