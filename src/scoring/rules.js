@@ -125,7 +125,7 @@ const TOURNESOL_TRANSFORME = ['huile de tournesol', 'huiles de tournesol', 'tour
 const COMPOSANTS_MELANGE = ['granulés', 'granulé', 'extrudés', 'extrudé'];
 
 export default {
-  version: '2.25-provisoire',
+  version: '2.26-provisoire',
   date: '2026-12-24',
   provisional: true,
   provisionalNotice: 'Méthode provisoire, publique et sourcée : elle peut évoluer. Elle ne remplace pas l\'avis d\'un vétérinaire.',
@@ -159,6 +159,7 @@ export default {
     { version: '2.23-provisoire', date: '2026-12-24', note: 'Mélanges pour oiseaux : « cacahouète » (autre orthographe de cacahuète), « huile végétal » (faute de frappe), graines et céréales écrites en néerlandais (pinda, zonnebloem, gierst) et en italien (girasole, miglio, panico) reconnues. Propionate de calcium et ses proches (E280 à E283) reconnus comme conservateurs, d\'après l\'avis de l\'EFSA. Une « cacahouète » compte comme une cacahuète dans la règle des mélanges de graines. Aucune autre règle ne change.' },
     { version: '2.24-provisoire', date: '2026-12-24', note: 'Noms d\'ingrédients mal écrits ou en néerlandais reconnus : « sous produits d origine végétale », « dérivés d\'origine végétale », « taurin », « Calciumcarbonat », « gist » (levure), « smaakstoffen » (arômes). Aucune règle de notation ne change.' },
     { version: '2.25-provisoire', date: '2026-12-24', note: 'Mélange de type muesli (lapin, cobaye) : « flocons de pois », « huile de tournesol » ou « tourteau de tournesol » ne suffisent plus à le reconnaître, car on les trouve aussi dans des granulés. « Mélange de céréales » et les céréales floconnées comptent. Cobaye : texte et source propres (revue vétérinaire Keeble, 2023), le tri n\'étant mesuré que chez le lapin. Chinchilla : règle retirée, faute de source.' },
+    { version: '2.26-provisoire', date: '2026-12-24', note: 'Âge annoncé sur l\'étiquette (chien, chat, furet) : un produit « pour adultes et chiots » ou « Mother & Babycat » ne déclenche plus d\'alerte d\'âge. « Ageing » se lit comme « senior ». Mots des jeunes en allemand, italien, espagnol et portugais reconnus (« Welpe », « cucciolo », « cachorro », « filhote »). « Royal Canin » écrit dans le nom du produit ne fait plus croire que le produit est pour chien. Aucune règle de note ne change.' },
   ],
 
   mentions: {
@@ -277,7 +278,7 @@ export default {
       allergiesEtSubstances: 'Ses allergies, ce qu\'{il} doit éviter', sansListeUne: '{listeEtat} : impossible de savoir s\'il contient {liste} (allergie de {nom}) ou une substance à éviter pour les {pluriel}. Regardez l\'emballage.', sansListePlusieurs: '{listeEtat} : impossible de savoir s\'il contient {liste} (allergies de {nom}) ou une substance à éviter pour les {pluriel}. Regardez l\'emballage.',
       allergies: 'Ses allergies', allergieSansListe: '{listeEtat} : impossible de savoir s\'il contient {liste}. Regardez l\'emballage.', allergieAbsente: 'Pas trouvé dans la liste des ingrédients : {liste}.',
       age: 'Son âge', ageOk: 'Prévu pour {stade}. {nom} a {age}.', ageManquant: 'Ajoutez l\'âge de {nom} dans son profil pour vérifier.', ageInconnu: 'L\'étiquette ne précise pas pour quel âge. Vérifiez sur l\'emballage.',
-      stades: { tous: 'tous les âges', jeune: 'les jeunes animaux', senior: 'les animaux âgés', adulte: 'les adultes' },
+      stades: { tous: 'tous les âges', jeune: 'les jeunes animaux', senior: 'les animaux âgés', adulte: 'les adultes', jeuneEtAdulte: 'les jeunes et les adultes' },
       nutrition: 'Ses besoins en protéines et en graisses',
       agePetit: '{nom} est en pleine croissance : l\'étiquette ne dit pas si ce produit est fait pour les jeunes. Vérifiez sur l\'emballage.',
       nutritionOk: 'Protéines : {p} hors eau (minimum conseillé pour {qui} : {pm}). Graisses : {g} (minimum : {gm}).',
@@ -401,6 +402,9 @@ export default {
   // Mots composés allemands et néerlandais qui commencent par l'espèce (« Katzenhalsband », « Kattenbak », « Hundeleine ») :
   // comptent comme le nom de l'espèce. Exceptions : « hundert » (cent), « Hunderasse » (race), « Katzenzungen » (chocolat), « Katzenauge » (catadioptre).
   prefixesEspece: { chat: ['katzen', 'katten'], chien: ['hunde', 'honden'] },
+  // Marques écrites dans le nom du produit qui contiennent un mot d'espèce (« Royal Canin Mother & Babycat ») :
+  // retirées avant de chercher l'espèce (24/12)
+  marquesDansLeNom: ['royal canin'],
   prefixesEspeceSauf: ['hundert', 'hunderass', 'katzenzung', 'katzenaug', 'kattenoog', 'kattentong'],
   motsEspeceFaibles: ['lapin', 'lapins', 'rabbit', 'rabbits', 'cheval', 'chevaux', 'horse', 'horses', 'poule', 'poules', 'souris', 'rat', 'rats', 'cane', 'kot', 'psy'],
   gammesEspece: {
@@ -429,8 +433,8 @@ export default {
   },
 
   species: {
-    chien: { label: 'Chien', article: 'le chien', dative: 'au chien', words: ['chien', 'chiens', 'chiot', 'chiots', 'dog', 'dogs', 'puppy', 'canin', 'canine', 'hund', 'hunde', 'hundefutter', 'hundesnack', 'welpe', 'hond', 'honden', 'perro', 'perros', 'cão', 'cães', 'cachorro', 'cachorros', 'cane', 'cani', 'psa', 'psów', 'psy', 'psow'], ambigus: ['cane'] /* aussi « sucre de canne » en anglais : compte seulement après « per » (23/12) */, diet: 'carnivore-omnivore', tags: ['en:dog-food', 'en:dog-treats', 'en:dogs', 'en:dog-foods'] },
-    chat: { label: 'Chat', article: 'le chat', dative: 'au chat', words: ['chat', 'chats', 'chaton', 'chatons', 'chatière', 'chatières', 'cat', 'cats', 'kitten', 'félin', 'felin', 'feline', 'katze', 'katzen', 'katzenfutter', 'kätzchen', 'kat', 'katten', 'gatto', 'gatti', 'gato', 'gatos', 'kot', 'kota', 'koty', 'kotów', 'kotow', 'kociąt'], ambigus: ['kot'] /* aussi un mot allemand sans rapport : compte seulement après « dla » (23/12) */, diet: 'carnivore', tags: ['en:cat-food', 'en:cat-treats', 'en:cats', 'en:cat-foods', 'en:cat-litter'] },
+    chien: { label: 'Chien', article: 'le chien', dative: 'au chien', words: ['chien', 'chiens', 'chiot', 'chiots', 'dog', 'dogs', 'puppy', 'canin', 'canine', 'hund', 'hunde', 'hundefutter', 'hundesnack', 'welpe', 'hond', 'honden', 'perro', 'perros', 'cão', 'cães', 'cachorro', 'cachorros', 'cane', 'cani', 'psa', 'psów', 'psy', 'psow', 'babydog', 'welpen', 'filhote', 'filhotes'], ambigus: ['cane', 'filhote', 'filhotes'] /* aussi « sucre de canne » en anglais : compte seulement après « per » (23/12) */, diet: 'carnivore-omnivore', tags: ['en:dog-food', 'en:dog-treats', 'en:dogs', 'en:dog-foods'] },
+    chat: { label: 'Chat', article: 'le chat', dative: 'au chat', words: ['chat', 'chats', 'chaton', 'chatons', 'chatière', 'chatières', 'cat', 'cats', 'kitten', 'félin', 'felin', 'feline', 'katze', 'katzen', 'katzenfutter', 'kätzchen', 'kat', 'katten', 'gatto', 'gatti', 'gato', 'gatos', 'kot', 'kota', 'koty', 'kotów', 'kotow', 'kociąt', 'babycat', 'gattino', 'gattini'], ambigus: ['kot'] /* aussi un mot allemand sans rapport : compte seulement après « dla » (23/12) */, diet: 'carnivore', tags: ['en:cat-food', 'en:cat-treats', 'en:cats', 'en:cat-foods', 'en:cat-litter'] },
     lapin: { label: 'Lapin', article: 'le lapin', dative: 'au lapin', words: ['lapin', 'lapins', 'rabbit', 'rabbits', 'lapereau'], diet: 'herbivore', tags: ['en:rabbit-food', 'en:rabbit-foods'] },
     cobaye: { label: 'Cobaye', article: 'le cobaye', dative: 'au cobaye', words: ['cobaye', 'cobayes', 'cochon d\'inde', 'cochons d\'inde', 'guinea pig', 'guinea pigs'], diet: 'herbivore', tags: ['en:guinea-pig-food', 'en:guinea-pig-foods'] },
     chinchilla: { label: 'Chinchilla', article: 'le chinchilla', dative: 'au chinchilla', words: ['chinchilla', 'chinchillas'], diet: 'herbivore', tags: ['en:chinchilla-food'] },
@@ -619,17 +623,30 @@ export default {
     families: ['alimentation', 'friandises'], // un collier « Junior » désigne une taille, pas un stade de vie
     // Produits annoncés pour tous les âges : aucune alerte de stade de vie
     allAges: ['cat & kitten', 'cat and kitten', 'kitten & cat', 'chat et chaton', 'chats et chatons', 'chat & chaton', 'dog & puppy', 'puppy & dog', 'dog and puppy', 'puppy & adult', 'chiot et adulte', 'chien et chiot', 'chiens et chiots', 'tous ages', 'tous les ages', 'all ages', 'all life stages', 'toutes les etapes de vie', 'tous stades de vie'],
-    young: { words: ['chaton', 'chatons', 'chiot', 'chiots', 'junior', 'kitten', 'puppy', 'croissance', 'growth'], maxMonths: 12, tresJeuneMaxMois: 3 }, // FEDIAF : avant 14 semaines, besoins plus élevés
-    senior: { words: ['senior', 'seniors', 'mature', '7+', '8+', '11+'], minMonths: 84 },
-    adult: { words: ['adulte', 'adultes', 'adult'], minMonths: 12 },
+    young: {
+      words: ['chaton', 'chatons', 'chiot', 'chiots', 'junior', 'kitten', 'puppy', 'puppies', 'croissance', 'growth',
+        'welpe', 'welpen', 'katzchen', 'cucciolo', 'cuccioli', 'gattino', 'gattini', 'filhote', 'filhotes', 'babycat', 'babydog'], // allemand, italien, portugais (24/12)
+      // « cachorro » : chiot en espagnol, mais simplement « chien » au Brésil (« ração para cachorro adulto ») :
+      // compte comme « jeune » seulement si l'étiquette ne dit pas « adulte » ou « senior » (24/12)
+      ambigus: ['cachorro', 'cachorros'],
+      maxMonths: 12, tresJeuneMaxMois: 3, // FEDIAF : avant 14 semaines, besoins plus élevés
+    },
+    senior: { words: ['senior', 'seniors', 'mature', '7+', '8+', '11+', 'ageing', 'aging', 'vieillissant', 'vieillissants'], minMonths: 84 },
+    adult: { words: ['adulte', 'adultes', 'adult', 'adulto', 'adultos', 'adulti'], minMonths: 12 },
+    // Nom qui annonce à la fois les jeunes et les adultes (« Adult & Puppy », « Adult Cats & Kittens », « Adult/Junior ») :
+    // stade « jeuneEtAdulte », aucune alerte d'âge (24/12). Lu sur le nom et la dénomination seulement : les catégories
+    // de la base sont souvent mal remplies (« Mother & Babycat » rangé dans « Adult cat food »).
+    jeuneEtAdulte: true,
+    // Gamme pour la mère et ses petits (« Mother & Babycat ») : même stade, aucune alerte d'âge
+    jeuneEtAdulteMots: ['mother & babycat', 'mother and babycat', 'mother et babycat', 'mother babycat', 'mother & babydog', 'mother and babydog', 'mother et babydog', 'mother babydog'],
     // Alternatives sans âge connu de l'animal : on compare avec des aliments qui conviennent à l'âge type du
     // produit scanné (sans stade annoncé = adulte). Sert seulement à choisir les produits comparés, jamais la note.
-    ageTypique: { jeune: 6, adulte: 36, senior: 120, aucun: 36 },
+    ageTypique: { jeune: 6, adulte: 36, senior: 120, aucun: 36, jeuneEtAdulte: 36 },
     // Filtre par âge des classements : produits dont l'étiquette annonce ce stade (sans stade annoncé = adulte).
     // Ne change ni les notes ni l'ordre (toujours par score).
     filtres: {
-      jeune: { libelle: { chien: 'Chiot', chat: 'Chaton', defaut: 'Jeune' }, stades: ['jeune', 'tous'] },
-      adulte: { libelle: { defaut: 'Adulte' }, stades: ['adulte', 'aucun', 'tous'] },
+      jeune: { libelle: { chien: 'Chiot', chat: 'Chaton', defaut: 'Jeune' }, stades: ['jeune', 'jeuneEtAdulte', 'tous'] },
+      adulte: { libelle: { defaut: 'Adulte' }, stades: ['adulte', 'jeuneEtAdulte', 'aucun', 'tous'] },
       senior: { libelle: { defaut: 'Senior' }, stades: ['senior', 'tous'] },
     },
   },

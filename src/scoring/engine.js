@@ -71,7 +71,8 @@ export function detectSpecies(p, rules = defaultRules) {
   const tags = new Set(p.categoriesTags || []);
   for (const [id, sp] of Object.entries(rules.species)) if ((sp.tags || []).some((t) => tags.has(t))) return especeContredite(p, id, rules) || id;
   // Sans la marque : « Royal Canin » ne désigne pas une espèce (canin)
-  const text = `${norm(p.name)} ${p._cat} ${p._desc}`;
+  let text = `${norm(p.name)} ${p._cat} ${p._desc}`;
+  for (const m of rules.marquesDansLeNom || []) text = removeWord(text, norm(m));
   let best = null, bestScore = 0, bestMots = [];
   for (const [id, sp] of Object.entries(rules.species)) {
     let s = 0; const mots = [];
@@ -385,7 +386,7 @@ function curseurDe(k, brut, ref, speciesId, croissance, rules) {
 function scoreNutrition(p, speciesId, max, rules, sources, ctx) {
   const base = rules.nutrition.bySpecies[speciesId];
   // Aliment annoncé pour un jeune animal ou pour tous les âges : minimums de croissance
-  const croissance = base?.jeune && ['jeune', 'tous'].includes(stadeDeVie(p, p.family, rules));
+  const croissance = base?.jeune && ['jeune', 'jeuneEtAdulte', 'tous'].includes(stadeDeVie(p, p.family, rules));
   const ref = croissance ? { ...base, ...base.jeune } : base;
   const notes = [];
   if (!ref) return { evalue: false, points: null, notes: [{ type: 'info', text: 'Pas de repère publié pour cette espèce : cela ne compte pas dans la note.' }] };
@@ -858,14 +859,13 @@ function compatibility(p, profile, targetSpecies, rules, sources, { verdict = tr
     }
   }
   const L = rules.lifeStages;
-  const tStade = `${p._name} ${p._cat} ${p._desc}`;
-  if (L && Number.isFinite(profile.ageMonths) && L.species.includes(profile.species) && (!targetSpecies || targetSpecies === profile.species)
-    && (!L.families || L.families.includes(p.family)) && !hasAny(tStade, L.allAges || [])) {
-    const t = tStade;
+  if (L && Number.isFinite(profile.ageMonths) && L.species.includes(profile.species) && (!targetSpecies || targetSpecies === profile.species)) {
+    // Même lecture du stade que la fiche, les classements et les alternatives (stadeDeVie)
+    const stade = stadeDeVie(p, p.family, rules);
     const age = duree(profile.ageMonths);
-    if (hasAny(t, L.young.words) && profile.ageMonths > L.young.maxMonths) lines.push({ sujet: 'age', type: 'alerte', text: fill(rules.texts.lifeYoung, { name, age }) });
-    else if (hasAny(t, L.senior.words) && profile.ageMonths < L.senior.minMonths) lines.push({ sujet: 'age', type: 'alerte', text: fill(rules.texts.lifeSenior, { name, age }) });
-    else if (hasAny(t, L.adult.words) && !hasAny(t, L.young.words) && profile.ageMonths < L.adult.minMonths) lines.push({ sujet: 'age', type: 'alerte', text: fill(rules.texts.lifeAdult, { name, age }) });
+    if (stade === 'jeune' && profile.ageMonths > L.young.maxMonths) lines.push({ sujet: 'age', type: 'alerte', text: fill(rules.texts.lifeYoung, { name, age }) });
+    else if (stade === 'senior' && profile.ageMonths < L.senior.minMonths) lines.push({ sujet: 'age', type: 'alerte', text: fill(rules.texts.lifeSenior, { name, age }) });
+    else if (stade === 'adulte' && profile.ageMonths < L.adult.minMonths) lines.push({ sujet: 'age', type: 'alerte', text: fill(rules.texts.lifeAdult, { name, age }) });
   }
   if (!lines.length && verdict) lines.push({ type: 'ok', text: `Aucune incompatibilité relevée avec le profil de ${name}.` });
   return lines;
@@ -873,7 +873,7 @@ function compatibility(p, profile, targetSpecies, rules, sources, { verdict = tr
 
 /**
  * Stade de vie annoncé sur l'étiquette (chien, chat, furet ; aliments et friandises) :
- * 'tous', 'jeune', 'senior', 'adulte' ou null. Mêmes mots et même ordre que la compatibilité avec le profil.
+ * 'tous', 'jeuneEtAdulte', 'jeune', 'senior', 'adulte' ou null. Mêmes mots et même ordre que la compatibilité avec le profil.
  */
 export function stadeDeVie(product, family, rules = defaultRules) {
   const L = rules.lifeStages;
@@ -881,7 +881,11 @@ export function stadeDeVie(product, family, rules = defaultRules) {
   const p = product._name !== undefined ? product : prepare(product, rules);
   const t = `${p._name} ${p._cat} ${p._desc}`;
   if (hasAny(t, L.allAges || [])) return 'tous';
+  const tNom = `${p._name} ${p._desc}`;
+  if (hasAny(tNom, L.jeuneEtAdulteMots || [])) return 'jeuneEtAdulte';
+  if (L.jeuneEtAdulte && hasAny(tNom, L.young.words) && hasAny(tNom, L.adult.words)) return 'jeuneEtAdulte';
   if (hasAny(t, L.young.words)) return 'jeune';
+  if (hasAny(t, L.young.ambigus || []) && !hasAny(t, L.adult.words) && !hasAny(t, L.senior.words)) return 'jeune';
   if (hasAny(t, L.senior.words)) return 'senior';
   if (hasAny(t, L.adult.words)) return 'adulte';
   return null;
@@ -894,7 +898,7 @@ export function stadeDeVie(product, family, rules = defaultRules) {
  */
 export function stadeConvient(stade, ageMonths, rules = defaultRules) {
   const L = rules.lifeStages;
-  if (!L || stade === 'tous' || !Number.isFinite(ageMonths)) return true;
+  if (!L || stade === 'tous' || stade === 'jeuneEtAdulte' || !Number.isFinite(ageMonths)) return true;
   if (!stade) return ageMonths > L.young.maxMonths;
   if (stade === 'jeune') return ageMonths <= L.young.maxMonths;
   if (stade === 'senior') return ageMonths >= L.senior.minMonths;

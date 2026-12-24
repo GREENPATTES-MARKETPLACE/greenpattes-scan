@@ -447,7 +447,7 @@ export async function alternatives(produit, r, profilActif) {
   let ageCible = null;
   if (L?.ageTypique && L.species.includes(r.species) && L.families.includes(r.family) && !Number.isFinite(profil?.ageMonths)) {
     const stade = stadeDeVie(produit, r.family);
-    if (stade !== 'tous') ageCible = L.ageTypique[stade || 'aucun'];
+    if (stade !== 'tous' && stade !== 'jeuneEtAdulte') ageCible = L.ageTypique[stade || 'aucun'];
   }
   const vus = new Set([cleDoublon(produit, r.family)]);
   const convient = (p, a) => (a.species === r.species || (r.family === 'litieres' && !a.species)) && a.family === r.family && Boolean(a.complement) === Boolean(r.complement) && a.score > seuil
