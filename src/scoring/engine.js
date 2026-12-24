@@ -83,6 +83,11 @@ export function detectSpecies(p, rules = defaultRules) {
       else if (p.source === 'opf' && (rules.motsEspeceFaibles || []).includes(w)) s += 0; // base de tous les produits : « Bref mon beau lapin », « Les Lapins Crétins »
       else if (hasWord(text, nw)) { s += 1; mots.push(w); }
     }
+    // Mot composé qui commence par l'espèce (« kattenhalsband ») : compté une fois, comme le nom de l'espèce
+    const prefixes = (rules.prefixesEspece || {})[id] || [];
+    const sauf = rules.prefixesEspeceSauf || [];
+    const compose = text.split(/[^a-z0-9]+/).find((t) => prefixes.some((pre) => t.startsWith(pre) && t.length >= pre.length + 3) && !sauf.some((x) => t.startsWith(x)) && !sp.words.some((w) => norm(w) === t));
+    if (compose && !mots.length) { s += 1; mots.push(compose); }
     if (s > bestScore) { best = id; bestScore = s; bestMots = mots; }
   }
   // Nom seul, sans « pour » : une gamme d'une seule espèce l'emporte (« Pedigree Lapin Carottes » est un aliment pour chien, saveur lapin)
