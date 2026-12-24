@@ -19,7 +19,7 @@ export const matieres = [
   { id: 'caoutchouc', re: /caoutchouc|rubber/, nom: 'Caoutchouc', type: 'inconnue', texte: 'L\'étiquette ne dit pas s\'il est naturel ou fabriqué.' },
   { id: 'bois', re: /\bbois\b|\bhetre\b|bambou|\bwood/, nom: 'Bois', type: 'vegetale', texte: 'Matière naturelle, tirée d\'un arbre ou d\'une plante.', source: 'ademeBiosource' },
   { id: 'carton', re: /carton|papier|kraft|paper/, nom: 'Carton ou papier', type: 'vegetale', texte: 'Matière tirée du bois.' },
-  { id: 'fibres-veg', re: /fibres? vegetales?|herbe a chat|sisal/, nom: 'Fibres de plantes', type: 'vegetale', texte: 'Matière naturelle, tirée de plantes.', source: 'ademeBiosource' },
+  { id: 'fibres-veg', re: /fibres? vegetales?|herbe a chat|cataire|nepeta|sisal|fibres? de coco/, nom: 'Fibres de plantes', type: 'vegetale', texte: 'Matière naturelle, tirée de plantes.', source: 'ademeBiosource' },
   { id: 'feutrine', re: /feutrine|feutre/, nom: 'Feutrine', type: 'inconnue', texte: 'Un tissu de fibres pressées. L\'étiquette ne dit pas si c\'est de la laine ou une fibre fabriquée en usine.' },
   { id: 'tissu', re: /tissu|textile|toile|sangle/, nom: 'Tissu', type: 'inconnue', texte: 'L\'étiquette ne dit pas de quelle fibre il est fait.' },
   { id: 'ruban', re: /rubans?\b/, nom: 'Ruban', type: 'inconnue', texte: 'L\'étiquette ne dit pas de quelle fibre il est fait.' },

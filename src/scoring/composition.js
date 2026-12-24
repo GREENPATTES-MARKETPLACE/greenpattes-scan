@@ -130,7 +130,9 @@ export function lireComposition(p, famille, espece, rules, sources = {}) {
     if (hors.split(/\s+/).length > L.motsMax || /\b(nous|vous|votre|surveillez|veillez|always|your)\b/i.test(hors)) continue;
     const n = preparer(texte, rules);
     // Fleur nommée en anglais : son nom français d'abord, le nom de l'étiquette entre parenthèses
-    const fleur = annonceFleurs ? fleursAnglais.noms[n.replace(fleursAnglais.prefixe, '')] : null;
+    // Nom anglais lu sur le texte de l'étiquette, avant les traductions de `displayFr` (« aspen » y devient « tremble » pour les litières)
+    const nomFleur = norm(texte).replace(/\*/g, '').replace(/[\s.;:]+$/g, '').replace(fleursAnglais.prefixe, '');
+    const fleur = annonceFleurs ? fleursAnglais.noms[nomFleur] : null;
     const g = fleur ? glossaireSoins.find((x) => x.id === 's-fleurs') : reconnaitre(n, soin ? glossaireSoins : litiere ? glossaireLitieres : glossaire);
     if (litiere && !g && /\d/.test(hors)) continue; // pH, granulométrie, contenance
     // Une substance ajoutée citée au milieu de la liste (« taurine », « vitamines ») : rangée avec les additifs
@@ -156,7 +158,7 @@ export function lireComposition(p, famille, espece, rules, sources = {}) {
     const nomme = precision && !/^[\d.,\s%]*$/.test(precision) ? precision : '';
     // Catégorie d'étiquetage : toujours son nom français, quelle que soit la langue de l'étiquette
     const nomLu = propre(avantDont.replace(new RegExp(PC.source, 'g'), '')).replace(/^(de la |de l['’]|du |des |de |d['’])(?=[a-zà-ÿœ])/i, '');
-    const nom = fleur ? `${fleur.charAt(0).toUpperCase()}${fleur.slice(1)} (${norm(texte).replace(fleursAnglais.prefixe, '')})` : (g?.categorie && !soin) ? g.nom : couper(nomLu || g?.nom || texte, L.longueurNom);
+    const nom = fleur ? `${fleur.charAt(0).toUpperCase()}${fleur.slice(1)} (${nomFleur})` : (g?.categorie && !soin) ? g.nom : couper(nomLu || g?.nom || texte, L.longueurNom);
     // Même ingrédient répété dans plusieurs recettes : une seule ligne
     const cle = `${g?.id || ''}|${norm(nom)}`;
     if (vus.has(cle)) continue;
