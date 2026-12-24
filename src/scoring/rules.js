@@ -113,7 +113,7 @@ export const sources = {
 };
 
 export default {
-  version: '2.18-provisoire',
+  version: '2.19-provisoire',
   date: '2026-12-23',
   provisional: true,
   provisionalNotice: 'Méthode provisoire, publique et sourcée : elle peut évoluer. Elle ne remplace pas l\'avis d\'un vétérinaire.',
@@ -140,6 +140,7 @@ export default {
     { version: '2.16-provisoire', date: '2026-12-23', note: 'Aliments et friandises : si un ingrédient de la liste n\'est pas reconnu, la note ne dépasse pas 74/100 (jamais « Excellent »), car nous ne pouvons pas tout vérifier. Sur 800 produits parmi les plus scannés en France, aucune note ne change. Sur 900 d\'autres pays (Allemagne, Royaume-Uni, Espagne, Italie, Belgique), 4 notes passent à 74. « E306 » après « vitamines » est lu comme un additif (tocophérols). Grenade, noix de coco et glucosamine reconnues en anglais ou en italien. Liste des ingrédients illisible : la fiche invite à envoyer des photos de l\'étiquette.' },
     { version: '2.17-provisoire', date: '2026-12-23', note: 'Soins et hygiène : comme pour les aliments, si un ingrédient de la liste n\'est pas reconnu, la note ne dépasse pas 74/100 (jamais « Excellent »). Sur les soins notés du catalogue GREENPATTES, une seule note change (dentifrice Phyto\'Dent, de 100 à 74, à cause du « ferment de radis »). Soin à l\'étiquette en anglais qui ne détaille pas ses mélanges (« cleansing agents », « preservative », « emulsifiers ») : pas de note, comme en français.' },
     { version: '2.18-provisoire', date: '2026-12-23', note: 'Quand les chiffres saisis à part dans la base ne correspondent pas aux constituants analytiques recopiés de l\'étiquette, ce sont ceux de l\'étiquette qui comptent, s\'ils sont vraisemblables. La fiche le dit. Exemple : un aliment pour lapins dont toutes les cases valaient 10 % affichait trop de matières grasses (11 % au lieu de 4 %). Sur 1 800 produits réels, aucune note ne change.' },
+    { version: '2.19-provisoire', date: '2026-12-24', note: 'Litière en bois pour un rongeur ou un lapin : quand l\'étiquette ne dit pas de quel bois il s\'agit (« copeaux de bois », « sciure »), ou qu\'il s\'agit d\'un bois résineux sur lequel nous n\'avons pas de source (épicéa, mélèze, douglas), la note ne dépasse pas 74/100 (jamais « Excellent ») et l\'analyse pour l\'animal invite à vérifier. Bois nommés (hêtre, peuplier, tremble, bouleau, chêne, épicéa…) reconnus comme matière : ces litières, jusque-là « En cours d\'analyse », sont notées. Les contre-indications d\'une litière (blocs pour le lapin, bois résineux) sont aussi dites dans l\'analyse pour l\'animal quand la litière est faite pour son espèce.' },
   ],
 
   mentions: {
@@ -250,7 +251,7 @@ export default {
       autreEspece: 'L\'alerte de cette fiche concerne {article}, pas {nom}. Elle limite la note, car le produit est aussi vendu pour cet animal.',
       complement: 'En plus de ses repas', complementAvis: 'L\'appli ne peut pas dire si cet aliment complémentaire est utile à {nom}, ni en quelle quantité. Demandez à votre vétérinaire avant de le donner.',
       risqueSoin: 'Contient {quoi}. {d}',
-      substancesSoin: 'Rien de notre liste à éviter pour les {pluriel} n\'apparaît, mais nous n\'avons pas assez de sources pour évaluer ce produit.', substancesLavant: 'Rien de notre liste à éviter pour les {pluriel} n\'apparaît, mais la liste des ingrédients est sans doute incomplète.', litiereMatiere: 'La fiche donne la matière, mais pas la liste complète des ingrédients. Regardez l\'emballage.', quiAdulteTous: { chien: 'un chien adulte', chat: 'un chat adulte' }, resteInconnu: 'La fiche ne dit pas de quoi est fait le reste du produit ({reste} %). Regardez l\'emballage.',
+      substancesSoin: 'Rien de notre liste à éviter pour les {pluriel} n\'apparaît, mais nous n\'avons pas assez de sources pour évaluer ce produit.', substancesLavant: 'Rien de notre liste à éviter pour les {pluriel} n\'apparaît, mais la liste des ingrédients est sans doute incomplète.', litiereAVerifier: 'La matière, à vérifier', litiereMatiere: 'La fiche donne la matière, mais pas la liste complète des ingrédients. Regardez l\'emballage.', quiAdulteTous: { chien: 'un chien adulte', chat: 'un chat adulte' }, resteInconnu: 'La fiche ne dit pas de quoi est fait le reste du produit ({reste} %). Regardez l\'emballage.',
       substancesMelange: 'L\'étiquette ne détaille pas un mélange : nous ne pouvons pas vous rassurer sur ce point.',
       substancesPartiel: 'Une partie des ingrédients n\'a pas pu être lue : nous ne pouvons pas vous rassurer sur ce point.', substancesInconnues: '{listeEtat} : impossible à vérifier.', listeManque: 'La liste des ingrédients manque', listeIllisible: 'La liste des ingrédients n\'a pas pu être lue',
       allergiesEtSubstances: 'Ses allergies, ce qu\'{il} doit éviter', sansListeUne: '{listeEtat} : impossible de savoir s\'il contient {liste} (allergie de {nom}) ou une substance à éviter pour les {pluriel}. Regardez l\'emballage.', sansListePlusieurs: '{listeEtat} : impossible de savoir s\'il contient {liste} (allergies de {nom}) ou une substance à éviter pour les {pluriel}. Regardez l\'emballage.',
@@ -296,6 +297,9 @@ export default {
     cappedAdditifs: 'La note est limitée à {cap}/100, car la fiche ne dit rien des substances ajoutées. Sans cela, elle serait de {sum}/100.',
     cappedDose: 'La note est limitée à {cap}/100 : une substance est signalée pour {article} et l\'étiquette n\'en donne pas toujours la dose (voir l\'alerte). Sans cela, elle serait de {sum}/100.',
     allergenRecette: 'Une des {n} recettes de ce produit contient {allergen}, signalé comme allergie dans le profil de {name}.',
+    essenceInconnue: 'L\'étiquette ne dit pas de quel bois il s\'agit. Les bois résineux (pin, sapin, cèdre) sont déconseillés par précaution pour les {pluriel}. Regardez l\'emballage ou demandez au fabricant.',
+    essenceNonEtudiee: 'Bois résineux ({essence}). Nous n\'avons pas trouvé de source sur ce bois pour les {pluriel}. Nous ne pouvons donc pas dire qu\'il leur convient.',
+    cappedEssence: 'La note est limitée à {cap}/100, car nous ne savons pas de quel bois il s\'agit, ou si ce bois convient. Sans cela, elle serait de {sum}/100.',
     cappedInconnus: 'La note est limitée à {cap}/100, car nous ne reconnaissons pas tous les ingrédients de la liste. Sans cela, elle serait de {sum}/100.',
     cappedImprecis: 'La note est limitée à {cap}/100, car l\'étiquette ne dit presque pas ce qu\'il y a vraiment dedans. Sans cela, elle serait de {sum}/100.',
     toxicProfile: 'Pour {name} : contient {substance}, substance signalée comme toxique pour {article} par {source}.',
@@ -922,7 +926,7 @@ export default {
     'oils and fats': 'huiles et graisses', 'öle und fette': 'huiles et graisses', 'oliën en vetten': 'huiles et graisses', 'oli e grassi': 'huiles et graisses', 'aceites y grasas': 'huiles et graisses',
     'sugars': 'sucres', 'suikers': 'sucres', 'zuccheri': 'sucres', 'azúcares': 'sucres',
     natriumchlorid: 'chlorure de sodium', salz: 'sel', zout: 'sel', suiker: 'sucre', zucker: 'sucre', socker: 'sucre', zucchero: 'sucre', 'azúcar': 'sucre',
-    sugar: 'sucre', molasses: 'mélasse', honey: 'miel', syrup: 'sirop', salt: 'sel', 'sodium chloride': 'chlorure de sodium', clay: 'argile', wood: 'bois', paper: 'papier', corn: 'maïs', silica: 'silice', hemp: 'chanvre', rubber: 'caoutchouc', cotton: 'coton', 'stainless steel': 'acier inoxydable', cereals: 'céréales', 'meat and animal derivatives': 'viandes et sous-produits animaux', 'animal derivatives': 'sous-produits animaux', 'vegetable protein extracts': 'extraits de protéines végétales', 'derivatives of vegetable origin': 'sous-produits d\'origine végétale', fragrance: 'parfum', scented: 'parfumée', pine: 'pin', cedar: 'cèdre' },
+    sugar: 'sucre', molasses: 'mélasse', honey: 'miel', syrup: 'sirop', salt: 'sel', 'sodium chloride': 'chlorure de sodium', clay: 'argile', wood: 'bois', paper: 'papier', corn: 'maïs', silica: 'silice', hemp: 'chanvre', rubber: 'caoutchouc', cotton: 'coton', 'stainless steel': 'acier inoxydable', cereals: 'céréales', 'meat and animal derivatives': 'viandes et sous-produits animaux', 'animal derivatives': 'sous-produits animaux', 'vegetable protein extracts': 'extraits de protéines végétales', 'derivatives of vegetable origin': 'sous-produits d\'origine végétale', fragrance: 'parfum', scented: 'parfumée', pine: 'pin', cedar: 'cèdre', aspen: 'tremble', beech: 'hêtre', poplar: 'peuplier', birch: 'bouleau', spruce: 'épicéa', sawdust: 'sciure', shavings: 'copeaux' },
   saltWords: ['sel', 'chlorure de sodium', 'salt', 'sodium chloride', 'salz', 'zout', 'natriumchlorid', 'cloruro di sodio', 'clorure de sodium', 'cloruro de sodio'],
 
   // Friandises : sucres, sel, graisses (35 points)
@@ -1085,11 +1089,17 @@ export default {
     clumping: ['agglomérante', 'agglomérant', 'clumping', 'bentonite'],
     clumpingSmallPenalty: 30, clumpingSource: 'litiereLapin',
     softwood: ['pin', 'cèdre', 'résineux', 'sapin', 'pine', 'cedar'],
+    softwoodStems: ['resineux', 'conifere'],
     softwoodTreated: ['traité thermiquement', 'dépoussiéré et traité', 'heat treated', 'kiln dried', 'étuvé'],
     softwoodPenalty: 20, softwoodSource: 'resineux',
+    // Bois sans essence nommée, ou essence sur laquelle notre source ne dit rien : pour un rongeur ou un lapin, jamais « Excellent » (séance du 24/12/2026)
+    boisGenerique: ['bois', 'wood', 'sciure', 'sawdust', 'shavings'],
+    boisNommes: ['hêtre', 'peuplier', 'tremble', 'bouleau', 'chêne', 'feuillus', 'aspen', 'beech', 'poplar', 'birch', 'hardwood'],
+    boisNonEtudies: ['épicéa', 'mélèze', 'douglas', 'spruce', 'larch'],
+    plafondEssence: 74,
     smallAnimals: ['lapin', 'cobaye', 'chinchilla', 'rongeur', 'furet'],
     rodents: ['lapin', 'cobaye', 'chinchilla', 'rongeur'],
-    materials: ['bentonite', 'silice', 'chanvre', 'lin', 'maïs', 'bois', 'papier', 'paille', 'tofu', 'blé', 'coco', 'argile', 'sépiolite', 'attapulgite', 'palygorskite', 'hormite', 'cellulose', 'pin', 'hemp', 'wood', 'paper', 'corn', 'silica', 'clay'],
+    materials: ['bentonite', 'silice', 'chanvre', 'lin', 'maïs', 'bois', 'papier', 'paille', 'tofu', 'blé', 'coco', 'argile', 'sépiolite', 'attapulgite', 'palygorskite', 'hormite', 'cellulose', 'pin', 'hemp', 'wood', 'paper', 'corn', 'silica', 'clay', 'hêtre', 'peuplier', 'tremble', 'bouleau', 'chêne', 'épicéa', 'mélèze', 'douglas', 'sapin', 'cèdre', 'aspen', 'beech', 'poplar', 'birch', 'spruce'],
     transparence: { declared: 20, missing: 5 },
   },
 

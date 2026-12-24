@@ -46,7 +46,7 @@ export function analyserPourAnimal(r, profil, rules, sources) {
   const additifsAVoir = [...new Set(listeEspece.filter((t) => t.additif && (!t.familles || t.familles.includes(r.family))).map((t) => t.label))];
   const fiable = r.composition && r.composition.partReconnue >= rules.composition.lecture.partFiable && !(r.family === 'soins' && (r.composition.categories.length || r.melanges?.length));
   // Une simple vérification n'est pas « ce qu'il doit éviter » : titre plus mesuré (ne pas affirmer plus que la source)
-  if (de('substance').length) for (const l of de('substance')) ajoute(etatDe(l), etatDe(l) === 'attention' ? titreSubstances : T.substancesAVerifier, l.text, l.source);
+  if (de('substance').length) for (const l of de('substance')) ajoute(etatDe(l), etatDe(l) === 'attention' ? titreSubstances : r.family === 'litieres' && T.litiereAVerifier ? T.litiereAVerifier : T.substancesAVerifier, l.text, l.source);
   else if (autreEspece) { /* rien à rassurer */ }
   // Texte qui ne contient que les constituants analytiques ou les additifs (« ingredients » manquants) : la liste manque,
   // comme le dit la ligne des allergies (sinon « une partie n'a pas pu être lue » la contredisait)

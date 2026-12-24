@@ -49,6 +49,7 @@ export function reglesPubliees() {
       { nom: 'Matière minérale, sans la mention « sans poussière »', effet: pts(L.dustPenalty), appui: 'avis', source: L.dustSource },
       { nom: `Litière qui forme des blocs, pour un petit animal (${especes(L.smallAnimals)})`, effet: pts(L.clumpingSmallPenalty), appui: 'avis', source: L.clumpingSource },
       { nom: `Bois résineux non traité (${especes(L.rodents)})`, effet: pts(L.softwoodPenalty), appui: 'avis', source: L.softwoodSource },
+      { nom: `Bois dont l'étiquette ne dit pas l'essence, ou résineux sur lequel nous n'avons pas de source (épicéa, mélèze) (${especes(L.rodents)})`, effet: max(L.plafondEssence), appui: 'choix', source: L.softwoodSource },
     ] },
     { titre: 'Règles de sécurité', regles: [
       ...Object.entries(rules.additives.bannedEU).map(([code, b]) => ({ nom: `${b.name} (${code.toUpperCase()}), refusé en Europe dans l'alimentation des animaux`, effet: max(rules.caps.banned), appui: 'loi', source: b.source })),

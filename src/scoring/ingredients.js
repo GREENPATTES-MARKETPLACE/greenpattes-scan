@@ -271,6 +271,6 @@ export const glossaireLitieres = [
   { id: 'l-argile', re: /bentonite|argile|attapulgite|sepiolite|clay|hormite|palygorskite/, nom: 'Argile minérale', quoi: 'Une roche tendre broyée en grains.', role: 'Absorbe l\'urine. Certaines forment des blocs.' },
   { id: 'l-silice', re: /silice|silica/, nom: 'Silice', quoi: 'Un minéral en grains pleins de petits trous.', role: 'Absorbe l\'urine.' },
   { id: 'l-parfum', re: /parfum|lavande|fragrance|senteur/, nom: 'Parfum', source: 'merckBronches', quoi: 'Une substance qui sent bon.', role: 'Couvre les odeurs. L\'appli la signale, car certains chats y sont sensibles.' },
-  { id: 'l-vegetal', re: /bois|chanvre|\blin\b|paille|mais\b|\bble\b|papier|cellulose|tofu|coco|wood|paper|corn|\bpin\b|resineux|vegetal/, nom: 'Matière végétale', quoi: 'Des fibres ou des granulés de plantes ou de bois.', role: 'Absorbe l\'urine.' },
+  { id: 'l-vegetal', re: /bois|chanvre|\blin\b|paille|mais\b|\bble\b|papier|cellulose|tofu|coco|wood|paper|corn|\bpin\b|resineux|vegetal|hetre|peuplier|tremble|bouleau|chene|epicea|meleze|douglas|sapin|cedre|feuillus|aspen|beech|poplar|birch|spruce|sciure|copeaux/, nom: 'Matière végétale', quoi: 'Des fibres ou des granulés de plantes ou de bois.', role: 'Absorbe l\'urine.' },
   { id: 'l-charbon', re: /charbon|carbon/, nom: 'Charbon', quoi: 'Une poudre pleine de petits trous.', role: 'Retient des odeurs.' },
 ];

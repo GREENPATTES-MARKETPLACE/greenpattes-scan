@@ -593,6 +593,8 @@ function scoreCare(p, speciesId, family, rules, sources) {
   return out;
 }
 
+// « 88% bois résineuxPouvoir absorbant… » : texte collé, le mot est cherché aussi à l'intérieur
+const a_resineux = (text, L) => hasAny(text, L.softwood) || (L.softwoodStems || []).some((m) => norm(text).includes(m));
 function scoreLitter(p, speciesId, family, rules, sources) {
   const L = rules.litter;
   const crit = rules.families[family].criteria;
@@ -605,9 +607,19 @@ function scoreLitter(p, speciesId, family, rules, sources) {
   out.respiratoire = { points: clamp(r, 0, crit[0].max), notes: n1 };
   let a = crit[1].max; const n2 = [];
   if (speciesId && L.smallAnimals.includes(speciesId) && hasAny(text, L.clumping)) { a -= L.clumpingSmallPenalty; n2.push({ type: 'moins', titre: 'Litière qui forme des blocs', court: 'Déconseillée aux petits animaux', text: `Cette litière forme des blocs. Si un lapin en avale, elle peut bloquer son intestin.${speciesId === 'lapin' ? '' : ' Par prudence, évitez-la aussi pour les autres petits animaux.'}`, source: src(rules, sources, L.clumpingSource) }); }
-  if (speciesId && L.rodents.includes(speciesId) && hasAny(text, L.softwood) && !hasAny(text, L.softwoodTreated)) { a -= L.softwoodPenalty; n2.push({ type: 'moins', titre: 'Bois résineux', court: 'Pin, sapin ou cèdre', text: `Bois résineux (pin, sapin, cèdre). Chez le rat et la souris, les odeurs de ces bois modifient le travail du foie.${speciesId === 'lapin' ? ' Nous n\'avons pas trouvé d\'étude sur le lapin : c\'est une précaution.' : ''} L'étiquette ne dit pas s'il a été traité`, source: src(rules, sources, L.softwoodSource) }); }
+  if (speciesId && L.rodents.includes(speciesId) && a_resineux(text, L) && !hasAny(text, L.softwoodTreated)) { a -= L.softwoodPenalty; n2.push({ type: 'moins', titre: 'Bois résineux', court: 'Pin, sapin ou cèdre', text: `Bois résineux (pin, sapin, cèdre). Chez le rat et la souris, les odeurs de ces bois modifient le travail du foie.${speciesId === 'lapin' ? ' Nous n\'avons pas trouvé d\'étude sur le lapin : c\'est une précaution.' : ''} L'étiquette ne dit pas s'il a été traité`, source: src(rules, sources, L.softwoodSource) }); }
+  // Bois sans essence nommée, ou résineux absent de notre source : on ne peut pas dire qu'elle convient (note limitée, voir plus bas)
+  let essenceInconnue = false;
+  if (speciesId && L.rodents.includes(speciesId) && !a_resineux(text, L)) {
+    const sansSource = findWords(text, L.boisNonEtudies || []);
+    const generique = !sansSource.length && hasAny(text, L.boisGenerique || []) && !hasAny(text, L.boisNommes || []);
+    if (sansSource.length || generique) {
+      essenceInconnue = true;
+      n2.push({ type: 'moins', cle: 'essence', titre: sansSource.length ? 'Bois résineux peu étudié' : 'Bois non précisé', court: sansSource.length ? `${fr(sansSource, rules)} : nous n'avons pas de source` : 'L\'étiquette ne dit pas de quel bois il s\'agit', text: fill(sansSource.length ? rules.texts.essenceNonEtudiee : rules.texts.essenceInconnue, { essence: fr(sansSource, rules), pluriel: rules.pluriels[speciesId] }), source: src(rules, sources, L.softwoodSource) });
+    }
+  }
   if (!n2.length) n2.push({ type: speciesId ? 'plus' : 'info', ...(speciesId ? { titre: `Pour ${rules.species[speciesId].article}` } : {}), court: 'Rien dans notre liste ne la déconseille', text: speciesId ? `Rien dans notre liste ne la déconseille pour ${rules.species[speciesId].article}` : 'Rien dans notre liste ne la déconseille' });
-  out.adaptation = { points: clamp(a, 0, crit[1].max), notes: n2 };
+  out.adaptation = { points: clamp(a, 0, crit[1].max), notes: n2, essenceInconnue };
   const mats = findWords(p._prodRaw, L.materials);
   out.transparence = mats.length
     ? { points: L.transparence.declared, notes: [{ type: 'plus', titre: 'Matière indiquée', court: fr(mats, rules), text: `Matière indiquée : ${fr(mats, rules)}` }] }
@@ -758,7 +770,8 @@ function compatibility(p, profile, targetSpecies, rules, sources, { verdict = tr
     lines.push({ sujet: 'espece', type: 'alerte', text: fill(rules.texts.notForSpecies, { name, target: rules.species[targetSpecies].dative }) });
   }
   // Contre-indications propres à l'espèce du profil (litières), sans changer le score
-  if (p.family === 'litieres' && profile.species && profile.species !== targetSpecies) {
+  // Aussi quand la litière est faite pour son espèce : l'analyse pour l'animal ne dit jamais « rien à signaler » sur ce point (séance du 24/12/2026)
+  if (p.family === 'litieres' && profile.species) {
     const concerns = scoreLitter(p, profile.species, 'litieres', rules, sources).adaptation.notes.filter((n) => n.type === 'moins');
     for (const c of concerns) lines.push({ sujet: 'substance', type: 'verif', text: fill(rules.texts.speciesConcern, { name, text: c.text.replace(/\.$/, '') }), source: c.source });
   }
@@ -1126,6 +1139,10 @@ function analyser(product, profile, rules, sources) {
   const PII = rules.composition.plafondInconnus;
   const inconnus = (rules.composition.plafondInconnusFamilles || []).includes(family) && Number.isFinite(PII) && (lecture.lignes || []).some((l) => !l.reconnu) && score > PII;
   if (inconnus) score = PII;
+  // Litière en bois sans essence nommée pour un rongeur ou un lapin (méthode 2.19)
+  const PE = rules.litter.plafondEssence;
+  const essence = family === 'litieres' && Boolean(results.adaptation?.essenceInconnue) && Number.isFinite(PE) && score > PE;
+  if (essence) score = PE;
   const sousMinimum = Boolean(results.nutrition?.belowMin) && score > rules.caps.sousMinimum;
   if (sousMinimum) score = rules.caps.sousMinimum;
   if (banned.length && score > rules.caps.banned) { score = rules.caps.banned; capsApplied.push('banned'); }
@@ -1139,6 +1156,7 @@ function analyser(product, profile, rules, sources) {
   const notes = criteria.flatMap((c) => c.notes);
   if (imprecis && !capsApplied.length) notes.unshift({ type: 'info', text: fill(rules.texts.cappedImprecis, { cap: score, sum: rawTotal }), source: src(rules, sources, 'reg767') });
   if (inconnus && !imprecis && score === PII && !capsApplied.length) notes.unshift({ type: 'info', text: fill(rules.texts.cappedInconnus, { cap: score, sum: rawTotal }) });
+  if (essence && score === PE && !capsApplied.length) notes.unshift({ type: 'info', text: fill(rules.texts.cappedEssence, { cap: score, sum: rawTotal }) });
   if (sousMinimum && !imprecis && !inconnus && !capsApplied.length) notes.unshift({ type: 'info', text: fill(rules.texts.cappedMinimum, { cap: score, sum: rawTotal }), source: src(rules, sources, rules.nutrition.bySpecies[speciesForRules]?.source) });
   if (muette && score === PA && !imprecis && !inconnus && !sousMinimum && !capsApplied.length) notes.unshift({ type: 'info', text: fill(rules.texts.cappedAdditifs, { cap: score, sum: rawTotal }) });
   if (capsApplied.length) {
@@ -1157,7 +1175,7 @@ function analyser(product, profile, rules, sources) {
     alerts,
     capsApplied,
     // Ce qui limite la note, pour le dire à côté du point concerné
-    plafond: score < rawTotal ? { score, sans: rawTotal, cause: capsApplied.includes('toxic') || capsApplied.includes('doseInconnue') ? 'substance' : capsApplied.includes('banned') ? 'interdit' : muette && score === PA ? 'additifs' : inconnus && score === PII && !imprecis ? 'inconnus' : 'noms' } : null,
+    plafond: score < rawTotal ? { score, sans: rawTotal, cause: capsApplied.includes('toxic') || capsApplied.includes('doseInconnue') ? 'substance' : capsApplied.includes('banned') ? 'interdit' : muette && score === PA ? 'additifs' : essence && score === PE ? 'essence' : inconnus && score === PII && !imprecis ? 'inconnus' : 'noms' } : null,
     rawTotal,
     compatibility: compatScored(),
   };

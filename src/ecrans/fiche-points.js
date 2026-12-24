@@ -81,7 +81,8 @@ export function pointsFiche(r) {
     if (n.cle === 'noms' && r.composition?.precisionReconnue >= rules.composition.lecture.precisionBonne) {
       qualites.push(point(n, { titre: 'Étiquette plutôt claire', valeur: n.clairs, court: 'Ingrédients appelés par leur nom', texte: `${n.text} Cela enlève peu de points.` })); continue;
     }
-    vigilances.push(point(n, { texte: `${sansTitre(n.text, n.titre)}${n.cle === 'noms' ? limite('noms') : ''}${/refusé en Europe/i.test(n.court || '') ? limite('interdit') : ''}` }));
+    if (n.cle === 'essence' && P?.cause === 'essence') { vigilances.push(point(n, { court: `${n.court}. La note est limitée à ${P.score}/100`, texte: `${sansTitre(n.text, n.titre)}${limite('essence')}` })); continue; }
+    vigilances.push(point(n, { texte: `${sansTitre(n.text, n.titre)}${n.cle === 'noms' ? limite('noms') : ''}${n.cle === 'essence' ? limite('essence') : ''}${/refusé en Europe/i.test(n.court || '') ? limite('interdit') : ''}` }));
   }
   // Un seul ingrédient à 100 % : rien d'autre ne figure dans la recette (même lecture que l'analyse pour l'animal, séance du 24/12/2026)
   const unSeul100 = r.composition?.premier?.percent >= 100 && r.composition.lignes.length === 1;
