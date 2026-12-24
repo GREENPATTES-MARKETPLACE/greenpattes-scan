@@ -2017,3 +2017,31 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
 ### À faire par Chloé
 - Rien de nouveau.
+
+## 24 décembre 2026, 7 h 30 (séance programmée de 6 h 47) — Litière en bois pour rongeur : plus de « Excellent » quand on ne sait pas de quel bois il s'agit
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Déploiement de 5 h 03 réussi. Phase A : il ne reste que le rapport final du 31/12.
+### Constat
+- Open Pet Food Facts ne répond pas cette séance. Open Products Facts répond : 116 produits pour animaux relus avec des profils de chat, chien, lapin, rongeur et cobaye.
+- **Défaut de fiabilité** : litières « copeaux de bois » pour rongeurs (Pouce 3596710543182, Carrefour 3608143808537) notées 100/100 « Excellent », et l'analyse pour un rongeur disait « Rien de gênant trouvé ». Or l'étiquette ne dit pas de quel bois il s'agit, et les bois résineux (pin, sapin, cèdre) sont déconseillés par précaution pour les rongeurs (O'Connell et al., 2026). On affirmait une chose qu'on ne pouvait pas vérifier.
+- Les litières de hêtre, peuplier, tremble ou épicéa restaient « En cours d'analyse » : ces bois n'étaient pas reconnus comme matière.
+- Auchan 3596710547340 : « 88% bois résineuxPouvoir absorbant… » (texte collé). Le bois résineux n'était pas vu, donc rien n'était dit pour un rongeur.
+- Litière faite pour l'espèce de l'animal (copeaux de pin pour un rongeur, litière qui forme des blocs pour un lapin) : la note baissait, mais l'analyse pour l'animal disait « rien à signaler ».
+### Fait (méthode 2.19-provisoire)
+- Litière en bois pour un rongeur ou un lapin, sans essence indiquée (« bois », « copeaux de bois », « sciure ») : 74/100 au plus (jamais « Excellent »), point de vigilance « Bois non précisé » avec la source, ligne « La matière, à vérifier » dans l'analyse pour l'animal. Le calcul de la fiche dit pourquoi la note est limitée.
+- Épicéa, mélèze, douglas : bois résineux sur lesquels nous n'avons pas de source. Même limite, avec « Nous n'avons pas trouvé de source sur ce bois pour les rongeurs ». Je n'ai pas pu relire l'article d'O'Connell cette séance (page refusée par l'outil de lecture) : je ne lui fais donc rien dire de plus qu'avant.
+- Hêtre, peuplier, tremble, bouleau, chêne, épicéa (et leurs noms anglais) reconnus comme matière.
+- « résineux » et « conifère » trouvés même collés à un autre mot.
+- Les contre-indications d'une litière sont aussi dites dans l'analyse pour l'animal quand la litière est faite pour son espèce.
+- Page Méthode : nouvelle règle dans « Litières » (« Notre choix », 74 sur 100 au plus) et entrée 2.19 dans l'historique.
+- Toutes les valeurs dans `rules.js` (`boisGenerique`, `boisNommes`, `boisNonEtudies`, `plafondEssence`, `softwoodStems`, textes).
+### Vérifié
+- Open Products Facts, 116 produits × 5 profils : 13 résultats changent, tous des litières en bois (2 notes de 100 à 74, verdicts « Rien de gênant » devenus « à vérifier » pour les rongeurs et le lapin). Litières pour chat : rien ne change.
+- Catalogue GREENPATTES relu cette séance (458 produits, 455 avec composition) × 6 profils : aucune note ni aucun verdict ne change.
+- 416 tests (7 nouveaux, `test/litiere-essence-bois.test.js`, avec les fiches réelles Carrefour et Auchan, 6 échouent sans la correction), build sans avertissement, vocabulaire conforme, accessibilité (axe-core) sans problème.
+- Fiche Carrefour 3608143808537 capturée en 390 et 1280 px avec le profil d'un rongeur, données réelles : encadré, point de vigilance et calcul cohérents, lisibles, pas de débordement, aucune erreur. Page Méthode en 390 px : la nouvelle règle est lisible. Pas de relecture indépendante (changement limité aux litières).
+### Décision
+- Même logique que pour un ingrédient inconnu (méthode 2.16) : quand on ne sait pas, on ne dit pas « Excellent ». Aucun point n'est retiré, faute de source sur le bois inconnu. Seul le plafond s'applique.
+### Prochaine tâche
+- Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau. Question ouverte : la limite à 74 pour une litière en bois sans essence indiquée, pour les rongeurs et le lapin, te convient-elle ?
