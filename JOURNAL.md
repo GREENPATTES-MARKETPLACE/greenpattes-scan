@@ -2089,3 +2089,26 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Améliorer l'appli en attendant les retours de Chloé. Mesurer l'effet de la 2.20 sur Open Pet Food Facts dès que la base répond. Relecture finale le 30/12, rapport le 31/12.
 ### À faire par Chloé
 - Rien de nouveau.
+
+## 24 décembre 2026, 16 h 00 (séance programmée de 15 h 47) — Mélanges pour oiseaux relus : additif refusé jamais « Rien de gênant », nouveaux noms reconnus
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Déploiement de 13 h 17 réussi. Phase A : il ne reste que le rapport final du 31/12.
+### Constat
+- Open Pet Food Facts répond de nouveau : 113 fiches réelles d'oiseaux (catégorie « bird-food » et recherches « oiseaux », « canaris », « perruche », « mésanges »…) relues avec un profil d'oiseau.
+- **Mesure de la 2.20 demandée par la séance de 9 h 47** : 4 fiches changent (Simpl Mix canaris, tourterelles, oiseaux de la nature, Kiki Goldenmousse) : « ce qu'il doit éviter » passe de « une partie n'a pas pu être lue » à vérifié. Aucune n'a de note : ces fiches n'ont pas leurs constituants analytiques (protéines, graisses).
+- **Défaut d'exactitude** : boules de graisse Belcanto (3427120291304), « …minéraux, E324, E310, E282 ». E324 est l'éthoxyquine, refusée dans l'UE. Sans note, l'en-tête disait « Score plafonné à 24/100 » alors qu'il n'y a pas de score, et l'analyse pour l'animal ne parlait pas de l'additif. Une fois E282 reconnu, elle aurait même affiché « Rien de gênant trouvé pour Kiwi ».
+- Non reconnus : « cacahouètes » (autre orthographe), « huile végétal », « Pinda's, zonnebloempitten » (néerlandais), « miglio, panico » (italien), « E282 » (propionate de calcium).
+### Fait
+- **Méthode 2.23-provisoire** : additif refusé dans l'UE sur une fiche sans note : alerte sans « Score plafonné » (texte `bannedSansNote` dans `rules.js`), et nouvelle ligne rouge « Un additif refusé en Europe » dans l'analyse pour l'animal, pour toutes les espèces. Verdict « Attention pour Kiwi ». Fiche notée : rien ne change, le plafond reste.
+- Acide propionique et propionates (E280 à E283) reconnus comme conservateurs (« Évite les moisissures »), source : avis de l'EFSA « propionic acid, sodium propionate, calcium propionate and ammonium propionate for all animal species », relu cette séance (nouvelle source `efsaPropionates`).
+- Cacahouète, huile végétal, pinda, zonnebloem, gierst, girasole, miglio, panico reconnus. « Cacahouète » compte comme « cacahuète » dans la règle des mélanges de graines (lapin, perroquets).
+- **Méthode 2.24-provisoire** : dans l'échantillon des fiches les plus scannées en France, « sous produits d origine végétale », « dérivés d'origine végétales », « taurin », « Calciumcarbonat », « gist » (levure), « smaakstoffen » (arômes) reconnus.
+- « noix » seule reste inconnue, exprès : on ne sait pas de quelle noix il s'agit (la macadamia est dans la liste du chien).
+### Vérifié
+- 113 fiches d'oiseaux avant et après : seules 3 fiches changent (Fidelio, Pinda & zonnebloem, Belcanto). 306 fiches les plus scannées en France (Open Pet Food Facts) × chat et chien allergiques au poulet : aucune note ni aucun verdict ne change.
+- 434 tests (5 nouveaux, `test/oiseaux-2412-soir.test.js`, qui échouent sans les corrections), build sans avertissement, vocabulaire conforme, accessibilité (axe-core) sans problème.
+- Fiches Belcanto et Fidelio capturées en 390 et 1280 px avec un profil d'oiseau (données réelles servies à l'appli) : encadré rouge lisible, source affichée, pas de débordement, aucune erreur. Page Méthode : version 2.24 du 24/12. Pas de relecture indépendante (changements limités).
+- **Non vérifié** : le catalogue GREENPATTES (site déployé injoignable cette séance). L'audit du déploiement le relira.
+### Prochaine tâche
+- Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau.
