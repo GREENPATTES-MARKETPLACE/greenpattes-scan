@@ -79,6 +79,7 @@ export const sources = {
   efsaE124: { court: 'EFSA (2018)', titre: 'EFSA, groupe FEEDAP, « Safety and efficacy of ponceau 4R for cats, dogs and ornamental fish », EFSA Journal 16 (2018) 5222', url: 'https://doi.org/10.2903/j.efsa.2018.5222' },
   efsaE129: { court: 'EFSA (2015)', titre: 'EFSA, groupe FEEDAP, « Safety of Allura Red AC in feed for cats and dogs », EFSA Journal 13 (2015) 4270', url: 'https://doi.org/10.2903/j.efsa.2015.4270' },
   tio2Animaux: { court: 'Règlement (UE) 2021/2090', titre: 'Règlement d\'exécution (UE) 2021/2090 refusant l\'autorisation du dioxyde de titane comme additif pour l\'alimentation de toutes les espèces animales', url: 'https://eur-lex.europa.eu/eli/reg_impl/2021/2090/oj' },
+  cosmileRadis: { court: 'CosmileEurope', titre: 'CosmileEurope (Cosmetics Europe) : fiche de l\'ingrédient « Leuconostoc/Radish Root Ferment Filtrate », relue le 24/12/2026', url: 'https://cosmileeurope.eu/fr/inci/ingredient/8257/leuconostoc-radish-root-ferment-filtrate/' },
   inci: { court: 'Décision 2006/257/CE', titre: 'Décision 2006/257/CE de la Commission : inventaire européen des ingrédients cosmétiques et de leurs fonctions', url: 'https://eur-lex.europa.eu/eli/dec/2006/257/oj' },
   codeConso: { court: 'Code de la consommation, art. L111-1', titre: 'Code de la consommation, art. L111-1 (information sur les caractéristiques essentielles du produit)', url: 'https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000044142847' },
   asthmeFelin: { court: 'Université Cornell', titre: 'Cornell Feline Health Center (école vétérinaire de l\'université Cornell), « Feline Asthma: A Risky Business for Many Cats »', url: 'https://www.vet.cornell.edu/departments-centers-and-institutes/cornell-feline-health-center/health-information/feline-health-topics/feline-asthma-risky-business-many-cats' },
@@ -113,7 +114,7 @@ export const sources = {
 };
 
 export default {
-  version: '2.21-provisoire',
+  version: '2.22-provisoire',
   date: '2026-12-24',
   provisional: true,
   provisionalNotice: 'Méthode provisoire, publique et sourcée : elle peut évoluer. Elle ne remplace pas l\'avis d\'un vétérinaire.',
@@ -143,6 +144,7 @@ export default {
     { version: '2.19-provisoire', date: '2026-12-24', note: 'Litière en bois pour un rongeur ou un lapin : quand l\'étiquette ne dit pas de quel bois il s\'agit (« copeaux de bois », « sciure »), ou qu\'il s\'agit d\'un bois résineux sur lequel nous n\'avons pas de source (épicéa, mélèze, douglas), la note ne dépasse pas 74/100 (jamais « Excellent ») et l\'analyse pour l\'animal invite à vérifier. Bois nommés (hêtre, peuplier, tremble, bouleau, chêne, épicéa…) reconnus comme matière : ces litières, jusque-là « En cours d\'analyse », sont notées. Les contre-indications d\'une litière (blocs pour le lapin, bois résineux) sont aussi dites dans l\'analyse pour l\'animal quand la litière est faite pour son espèce.' },
     { version: '2.20-provisoire', date: '2026-12-24', note: 'Graines des mélanges pour oiseaux reconnues, en français, en anglais et en allemand : alpiste, niger, navette, chènevis, carthame, milo et dari (noms du catalogue européen des matières premières). Une recette d\'oiseau qui n\'en contient pas d\'autres peut donc être notée au lieu de rester « En cours d\'analyse ». La « navette » n\'est plus prise pour un légume. Aucune règle de notation ne change.' },
     { version: '2.21-provisoire', date: '2026-12-24', note: 'Espèce reconnue dans les mots composés allemands et néerlandais qui commencent par elle (« Kattenhalsband », collier pour chat, « Hundeleine »). Aucune note ne change.' },
+    { version: '2.22-provisoire', date: '2026-12-24', note: 'Soins : le « ferment de radis » (Leuconostoc/Radish Root Ferment Filtrate) est reconnu, avec sa fonction d\'agent antimicrobien selon la fiche CosmileEurope. Un soin dont c\'était le seul ingrédient inconnu n\'est plus limité à 74/100. Fleurs de Bach nommées en anglais : « aspen » (tremble) et « beech » (hêtre) de nouveau reconnues. Aucune autre règle ne change.' },
   ],
 
   mentions: {

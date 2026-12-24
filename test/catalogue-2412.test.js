@@ -1,4 +1,4 @@
-// Fleurs de Bach au nom anglais : la traduction des bois de litière (« aspen » → « tremble », méthode 2.19)
+// Catalogue GREENPATTES relu le 24/12/2026 (12 h 47). Fleurs de Bach au nom anglais : la traduction des bois de litière (« aspen » → « tremble », méthode 2.19)
 // ne doit pas empêcher de reconnaître la fleur (séance du 24/12/2026, 12 h 47, catalogue GREENPATTES, Velbecia).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -39,4 +39,13 @@ test('jouet en fibre de coco ou en cataire : fibres de plantes', () => {
     assert.equal(r.autresMatieres.length, 0, t);
     assert.ok(r.matieres.some((m) => m.id === 'fibres-veg'), t);
   }
+});
+
+test('ferment de radis (Phyto\'Dent, greenpattes.com) : reconnu, avec sa source, sans allégation', () => {
+  const r = analyze({ source: 'greenpattes', code: 'gp11201', name: 'Dentifrice naturel chien et chat Phyto\'Dent', brand: 'X', species: 'chien', family: 'soins', categories: 'Chien, Hygiène et soins, Dents',
+    ingredientsText: 'Eau (Aqua), Hydrolat de menthe verte (Mentha viridis leaf water), Carbonate de calcium, Jus de feuille d\'aloe vera, Sorbitol, Glycérine végétale, Extrait de fucus (Fucus vesiculosus), Ferment de radis (Leuconostoc/Radish root ferment filtrate), Alcool benzylique, Acide déhydroacétique, Gomme xanthane, Carraghénane' }, null);
+  const l = r.composition.lignes.find((x) => /radis/i.test(x.nom));
+  assert.equal(l.id, 's-ferment-radis');
+  assert.match(l.source.url, /cosmileeurope\.eu/);
+  assert.ok(r.composition.lignes.every((x) => x.reconnu));
 });

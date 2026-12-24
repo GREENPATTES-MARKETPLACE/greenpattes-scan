@@ -35,12 +35,12 @@ test('soins (méthode 2.17) : un ingrédient inconnu limite aussi la note à 74,
   const tout = analyze(soin(BASE), null);
   assert.equal(tout.status, 'scored');
   assert.ok(tout.score > 74, `liste entièrement reconnue : ${tout.score}`);
-  const r = analyze(soin(BASE.replace('Sorbitol', 'Sorbitol, Ferment de radis (Leuconostoc/Radish root ferment filtrate)')), null);
+  const r = analyze(soin(BASE.replace('Sorbitol', 'Sorbitol, Xyzia ferment filtrate')), null);
   assert.equal(r.score, 74);
   assert.equal(r.plafond?.cause, 'inconnus');
   const { pointsFiche } = await import('../src/ecrans/fiche-points.js');
   const v = pointsFiche(r).vigilances.find((x) => /ne connaissons pas/.test(x.titre));
-  assert.ok(v && /ferment de radis/i.test(v.texte), 'raison dans les points de vigilance');
+  assert.ok(v && /xyzia/i.test(v.texte), 'raison dans les points de vigilance');
 });
 
 test('litières : pas concernées par ce plafond', () => {
