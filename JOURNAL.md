@@ -2045,3 +2045,26 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
 ### À faire par Chloé
 - Rien de nouveau. Question ouverte : la limite à 74 pour une litière en bois sans essence indiquée, pour les rongeurs et le lapin, te convient-elle ?
+
+## 24 décembre 2026, 10 h 10 (séance programmée de 9 h 47) — Graines des mélanges pour oiseaux reconnues, espèce lue dans les mots composés
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Déploiement de 7 h 18 réussi. Phase A : il ne reste que le rapport final du 31/12.
+### Constat
+- Open Pet Food Facts ne répond pas cette séance. Open Products Facts répond : ses 116 produits pour animaux relus cette fois avec des profils d'oiseau, poisson, cheval, furet, reptile et chinchilla (les autres espèces l'ont été à 6 h 47).
+- **Défaut de lecture** : la fiche réelle Gartenkrone « Streufutter » (4046806081955, graines pour oiseaux) disait « Une partie des ingrédients n'a pas pu être lue ». Les graines des mélanges pour oiseaux n'étaient pas reconnues : alpiste, niger, chènevis, carthame, milo, dari, paddy, et leurs noms anglais et allemands (Hirse, Kanariensaat, Sonnenblumenkerne, Erdnüsse…). Un mélange pour canaris (« alpiste, navette, millet, niger, chènevis, lin ») restait donc « En cours d'analyse ».
+- **Erreur** : la « navette » (graine de la famille du colza) était affichée comme un légume (lue comme « navet »).
+- « Kattenhalsband » (collier pour chat, en néerlandais, 5400585130409) : « L'étiquette ne dit pas pour quel animal il est fait ».
+### Fait
+- **Méthode 2.20-provisoire** : graines reconnues en français, anglais et allemand, rangées comme dans le catalogue européen des matières premières (règlement (UE) 2017/1017, relu cette séance : 1.3.1 millet, 1.8.1 sorgho [milo], 5.8.1 graines d'alpiste). Niger, carthame, chènevis et navette avec les autres graines riches en huile, milo, dari et paddy avec les céréales, une entrée « Graine d'alpiste » (« La petite graine d'une herbe, l'alpiste »). « Aspergillus niger » n'est pas pris pour la graine. Huiles de carthame et de chanvre en anglais et en allemand reconnues comme huiles.
+- **Méthode 2.21-provisoire** : mots composés allemands et néerlandais qui commencent par l'espèce (« Katzen… », « Katten… », « Hunde… », « Honden… ») comptent comme son nom, sauf faux amis (« hundert », « Hunderasse », « Katzenzungen », « Katzenauge »). Réglages `prefixesEspece` et `prefixesEspeceSauf` dans `rules.js`.
+- La date de la méthode affichée sur la page Méthode était restée au 23/12 après la 2.19 : corrigée.
+### Vérifié
+- Open Products Facts, 116 produits × 8 profils, avant et après : seules 2 fiches changent (Streufutter, dont « ce qu'il doit éviter » est maintenant vérifié pour un oiseau, et Kattenhalsband, reconnu pour chat). Aucune note ne change.
+- **Non mesuré** : l'effet sur Open Pet Food Facts, injoignable. Attendu : des mélanges pour oiseaux jusque-là « En cours d'analyse » reçoivent une note (avec les mêmes règles, souvent 74 au plus quand la fiche ne dit rien des substances ajoutées). À compter à la prochaine séance où la base répond.
+- 423 tests (7 nouveaux : `test/graines-oiseaux.test.js` et `test/especes-mots-composes.test.js`, qui échouent sans les corrections), build sans avertissement, vocabulaire conforme, accessibilité (axe-core) sans problème.
+- Captures 390 et 1280 px regardées, avec un profil d'oiseau : mélange pour canaris (fiche d'exemple simulée, 74/100), Streufutter (données réelles) et Kattenhalsband avec un profil de chien (données réelles). Lisibles, pas de débordement, aucune erreur. Page Méthode en 390 px : version 2.21 du 24/12. Pas de relecture indépendante (changements limités à la lecture des ingrédients et de l'espèce).
+### Décision
+- La perilla n'est pas ajoutée : je n'ai pas pu vérifier sa place dans le catalogue européen.
+### Prochaine tâche
+- Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau.
