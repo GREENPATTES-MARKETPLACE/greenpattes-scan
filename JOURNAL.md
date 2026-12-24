@@ -1962,3 +1962,20 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
 ### À faire par Chloé
 - Rien de nouveau. À confirmer : la limite à 74 pour les soins avec un ingrédient inconnu. Questions encore ouvertes : « protéines animales » comme nom flou, 49 au plus pour les huiles essentielles à dose inconnue, comparateur et alternatives sur la fiche.
+
+## 24 décembre 2026, 1 h 55 (même séance) — « Ce qu'il doit éviter » : plus de « vérifié » quand les substances ajoutées ne sont pas indiquées
+### Constat
+- Fiche réelle de la terrine Auchan « riche en saumon » (`test/fixtures`), profil d'un chat : « Vérifié, rien à signaler : ce qu'il doit éviter », alors que l'onglet Composition dit « Ce qui a été ajouté à la recette : la fiche n'en parle pas ». Or notre liste pour le chat contient un additif (propylène glycol, source 21 CFR 589.1001), et celle du chien aussi (xylitol, E967). On affirmait donc une chose qu'on ne pouvait pas vérifier.
+### Fait
+- Dans `rules.js`, ces deux substances sont marquées comme additifs (`additif: true`).
+- Aliment ou friandise dont la fiche ne dit rien des substances ajoutées, pour un chat ou un chien : la ligne devient « à vérifier » (gris, point d'interrogation) : « Rien de notre liste à éviter pour les chats n'apparaît dans les ingrédients. Mais la fiche ne dit rien des substances ajoutées, et notre liste en compte : du propylène glycol. Regardez l'emballage. » Le verdict « Rien de gênant » n'est plus possible dans ce cas.
+- Fiches où les additifs sont indiqués, et espèces dont la liste n'a pas d'additif (lapin…) : rien ne change.
+- Aucune règle de notation ne change : version de la méthode inchangée (2.18-provisoire), aucune note ne bouge (seule l'analyse pour l'animal est touchée).
+### Vérifié
+- 405 tests (2 nouveaux dans `test/liste-illisible-animal.test.js`, dont la terrine Auchan, qui échoue sans la correction), build sans avertissement, vocabulaire conforme, accessibilité (axe-core) sans problème.
+- Fiche de la terrine capturée en 390 et 1280 px avec le profil du chaton, regardée : lisible, pas de débordement, aucune erreur.
+- **Non mesuré** : le nombre de fiches réelles concernées (bases ouvertes injoignables cette séance). À compter à la prochaine séance où elles répondent.
+### Prochaine tâche
+- Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau.

@@ -37,6 +37,11 @@ export function analyserPourAnimal(r, profil, rules, sources) {
   const autreEspece = de('espece').some((l) => l.type === 'alerte'); // pas fait pour lui : l'alerte suffit
   const listeEspece = rules.toxics[profil.species] || [];
   const cherche = [...new Set(listeEspece.map((t) => t.label))];
+  // Sans note, pas de critère calculé : on regarde alors la composition, comme l'onglet Composition
+  const critereAdd = (r.criteria || []).find((c) => c.id === 'additifs');
+  const additifsNonDits = critereAdd ? !critereAdd.evalue : Boolean(r.composition && !r.composition.additifs?.length && !r.composition.additifsConnus);
+  // Substances de la liste qui sont des additifs : rien ne peut être affirmé si la fiche ne dit rien des substances ajoutées
+  const additifsAVoir = [...new Set(listeEspece.filter((t) => t.additif && (!t.familles || t.familles.includes(r.family))).map((t) => t.label))];
   const fiable = r.composition && r.composition.partReconnue >= rules.composition.lecture.partFiable && !(r.family === 'soins' && (r.composition.categories.length || r.melanges?.length));
   // Une simple vérification n'est pas « ce qu'il doit éviter » : titre plus mesuré (ne pas affirmer plus que la source)
   if (de('substance').length) for (const l of de('substance')) ajoute(etatDe(l), etatDe(l) === 'attention' ? titreSubstances : T.substancesAVerifier, l.text, l.source);
@@ -48,6 +53,7 @@ export function analyserPourAnimal(r, profil, rules, sources) {
     else if (r.family === 'soins' && r.missing?.some((m) => ['soin', 'lavant'].includes(m))) ajoute('inconnu', titreSubstances, fill(r.missing.includes('lavant') ? T.substancesLavant : T.substancesSoin, v));
     else if (r.family === 'litieres' && r.composition.pourcentages === r.composition.lignes.length && r.composition.partDeclaree < 95) ajoute('inconnu', titreSubstances, fill(T.resteInconnu, { reste: Math.round(100 - r.composition.partDeclaree) }));
     else if (r.composition.lignes.some((l) => rules.care.sansAvis.includes(l.id))) ajoute('inconnu', titreSubstances, fill(T.substancesFleurs, v));
+    else if (aliment && additifsAVoir.length && additifsNonDits) ajoute('inconnu', titreSubstances, fill(T.substancesSansAdditifs, { ...v, additifs: additifsAVoir.join(', ') }));
     else if (!r.risquesSoin?.length) ajoute('ok', titreSubstances, fill(cherche.length <= 3 ? T.substancesListeCourte : T.substancesOk, { ...v, liste: cherche.join(', ') }));
   } else if (r.family !== 'jouets') ajoute('inconnu', titreSubstances, r.family === 'litieres' && r.status === 'scored' ? T.litiereMatiere : fill(T.substancesInconnues, v));
 
