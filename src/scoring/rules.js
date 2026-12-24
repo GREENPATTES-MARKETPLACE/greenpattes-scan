@@ -225,6 +225,8 @@ export default {
       additifsAbsents: 'La fiche n\'en parle pas. Regardez l\'emballage : il peut y en avoir.',
       additifsNonReconnus: 'La fiche en parle, mais l\'appli ne reconnaît aucune substance.',
       avertissement: 'Nous expliquons à quoi sert chaque ingrédient. Ce n\'est ni une allégation de santé ni un conseil vétérinaire.',
+      // Texte « ingrédients » qui ne contient que l'analyse et les additifs : pas de liste à montrer (séance du 24/12/2026)
+      sansListeAjouts: 'La liste des ingrédients manque. La fiche indique seulement ce qui a été ajouté à la recette.',
     },
     curseur: { basProt: 'Trop peu', juste: 'Un peu juste', assez: 'Assez', bas: 'Trop peu', modere: 'Modéré', gras: 'Plus gras' },
     graissesModere: 'C\'est une quantité modérée : elle reste sous le repère de {repere} % d\'un manuel vétérinaire, prévu pour {article} adulte qui a perdu du poids et ne doit pas en reprendre.',

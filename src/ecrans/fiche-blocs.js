@@ -72,6 +72,15 @@ export function compositionHtml(r) {
   if (!c?.lignes.length || illisible(r)) return '';
   const aliment = ['alimentation', 'friandises'].includes(r.family);
   const T = rules.texts.composition;
+  // Le texte ne contient que les constituants analytiques et les additifs : aucun ingrédient à lister (« 40 kcal » n'en est pas un)
+  if (r.missing?.includes('ingredients')) {
+    if (!aliment || !c.additifs.length) return '';
+    return `<details class="repli composition" open><summary>Ce qu'il y a dedans<span>Liste manquante</span>${icones.chevron}</summary>
+    <p class="sous">${esc(T.sansListeAjouts)}</p>
+    <h3>Ce qui a été ajouté à la recette</h3>${additifsHtml(c)}
+    <p class="sous petit">${esc(T.avertissement)}</p>
+  </details>`;
+  }
   const n = c.lignes.length;
   const liste = (l) => l.map(ligneIngredient).join('');
   const legende = c.groupes.map((g) => `<li class="g-${g.id}">${g.nb} ${esc(g.nb > 1 ? g.pluriel : g.label)}</li>`).join('');

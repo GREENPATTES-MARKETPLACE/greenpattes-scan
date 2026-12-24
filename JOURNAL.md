@@ -1981,3 +1981,22 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
 ### À faire par Chloé
 - Rien de nouveau.
+
+## 24 décembre 2026, 4 h 15 (séance programmée de 3 h 47) — Fiche sans liste d'ingrédients : plus de « 40 kcal » comme ingrédient, plus de phrases qui se contredisent
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Déploiement de 2 h 41 réussi. Phase A : il ne reste que le rapport final du 31/12.
+### Constat
+- Open Pet Food Facts répond cette séance : 800 aliments les plus scannés en France relus avec un profil de chat ou de chien allergique au poulet (394 fiches de chat ou de chien).
+- **Mesure demandée par la séance précédente** : 68 de ces fiches ont maintenant « Ce qu'il doit éviter » en « à vérifier » parce qu'elles ne disent rien des substances ajoutées (49 pour le chat, 19 pour le chien). Aucune autre ligne ne bouge.
+- **Défaut d'exactitude** : Sheba « Délices du jour sélection à la volaille » (4770608247027). Le texte recopié ne contient que les constituants analytiques et les additifs, pas d'ingrédients. L'analyse pour l'animal disait à la fois « La liste des ingrédients manque » (allergies) et « Une partie des ingrédients n'a pas pu être lue » (ce qu'il doit éviter). Et l'onglet Composition montrait « 1 ingrédient : 40 kcal · Nous ne connaissons pas encore cet ingrédient ».
+### Fait
+- Analyse pour l'animal (`src/scoring/pour-animal.js`) : quand le texte n'est qu'une analyse, la liste est traitée comme manquante. Une seule ligne « Ses allergies, ce qu'il doit éviter : La liste des ingrédients manque… », comme pour les autres fiches sans liste.
+- Onglet Composition (`src/ecrans/fiche-blocs.js`) : dans ce cas, « Ce qu'il y a dedans · Liste manquante », la phrase « La liste des ingrédients manque. La fiche indique seulement ce qui a été ajouté à la recette. » (texte dans `rules.js`), puis les substances ajoutées, qui restent utiles. Sans substances ajoutées : « La liste des ingrédients manque. », comme avant.
+- Aucune règle de notation ne change : version de la méthode inchangée (2.18-provisoire), aucune note ne bouge.
+### Vérifié
+- Les 394 fiches avant et après : seule la fiche Sheba change.
+- 407 tests (2 nouveaux dans `test/liste-illisible-animal.test.js`, avec la fiche réelle Sheba enregistrée dans `test/fixtures`, qui échouent sans la correction), build sans avertissement, vocabulaire conforme, accessibilité (axe-core) sans problème.
+- Fiche Sheba capturée en 390 et 1280 px avec le profil du chat, données réelles d'Open Pet Food Facts, regardée : textes cohérents, lisibles, pas de débordement, aucune erreur. Pas de relecture indépendante (petit changement).
+### Prochaine tâche
+- Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau.

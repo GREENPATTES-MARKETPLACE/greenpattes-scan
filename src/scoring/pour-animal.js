@@ -46,7 +46,9 @@ export function analyserPourAnimal(r, profil, rules, sources) {
   // Une simple vérification n'est pas « ce qu'il doit éviter » : titre plus mesuré (ne pas affirmer plus que la source)
   if (de('substance').length) for (const l of de('substance')) ajoute(etatDe(l), etatDe(l) === 'attention' ? titreSubstances : T.substancesAVerifier, l.text, l.source);
   else if (autreEspece) { /* rien à rassurer */ }
-  else if (r.composition?.lignes.length && !r.missing?.includes('unreadable') && r.family !== 'jouets') {
+  // Texte qui ne contient que les constituants analytiques ou les additifs (« ingredients » manquants) : la liste manque,
+  // comme le dit la ligne des allergies (sinon « une partie n'a pas pu être lue » la contredisait)
+  else if (r.composition?.lignes.length && !r.missing?.some((m) => ['unreadable', 'ingredients'].includes(m)) && r.family !== 'jouets') {
     if (!listeEspece.length) ajoute('inconnu', titreSubstances, fill(T.substancesSansListe, v));
     else if (!fiable) ajoute('inconnu', titreSubstances, r.composition.partReconnue >= rules.composition.lecture.partFiable ? T.substancesMelange : T.substancesPartiel);
     else if (inconnus.length) ajoute('inconnu', titreSubstances, fill(T.substancesSauf, v));

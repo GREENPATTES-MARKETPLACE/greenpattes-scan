@@ -53,3 +53,31 @@ test('additifs indiqués, ou liste sans additif : « rien de notre liste » rest
   const lapin = analyze({ source: 'opff', code: '3000000000004', name: 'Granulés pour lapin', brand: 'X', species: 'lapin', family: 'alimentation', ingredientsText: 'Foin de luzerne 40 %, fibre de blé, son de blé', analysis: { protein: 14, fat: 3, fiber: 20, moisture: 10 } }, { name: 'Pompon', species: 'lapin', ageMonths: 24 });
   for (const l of substances(lapin)) assert.doesNotMatch(l.texte, /substances ajoutées/);
 });
+
+// Texte « ingrédients » qui ne contient que les constituants analytiques et les additifs : la liste manque.
+// L'analyse pour l'animal ne doit pas dire à la fois « la liste manque » et « une partie n'a pas pu être lue »
+// (séance du 24/12/2026, Sheba Délices du jour 4770608247027).
+const sheba = JSON.parse(readFileSync(new URL('./fixtures/opff-4770608247027.json', import.meta.url))).product;
+
+test('texte sans liste d\'ingrédients (analyse seule) : une seule ligne « la liste manque », pas de « partie illisible »', () => {
+  const avec = analyze(normalizeOff(sheba, 'opff'), { name: 'Moka', species: 'chat', ageMonths: 48, allergies: ['poulet'] });
+  assert.ok(avec.missing.includes('ingredients'));
+  const t = textes(avec);
+  assert.doesNotMatch(t, /Une partie des ingrédients/, t);
+  assert.equal(avec.pourAnimal.lignes.filter((l) => /manque/.test(l.texte)).length, 1, t);
+  assert.match(t, /La liste des ingrédients manque : impossible de savoir s'il contient du poulet/, t);
+  assert.notEqual(avec.pourAnimal.verdict, 'ok');
+  const sans = analyze(normalizeOff(sheba, 'opff'), { name: 'Moka', species: 'chat', ageMonths: 48 });
+  const [l] = substances(sans);
+  assert.equal(l.etat, 'inconnu');
+  assert.match(l.texte, /La liste des ingrédients manque : impossible à vérifier/);
+});
+
+test('onglet Composition : « 40 kcal » n\'est pas montré comme un ingrédient quand la liste manque, les ajouts restent', async () => {
+  const { compositionHtml } = await import('../src/ecrans/fiche-blocs.js');
+  const r = analyze(normalizeOff(sheba, 'opff'), { name: 'Moka', species: 'chat', ageMonths: 48 });
+  const html = compositionHtml(r);
+  assert.doesNotMatch(html, /40 kcal/);
+  assert.match(html, /La liste des ingrédients manque\. La fiche indique seulement ce qui a été ajouté à la recette\./);
+  assert.match(html, /Ce qui a été ajouté à la recette/);
+});
