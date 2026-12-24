@@ -128,6 +128,7 @@ export function pageMethode() {
     <section class="carte">
       <h2>L'analyse pour votre animal</h2>
       <p>Chaque fiche vérifie le produit pour l'animal que vous avez enregistré : son espèce, son âge, son poids, ses allergies, sa santé et ce qu'il doit éviter. Cette analyse ne change pas la note, qui reste la même pour tout le monde.</p>
+      <p>Nous écrivons « rien à signaler » seulement quand nous avons pu tout vérifier. Si la liste des ingrédients manque ou n'a pas pu être lue, ou si la fiche ne dit rien des substances ajoutées alors que notre liste pour cette espèce en contient une, nous vous le disons et vous invitons à regarder l'emballage.</p>
     </section>
     <section class="carte">
       <h2>Les règles de sécurité</h2>

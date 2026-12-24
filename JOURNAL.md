@@ -1975,6 +1975,8 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - 405 tests (2 nouveaux dans `test/liste-illisible-animal.test.js`, dont la terrine Auchan, qui échoue sans la correction), build sans avertissement, vocabulaire conforme, accessibilité (axe-core) sans problème.
 - Fiche de la terrine capturée en 390 et 1280 px avec le profil du chaton, regardée : lisible, pas de débordement, aucune erreur.
 - **Non mesuré** : le nombre de fiches réelles concernées (bases ouvertes injoignables cette séance). À compter à la prochaine séance où elles répondent.
+- Page Méthode, carte « L'analyse pour votre animal » : une phrase explique quand nous écrivons « rien à signaler » et quand nous renvoyons à l'emballage. Capturée en 390 et 1280 px, lisible.
+- Déploiement de la nuit (1 h, heure de Paris) réussi : catalogue GREENPATTES relu, 458 produits, 455 avec composition.
 ### Prochaine tâche
 - Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
 ### À faire par Chloé
