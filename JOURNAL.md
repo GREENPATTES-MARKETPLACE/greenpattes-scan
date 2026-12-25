@@ -2281,3 +2281,24 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
 ### À faire par Chloé
 - Rien de nouveau.
+
+## 25 décembre 2026, 13 h 45 (séance programmée de 12 h 47) — Substances ajoutées citées seulement par leur famille : plus de « Rien à signaler »
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Déploiement de 9 h 58 réussi. Phase A : il ne reste que le rapport final du 31/12.
+### Constat
+- Captures 390 et 1280 px de l'accueil, Classements, recherche, Premium, Mon compte, Ajouter un animal, Aide, Rappels, Favoris : rien de cassé.
+- Relecture de 184 fiches réelles de lapins, rongeurs, oiseaux, chevaux et poissons (Open Pet Food Facts). **Défaut de fiabilité** : quand l'étiquette écrit seulement « Additifs : colorants, conservateurs », la fiche affichait en vert « Substances ajoutées : rien à signaler parmi celles qui sont nommées », alors qu'aucune n'est nommée, et le critère comptait 20 points sur 20. 6 produits concernés (friandises Vitakraft Kräcker, baguettes et biscuits pour rongeurs et oiseaux).
+### Fait (méthode 2.31-provisoire)
+- `engine.js` : si l'étiquette ne cite que des familles d'additifs (aucun code, aucun nom, aucun nom commercial), le critère « Les substances ajoutées » n'est plus compté, comme pour une fiche qui n'en parle pas. La note est alors limitée à 74/100 (règle déjà en place). Texte : « L'étiquette cite seulement des familles (conservateurs, colorants), sans dire lesquelles. C'est permis, mais on ne peut pas les évaluer : cela ne compte pas dans la note. Vous pouvez le demander au fabricant. » Source : règlement (CE) n° 767/2009.
+- Onglet Composition : point de vigilance « Substances ajoutées non nommées · Seule leur famille est indiquée » (et non « La fiche n'en parle pas », qui serait faux).
+- Textes ajustés pour rester justes dans les deux cas : « on ne sait pas quelles substances ont été ajoutées » (limite à 74), « la fiche ne dit pas quelles substances ont été ajoutées » (analyse pour l'animal), page Méthode (liste des limites et paragraphe « rien à signaler »). Entrée 2.31 dans l'historique.
+### Vérifié
+- Avant / après sur 500 fiches françaises (chien et chat) : aucune ne change. Sur les 184 fiches d'autres espèces : 6 produits changent (61 → 51, 59 → 49, 38 → 23 pour le Kräcker lapin, qui a une recette très floue, du miel et des céréales en premier). Aucun autre écart.
+- 473 tests (4 nouveaux, `test/additifs-anonymes.test.js`, dont le premier échoue sans la correction). Build sans avertissement, vocabulaire conforme, accessibilité (axe-core) sans problème.
+- Fiche Kräcker lapin capturée en 390 et 1280 px, point de vigilance ouvert : texte complet, pas de débordement, aucune erreur. Pas de relecture indépendante (changement limité à un critère).
+### Décision
+- La ciboulette reste en attente : la source (Salgado et al. 2011) est encore refusée par l'outil de lecture cette séance.
+- Une note qui baisse parce qu'on en sait moins : c'est déjà la règle pour les fiches muettes depuis la méthode 2.0. Je l'applique de la même façon, plutôt que d'accorder 20 points à des additifs inconnus.
+### Prochaine tâche
+- Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau.

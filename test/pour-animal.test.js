@@ -63,7 +63,7 @@ test('oxyde de zinc : signalé dans l’analyse de l’animal', () => {
 test('fiche muette sur les substances ajoutées : jamais « Excellent »', () => {
   const muet = analyze(croq('Poulet déshydraté 40 %, riz, graisse de poulet'), null);
   assert.equal(muet.score, rules.additives.plafondInconnu);
-  assert.ok(muet.infos.some((n) => /ne dit rien des substances ajoutées/.test(n.text)));
+  assert.ok(muet.infos.some((n) => /ne sait pas quelles substances ont été ajoutées/.test(n.text)));
   const seul = analyze({ source: 'opff', name: 'Friandise pour chien', brand: 'X', species: 'chien', family: 'friandises', ingredientsText: '100 % viande de bœuf' }, null);
   assert.ok(seul.score > rules.additives.plafondInconnu);
 });

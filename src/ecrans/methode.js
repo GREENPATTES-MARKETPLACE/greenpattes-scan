@@ -36,7 +36,7 @@ export function reglesPubliees() {
       { nom: 'Sucre ajouté', effet: `${A.noSugar}\u00a0points en moins (${rules.treats.sugarPenalty} pour une friandise)`, appui: 'avis', source: S.noSugar },
       ...rules.speciesRules.filter((r) => r.penalty).map((r) => ({ nom: r.psittacides ? r.text : `${maj(especes(r.species || Object.keys(rules.species).filter((e) => r.diets?.includes(rules.species[e].diet))))} : ${r.text.replace(/^./, (c) => c.toLowerCase())}`, effet: `${pts(r.penalty)}${r.capNutrition ? `, et ${Math.round(rules.nutrition.belowMinCap * N)}\u00a0points sur ${N} au plus pour les protéines et les graisses` : ''}`, appui: 'avis', source: r.source })),
       ...Object.entries(rules.additives.list).filter(([, a]) => rules.additives.classes[a.classe].penalty).map(([code, a]) => ({ nom: `${a.name} (${code.toUpperCase()})${a.especes ? `, ${especes(a.especes)}` : ''} : ${rules.additives.classes[a.classe].label}`, effet: pts(rules.additives.classes[a.classe].penalty), appui: 'avis', source: a.source })),
-      { nom: 'La fiche ne dit rien des substances ajoutées', effet: max(rules.additives.plafondInconnu), appui: 'choix' },
+      { nom: 'La fiche ne dit pas quelles substances ont été ajoutées', effet: max(rules.additives.plafondInconnu), appui: 'choix' },
     ] },
     { titre: 'Soins et hygiène', regles: [
       ...rules.careRisks.map((r) => ({ nom: r.label, effet: pts(r.penalty), appui: SOURCES_HUMAINES.includes(r.source) ? 'humain' : 'avis', source: r.source })),
@@ -99,7 +99,7 @@ export function pageMethode() {
         <li><strong>Les chiffres de l'étiquette d'abord</strong> : si les chiffres saisis à part dans la base ne correspondent pas aux constituants analytiques recopiés de l'étiquette, nous gardons ceux de l'étiquette, quand ils sont possibles. La fiche le dit.</li>
         <li><strong>« Au-dessus du minimum » ne veut pas dire « mieux »</strong> : la note vérifie seulement qu'il y en a assez. Un aliment gras est riche en énergie et peut faire prendre du poids. Nous affichons donc le chiffre, sans dire que c'est une qualité.</li>
         <li><strong>Les substances ajoutées</strong> : nous suivons surtout les avis de l'agence européenne (EFSA) faits pour les animaux, pas pour les humains.</li>
-        <li><strong>Si la fiche ne dit rien des substances ajoutées</strong>, la note ne dépasse pas ${rules.additives.plafondInconnu}, sauf pour un produit fait d'un seul ingrédient.</li>
+        <li><strong>Si la fiche ne dit pas quelles substances ont été ajoutées</strong> (rien, ou seulement « colorant », « conservateur »), la note ne dépasse pas ${rules.additives.plafondInconnu}, sauf pour un produit fait d'un seul ingrédient.</li>
         <li><strong>Le sel, les fibres et les glucides</strong> sont affichés, mais n'enlèvent pas de points au chien et au chat : nos sources ne fixent pas de limite pour un animal en bonne santé. Pour le lapin, les rongeurs, le furet et le cheval, un manque de fibres compte.</li>
         <li><strong>Un aliment pour deux espèces</strong>, comme le chien et le chat : la plus exigeante des deux compte.</li>
         <li><strong>Quand une partie ne peut pas être jugée</strong>, elle est retirée du calcul et la note est ramenée sur 100.</li>
@@ -129,7 +129,7 @@ export function pageMethode() {
     <section class="carte">
       <h2>L'analyse pour votre animal</h2>
       <p>Chaque fiche vérifie le produit pour l'animal que vous avez enregistré : son espèce, son âge, son poids, ses allergies, sa santé et ce qu'il doit éviter. Cette analyse ne change pas la note, qui reste la même pour tout le monde.</p>
-      <p>Nous écrivons « rien à signaler » seulement quand nous avons pu tout vérifier. Si la liste des ingrédients manque ou n'a pas pu être lue, ou si la fiche ne dit rien des substances ajoutées alors que notre liste pour cette espèce en contient une, nous vous le disons et vous invitons à regarder l'emballage.</p>
+      <p>Nous écrivons « rien à signaler » seulement quand nous avons pu tout vérifier. Si la liste des ingrédients manque ou n'a pas pu être lue, ou si la fiche ne dit pas quelles substances ont été ajoutées alors que notre liste pour cette espèce en contient une, nous vous le disons et vous invitons à regarder l'emballage.</p>
     </section>
     <section class="carte">
       <h2>Les règles de sécurité</h2>

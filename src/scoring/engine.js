@@ -568,8 +568,13 @@ function scoreAdditives(p, speciesId, max, rules, sources, ctx) {
       : { type: 'info', text: fill(rules.texts.additifEvalue, { name: a.name, code: code.toUpperCase(), avis }), source: src(rules, sources, a.sources?.[speciesId] || a.source) });
   }
   const anonymes = (L?.additifs || []).filter((a) => a.anonyme && a.id !== 'aromes');
-  if (anonymes.length) notes.push({ type: 'info', text: `${anonymes.map((a) => a.nom).join(', ')} : l'étiquette ne dit pas lesquels. C'est permis, et vous pouvez le demander au fabricant.`, source: src(rules, sources, 'reg767') });
   const commerciaux = L?.additifsCommerciaux || [];
+  // Seules des familles sont citées (« colorant, conservateur ») : on ne sait pas lesquels, donc ni qualité ni points (méthode 2.31)
+  const nommes = (L?.additifs || []).filter((a) => !a.anonyme && a.id !== 'aromes');
+  if (!codes.length && anonymes.length && !nommes.length && !commerciaux.length && !(L?.additifsInconnus || []).length) {
+    return { evalue: false, points: null, notes: [{ type: 'info', anonymes: true, text: fill(rules.texts.additifsAnonymes, { liste: anonymes.map((a) => a.nom.toLowerCase()).join(', ') }), source: src(rules, sources, 'reg767') }] };
+  }
+  if (anonymes.length) notes.push({ type: 'info', text: `${anonymes.map((a) => a.nom).join(', ')} : l'étiquette ne dit pas lesquels. C'est permis, et vous pouvez le demander au fabricant.`, source: src(rules, sources, 'reg767') });
   if (commerciaux.length) notes.push({ type: 'info', text: fill(rules.texts.additifsCommerciaux, { liste: commerciaux.map((n) => `« ${n} »`).join(', ') }) });
   if (!notes.some((n) => n.type === 'moins')) notes.unshift({ type: 'plus', titre: 'Substances ajoutées', court: commerciaux.length ? 'Rien à signaler parmi celles que nous connaissons' : anonymes.length ? 'Rien à signaler parmi celles qui sont nommées' : 'Rien à signaler parmi celles indiquées', text: commerciaux.length ? 'Rien à signaler parmi les additifs que nous connaissons' : 'Rien à signaler parmi les additifs indiqués' });
   return { points: clamp(round(pts), 0, max), notes, codes };

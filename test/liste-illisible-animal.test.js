@@ -41,7 +41,7 @@ test('additifs non indiqués et liste avec un additif : pas de « vérifié » p
   const r = analyze(normalizeOff(terrine, 'opff'), { name: 'Moka', species: 'chat', ageMonths: 48 });
   const [l] = substances(r);
   assert.equal(l.etat, 'inconnu');
-  assert.match(l.texte, /ne dit rien des substances ajoutées.*propylène glycol/);
+  assert.match(l.texte, /ne dit pas quelles substances ont été ajoutées.*propylène glycol/);
   assert.notEqual(r.pourAnimal.verdict, 'ok');
   const chien = analyze(croq('Poulet 30 %, riz, graisse de poulet, pulpe de betterave', 'chien'), { name: 'Rex', species: 'chien', ageMonths: 48 });
   assert.match(substances(chien)[0].texte, /xylitol/);
