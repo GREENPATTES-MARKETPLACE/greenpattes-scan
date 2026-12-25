@@ -50,7 +50,7 @@ export const glossaire = [
     quoi: 'C\'est une grande famille autorisée par la loi, pas un ingrédient précis : ce qui reste quand on transforme des plantes (pulpe, son, coques…). On ne sait pas lesquelles.', role: 'Apporte surtout des fibres.' },
   { id: 'cat-protveg', re: /extraits? de proteines? vegetales?|vegetable protein extracts/, nom: 'Extraits de protéines végétales', groupe: 'protveg', categorie: true, source: 'reg767',
     quoi: 'C\'est une grande famille autorisée par la loi, pas un ingrédient précis : des protéines tirées de plantes. On ne sait pas lesquelles.', role: 'Apporte des protéines et donne de la tenue.' },
-  { id: 'cat-protplantes', re: /^(vegetable|plant|cereal) proteins?\b/, nom: 'Protéines de plantes', groupe: 'protveg', categorie: true, source: 'reg767',
+  { id: 'cat-protplantes', re: /^(vegetable|plant|cereal) proteins?\b|^((isolats?|concentres?|concentrats?|hydrolysats?) d[e']s? ?)?proteines? (vegetales?|de cereales?)( hydrolysees?| deshydratees?| texturees?)?[^a-z]*$/, nom: 'Protéines de plantes', groupe: 'protveg', categorie: true, source: 'reg767',
     quoi: 'Des protéines tirées de plantes ou de céréales. L\'étiquette ne dit pas lesquelles.', role: 'Apporte des protéines et donne de la tenue.' },
   { id: 'cat-gras', re: /huiles? et graisses?|oils and fats|^(huiles?|graisses?)$/, nom: 'Huiles et graisses', groupe: 'gras', categorie: true, source: 'reg767',
     quoi: 'C\'est une grande famille autorisée par la loi, pas un ingrédient précis : des graisses d\'animaux ou de plantes. On ne sait pas lesquelles.', role: 'Apporte de l\'énergie et du goût.' },

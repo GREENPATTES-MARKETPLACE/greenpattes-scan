@@ -2302,3 +2302,24 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
 ### À faire par Chloé
 - Rien de nouveau.
+
+## 25 décembre 2026, 16 h 50 (séance programmée de 15 h 47) — « Protéines végétales » sans nom de plante : un nom vague, comme en anglais
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Déploiement de 13 h 02 réussi. Phase A : il ne reste que le rapport final du 31/12.
+### Constat
+- Relecture automatique des textes de 400 fiches réelles (les plus scannées en France) avec 4 profils (aucun, chien allergique, chaton, lapin) : aucun texte cassé (pas de « undefined », de gabarit non rempli, de point-virgule, de double espace).
+- **Défaut de fiabilité** : « protéines végétales » ou « isolat de protéines végétales » (Royal Canin) ne disent pas de quelle plante elles viennent, mais comptaient comme un nom précis. La fiche pouvait afficher « Étiquette claire : tous les ingrédients sont appelés par leur nom ». En anglais, « vegetable protein » était déjà compté comme vague depuis la méthode 2.27.
+- **Erreur de la séance précédente** : en passant à la version 2.31, l'entrée 2.30 (huiles essentielles) de l'historique de la page Méthode avait été renommée 2.31, et l'entrée 2.31 (substances citées par leur famille) n'avait pas été ajoutée, contrairement à ce que dit le journal de 13 h 45.
+### Fait (méthode 2.32-provisoire)
+- `ingredients.js` : « protéines végétales », « isolat / concentré / hydrolysat de protéines végétales », « protéines végétales hydrolysées », « protéines de céréales » rangés avec « vegetable protein » (« Protéines de plantes », nom vague). Une plante nommée (« protéines de pois », « isolat de protéines de soja », « protéines végétales de pois ») reste un nom précis. « Protéines végétales (pois) » compte en partie, comme les autres familles précisées entre parenthèses.
+- Historique de la page Méthode réparé : 2.30 (huiles essentielles), 2.31 (substances citées par leur famille) et 2.32 (cette séance), chacune une fois. Un test le vérifie.
+### Vérifié
+- Avant / après sur 556 fiches réelles différentes (les plus scannées en France et 1 000 fiches en français avec ingrédients), sans profil, chien et chat : une seule note change, Royal Canin Sterilised (3182550737593), 95 → 93. Trois autres Royal Canin avec « isolat de protéines végétales » n'ont pas de note (constituants analytiques absents) : leur ligne s'affiche maintenant « Protéines de plantes ».
+- 486 tests (13 nouveaux, `test/proteines-vegetales.test.js`, dont 9 échouent sans la correction). Build sans avertissement, vocabulaire conforme, accessibilité (axe-core) sans problème.
+- Fiche Royal Canin Sterilised (données réelles) et page Méthode capturées en 390 et 1280 px : « Étiquette plutôt claire, 10 sur 12 », rien de coupé, pas de débordement, aucune erreur. Pas de relecture indépendante (changement limité à un nom d'ingrédient).
+### Décisions
+- « Protéines animales », « hydrolysat de protéines animales » et « graisse(s) animale(s) » ne disent pas non plus de quel animal elles viennent, mais je crois que ce sont des noms du catalogue européen des matières premières (règlement (UE) n° 68/2013). Je ne les change pas sans avoir relu ce catalogue. Elles restent signalées « à vérifier » pour les allergies, comme avant. À revoir quand la lecture des sources marche.
+- Chocolat et raisin ne figurent pas dans la liste du chat (seulement chien, rongeurs, oiseaux, cheval). Sources (EFSA 2008, ASPCA) refusées par l'outil de lecture cette séance : je n'ajoute rien sans vérifier ce qu'elles disent du chat. Même chose pour la ciboulette.
+### Prochaine tâche
+- Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau.
