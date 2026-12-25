@@ -2219,3 +2219,22 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
 ### À faire par Chloé
 - Rien de nouveau.
+
+## 25 décembre 2026, 4 h 25 (même séance) — Raisin et oignon lus dans d'autres langues
+### Constat
+- Export complet d'Open Pet Food Facts lu cette séance (16 539 fiches, 2 918 avec une liste d'ingrédients). Recherche des substances signalées pour le chien et le chat (ail, oignon, cacao, raisin, xylitol, macadamia) dans toutes les langues, comparée à ce que l'appli détecte.
+- **Alerte manquante** : « Wuffis Fruchtgummi Hunde » (2200270955156), bonbons pour chien, contient « Weintraube » (raisin en allemand). Aucune alerte. « Natuli' Green Dogs » (7039010574549) contient « tørket løk » (oignon séché en norvégien). Aucune alerte.
+- Le reste est bien détecté : ail, oignon, cacao, xylitol et macadamia ne manquent sur aucune autre fiche.
+### Fait (méthode 2.29-provisoire)
+- Raisin : « weintraube(n) », « rosine(n) », « sultaninen », « uvetta », « pasas », « rozijnen », « druiven ». « Traubenzucker » (glucose) et « Traubenkern » (pépins) ne comptent pas, car ce sont d'autres mots. « uva » seul n'est pas ajouté (« uva ursi » est une autre plante).
+- Oignon et ail : « løk », « lök », « løg », « hvitløk », « vitlök », « hvidløg ». Mêmes sources (Eubig et al. 2005, Salgado et al. 2011), mêmes plafonds.
+### Décision
+- La ciboulette (« chives », « erba cipollina », 2 fiches) n'est **pas** ajoutée : je n'ai pas pu relire les sources (pages refusées par l'outil de lecture cette séance), je ne peux donc pas vérifier qu'elles la citent. À revoir quand la lecture marche.
+### Vérifié
+- 2 918 fiches × chien et chat, avant et après : seules les 2 fiches ci-dessus changent (alerte ajoutée, toutes deux sans note faute de constituants analytiques).
+- 461 tests (3 nouveaux, `test/toxiques-langues-nord.test.js`, dont 2 échouent sans la correction). Build sans avertissement, vocabulaire conforme.
+- Fiche Wuffis capturée en 390 et 1280 px (données réelles) : « Contient du raisin… Eubig et al. (2005) » en rouge avec la source, pas de débordement, aucune erreur. Page Méthode capturée en 390 et 1280 px : lisible.
+### Prochaine tâche
+- Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau.
