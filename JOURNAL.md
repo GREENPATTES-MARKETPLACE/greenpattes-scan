@@ -2168,3 +2168,32 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
 ### À faire par Chloé
 - Rien de nouveau.
+
+## 25 décembre 2026, 2 h 05 (séance programmée de 0 h 47) — Friandises : « sucrose » compté comme sucre, étiquettes anglaises, additifs cités par un nom commercial
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Déploiement de 21 h 59 réussi. Phase A : il ne reste que le rapport final du 31/12.
+### Constat
+- Open Pet Food Facts répond : 1 133 fiches réelles de friandises relues (catégories friandises chien et chat, recherches « snack », « treats », « sticks », « dental », « dentastix », « dreamies », « leckerli »…) avec un chien de 4 ans, un chat allergique au poulet et un chiot de 3 mois.
+- **Sucre ajouté non vu** : « sucrose » (Schmackos, 9310022129001 et 8 autres fiches) n'était pas compté comme sucre ajouté. « saccharose » l'était.
+- **Noms vagues comptés comme précis** : « Meat & meat by-products », « Meat by-product & Meat », « vegetable protein », « plant protein », « cereal protein » donnaient « Tous les ingrédients sont appelés par leur nom ».
+- Une trentaine de noms d'étiquettes anglaises non reconnus : riboflavin, folic acid, ferrous sulfate, potassium iodide, guar gum, xanthan gum, maltodextrin, phosphoric acid, sorbic acid, colours, canola oil, bacon, vinegar, palatants, humectant… Aussi « facteurs d'appétence », « vinaigre », « Milch und Molkereierzeugnisse », « lievito », « avena ».
+- **Défaut de fiabilité** (vu en corrigeant le reste) : « Additifs technologiques : Aubygel TPF 43, Protain Na 107 » (Friandises Digestion pour Chat, 3770024115017). Ces noms commerciaux étaient ignorés en silence. Une fois les autres ingrédients reconnus, la fiche passait à 100/100 et « Rien de gênant » pour un chat, alors qu'on ne sait pas ce que sont ces deux substances.
+### Fait (méthode 2.27-provisoire)
+- « sucrose » ajouté aux sucres ajoutés (note), aux mots du surpoids et du diabète (analyse pour l'animal), affiché « saccharose ». « saccharose » ajouté aussi à ces deux listes, où il manquait.
+- Nouvelle catégorie floue « Protéines de plantes » (vegetable, plant, cereal protein). « Meat & meat by-products » rangé avec « Viandes et sous-produits animaux ».
+- Noms anglais, italiens, espagnols et allemands ajoutés au glossaire et aux additifs existants (mêmes textes, mêmes sources). Nouvelles entrées : « Maltodextrine », « Vinaigre », « Acide phosphorique (E338) » (règlement 1831/2003), « Humectant » (simple définition : « Garde l'aliment moelleux », sans source ni phrase sur la loi).
+- **Nom commercial d'additif** : reconnu par sa forme (un mot, un sigle court, un numéro), hors constituants analytiques (réglages `nomCommercialAdditif` et `nomCommercialSauf` dans `rules.js`). Il est affiché dans « Ce qui a été ajouté à la recette » avec « L'étiquette donne un nom commercial. Nous ne savons pas ce que c'est… ». Il compte comme un ingrédient inconnu : note limitée à 74, jamais « Rien de gênant », point de vigilance « Substances ajoutées que nous ne connaissons pas ».
+- Entrée 2.27 dans l'historique de la page Méthode.
+### Vérifié
+- 1 133 friandises × 3 profils, avant et après : 26 produits changent, tous expliqués. Exemples : Schmackos au bœuf de « En cours d'analyse » à 64/100 (sucre et étiquette floue maintenant comptés), Schmackos BBQ 74 → 65, Pretty Wild (thon, poulet) 74 → 90, Dentastix 74 → 76, Friandises Digestion pour Chat 74 → 74 (au lieu de 100 sans la correction des noms commerciaux), Baldo (biscuit au chocolat pour humains rangé en friandise) noté 10 avec l'alerte chocolat.
+- 305 fiches les plus scannées en France × 3 profils : une seule change (Pedigree, liste maintenant entièrement reconnue, aucune note). 18 soins d'Open Pet Food Facts et d'Open Products Facts : rien ne change.
+- **Non mesuré** : le catalogue GREENPATTES (greenpattes.com et le site déployé sont refusés par le réseau de cette séance). L'audit du déploiement donnera les totaux.
+- Recherche faite sur les noms inconnus dans les additifs : une règle plus large (tout nom non reconnu) aurait pris des consignes d'emballage et du texte mal lu pour des substances. Seule la forme « nom commercial » est retenue (2 fiches sur 1 438).
+- 452 tests (6 nouveaux, `test/friandises-etiquettes-anglaises.test.js`, qui échouent sans la correction), build sans avertissement, vocabulaire conforme, accessibilité (axe-core) sans problème.
+- Fiches réelles capturées en 390 et 1280 px : Friandises Digestion pour Chat avec un chat (encadré, point de vigilance et liste des additifs ouverte) et Schmackos au bœuf avec un chien. Lisibles, pas de débordement, aucune erreur. Pas de relecture indépendante (changements limités à la lecture des étiquettes).
+### Décision
+- Je n'ai pas pu relire la définition des humectants dans le règlement (CE) n° 1333/2008 (page refusée par l'outil de lecture) : je ne la cite pas, l'appli dit seulement à quoi sert un humectant.
+- Étiquettes norvégiennes, croates et tchèques (quelques fiches) laissées de côté : rares en France.
+### Prochaine tâche
+- Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau.

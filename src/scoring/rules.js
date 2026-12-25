@@ -125,8 +125,8 @@ const TOURNESOL_TRANSFORME = ['huile de tournesol', 'huiles de tournesol', 'tour
 const COMPOSANTS_MELANGE = ['granulés', 'granulé', 'extrudés', 'extrudé'];
 
 export default {
-  version: '2.26-provisoire',
-  date: '2026-12-24',
+  version: '2.27-provisoire',
+  date: '2026-12-25',
   provisional: true,
   provisionalNotice: 'Méthode provisoire, publique et sourcée : elle peut évoluer. Elle ne remplace pas l\'avis d\'un vétérinaire.',
   changelog: [
@@ -160,6 +160,7 @@ export default {
     { version: '2.24-provisoire', date: '2026-12-24', note: 'Noms d\'ingrédients mal écrits ou en néerlandais reconnus : « sous produits d origine végétale », « dérivés d\'origine végétale », « taurin », « Calciumcarbonat », « gist » (levure), « smaakstoffen » (arômes). Aucune règle de notation ne change.' },
     { version: '2.25-provisoire', date: '2026-12-24', note: 'Mélange de type muesli (lapin, cobaye) : « flocons de pois », « huile de tournesol » ou « tourteau de tournesol » ne suffisent plus à le reconnaître, car on les trouve aussi dans des granulés. « Mélange de céréales » et les céréales floconnées comptent. Cobaye : texte et source propres (revue vétérinaire Keeble, 2023), le tri n\'étant mesuré que chez le lapin. Chinchilla : règle retirée, faute de source.' },
     { version: '2.26-provisoire', date: '2026-12-24', note: 'Âge annoncé sur l\'étiquette (chien, chat, furet) : un produit « pour adultes et chiots » ou « Mother & Babycat » ne déclenche plus d\'alerte d\'âge. « Ageing » se lit comme « senior ». Mots des jeunes en allemand, italien, espagnol et portugais reconnus (« Welpe », « cucciolo », « cachorro », « filhote »). « Royal Canin » écrit dans le nom du produit ne fait plus croire que le produit est pour chien. Aucune règle de note ne change.' },
+    { version: '2.27-provisoire', date: '2026-12-25', note: 'Étiquettes en anglais : « sucrose » compte comme sucre ajouté (saccharose), comme « sucre » ou « sugar ». « Meat & meat by-products », « vegetable protein », « plant protein » et « cereal protein » sont des noms vagues, comme leurs équivalents français. Additifs et ingrédients courants des étiquettes anglaises reconnus (vitamines, minéraux, gommes, acide phosphorique, couleurs, huile de canola…). Une substance ajoutée citée seulement par un nom commercial (« Aubygel TPF 43 ») est dite inconnue : jamais « Excellent » ni « Rien de gênant » dans ce cas.' },
   ],
 
   mentions: {
@@ -244,6 +245,7 @@ export default {
       ordreSoin: 'Touchez un ingrédient pour en savoir plus.',
       additifsAbsents: 'La fiche n\'en parle pas. Regardez l\'emballage : il peut y en avoir.',
       additifsNonReconnus: 'La fiche en parle, mais l\'appli ne reconnaît aucune substance.',
+      additifNomCommercial: 'L\'étiquette donne un nom commercial. Nous ne savons pas ce que c\'est, et nous préférons ne rien en dire plutôt que de nous tromper.',
       avertissement: 'Nous expliquons à quoi sert chaque ingrédient. Ce n\'est ni une allégation de santé ni un conseil vétérinaire.',
       // Texte « ingrédients » qui ne contient que l'analyse et les additifs : pas de liste à montrer (séance du 24/12/2026)
       sansListeAjouts: 'La liste des ingrédients manque. La fiche indique seulement ce qui a été ajouté à la recette.',
@@ -336,7 +338,7 @@ export default {
     ambiance: 'Ce produit parfume la pièce, il ne s\'applique pas sur l\'animal. Nous n\'avons pas de source sérieuse pour le noter. L\'appli ne vérifie pas les effets annoncés.',
     pvcNonCite: 'La fiche ne cite ni PVC, ni phtalates, ni bisphénol parmi les matières. Ce n\'est pas une analyse en laboratoire : en cas de doute, demandez au vendeur.',
     soinMelange: 'L\'étiquette ne détaille pas ce qu\'il y a dans : {liste}. Nous ne pouvons donc pas donner de note fiable. L\'appli ne vérifie pas les effets annoncés.',
-    soinLavant: 'La liste des ingrédients ne dit pas ce qui lave : elle est sans doute incomplète. Nous préférons ne pas donner de note.', ingredientInconnu: 'Nous ne connaissons pas encore : {liste}. La note ne dit donc rien sur ce point.',
+    soinLavant: 'La liste des ingrédients ne dit pas ce qui lave : elle est sans doute incomplète. Nous préférons ne pas donner de note.', ingredientInconnu: 'Nous ne connaissons pas encore : {liste}. La note ne dit donc rien sur ce point.', additifsCommerciaux: 'Nous ne savons pas ce qu\'est : {liste}. L\'étiquette donne un nom commercial. La note ne dit donc rien sur ce point.',
     soinSansNote: 'Trop peu d\'ingrédients de ce soin peuvent être évalués avec des sources sérieuses. Nous préférons ne pas donner de note. L\'appli ne vérifie pas les effets annoncés.',
     additifsInconnus: 'La fiche n\'en parle pas. Regardez l\'emballage.', limite: 'La note est donc limitée à {cap}/100. Sans cela, elle serait de {sum}/100.',
     additifEvalue: '{name} ({code}) : {avis}. L\'étiquette ne donne pas toujours la dose.',
@@ -829,8 +831,8 @@ export default {
       { si: 'huilesEssentielles', familles: ['soins', 'litieres', 'alimentation', 'friandises'], mots: ['huile essentielle', 'huiles essentielles', 'essential oil', 'arbre à thé', 'tea tree', 'eucalyptus'], texte: 'Contient {trouve}. Vous avez signalé que {name} tolère mal les huiles essentielles.', source: 'arbreATthe' },
       { si: 'aerosols', familles: ['soins', 'litieres'], mots: ['spray', 'aérosol', 'vaporisateur', 'parfum', 'parfumée', 'fragrance'], type: 'info', texte: 'Spray ou produit parfumé : les oiseaux sont très sensibles aux aérosols et aux parfums. Ne l\'utilisez pas près de {name}.' },
       { si: 'respiration', familles: ['litieres'], mots: ['parfum', 'parfumée', 'lavande', 'senteur', 'scented', 'bentonite', 'argile', 'silice', 'clay', 'copeaux', 'sciure'], sauf: ['sans poussière', 'dépoussiéré', 'dust free', 'low dust'], texte: 'Litière parfumée, minérale ou en copeaux. {name} a des problèmes respiratoires.', source: 'asthmeFelin' },
-      { si: 'silhouette:surpoids', familles: ['friandises'], mots: ['sucre', 'sucres', 'sirop', 'mélasse', 'miel', 'sugar', 'glucose', 'graisse', 'graisses', 'huile', 'fat'], texte: 'Cette friandise contient : {trouve}. {name} est en surpoids : donnez-en peu.', source: 'glucides2024' },
-      { si: 'diabete', familles: ['alimentation', 'friandises'], mots: ['sucre', 'sucres', 'sirop', 'mélasse', 'miel', 'sugar', 'glucose', 'dextrose', 'fructose', 'caramel'], texte: 'Contient des sucres ajoutés ({trouve}). {name} est diabétique : demandez l\'avis de votre vétérinaire.', source: 'glucides2024' },
+      { si: 'silhouette:surpoids', familles: ['friandises'], mots: ['sucre', 'sucres', 'sirop', 'mélasse', 'miel', 'sugar', 'sucrose', 'saccharose', 'glucose', 'graisse', 'graisses', 'huile', 'fat'], texte: 'Cette friandise contient : {trouve}. {name} est en surpoids : donnez-en peu.', source: 'glucides2024' },
+      { si: 'diabete', familles: ['alimentation', 'friandises'], mots: ['sucre', 'sucres', 'sirop', 'mélasse', 'miel', 'sugar', 'sucrose', 'saccharose', 'glucose', 'dextrose', 'fructose', 'caramel'], texte: 'Contient des sucres ajoutés ({trouve}). {name} est diabétique : demandez l\'avis de votre vétérinaire.', source: 'glucides2024' },
       { si: 'metabolique', familles: ['alimentation', 'friandises'], mots: ['sucre', 'sucres', 'mélasse', 'sirop', 'céréales', 'avoine', 'orge', 'maïs', 'blé', 'amidon', 'floconné', 'floconnés'], texte: 'À regarder : {trouve}. {name} est sensible à l\'amidon et aux sucres : demandez l\'avis de votre vétérinaire.', source: 'nrc2007' },
       { si: 'machonneur:true', familles: ['jouets'], mots: ['ficelle', 'fil', 'plume', 'plumes', 'élastique', 'grelot', 'clochette', 'peluche', 'string', 'feather'], texte: 'Petites pièces ou fils ({trouve}). {name} mâchonne beaucoup : risque d\'ingestion.', source: 'corpsEtrangers' },
       { si: 'gestation:true', familles: ['soins'], type: 'info', texte: 'Pendant la gestation ou l\'allaitement, demandez l\'avis de votre vétérinaire avant d\'utiliser un soin ou un antiparasitaire.' },
@@ -916,6 +918,9 @@ export default {
       intituleAdditifs: 'additifs?|additives?|zusatzstoffe|toevoegingsmiddelen|additivi|aditivos',
       finAdditifs: 'constituants?|composants? analytiques|composition|ingredients|mode d.emploi|conseils?|analytical|analytische',
       motsMax: 11, longueurNom: 70, longueurDetail: 200,
+      // Substance ajoutée citée par un nom commercial (« Aubygel TPF 43 ») : inconnue, comptée comme un ingrédient inconnu (méthode 2.27)
+      nomCommercialAdditif: '^[a-z]{4,}( [a-z]{1,4})? \\d{1,4}$',
+      nomCommercialSauf: ['umidita', 'humidite', 'moisture', 'feuchte', 'proteine', 'proteina', 'protein', 'ceneri', 'cendres', 'grassi', 'fibra', 'fibre', 'cellulose', 'vitamine', 'vitamin', 'calcium', 'phosphore', 'sodium', 'energie'],
       categorieBienPrecisee: 0.75, // au moins `partBienPrecisee` % du produit nommé dans la catégorie (« dont dinde 55 % »)
       partBienPrecisee: 50,
       categoriePrecisee: 0.25, // « viandes et sous-produits animaux (dont poulet 4 %) » : une petite partie seulement est nommée
@@ -953,7 +958,7 @@ export default {
     'oils and fats', 'öle und fette', 'oliën en vetten', 'oli e grassi', 'aceites y grasas',
     'sugars', 'suikers', 'zuccheri', 'azúcares'],
 
-  addedSugars: ['sucre', 'sucres', 'socker', 'zucker', 'azúcar', 'zucchero', 'glucose', 'sirop', 'caramel', 'mélasse', 'dextrose', 'fructose', 'saccharose', 'miel', 'sugar', 'molasses', 'honey', 'syrup', 'suiker', 'suikers', 'zuccheri', 'azúcares'],
+  addedSugars: ['sucre', 'sucres', 'socker', 'zucker', 'azúcar', 'zucchero', 'glucose', 'sirop', 'caramel', 'mélasse', 'dextrose', 'fructose', 'saccharose', 'sucrose', 'miel', 'sugar', 'molasses', 'honey', 'syrup', 'suiker', 'suikers', 'zuccheri', 'azúcares'],
   // Traduction à l'affichage des mots anglais reconnus
   displayFr: {
     'poultry': 'volaille',
@@ -968,7 +973,7 @@ export default {
     'oils and fats': 'huiles et graisses', 'öle und fette': 'huiles et graisses', 'oliën en vetten': 'huiles et graisses', 'oli e grassi': 'huiles et graisses', 'aceites y grasas': 'huiles et graisses',
     'sugars': 'sucres', 'suikers': 'sucres', 'zuccheri': 'sucres', 'azúcares': 'sucres',
     natriumchlorid: 'chlorure de sodium', salz: 'sel', zout: 'sel', suiker: 'sucre', zucker: 'sucre', socker: 'sucre', zucchero: 'sucre', 'azúcar': 'sucre',
-    sugar: 'sucre', molasses: 'mélasse', honey: 'miel', syrup: 'sirop', salt: 'sel', 'sodium chloride': 'chlorure de sodium', clay: 'argile', wood: 'bois', paper: 'papier', corn: 'maïs', silica: 'silice', hemp: 'chanvre', rubber: 'caoutchouc', cotton: 'coton', 'stainless steel': 'acier inoxydable', cereals: 'céréales', 'meat and animal derivatives': 'viandes et sous-produits animaux', 'animal derivatives': 'sous-produits animaux', 'vegetable protein extracts': 'extraits de protéines végétales', 'derivatives of vegetable origin': 'sous-produits d\'origine végétale', fragrance: 'parfum', scented: 'parfumée', pine: 'pin', cedar: 'cèdre', aspen: 'tremble', beech: 'hêtre', poplar: 'peuplier', birch: 'bouleau', spruce: 'épicéa', sawdust: 'sciure', shavings: 'copeaux' },
+    sugar: 'sucre', sucrose: 'saccharose', molasses: 'mélasse', honey: 'miel', syrup: 'sirop', salt: 'sel', 'sodium chloride': 'chlorure de sodium', clay: 'argile', wood: 'bois', paper: 'papier', corn: 'maïs', silica: 'silice', hemp: 'chanvre', rubber: 'caoutchouc', cotton: 'coton', 'stainless steel': 'acier inoxydable', cereals: 'céréales', 'meat and animal derivatives': 'viandes et sous-produits animaux', 'animal derivatives': 'sous-produits animaux', 'vegetable protein extracts': 'extraits de protéines végétales', 'derivatives of vegetable origin': 'sous-produits d\'origine végétale', fragrance: 'parfum', scented: 'parfumée', pine: 'pin', cedar: 'cèdre', aspen: 'tremble', beech: 'hêtre', poplar: 'peuplier', birch: 'bouleau', spruce: 'épicéa', sawdust: 'sciure', shavings: 'copeaux' },
   saltWords: ['sel', 'chlorure de sodium', 'salt', 'sodium chloride', 'salz', 'zout', 'natriumchlorid', 'cloruro di sodio', 'clorure de sodium', 'cloruro de sodio'],
 
   // Friandises : sucres, sel, graisses (35 points)

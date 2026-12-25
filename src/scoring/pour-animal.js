@@ -32,7 +32,7 @@ export function analyserPourAnimal(r, profil, rules, sources) {
   else ajoute('inconnu', T.espece, T.especeInconnue);
 
   // 2. Substances à éviter pour cette espèce
-  const inconnus = (r.composition?.lignes || []).filter((l) => !l.reconnu).map((l) => `« ${l.nom} »`);
+  const inconnus = [...(r.composition?.lignes || []).filter((l) => !l.reconnu).map((l) => `« ${l.nom} »`), ...(r.composition?.additifsCommerciaux || []).map((n) => `« ${n} »`)];
   v.inconnus = inconnus.slice(0, 3).join(', ') + (inconnus.length > 3 ? `… (${inconnus.length} en tout)` : '');
   const autreEspece = de('espece').some((l) => l.type === 'alerte'); // pas fait pour lui : l'alerte suffit
   const listeEspece = rules.toxics[profil.species] || [];

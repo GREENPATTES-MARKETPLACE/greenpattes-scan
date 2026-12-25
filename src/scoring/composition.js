@@ -174,6 +174,18 @@ export function lireComposition(p, famille, espece, rules, sources = {}) {
     lignes.push(l);
   }
   const lus = soin || litiere ? { liste: [], inconnus: [] } : lireAdditifs(p, `${sep.additifs} | ${suite}`, sep.composition);
+  // Substance ajoutée citée par un nom commercial (« Aubygel TPF 43 ») : on ne sait pas ce que c'est, et on le dit (méthode 2.27)
+  const commerciaux = [];
+  if (!soin && !litiere && sep.additifs && L.nomCommercialAdditif) {
+    const motif = new RegExp(L.nomCommercialAdditif);
+    for (const morceau of sep.additifs.split(/[,;:()[\]]/)) {
+      const t = norm(morceau).trim();
+      if (!motif.test(t) || (L.nomCommercialSauf || []).some((m) => t.startsWith(m))) continue;
+      if (additifs.some((a) => a.re && a.re.test(t)) || glossaire.some((g) => g.re.test(t))) continue;
+      const nom = propre(morceau);
+      if (!commerciaux.includes(nom)) commerciaux.push(nom);
+    }
+  }
   const affiches = [];
   for (const a of lus.liste) {
     if (!a.lot) { affiches.push({ nom: a.nom, familleLabel: familleAdditif[a.famille], role: a.role, source: src(a.source) }); continue; }
@@ -184,6 +196,7 @@ export function lireComposition(p, famille, espece, rules, sources = {}) {
     x.nom = `${L2.nom} : ${x.noms.join(', ')}`;
     if (a.lot === 'oligo') x.nom = `${L2.nom} : ${x.noms.join(', ').toLowerCase()}`;
   }
+  for (const nom of commerciaux) affiches.push({ nom, familleLabel: familleAdditif.autre, role: rules.texts?.composition?.additifNomCommercial || '', source: null });
   for (const x of affiches) if (x.lot && lotsAdditifs[x.lot].roleSansAD && !x.noms.some((n) => /^[AD]/.test(n))) x.role = lotsAdditifs[x.lot].roleSansAD;
   const ajoutes = lus.liste.map((a) => ({ id: a.id, nom: a.nom, famille: a.famille, familleLabel: familleAdditif[a.famille], role: a.role, precision: a.precision || '', anonyme: !!a.anonyme, code: a.code || [], source: src(a.source) }));
   const reconnus = lignes.filter((l) => l.reconnu);
@@ -198,8 +211,8 @@ export function lireComposition(p, famille, espece, rules, sources = {}) {
   for (const l of lignes) if (l.groupe) compte[l.groupe] = (compte[l.groupe] || 0) + 1;
   const pcLignes = lignes.filter((l) => Number.isFinite(l.percent));
   return {
-    lignes, additifs: ajoutes, additifsAffiches: affiches, additifsInconnus: lus.inconnus, recettes,
-    additifsConnus: ajoutes.length > 0 || lus.inconnus.length > 0 || !!sep.additifs || !!suite || /\bsans (additifs?|conservateurs?|colorants?)/.test(norm(brut)),
+    lignes, additifs: ajoutes, additifsAffiches: affiches, additifsInconnus: lus.inconnus, additifsCommerciaux: commerciaux, recettes,
+    additifsConnus: ajoutes.length > 0 || lus.inconnus.length > 0 || commerciaux.length > 0 || !!sep.additifs || !!suite || /\bsans (additifs?|conservateurs?|colorants?)/.test(norm(brut)),
     groupes: Object.entries(compte).sort((a, b) => b[1] - a[1]).map(([id, nb]) => ({ id, nb, label: groupes[id].singulier || groupes[id].label.toLowerCase(), pluriel: groupes[id].pluriel })),
     categories: lignes.filter((l) => l.categorie),
     partReconnue: lignes.length ? reconnus.length / lignes.length : 0,
