@@ -2197,3 +2197,25 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
 ### À faire par Chloé
 - Rien de nouveau.
+
+## 25 décembre 2026, 4 h 00 (séance programmée de 3 h 47) — Allergies : mots composés allemands et étiquettes du nord de l'Europe
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Déploiement de 2 h 40 réussi. Phase A : il ne reste que le rapport final du 31/12.
+### Constat
+- Open Pet Food Facts répond : 364 fiches réelles d'aliments pour chien et chat (les plus scannées, toutes langues) relues avec 10 profils, un par allergie proposée (poulet, bœuf, porc, agneau, poisson, œuf, lait, blé, maïs, soja).
+- **Fausse assurance** : « Hühnerfleisch 60 %, Rinderhaut… » (4008239586032) donnait pour un chien allergique au bœuf « Pas trouvé dans la liste des ingrédients : du bœuf », en vert. « Rinderhaut » est de la peau de bœuf. De même « Frischhuhn » (poulet frais) donnait « Pas trouvé : du poulet ».
+- Mots composés allemands jamais lus pour les allergies : « Lachsöl », « Fischöl », « Sojaöl », « Volleipulver », « Schweineleber », « Geflügelprotein » (origine non précisée).
+- Noms des allergènes absents en norvégien, suédois, polonais, tchèque et croate (« kylling », « okse », « tunfisk », « wołowina », « janjetina »…), et « granturco » (maïs en italien), « soybean ». L'analyse pour l'animal disait déjà qu'elle ne reconnaissait pas ces mots, mais l'alerte manquait.
+### Fait (méthode 2.28-provisoire)
+- Chaque allergène a des débuts et des fins de mots composés (`debuts`, `fins` dans `rules.js`), lus seulement dans la liste des ingrédients. Faux amis écartés (`composesSauf`) : « Milchsäure » (acide lactique), « Perlhuhn » (pintade), « Truthuhn » (dinde), « Kokosmilch », « Buchweizen » (sarrasin), « butternut », « maison ». Un mot qui finit par « frei », « vrij » ou « fri » (« weizenfrei » : sans blé) ne compte jamais (`allergenComposesSansFin`).
+- Origine non précisée en un seul mot (« Geflügelprotein », « Fleischprotein », « Tierfett ») : ligne « à vérifier », avec le mot tel qu'il est écrit sur l'étiquette (`allergenVagueDebuts`). « Fleisch und tierische Nebenerzeugnisse » ne fait pas soupçonner du poisson, comme « viandes et sous-produits animaux ».
+- Noms des allergènes ajoutés dans 6 langues. « butter » n'est lu que dans la liste (le nom « Peamutt Butter », beurre de cacahuète, ne fait plus croire à du lait). « jaja » (croate) laissé de côté : une étiquette disait « sans… œufs » dans cette langue, et l'appli ne sait pas lire la négation en croate.
+- Entrée 2.28 dans l'historique de la page Méthode. Aucune règle de note ne change.
+### Vérifié
+- 364 fiches × 10 allergies, avant et après : 49 lignes changent, relues une par une. Toutes justes : 37 alertes ajoutées (allergène bien présent), 12 « à vérifier » ajoutés (origine non précisée). Aucune note ne change. Aucune fiche en français ne change.
+- 458 tests (6 nouveaux, `test/allergies-mots-composes.test.js`, dont 3 échouent sans la correction, les 3 autres protègent des faux amis). Build sans avertissement, vocabulaire conforme, accessibilité (axe-core) sans problème.
+- Fiches réelles capturées en 390 et 1280 px avec un chien allergique : Rinderhaut (« Contient du bœuf »), Frischhuhn (« Contient du poulet »), Royal Canin en allemand (« Geflügelprotein » à vérifier). Lisibles, pas de débordement, aucune erreur. Pas de relecture indépendante (changement limité à la lecture des allergies).
+- **Non mesuré** : le catalogue GREENPATTES (site déployé et greenpattes.com refusés par le réseau de cette séance). Ses fiches sont en français : aucun changement attendu.
+### Prochaine tâche
+- Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau.
