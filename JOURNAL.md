@@ -2368,3 +2368,23 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
 ### À faire par Chloé
 - Rien de nouveau.
+
+## 26 décembre 2026, 1 h 25 (séance programmée de 0 h 47) — Ciboulette et échalote signalées comme l'ail et l'oignon
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Déploiement de 21 h 58 réussi. Phase A : il ne reste que le rapport final du 31/12.
+### Constat
+- La source Salgado et al. (2011) a enfin pu être lue (copie SciELO). Elle écrit : « The genus Allium includes onion, garlic, leek, chives, shallots, and scallions », puis nomme l'oignon, l'ail, le poireau et la ciboulette parmi les plus souvent en cause, et « Cats are more susceptible than dogs ». L'article de Cope (dvm360, 2005) nomme les mêmes quatre plantes.
+- **Défaut de fiabilité** : la ciboulette et l'échalote n'étaient pas dans la liste des substances signalées. Une friandise pour chat « Huhn, Reis, Schnittlauch » sortait à 74/100 sans aucune alerte. En français, « ciboulette » restait « non reconnu ».
+### Fait (méthode 2.35-provisoire)
+- `rules.js` : une seule liste `ALLIUM` pour le chien et le chat (avant, deux copies identiques). Ajout de la ciboulette et de l'échalote en français, anglais, allemand, italien, espagnol et néerlandais (« chives », « Schnittlauch », « erba cipollina », « cebollino », « bieslook », « shallot », « Schalotte », « scalogno », « sjalot »). Même texte, même source, même plafond (10/100). Entrée 2.35 dans l'historique de la page Méthode.
+- `ingredients.js` : ces noms sont reconnus comme légumes, comme l'ail et l'oignon.
+### Vérifié
+- Avant / après sur 976 fiches réelles (France, Allemagne, Italie, Espagne, Pays-Bas, Belgique, Royaume-Uni), sans profil, chien et chat : aucune note ni alerte ne change (aucune ne contient ces plantes). Pas de fausse alerte.
+- 596 tests (6 nouveaux, `test/allium-ciboulette.test.js`, dont 4 échouent sans la correction). Build sans avertissement, vocabulaire conforme, accessibilité (axe-core) sans problème.
+- Fiche de test « Friandises au poulet et à la ciboulette » avec le profil d'un chat, capturée en 390 et 1280 px : 10/100 « Mauvais », alerte « Ce qu'il doit éviter » avec la source, point de vigilance « Ciboulette, échalote ». Rien de coupé, pas de débordement, aucune erreur. Pas de relecture indépendante (changement limité à une liste de mots).
+### Décisions
+- Pas d'alerte pour le lapin, les rongeurs ou le cheval : la source ne parle que du chien et du chat.
+- Le chocolat et le raisin pour le chat restent en attente : la page EFSA (avis 725) lue cette séance ne contient que le titre, sans le texte de l'avis. Rien n'est ajouté sans vérification.
+### Prochaine tâche
+- Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau.

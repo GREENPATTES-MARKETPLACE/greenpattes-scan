@@ -52,7 +52,6 @@ test('Les noms français ne changent pas', () => {
   assert.equal(id('vitamines, riz'), 'cat-vitamines');
 });
 
-test('Méthode 2.34 dans l\'historique, une seule fois, et version à jour', () => {
+test('Méthode 2.34 dans l\'historique, une seule fois', () => {
   assert.equal(rules.changelog.filter((h) => h.version === '2.34-provisoire').length, 1);
-  assert.equal(rules.version, '2.34-provisoire');
 });
