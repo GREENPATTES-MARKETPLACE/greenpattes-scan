@@ -25,7 +25,7 @@ function motCompose(text, debuts = [], fins = [], sauf = [], rules = defaultRule
 const motOriginal = (texte, motNorm) => String(texte || '').split(/[^\p{L}0-9]+/u).find((t) => norm(t) === motNorm) || motNorm;
 /** Liste lisible en français des mots reconnus (sans doublon). */
 // « céréales » et « cereales » : un seul mot à l'affichage, le mieux écrit
-const fr = (list, rules) => [...new Map([...list].reverse().map((w) => rules.displayFr?.[w] || w).map((w) => [norm(w), w])).values()].reverse().join(', ');
+const fr = (list, rules) => [...new Map([...list].reverse().map((w) => rules.displayFr?.[w] || rules.huilesEssentiellesFr?.[w] || w).map((w) => [norm(w), w])).values()].reverse().join(', ');
 const fill = (tpl, vars) => elider(String(tpl), vars).replace(/\{(\w+)\}/g, (_, k) => (vars[k] ?? ''));
 const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
 const round = (v) => Math.round(v);
@@ -330,7 +330,12 @@ export function findToxics(p, speciesId, rules = defaultRules, sources = default
     const trouve = findWords(cleaned, t.words);
     // Vu seulement dans le nom ou la description : on ne peut pas affirmer que le produit en contient
     const dansIngredients = findWords((t.except || []).reduce((acc, e) => removeWord(acc, e), p._ing || ''), t.words).length > 0;
-    if (trouve.length) found.push({ ...t, trouve: fr(trouve, rules), source: src(rules, sources, t.source), parNom: !dansIngredients, sansListe: !(p.ingredients || []).length });
+    if (!trouve.length) continue;
+    // Plusieurs huiles essentielles : « des huiles essentielles d'eucalyptus et de citron », et non « de l'huile essentielle d'eucalyptus, huile essentielle de citron »
+    const noms = fr(trouve, rules).split(', ');
+    const pluriel = noms.length > 1 && t.textPlusieurs && t.prefixePlusieurs && noms.every((n) => n.startsWith(t.prefixePlusieurs));
+    const liste = pluriel ? noms.map((n) => n.slice(t.prefixePlusieurs.length)) : [];
+    found.push({ ...t, ...(pluriel ? { text: t.textPlusieurs, trouveTexte: `${liste.slice(0, -1).join(', ')} et ${liste.at(-1)}` } : {}), nb: noms.length, trouve: noms.join(', '), source: src(rules, sources, t.source), parNom: !dansIngredients, sansListe: !(p.ingredients || []).length });
   }
   return found;
 }
@@ -798,9 +803,9 @@ function compatibility(p, profile, targetSpecies, rules, sources, { verdict = tr
   // Substance signalée pour l'espèce de l'animal : toujours dite, même si le produit est annoncé pour cette espèce
   if (profile.species) {
     for (const t of findToxics(p, profile.species, rules, sources)) {
-      const texte = t.text ? fill(rules.texts.speciesConcern, { name, text: fill(t.text, { trouve: t.trouve, source: t.source.court, article: rules.species[profile.species].article }).replace(/^./, (c) => c.toLowerCase()).replace(/\.$/, '') })
+      const texte = t.text ? fill(rules.texts.speciesConcern, { name, text: fill(t.text, { trouve: t.trouveTexte ?? t.trouve, source: t.source.court, article: rules.species[profile.species].article }).replace(/^./, (c) => c.toLowerCase()).replace(/\.$/, '') })
         : fill(t.parNom ? (t.sansListe ? rules.texts.toxicProfileNom : rules.texts.toxicProfileNomAbsent) : rules.texts.toxicProfile, { name, substance: t.label, article: rules.species[profile.species].article, source: t.source.court });
-      lines.push({ sujet: 'substance', type: 'alerte', text: texte, source: t.source });
+      lines.push({ sujet: 'substance', type: 'alerte', text: texte, source: t.source, nb: t.nb });
     }
   }
   // Point de vigilance de l'espèce (extrait de raisin et chien) : jamais « rien à signaler » non plus
@@ -809,7 +814,9 @@ function compatibility(p, profile, targetSpecies, rules, sources, { verdict = tr
   const V = rules.verifEspece?.[profile.species];
   const nommee = V && lines.some((l) => l.source?.key === V.source);
   const huiles = (p._lecture?.lignes || []).filter((l) => l.id === 's-ess').length;
-  if (V && (!nommee || huiles > 1) && hasAny(p._ing, V.words)) lines.push({ sujet: 'substance', type: 'verif', text: fill(nommee ? V.autres : huiles > 1 ? V.plusieurs : V.text, { name, source: src(rules, sources, V.source).court }), source: src(rules, sources, V.source) });
+  // Huiles déjà nommées dans « Ce qu'il doit éviter » : « une autre huile essentielle » seulement s'il en reste une qui ne l'est pas
+  const nommees = nommee ? lines.filter((l) => l.source?.key === V.source).reduce((n, l) => n + (l.nb || 1), 0) : 0;
+  if (V && (!nommee || huiles > nommees) && hasAny(p._ing, V.words)) lines.push({ sujet: 'substance', type: 'verif', text: fill(nommee ? V.autres : huiles > 1 ? V.plusieurs : V.text, { name, source: src(rules, sources, V.source).court }), source: src(rules, sources, V.source) });
   // Allergies : présence nommée → alerte ; origine non précisée ou composition inconnue → à vérifier
   const lisible = p._ingRaw && !ingredientsIllisibles(p);
   const autreEspece = targetSpecies && profile.species && targetSpecies !== profile.species; // déjà « Non adapté » : pas de « à vérifier » en plus
@@ -1045,7 +1052,7 @@ function analyser(product, profile, rules, sources) {
   for (const { t, especes } of parSubstance.values()) {
     toxicHit = true;
     capSubstance = Math.min(capSubstance ?? 100, rules.caps[(family === 'soins' && p.ingredients.length > 1 && t.capSoins) || t.cap || 'toxic']);
-    alerts.push({ type: 'toxique', parNom: Boolean(t.parNom && !t.text), especes, nom: /\{trouve\}/.test(t.text || '') ? t.trouve : t.label, substance: t.label, text: fill(t.text || (t.parNom ? (t.sansListe ? rules.texts.toxicNom : rules.texts.toxicNomAbsent) : rules.texts.toxic), { substance: t.label, trouve: t.trouve, article: especes.map((sp) => rules.species[sp].article).join(' et '), source: t.source.court }), source: t.source });
+    alerts.push({ type: 'toxique', parNom: Boolean(t.parNom && !t.text), especes, nom: /\{trouve\}/.test(t.text || '') ? t.trouve : t.label, substance: t.label, text: fill(t.text || (t.parNom ? (t.sansListe ? rules.texts.toxicNom : rules.texts.toxicNomAbsent) : rules.texts.toxic), { substance: t.label, trouve: t.trouveTexte ?? t.trouve, article: especes.map((sp) => rules.species[sp].article).join(' et '), source: t.source.court }), source: t.source });
   }
 
   if (isMedicine(p, rules)) {

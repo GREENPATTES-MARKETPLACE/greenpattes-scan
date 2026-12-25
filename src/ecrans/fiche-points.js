@@ -66,7 +66,10 @@ export function pointsFiche(r) {
     vigilances.push({ titre, court: `${a.parNom ? `Annoncé${feminin(titre) ? 'e' : ''} par le nom du produit. ` : ''}Signalé${feminin(titre) ? 'e' : ''} comme toxique pour ${(a.especes || []).map((e) => rules.species[e].article).join(' et ')}`, texte: `${a.text}${limite('substance')}`, source: a.source, alerte: true });
   }
   for (const a of r.alerts || []) if (a.type === 'info' && r.status !== 'medicine' && a.text !== rules.texts.insufficient) infos.push(point(a));
-  const huileNommee = signalees.some((a) => /huile essentielle/.test(`${a.nom} ${a.substance}`));
+  const huilesSignalees = signalees.filter((a) => /huile essentielle/.test(`${a.nom} ${a.substance}`));
+  const huileNommee = huilesSignalees.length > 0;
+  // Nombre d'huiles déjà nommées (« huile essentielle d'eucalyptus, huile essentielle de citron » : 2)
+  const nbNommees = huilesSignalees.reduce((n, a) => n + String(a.nom || '').split(', ').length, 0);
   const nbHuiles = (r.composition?.lignes || []).filter((l) => l.id === 's-ess').length;
   const notes = [...(r.criteria || []).flatMap((c) => c.notes), ...(r.constats || [])];
   const fils = notes.some((n) => n.titre === 'Petites pièces ou fils');
@@ -76,7 +79,7 @@ export function pointsFiche(r) {
     if (n.type === 'plus') { qualites.push(point(n)); continue; }
     if (n.type === 'info') { if (n.titre && !(n.cle === 'pieces' && fils)) infos.push(point(n)); continue; }
     if (n.titre === 'Petites pièces ou fils' && pieces) { vigilances.push(point(n, { court: pieces.court })); continue; }
-    if (n.titre === 'Huile essentielle' && huileNommee) { if (nbHuiles > 1) vigilances.push(point(n, { titre: 'Autres huiles essentielles' })); continue; }
+    if (n.titre === 'Huile essentielle' && huileNommee) { if (nbHuiles > nbNommees) vigilances.push(point(n, { titre: 'Autres huiles essentielles' })); continue; }
     // Presque tous les ingrédients sont nommés : c'est une qualité, même si un ou deux restent flous
     if (n.cle === 'noms' && r.composition?.precisionReconnue >= rules.composition.lecture.precisionBonne) {
       qualites.push(point(n, { titre: 'Étiquette plutôt claire', valeur: n.clairs, court: 'Ingrédients appelés par leur nom', texte: `${n.text} Cela enlève peu de points.` })); continue;

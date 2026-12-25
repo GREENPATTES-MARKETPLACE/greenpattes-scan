@@ -70,6 +70,12 @@ function preparer(texte, rules) {
     const w = norm(mot);
     if (w.length > 4 && t.includes(w) && hasWord(t, w)) t = t.replace(w, norm(traduit));
   }
+  // Huile essentielle écrite en latin ou en anglais : une longue liste, parcourue seulement si le texte contient « oil »
+  if (/\boil\b/.test(t)) {
+    for (const [mot, traduit] of Object.entries(rules.huilesEssentiellesFr || {})) {
+      if (t.includes(mot) && hasWord(t, mot)) { t = t.replace(mot, norm(traduit)); break; }
+    }
+  }
   return t;
 }
 

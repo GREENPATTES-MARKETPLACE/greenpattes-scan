@@ -2238,3 +2238,29 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
 ### À faire par Chloé
 - Rien de nouveau.
+
+## 25 décembre 2026, 7 h 55 (séance programmée de 6 h 47) — Huiles essentielles écrites en latin (liste INCI des soins)
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Déploiement de 5 h 04 réussi. Phase A : il ne reste que le rapport final du 31/12.
+### Constat
+- Les soins listent souvent leurs ingrédients avec les noms latins de la liste INCI. Formes relevées sur de vraies fiches d'Open Products Facts : « Eucalyptus Globulus (Blue Gum) Leaf Oil », « Eucalyptus Globulus Leaf/Twig Oil », « Citrus Aurantium Peel Oil », « Melaleuca Alternifolia Oil ».
+- **Défaut de fiabilité** : un shampoing pour chat avec « Eucalyptus Globulus Leaf Oil » obtenait 100/100, sans alerte. L'huile était rangée parmi les « huiles, beurres ou cires » (huile grasse). Le nom français « huile essentielle d'eucalyptus », lui, donnait bien l'alerte du PDSA et la limite à 49. Même chose pour le citron, l'orange, la mandarine, le pamplemousse, la bergamote, la cannelle, le girofle, l'ylang-ylang, la gaulthérie, le pin et le bouleau écrits en latin.
+- « Huile essentielle » en allemand, italien, espagnol, néerlandais et portugais (« ätherisches Öl », « olio essenziale »…) n'était pas lu.
+- Deux défauts de texte vus en vérifiant : « Contient de l'huile essentielle d'eucalyptus, huile essentielle de citron, signalée… » (phrase bancale), et « Contient aussi une autre huile essentielle » ou une carte « Autres huiles essentielles » alors que toutes les huiles étaient déjà nommées. Ces deux défauts existaient déjà avec les noms français.
+### Fait (méthode 2.30-provisoire)
+- `rules.js` : liste `HE_PLANTES` (nom latin, nom anglais, nom français). Seulement le nom suivi de « oil » (avec ou sans partie : leaf, peel, bark, flower…). L'extrait et l'huile de graine ne comptent pas (« Citrus Paradisi Seed Oil » est une huile grasse).
+- Plantes de la liste du PDSA déjà reprise en français : même alerte pour le chat et même limite à 49/100. Lavandin, citronnelle, romarin, géranium et cèdre : reconnus comme huiles essentielles (point de vigilance et ligne « à vérifier » pour le chat), sans alerte propre, car ils ne sont pas dans cette liste.
+- Affichage en français (« huile essentielle d'eucalyptus »). Le plus long nom est lu d'abord (« Mandarin Orange Peel Oil » = mandarine). Cette longue liste n'est parcourue que si le texte contient « oil » : temps d'analyse inchangé (3,6 ms par fiche, mesuré).
+- Plusieurs huiles : « Contient des huiles essentielles d'eucalyptus et de citron, signalées comme toxiques pour le chat… ». « Une autre huile essentielle » et la carte « Autres huiles essentielles » n'apparaissent plus que s'il reste une huile non nommée.
+- Entrée 2.30 dans l'historique de la page Méthode.
+### Vérifié
+- 1 280 fiches réelles (1 000 d'Open Pet Food Facts avec ingrédients, 280 d'Open Products Facts), chien et chat, avant et après : aucune ne change. Les fiches d'Open Products Facts avec ces noms latins sont des produits pour humains, que l'appli ne note pas. Les bases ouvertes contiennent très peu de soins pour animaux : le gain portera surtout sur le catalogue GREENPATTES et les ajouts des utilisateurs.
+- 469 tests (8 nouveaux, `test/huiles-essentielles-inci.test.js`, dont 3 échouent sans la correction). Build sans avertissement, vocabulaire conforme, accessibilité (axe-core) sans problème.
+- Fiche de test (shampoing pour chat avec eucalyptus et citron en latin, chat « Mimi ») capturée en 390 et 1280 px : 49/100, phrase au pluriel, une seule carte de vigilance, ingrédients rangés « Huile essentielle ». Pas de débordement, aucune erreur. Pas de relecture indépendante (changement limité à la lecture des huiles essentielles).
+- **Non mesuré** : le catalogue GREENPATTES (site déployé et greenpattes.com refusés par le réseau de cette séance).
+### Décision
+- La ciboulette reste en attente : la lecture des sources (Salgado et al. 2011) est encore refusée cette séance.
+- Les noms étrangers d'une huile précise (« olio essenziale di eucalipto ») donnent la ligne générale « La plupart sont toxiques pour le chat », pas l'alerte du PDSA : je n'ai pas ajouté ces traductions sans pouvoir relire la liste du PDSA.
+### Prochaine tâche
+- Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau.

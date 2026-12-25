@@ -13,6 +13,42 @@
 
 import { groupes } from './ingredients.js';
 
+// Huiles essentielles écrites avec leur nom latin, comme dans la liste INCI des produits de soin (« Eucalyptus Globulus Leaf Oil »,
+// « Citrus Limon (Lemon) Peel Oil ») : 25/12/2026. Seulement le nom latin suivi de « oil », jamais l'extrait ni l'huile de graine
+// (« Citrus Paradisi Seed Oil » est une huile grasse). `pdsa` : plante de la liste du PDSA déjà reprise en français plus bas.
+const HE_PLANTES = [
+  { fr: 'd\'eucalyptus', pdsa: true, latin: ['eucalyptus globulus', 'eucalyptus radiata'], commun: ['eucalyptus', 'blue gum'] },
+  { fr: 'de menthe poivrée', pdsa: true, latin: ['mentha piperita'], commun: ['peppermint'] },
+  { fr: 'de menthe', pdsa: true, latin: ['mentha arvensis', 'mentha spicata', 'mentha viridis'], commun: ['mint', 'spearmint', 'cornmint'] },
+  { fr: 'de cannelle', pdsa: true, latin: ['cinnamomum zeylanicum', 'cinnamomum verum', 'cinnamomum cassia'], commun: ['cinnamon', 'cassia'] },
+  { fr: 'de citron', pdsa: true, latin: ['citrus limon', 'citrus medica limonum'], commun: ['lemon'] },
+  { fr: 'd\'orange', pdsa: true, latin: ['citrus aurantium dulcis', 'citrus sinensis', 'citrus aurantium', 'citrus aurantium amara'], commun: ['orange', 'sweet orange', 'bitter orange'] },
+  { fr: 'de mandarine', pdsa: true, latin: ['citrus reticulata', 'citrus nobilis'], commun: ['mandarin', 'mandarin orange', 'tangerine'] },
+  { fr: 'de pamplemousse', pdsa: true, latin: ['citrus paradisi', 'citrus grandis'], commun: ['grapefruit'] },
+  { fr: 'de bergamote', pdsa: true, latin: ['citrus bergamia', 'citrus aurantium bergamia'], commun: ['bergamot', 'bergamot orange'] },
+  { fr: 'de clou de girofle', pdsa: true, latin: ['eugenia caryophyllus', 'syzygium aromaticum'], commun: ['clove'] },
+  { fr: 'de lavande', pdsa: true, latin: ['lavandula angustifolia', 'lavandula officinalis', 'lavandula vera'], commun: ['lavender'] },
+  { fr: 'd\'ylang-ylang', pdsa: true, latin: ['cananga odorata'], commun: ['ylang ylang'] },
+  { fr: 'de gaulthérie', pdsa: true, latin: ['gaultheria procumbens'], commun: ['wintergreen'] },
+  { fr: 'de pin', pdsa: true, latin: ['pinus sylvestris', 'pinus pinaster'], commun: ['pine'] },
+  { fr: 'de bouleau', pdsa: true, latin: ['betula alba', 'betula lenta'], commun: ['birch'] },
+  // Huiles essentielles absentes de la liste du PDSA : reconnues comme huiles essentielles, sans alerte propre au chat
+  { fr: 'de lavandin', latin: ['lavandula hybrida'], commun: ['lavandin'] },
+  { fr: 'de citronnelle', latin: ['cymbopogon nardus', 'cymbopogon winterianus', 'cymbopogon citratus', 'cymbopogon flexuosus'], commun: ['citronella', 'lemongrass'] },
+  { fr: 'de romarin', latin: ['rosmarinus officinalis'], commun: ['rosemary'] },
+  { fr: 'de géranium', latin: ['pelargonium graveolens'], commun: ['geranium'] },
+  { fr: 'de cèdre', latin: ['cedrus atlantica'], commun: ['cedarwood', 'cedar'] },
+];
+const HE_PARTIES = ['', 'leaf', 'bark', 'peel', 'flower', 'bud', 'twig', 'herb', 'wood', 'leaf/twig', 'flower/leaf/stem'];
+/** Toutes les façons d'écrire l'huile essentielle d'une plante dans une liste INCI ou en anglais (« Lavender Oil »). */
+const heInci = (pl) => [...new Set([...pl.latin.flatMap((l) => [l, ...pl.commun.map((c) => `${l} (${c})`)]), ...pl.commun].flatMap((n) => HE_PARTIES.map((p) => `${n} ${p ? `${p} ` : ''}oil`)))];
+const HE_INCI_PDSA = HE_PLANTES.filter((pl) => pl.pdsa).flatMap(heInci);
+const HE_INCI = HE_PLANTES.flatMap(heInci);
+// Du plus long au plus court : « mandarin orange peel oil » est lu avant « orange peel oil »
+const HE_INCI_FR = Object.fromEntries(HE_PLANTES.flatMap((pl) => heInci(pl).map((w) => [w, `huile essentielle ${pl.fr}`])).sort((a, b) => b[0].length - a[0].length));
+// « Huile essentielle » dans d'autres langues (étiquettes allemandes, italiennes, espagnoles, néerlandaises, portugaises)
+const HE_LANGUES = ['ätherisches öl', 'ätherische öle', 'ätherischen ölen', 'olio essenziale', 'oli essenziali', 'aceite esencial', 'aceites esenciales', 'etherische olie', 'etherische oliën', 'óleo essencial', 'óleos essenciais'];
+
 // Extraits de raisin (arôme, polyphénols), à distinguer du fruit
 const EXTRAITS_RAISIN = ['extrait de raisin', 'extraits de raisin', 'extrait sec de raisin', 'extraits de thé vert et de raisin', 'extrait de thé vert et de raisin', 'extraits de raisin et de thé vert', 'grape extract', 'dry grape extract', 'green tea and grape extract'];
 
@@ -125,7 +161,7 @@ const TOURNESOL_TRANSFORME = ['huile de tournesol', 'huiles de tournesol', 'tour
 const COMPOSANTS_MELANGE = ['granulés', 'granulé', 'extrudés', 'extrudé'];
 
 export default {
-  version: '2.29-provisoire',
+  version: '2.30-provisoire',
   date: '2026-12-25',
   provisional: true,
   provisionalNotice: 'Méthode provisoire, publique et sourcée : elle peut évoluer. Elle ne remplace pas l\'avis d\'un vétérinaire.',
@@ -160,6 +196,7 @@ export default {
     { version: '2.24-provisoire', date: '2026-12-24', note: 'Noms d\'ingrédients mal écrits ou en néerlandais reconnus : « sous produits d origine végétale », « dérivés d\'origine végétale », « taurin », « Calciumcarbonat », « gist » (levure), « smaakstoffen » (arômes). Aucune règle de notation ne change.' },
     { version: '2.25-provisoire', date: '2026-12-24', note: 'Mélange de type muesli (lapin, cobaye) : « flocons de pois », « huile de tournesol » ou « tourteau de tournesol » ne suffisent plus à le reconnaître, car on les trouve aussi dans des granulés. « Mélange de céréales » et les céréales floconnées comptent. Cobaye : texte et source propres (revue vétérinaire Keeble, 2023), le tri n\'étant mesuré que chez le lapin. Chinchilla : règle retirée, faute de source.' },
     { version: '2.26-provisoire', date: '2026-12-24', note: 'Âge annoncé sur l\'étiquette (chien, chat, furet) : un produit « pour adultes et chiots » ou « Mother & Babycat » ne déclenche plus d\'alerte d\'âge. « Ageing » se lit comme « senior ». Mots des jeunes en allemand, italien, espagnol et portugais reconnus (« Welpe », « cucciolo », « cachorro », « filhote »). « Royal Canin » écrit dans le nom du produit ne fait plus croire que le produit est pour chien. Aucune règle de note ne change.' },
+    { version: '2.30-provisoire', date: '2026-12-25', note: 'Huiles essentielles écrites avec leur nom latin, comme sur les produits de soin (« Eucalyptus Globulus Leaf Oil », « Citrus Limon (Lemon) Peel Oil »), ou en anglais (« Lavender Oil ») : reconnues comme huiles essentielles, et non plus comme des huiles grasses. Pour les plantes de la liste du PDSA, mêmes alertes et même limite (49/100) pour le chat que le nom français. « Huile essentielle » lue aussi en allemand, italien, espagnol, néerlandais et portugais. L\'huile de graine et l\'extrait de ces plantes ne comptent pas.' },
     { version: '2.29-provisoire', date: '2026-12-25', note: 'Substances signalées : le raisin est lu en allemand, italien, espagnol et néerlandais (« Weintraube », « Rosinen », « uvetta », « pasas », « rozijnen »), l\'oignon et l\'ail en norvégien, suédois et danois (« løk », « hvitløk », « vitlök »). « Traubenzucker » (glucose) et les pépins de raisin ne comptent pas. Mêmes sources, mêmes plafonds.' },
     { version: '2.28-provisoire', date: '2026-12-25', note: 'Allergies : les mots composés allemands et néerlandais sont lus (« Rinderhaut » pour le bœuf, « Frischhuhn » pour le poulet, « Lachsöl » pour le poisson, « Sojaöl », « Volleipulver »), avec leurs faux amis (« Milchsäure » est l\'acide lactique, « Perlhuhn » la pintade, « Buchweizen » le sarrasin, « weizenfrei » veut dire sans blé). Noms des allergènes ajoutés en norvégien, suédois, danois, polonais, tchèque et croate (« kylling », « okse », « wołowina », « janjetina »…), et « granturco », « soybean ». « Geflügelprotein » ou « Fleischprotein » : origine non précisée, à vérifier. Aucune note ne change.' },
     { version: '2.27-provisoire', date: '2026-12-25', note: 'Étiquettes en anglais : « sucrose » compte comme sucre ajouté (saccharose), comme « sucre » ou « sugar ». « Meat & meat by-products », « vegetable protein », « plant protein » et « cereal protein » sont des noms vagues, comme leurs équivalents français. Additifs et ingrédients courants des étiquettes anglaises reconnus (vitamines, minéraux, gommes, acide phosphorique, couleurs, huile de canola…). Une substance ajoutée citée seulement par un nom commercial (« Aubygel TPF 43 ») est dite inconnue : jamais « Excellent » ni « Rien de gênant » dans ce cas.' },
@@ -828,9 +865,9 @@ export default {
     },
     // Alertes de compatibilité : « si » = point de santé, sensibilité ou réponse « question:valeur »
     regles: [
-      { si: 'peau', familles: ['soins'], mots: ['parfum', 'fragrance', 'parfumé', 'linalool', 'limonene', 'sodium lauryl sulfate', 'laurylsulfate', 'huile essentielle', 'huiles essentielles', 'essential oil', 'alcohol denat', 'alcool dénaturé'], texte: 'À regarder : {trouve}. {name} a la peau sensible : demandez conseil à votre vétérinaire.', source: 'sccsParfums' },
+      { si: 'peau', familles: ['soins'], mots: ['parfum', 'fragrance', 'parfumé', 'linalool', 'limonene', 'sodium lauryl sulfate', 'laurylsulfate', 'huile essentielle', 'huiles essentielles', 'essential oil', ...HE_LANGUES, ...HE_INCI, 'alcohol denat', 'alcool dénaturé'], texte: 'À regarder : {trouve}. {name} a la peau sensible : demandez conseil à votre vétérinaire.', source: 'sccsParfums' },
       { si: 'parfums', familles: ['soins', 'litieres'], mots: ['parfum', 'fragrance', 'parfumé', 'parfumée', 'lavande', 'senteur', 'scented', 'linalool', 'limonene'], texte: 'Produit parfumé. Vous avez signalé que {name} tolère mal les parfums.', source: 'sccsParfums' },
-      { si: 'huilesEssentielles', familles: ['soins', 'litieres', 'alimentation', 'friandises'], mots: ['huile essentielle', 'huiles essentielles', 'essential oil', 'arbre à thé', 'tea tree', 'eucalyptus'], texte: 'Contient {trouve}. Vous avez signalé que {name} tolère mal les huiles essentielles.', source: 'arbreATthe' },
+      { si: 'huilesEssentielles', familles: ['soins', 'litieres', 'alimentation', 'friandises'], mots: ['huile essentielle', 'huiles essentielles', 'essential oil', ...HE_LANGUES, ...HE_INCI, 'arbre à thé', 'tea tree', 'eucalyptus'], texte: 'Contient {trouve}. Vous avez signalé que {name} tolère mal les huiles essentielles.', source: 'arbreATthe' },
       { si: 'aerosols', familles: ['soins', 'litieres'], mots: ['spray', 'aérosol', 'vaporisateur', 'parfum', 'parfumée', 'fragrance'], type: 'info', texte: 'Spray ou produit parfumé : les oiseaux sont très sensibles aux aérosols et aux parfums. Ne l\'utilisez pas près de {name}.' },
       { si: 'respiration', familles: ['litieres'], mots: ['parfum', 'parfumée', 'lavande', 'senteur', 'scented', 'bentonite', 'argile', 'silice', 'clay', 'copeaux', 'sciure'], sauf: ['sans poussière', 'dépoussiéré', 'dust free', 'low dust'], texte: 'Litière parfumée, minérale ou en copeaux. {name} a des problèmes respiratoires.', source: 'asthmeFelin' },
       { si: 'silhouette:surpoids', familles: ['friandises'], mots: ['sucre', 'sucres', 'sirop', 'mélasse', 'miel', 'sugar', 'sucrose', 'saccharose', 'glucose', 'graisse', 'graisses', 'huile', 'fat'], texte: 'Cette friandise contient : {trouve}. {name} est en surpoids : donnez-en peu.', source: 'glucides2024' },
@@ -973,6 +1010,8 @@ export default {
 
   addedSugars: ['sucre', 'sucres', 'socker', 'zucker', 'azúcar', 'zucchero', 'glucose', 'sirop', 'caramel', 'mélasse', 'dextrose', 'fructose', 'saccharose', 'sucrose', 'miel', 'sugar', 'molasses', 'honey', 'syrup', 'suiker', 'suikers', 'zuccheri', 'azúcares'],
   // Traduction à l'affichage des mots anglais reconnus
+  // Huiles essentielles en latin ou en anglais, affichées en français (lues seulement quand le texte contient « oil »)
+  huilesEssentiellesFr: HE_INCI_FR,
   displayFr: {
     'poultry': 'volaille',
     'meat and animal by-products': 'viandes et sous-produits animaux', 'fleisch und tierische nebenerzeugnisse': 'viandes et sous-produits animaux', 'vlees en dierlijke bijproducten': 'viandes et sous-produits animaux', 'carni e derivati': 'viandes et sous-produits animaux', 'carnes y subproductos animales': 'viandes et sous-produits animaux',
@@ -982,7 +1021,7 @@ export default {
     'minerals': 'substances minérales', 'mineralstoffe': 'substances minérales', 'mineralen': 'substances minérales', 'sostanze minerali': 'substances minérales', 'sustancias minerales': 'substances minérales',
     'vegetables': 'légumes', 'gemüse': 'légumes', 'groenten': 'légumes', 'verduras': 'légumes',
     'fish and fish derivatives': 'poissons et sous-produits de poissons', 'fisch und fischnebenerzeugnisse': 'poissons et sous-produits de poissons', 'vis en visbijproducten': 'poissons et sous-produits de poissons', 'pesci e sottoprodotti dei pesci': 'poissons et sous-produits de poissons', 'pescados y subproductos de pescado': 'poissons et sous-produits de poissons',
-    'eucalyptus globulus oil': 'huile essentielle d\'eucalyptus', 'mentha piperita oil': 'huile essentielle de menthe', 'lavandula angustifolia oil': 'huile essentielle de lavande', goudron: 'du goudron', 'huile de cade': 'de l\'huile de cade (un goudron de bois)',
+    goudron: 'du goudron', 'huile de cade': 'de l\'huile de cade (un goudron de bois)',
     'oils and fats': 'huiles et graisses', 'öle und fette': 'huiles et graisses', 'oliën en vetten': 'huiles et graisses', 'oli e grassi': 'huiles et graisses', 'aceites y grasas': 'huiles et graisses',
     'sugars': 'sucres', 'suikers': 'sucres', 'zuccheri': 'sucres', 'azúcares': 'sucres',
     natriumchlorid: 'chlorure de sodium', salz: 'sel', zout: 'sel', suiker: 'sucre', zucker: 'sucre', socker: 'sucre', zucchero: 'sucre', 'azúcar': 'sucre',
@@ -1057,7 +1096,7 @@ export default {
       { familles: ['alimentation', 'friandises'], additif: true, words: ['propylène glycol', 'propylene glycol', 'e1520'], label: 'du propylène glycol', text: 'Contient du propylène glycol : son usage est interdit dans les aliments pour chats aux États-Unis ({source}), en raison de ses effets sur les globules rouges du chat.', source: 'propyleneGlycolChat' },
       { words: ['oignon', 'oignons', 'ail', 'onion', 'garlic', 'poireau', 'leek', 'knoblauch', 'zwiebel', 'zwiebeln', 'lauch', 'knoflook', 'aglio', 'cipolla', 'cebolla', 'løk', 'lök', 'løg', 'hvitløk', 'vitlök', 'hvidløg'], label: 'de l\'ail, de l\'oignon ou une plante proche', text: 'Contient de l\'ail, de l\'oignon ou une plante proche (lu sur l\'étiquette : {trouve}). Avalées, ces plantes sont signalées comme toxiques pour {article} par {source}.', source: 'allium' },
       // Liste du PDSA (huiles à éviter « en particulier » chez le chat)
-      { words: ['huile essentielle d\'eucalyptus', 'huile essentielle de menthe', 'huile essentielle de menthe poivrée', 'huile essentielle de cannelle', 'huile essentielle de citron', 'huile essentielle d\'orange', 'huile essentielle de mandarine', 'huile essentielle de pamplemousse', 'huile essentielle de bergamote', 'huile essentielle de clou de girofle', 'huile essentielle de girofle', 'huile essentielle de lavande', 'huile essentielle de lavande vraie', 'huile essentielle de ylang ylang', 'huile essentielle de ylang-ylang', 'huile essentielle de gaulthérie', 'huile essentielle de pin', 'huile essentielle de pin sylvestre', 'huile essentielle de bouleau', 'huile essentielle d\'écorce de citron', 'eucalyptus globulus oil', 'mentha piperita oil', 'lavandula angustifolia oil'], label: 'une huile essentielle signalée comme toxique pour le chat', text: 'Contient de l\'{trouve}, signalée comme toxique pour le chat par {source}. Cette association précise que le risque est faible quand il y en a très peu. Si la dose n\'est pas indiquée, demandez au fabricant ou à votre vétérinaire.', source: 'pdsaHuiles', cap: 'doseInconnue' },
+      { words: ['huile essentielle d\'eucalyptus', 'huile essentielle de menthe', 'huile essentielle de menthe poivrée', 'huile essentielle de cannelle', 'huile essentielle de citron', 'huile essentielle d\'orange', 'huile essentielle de mandarine', 'huile essentielle de pamplemousse', 'huile essentielle de bergamote', 'huile essentielle de clou de girofle', 'huile essentielle de girofle', 'huile essentielle de lavande', 'huile essentielle de lavande vraie', 'huile essentielle de ylang ylang', 'huile essentielle de ylang-ylang', 'huile essentielle de gaulthérie', 'huile essentielle de pin', 'huile essentielle de pin sylvestre', 'huile essentielle de bouleau', 'huile essentielle d\'écorce de citron', ...HE_INCI_PDSA], label: 'une huile essentielle signalée comme toxique pour le chat', prefixePlusieurs: 'huile essentielle ', textPlusieurs: 'Contient des huiles essentielles {trouve}, signalées comme toxiques pour le chat par {source}. Cette association précise que le risque est faible quand il y en a très peu. Si la dose n\'est pas indiquée, demandez au fabricant ou à votre vétérinaire.', text: 'Contient de l\'{trouve}, signalée comme toxique pour le chat par {source}. Cette association précise que le risque est faible quand il y en a très peu. Si la dose n\'est pas indiquée, demandez au fabricant ou à votre vétérinaire.', source: 'pdsaHuiles', cap: 'doseInconnue' },
       { words: ['goudron', 'huile de cade', 'coal tar', 'sulfure de sélénium', 'selenium sulfide'], label: 'du goudron ou du sulfure de sélénium', text: 'Contient {trouve}, à ne pas utiliser chez le chat selon {source}.', source: 'carlotti2005' },
     ],
     chien: [
@@ -1098,7 +1137,7 @@ export default {
   // Points de vigilance : information sourcée affichée sur la fiche, sans aucun effet sur le score
   // Compatibilité « à vérifier » propre à l'espèce de l'animal, sans effet sur le score
   verifEspece: {
-    chat: { words: ['huile essentielle', 'huiles essentielles', 'essential oil', 'essential oils'], source: 'pdsaHuiles', text: 'Contient une huile essentielle. La plupart sont toxiques pour le chat, selon {source} : demandez l\'avis de votre vétérinaire avant de l\'utiliser sur {name}.', plusieurs: 'Contient des huiles essentielles. La plupart sont toxiques pour le chat, selon {source} : demandez l\'avis de votre vétérinaire avant de l\'utiliser sur {name}.', autres: 'Contient aussi une autre huile essentielle, ou plusieurs. La plupart sont toxiques pour le chat, selon {source} : demandez l\'avis de votre vétérinaire avant de l\'utiliser sur {name}.' },
+    chat: { words: ['huile essentielle', 'huiles essentielles', 'essential oil', 'essential oils', ...HE_LANGUES, ...HE_INCI], source: 'pdsaHuiles', text: 'Contient une huile essentielle. La plupart sont toxiques pour le chat, selon {source} : demandez l\'avis de votre vétérinaire avant de l\'utiliser sur {name}.', plusieurs: 'Contient des huiles essentielles. La plupart sont toxiques pour le chat, selon {source} : demandez l\'avis de votre vétérinaire avant de l\'utiliser sur {name}.', autres: 'Contient aussi une autre huile essentielle, ou plusieurs. La plupart sont toxiques pour le chat, selon {source} : demandez l\'avis de votre vétérinaire avant de l\'utiliser sur {name}.' },
   },
   vigilance: {
     chat: [
@@ -1118,7 +1157,7 @@ export default {
     { words: ['parfum', 'fragrance', 'parfumé', 'linalool', 'limonene', 'citronellol', 'geraniol'], label: 'Parfum', penalty: 10, d: 'Chez l\'humain, les parfums peuvent donner des allergies de peau. Chez l\'animal, c\'est encore peu étudié. Les shampoings font partie des causes possibles d\'allergie.', source: 'dermatoUmn' },
     { words: ['sodium lauryl sulfate', 'laurylsulfate de sodium', 'laurylsulfate'], label: 'Laurylsulfate de sodium (produit lavant)', penalty: 8, d: 'Classé irritant pour la peau et les yeux chez l\'humain. Avalé, il peut déranger le ventre de l\'animal.', source: 'vcaSoins' },
     { words: ['propylparaben', 'butylparaben', 'isopropylparaben', 'isobutylparaben', 'phenylparaben', 'benzylparaben', 'pentylparaben'], label: 'Certains parabènes', penalty: 6, d: 'Conservateurs limités ou interdits dans les produits de beauté pour humains en Europe.', source: 'parabenes' },
-    { animal: 'une huile essentielle', animaux: 'des huiles essentielles', words: ['huile essentielle', 'huiles essentielles', 'essential oil'], label: 'Huile essentielle', penalty: 8, court: 'Certaines sont toxiques pour les animaux', d: 'Très concentrée. Certaines sont toxiques pour les animaux, surtout le chat.', source: 'pdsaHuiles' },
+    { animal: 'une huile essentielle', animaux: 'des huiles essentielles', words: ['huile essentielle', 'huiles essentielles', 'essential oil', ...HE_LANGUES, ...HE_INCI], label: 'Huile essentielle', penalty: 8, court: 'Certaines sont toxiques pour les animaux', d: 'Très concentrée. Certaines sont toxiques pour les animaux, surtout le chat.', source: 'pdsaHuiles' },
     { animal: 'de l\'oxyde de zinc', words: ['oxyde de zinc', 'zinc oxide'], label: 'Oxyde de zinc', penalty: 8, d: 'Si l\'animal se lèche et en avale, il peut avoir des troubles digestifs ou une anémie.', source: 'vcaSoins' },
   ],
   care: {
