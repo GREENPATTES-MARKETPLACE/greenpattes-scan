@@ -2169,7 +2169,7 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 ### À faire par Chloé
 - Rien de nouveau.
 
-## 25 décembre 2026, 2 h 05 (séance programmée de 0 h 47) — Friandises : « sucrose » compté comme sucre, étiquettes anglaises, additifs cités par un nom commercial
+## 25 décembre 2026, 1 h 10 (séance programmée de 0 h 47) — Friandises : « sucrose » compté comme sucre, étiquettes anglaises, additifs cités par un nom commercial
 Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Déploiement de 21 h 59 réussi. Phase A : il ne reste que le rapport final du 31/12.
 ### Constat
 - Open Pet Food Facts répond : 1 133 fiches réelles de friandises relues (catégories friandises chien et chat, recherches « snack », « treats », « sticks », « dental », « dentastix », « dreamies », « leckerli »…) avec un chien de 4 ans, un chat allergique au poulet et un chiot de 3 mois.
