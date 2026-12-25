@@ -2336,10 +2336,10 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Entrée 2.33 dans l'historique de la page Méthode.
 ### Vérifié
 - Avant / après sur 862 fiches réelles (France, Royaume-Uni, Allemagne, Italie, Espagne) : ingrédients non reconnus 1 139 → 778. Fiches françaises : seuls des mots étrangers présents dans leur liste changent, aucune note française ne bouge. 8 fiches étrangères passent de « Pas de note » à 74/100 (le premier ingrédient est maintenant reconnu, la note reste limitée car leurs étiquettes sont floues). Aucune autre note ne change.
-- 556 tests (70 nouveaux, `test/ingredients-de-it-es.test.js`, dont 67 échouent sans la correction). Build sans avertissement, vocabulaire conforme, accessibilité (axe-core) sans problème.
+- 556 tests à ce stade (70 nouveaux, `test/ingredients-de-it-es.test.js`, dont 67 échouent sans la correction). Build sans avertissement, vocabulaire conforme, accessibilité (axe-core) sans problème.
 - Fiches Kiebitzmarkt « Lamm & Kartoffel » (allemand) et Monge « Fresh anatra » (italien) capturées en 390 et 1280 px avec les données réelles : 74/100, rien de coupé, pas de débordement. Pas de relecture indépendante (changement limité aux noms d'ingrédients).
 ### Décisions
-- « Thickeners », « gelling agents », « Binder » (familles d'épaississants) ne sont pas encore lus : il faudrait une nouvelle famille de substances non nommées, ce qui change la note. Je le garde pour une prochaine séance, avec ses tests.
+- Ajout dans la même séance : « Épaississants », « gélifiants », « thickeners », « gelling agents », « Binder », « Geliermittel », « addensanti e gelificanti » sont lus comme une famille de substances non nommées (« Pour la texture · Épaississants ou gélifiants »), comme les conservateurs. Ce sont des groupes fonctionnels permis par la loi (règlement (CE) n° 1831/2003). Avant / après sur les 862 fiches : 11 fiches perdent un ingrédient « non reconnu », aucune note ne change (elles n'avaient pas de note, faute de constituants analytiques). 6 tests de plus (562 au total). Fiche Dine « Classic Collection » capturée en 390 et 1280 px : la substance s'affiche sous « Pour la texture » avec sa source, rien de coupé.
 - Chocolat et raisin pour le chat, ciboulette : les sources (EFSA 2008, Salgado et al. 2011, ASPCA) sont encore refusées par l'outil de lecture cette séance. Rien n'est ajouté sans vérification.
 ### Prochaine tâche
 - Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.

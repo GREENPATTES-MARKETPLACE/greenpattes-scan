@@ -58,3 +58,20 @@ test('« Konservierungsmittel » seul : famille de substances, sans nom précis'
 test('Méthode 2.33 dans l\'historique, une seule fois', () => {
   assert.equal(rules.changelog.filter((h) => h.version === '2.33-provisoire').length, 1);
 });
+
+const additifs = (texte) => analyze({ source: 'opff', name: 'Pâtée pour chat', brand: 'X', species: 'chat', family: 'alimentation', ingredientsText: texte, analysis: { protein: 9, fat: 5, moisture: 80 } }, null);
+const critere = (r) => r.criteria.find((c) => c.id === 'additifs');
+
+for (const fam of ['Thickeners', 'Gelling Agents', 'addensanti e gelificanti', 'épaississants', 'Geliermittel']) {
+  test(`« ${fam} » : famille de substances, pas un ingrédient inconnu`, () => {
+    const r = additifs(`Poulet 40 %, eau, riz, ${fam}`);
+    assert.ok(r.composition.additifs.some((a) => a.id === 'epaississants'));
+    assert.ok(!r.composition.lignes.some((l) => !l.reconnu));
+    assert.equal(critere(r).evalue, false);
+  });
+}
+
+test('Famille citée avec une substance nommée : le critère reste noté', () => {
+  const r = additifs('Poulet 40 %, eau, riz, gélifiants, gomme de guar');
+  assert.notEqual(critere(r).evalue, false);
+});
