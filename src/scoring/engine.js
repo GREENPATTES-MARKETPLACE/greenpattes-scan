@@ -14,6 +14,15 @@ export { norm, removeWord, hasWord, findWords, cleanIngredientsText, splitIngred
 
 // ---------- Outils texte (texte.js) ----------
 const hasAny = (text, words) => findWords(text, words).length > 0;
+/** Mot composé qui commence ou finit par un mot donné (« rinderhaut », « frischhuhn ») ; faux amis exclus. Renvoie le mot trouvé. */
+function motCompose(text, debuts = [], fins = [], sauf = [], rules = defaultRules) {
+  if (!debuts?.length && !fins?.length) return null;
+  const D = debuts.map(norm); const F = (fins || []).map(norm); const S = (sauf || []).map(norm); const sansFin = (rules.allergenComposesSansFin || []).map(norm);
+  return String(text).split(/[^\p{L}0-9]+/u).find((t) => t && !S.some((x) => t.startsWith(x) || t.endsWith(x)) && !sansFin.some((x) => t.endsWith(x))
+    && (D.some((d) => t.startsWith(d)) || F.some((f) => t.endsWith(f) && t.length > f.length + 2))) || null;
+}
+/** Le mot tel qu'il est écrit sur l'étiquette (« Geflügelprotein » plutôt que « geflugelprotein »). */
+const motOriginal = (texte, motNorm) => String(texte || '').split(/[^\p{L}0-9]+/u).find((t) => norm(t) === motNorm) || motNorm;
 /** Liste lisible en français des mots reconnus (sans doublon). */
 // « céréales » et « cereales » : un seul mot à l'affichage, le mieux écrit
 const fr = (list, rules) => [...new Map([...list].reverse().map((w) => rules.displayFr?.[w] || w).map((w) => [norm(w), w])).values()].reverse().join(', ');
@@ -810,9 +819,9 @@ function compatibility(p, profile, targetSpecies, rules, sources, { verdict = tr
     const sauf = rules.allergensExcept?.[norm(a)] || [];
     const propre = (t) => sauf.reduce((x, m) => removeWord(x, m), t);
     // Le nom compte aussi (« Training Treats Chicken & Beef ») ; « sans poulet » est ignoré
-    if ((lisible && hasAny(propre(p._ing), al.words)) || hasAny(propre(p._nameS || ''), al.words)) {
+    if ((lisible && (hasAny(propre(p._ing), al.words) || motCompose(propre(p._ing), al.debuts, al.fins, al.composesSauf, rules))) || hasAny(propre(p._nameS || ''), al.words)) {
       const recettes = p._lecture?.recettes || 0;
-      const visible = (p._lecture?.lignes || []).some((l) => hasAny(propre(norm(`${l.nom} ${l.detail}`)), al.words));
+      const visible = (p._lecture?.lignes || []).some((l) => { const t = propre(norm(`${l.nom} ${l.detail}`)); return hasAny(t, al.words) || motCompose(t, al.debuts, al.fins, al.composesSauf, rules); });
       lines.push({ sujet: 'allergie', allergene: a, type: 'alerte', text: recettes > 1 && !visible ? fill(rules.texts.allergenRecette, { allergen: al.label, name, n: recettes }) : fill(rules.texts.allergen, { allergen: al.label, name }) }); continue;
     }
     if (autreEspece) continue;
@@ -820,7 +829,11 @@ function compatibility(p, profile, targetSpecies, rules, sources, { verdict = tr
       if (['alimentation', 'friandises'].includes(p.family)) lines.push({ sujet: 'allergie', allergene: a, type: 'verif', text: fill(rules.texts.allergenUnknown, { allergen: al.label, name }) });
       continue;
     }
-    const vagues = al.vague ? findWords((rules.allergenVagueSauf || []).reduce((t, m) => removeWord(t, m), p._ing), rules.allergenVague?.[al.vague] || []) : [];
+    const texteVague = (rules.allergenVagueSauf || []).reduce((t, m) => removeWord(t, m), p._ing);
+    const vagues = al.vague ? findWords(texteVague, rules.allergenVague?.[al.vague] || []) : [];
+    // Mot composé d'origine non précisée (« Geflügelprotein ») : affiché tel qu'écrit sur l'étiquette
+    const vagueCompose = al.vague && !vagues.length ? motCompose(texteVague, rules.allergenVagueDebuts?.[al.vague], [], [], rules) : null;
+    if (vagueCompose) vagues.push(motOriginal(p.ingredientsText, vagueCompose));
     if (vagues.length) lines.push({ sujet: 'allergie', allergene: a, type: 'verif', text: fill(rules.texts.allergenVague, { words: fr(vagues, rules), allergen: al.label, name }) });
   }
   const min = minAgeMonths(p, rules);
