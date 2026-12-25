@@ -52,7 +52,7 @@
 .erreur:empty { display: none; }
 
 /* Fiche produit */
-.ecran-fiche { min-height: 100dvh; }
+.ecran-fiche { min-height: calc(100dvh - var(--nav-h) - env(safe-area-inset-bottom)); } /* sans la barre du bas : une fiche courte ne défile plus pour rien */
 .barre { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: calc(env(safe-area-inset-top) + 8px) 16px 8px; background: var(--fond); border-bottom: 1px solid transparent; transition: border-color .15s; }
 body.defile .barre { border-bottom-color: var(--bord); }
 .barre-titre { font-family: var(--titre); font-weight: 600; font-size: 17px; color: var(--texte); }

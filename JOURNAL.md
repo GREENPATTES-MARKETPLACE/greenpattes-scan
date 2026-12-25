@@ -2345,3 +2345,26 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
 ### À faire par Chloé
 - Rien de nouveau.
+
+## 25 décembre 2026, 22 h 25 (séance programmée de 21 h 47) — Étiquettes en néerlandais, fiche courte qui ne défile plus
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Déploiement de 19 h 03 réussi. Phase A : il ne reste que le rapport final du 31/12.
+### Constat
+- Captures 390 et 1280 px de l'intro, de la création de compte, de la connexion, du mot de passe oublié, de l'accueil, du scanner, d'« Ajouter un animal », de Premium et des CGV : rien de cassé.
+- **Défaut visuel** : une fiche courte (« Produit introuvable ») défilait de 64 px dans le vide sur téléphone, car sa hauteur minimale ne retirait pas la barre du bas.
+- Relecture de 189 fiches réelles des Pays-Bas et de Belgique (Open Pet Food Facts). Plusieurs produits néerlandais font partie des plus scannés en France. Ingrédients courants « non reconnus » (« erwten », « aardappel », « biergist », « eipoeder », « tarwe », « wortelen », « eend »…). Des consignes de l'emballage (« koel en droog bewaren », « volledig diervoeder voor volwassen katten », « een kat van 4 kg heeft… ») et des constituants (« ruwe celstof », « vocht ») étaient pris pour des ingrédients.
+- En français, « crustacés » seul et « beurre de cacahuètes » n'étaient pas reconnus.
+### Fait (méthode 2.34-provisoire)
+- `ecrans.css` : hauteur minimale de la fiche sans la barre du bas.
+- `ingredients.js` : noms néerlandais ajoutés aux catégories existantes (mêmes textes, mêmes sources). « Wortel » n'est lu que comme mot entier (« cichoreiwortel » n'est pas une carotte). « Crustacés » seul est rangé dans la famille « Mollusques et crustacés » (nom vague), « beurre de cacahuètes » avec l'arachide.
+- `rules.js` : familles légales néerlandaises traduites (« producten van plantaardige oorsprong », « melk en melkbijproducten », « eieren en eiproducten », « extracten van plantaardige eiwitten »). Entrée 2.34 dans l'historique de la page Méthode.
+- `composition.js` : consignes et constituants néerlandais écartés de la liste des ingrédients.
+### Vérifié
+- Avant / après sur 1 378 fiches réelles (France, Royaume-Uni, Allemagne, Italie, Espagne, Pays-Bas, Belgique) : ingrédients non reconnus 307 → 242, 19 fiches mieux lues. Une seule note change : aliment pour poissons Dr. Bassleer Biofish-food, 64 → 60 (« crustacés » est une famille, l'étiquette passe à 5 noms vagues sur 6).
+- 590 tests (28 nouveaux, `test/ingredients-nl.test.js`, dont 26 échouent sans la correction). Build sans avertissement, vocabulaire conforme, accessibilité (axe-core) sans problème.
+- Fiches Kivo « Verse Zalm » (néerlandais), Dr. Bassleer et « Produit introuvable » capturées en 390 et 1280 px : rien de coupé, pas de débordement, la fiche courte tient dans l'écran (844 px au lieu de 908). Pas de relecture indépendante (changements limités aux noms d'ingrédients et à une hauteur).
+### Décisions
+- « Extrait de malt », « rooibos », « daphnies » restent « non reconnus » : je n'ai pas de source vérifiée sur ce qu'ils sont exactement dans ces recettes.
+### Prochaine tâche
+- Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau.
