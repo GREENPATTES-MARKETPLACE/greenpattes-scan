@@ -771,6 +771,7 @@ button.puce-cat.active { font-weight: 700; }
 .onglets-fiche { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 14px; background: #E4F2EC; }
 .onglets-fiche button { min-height: 44px; border: 0; border-radius: 11px; background: none; font: inherit; font-weight: 600; font-size: 15px; color: #2F5654; cursor: pointer; }
 .onglets-fiche button[aria-selected="true"] { background: #fff; color: var(--vert); box-shadow: 0 1px 4px rgba(0, 64, 63, .14); }
+.compo-absente { margin-top: 16px; } /* fiche sans liste : la phrase ne colle plus aux onglets (25/12) */
 .points { margin-top: 20px; }
 .points h2 { margin: 0 0 4px; font-size: 18px; }
 .points-vert h2 { color: #00694F; }

@@ -2264,3 +2264,20 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
 ### À faire par Chloé
 - Rien de nouveau.
+
+## 25 décembre 2026, 10 h 25 (séance programmée de 9 h 47) — Fiche sans liste d'ingrédients : phrase décollée des onglets
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Déploiement de 7 h 18 réussi. Phase A : il ne reste que le rapport final du 31/12.
+### Constat
+- Fiches réelles les plus scannées en France recapturées en 390 et 1280 px (Pedigree Biscotti, Purina One chat stérilisé, Dentalife, Whiskas pâté, pistaches Alesto rangées par erreur dans la base) : rien de cassé, pas de débordement, aucune erreur.
+- Sur les fiches « Pas de note » sans liste d'ingrédients, la phrase « La liste des ingrédients manque. » était collée aux onglets « Composition / Environnement ».
+### Fait
+- Espace de 16 px au-dessus de cette phrase (classe `compo-absente`). Aucune règle de note ni aucun texte ne change.
+### Vérifié
+- Whiskas pâté et Purina One capturés en 390 et 1280 px, onglets Composition et Environnement : espacement régulier, rien de coupé.
+- 469 tests, build sans avertissement, vocabulaire conforme, accessibilité (axe-core) sans problème.
+### Décision
+- La ciboulette reste en attente : les sources (Salgado et al. 2011, ASPCA) sont encore refusées par l'outil de lecture cette séance.
+### Prochaine tâche
+- Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau.
