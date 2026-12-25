@@ -2323,3 +2323,25 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
 ### À faire par Chloé
 - Rien de nouveau.
+
+## 25 décembre 2026, 19 h 05 (séance programmée de 18 h 47) — Ingrédients écrits en allemand, italien et espagnol
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Déploiement de 16 h 03 réussi. Phase A : il ne reste que le rapport final du 31/12.
+### Constat
+- Relecture de 470 fiches réelles d'Allemagne, d'Italie et d'Espagne (Open Pet Food Facts). Beaucoup d'ingrédients courants restaient « non reconnus » : « Kartoffeln », « Bierhefe », « Rübentrockenschnitzel », « Brühe », « Tierfett », « Leber », « lieviti », « fegato », « tonnetto », « semi di lino », « pulpa de remolacha », « zanahoria »… Quand c'est le premier ingrédient, la fiche n'a pas de note. Sinon, le verdict « Rien de gênant » est impossible et la fiche reste floue pour l'utilisateur.
+- **Défauts de fiabilité trouvés au passage** : « olio di girasole » (huile de tournesol) était rangé « Poisson » à cause du mot « sole ». « Hefehydrolysat » et « idrolizzato di lievito » (levure) étaient rangés « Protéines hydrolysées » d'origine animale, ce qui pouvait fausser l'analyse pour un lapin ou un cobaye.
+### Fait (méthode 2.33-provisoire)
+- `ingredients.js` : environ 150 noms allemands, italiens et espagnols ajoutés aux catégories existantes (mêmes textes, mêmes sources). Mots composés allemands lus (« Putenherzen », « Hühnerleber », « Kartoffelstärke », « Maiskleberfutter »). Les familles légales (« Ortaggi », « Kräuter », « Bäckereierzeugnisse », « uova e prodotti a base di uova ») sont rangées comme familles, donc comptées comme noms vagues.
+- « Konservierungsmittel », « conservanti » et « antiossidanti » lus comme familles de substances non nommées (règle 2.31).
+- Les levures hydrolysées, les protéines de pois ou de pomme de terre hydrolysées ne comptent plus comme protéines animales.
+- Entrée 2.33 dans l'historique de la page Méthode.
+### Vérifié
+- Avant / après sur 862 fiches réelles (France, Royaume-Uni, Allemagne, Italie, Espagne) : ingrédients non reconnus 1 139 → 778. Fiches françaises : seuls des mots étrangers présents dans leur liste changent, aucune note française ne bouge. 8 fiches étrangères passent de « Pas de note » à 74/100 (le premier ingrédient est maintenant reconnu, la note reste limitée car leurs étiquettes sont floues). Aucune autre note ne change.
+- 556 tests (70 nouveaux, `test/ingredients-de-it-es.test.js`, dont 67 échouent sans la correction). Build sans avertissement, vocabulaire conforme, accessibilité (axe-core) sans problème.
+- Fiches Kiebitzmarkt « Lamm & Kartoffel » (allemand) et Monge « Fresh anatra » (italien) capturées en 390 et 1280 px avec les données réelles : 74/100, rien de coupé, pas de débordement. Pas de relecture indépendante (changement limité aux noms d'ingrédients).
+### Décisions
+- « Thickeners », « gelling agents », « Binder » (familles d'épaississants) ne sont pas encore lus : il faudrait une nouvelle famille de substances non nommées, ce qui change la note. Je le garde pour une prochaine séance, avec ses tests.
+- Chocolat et raisin pour le chat, ciboulette : les sources (EFSA 2008, Salgado et al. 2011, ASPCA) sont encore refusées par l'outil de lecture cette séance. Rien n'est ajouté sans vérification.
+### Prochaine tâche
+- Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau.
