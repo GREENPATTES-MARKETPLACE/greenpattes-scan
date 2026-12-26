@@ -20,7 +20,15 @@ export function separerAdditifs(texte, rules) {
 
 /** Consignes d'emballage recopiées après la recette (mode d'emploi, numéro de lot…) : tout ce qui suit n'est pas un ingrédient.
  * Sauf si des pourcentages suivent : colonnes mélangées à la lecture, la recette continue sans doute plus loin. */
-const sansConsignes = (t) => { const i = t.search(/mode d.{0,3}emploi|(num[ée]ro|n°) de lot|[àa] (utiliser|consommer) de pr[ée]f[ée]rence/i); return i > 0 && !/\d\s*%/.test(t.slice(i)) ? t.slice(0, i).replace(/[\s.,;:-]+$/, '') : t; };
+// 27/12 : adresse du fabricant ou de l'importateur après la liste (« manufactured in the USA for… », « importé par… », site web) : rien d'autre ne suit.
+// Seulement après au moins deux ingrédients, pour ne jamais couper une étiquette qui commence par « Fabriqué en France ».
+const FABRICANT = /(?:^|[.,;]\s*)(?:manufactured|made in|produced (?:for|by)|distributed by|imported by|fabriqu[ée]e?s? (?:en|aux?|par|pour)|distribu[ée]e?s? par|import[ée]e?s? par|hergestellt (?:in|für|von)|vertrieben von|www\.)/i;
+const sansConsignes = (t) => {
+  let i = t.search(/mode d.{0,3}emploi|(num[ée]ro|n°) de lot|[àa] (utiliser|consommer) de pr[ée]f[ée]rence/i);
+  const f = t.search(FABRICANT);
+  if (f > 0 && (t.slice(0, f).match(/,/g) || []).length >= 2 && (i < 0 || f < i)) i = f;
+  return i > 0 && !/\d\s*%/.test(t.slice(i)) ? t.slice(0, i).replace(/[\s.,;:-]+$/, '') : t;
+};
 
 /** Liste d'ingrédients seule : ni constituants analytiques, ni additifs, ni titres de recettes. */
 export function listeSeule(texte, rules) {

@@ -170,7 +170,7 @@ const TOURNESOL_TRANSFORME = ['huile de tournesol', 'huiles de tournesol', 'tour
 const COMPOSANTS_MELANGE = ['granulés', 'granulé', 'extrudés', 'extrudé'];
 
 export default {
-  version: '2.41-provisoire',
+  version: '2.42-provisoire',
   date: '2026-12-25',
   provisional: true,
   provisionalNotice: 'Méthode provisoire, publique et sourcée : elle peut évoluer. Elle ne remplace pas l\'avis d\'un vétérinaire.',
@@ -219,6 +219,7 @@ export default {
     { version: '2.28-provisoire', date: '2026-12-25', note: 'Allergies : les mots composés allemands et néerlandais sont lus (« Rinderhaut » pour le bœuf, « Frischhuhn » pour le poulet, « Lachsöl » pour le poisson, « Sojaöl », « Volleipulver »), avec leurs faux amis (« Milchsäure » est l\'acide lactique, « Perlhuhn » la pintade, « Buchweizen » le sarrasin, « weizenfrei » veut dire sans blé). Noms des allergènes ajoutés en norvégien, suédois, danois, polonais, tchèque et croate (« kylling », « okse », « wołowina », « janjetina »…), et « granturco », « soybean ». « Geflügelprotein » ou « Fleischprotein » : origine non précisée, à vérifier. Aucune note ne change.' },
     { version: '2.27-provisoire', date: '2026-12-25', note: 'Étiquettes en anglais : « sucrose » compte comme sucre ajouté (saccharose), comme « sucre » ou « sugar ». « Meat & meat by-products », « vegetable protein », « plant protein » et « cereal protein » sont des noms vagues, comme leurs équivalents français. Additifs et ingrédients courants des étiquettes anglaises reconnus (vitamines, minéraux, gommes, acide phosphorique, couleurs, huile de canola…). Une substance ajoutée citée seulement par un nom commercial (« Aubygel TPF 43 ») est dite inconnue : jamais « Excellent » ni « Rien de gênant » dans ce cas.' },
     { version: '2.41-provisoire', date: '2026-12-26', note: 'Fruits à coque reconnus dans la liste des ingrédients (noix, noisettes, amandes, noix de cajou, pistaches, pignons…), en français, anglais, allemand, italien, espagnol et néerlandais. La noix de coco reste un fruit. Les laits tirés d\'une plante (lait de coco, de soja, d\'amande, d\'avoine, de riz) ne sont plus présentés comme du lait d\'animal. Propylène glycol reconnu aussi en espagnol, portugais, allemand, néerlandais, italien et polonais : l\'alerte pour le chat s\'affiche (elle manquait sur une friandise étiquetée en espagnol). Catégories « Fette und Öle », « Pflanzliche Eiweissextrakte », « derivados vegetales » et catégories tchèques reconnues comme noms vagues : une note baisse d\'un point (46 → 45).' },
+    { version: '2.42-provisoire', date: '2026-12-27', note: 'Le refus européen du dioxyde de titane et de l\'éthoxyquine vise l\'alimentation des animaux : il ne s\'applique plus aux shampoings et autres soins (un shampoing pour chien était plafonné à 24/100 à tort). Dans les aliments, le dioxyde de titane est aussi repéré quand il est écrit en anglais, en allemand, en italien ou en espagnol. Couleurs des soins reconnues (mica, dioxyde de titane, numéros CI). « Hundeshampoo », « Katzenshampoo », « champú » rangés dans les soins.' },
     { version: '2.40-provisoire', date: '2026-12-26', note: 'Consignes de l\'emballage recopiées dans la liste plus prises pour des ingrédients, en allemand, anglais, italien et espagnol (« Trocken lagern », « feed up to 2 chews per week », « Servire a temperatura ambiente »), ni le type d\'aliment (« Alimento completo per gatti adulti »). Les effets annoncés par la marque (« réduisent la formation du tartre », « glossy coat ») ne sont jamais repris. Catégories d\'étiquetage lues en norvégien, danois, suédois, polonais, portugais et croate (« Kjøtt og animalske biprodukter », « mięso i produkty pochodzenia zwierzęcego », « Korn », « cereais »), comme noms vagues. Le sucre est reconnu dans ces langues (« cukry », « sukker », « açúcar », « šećer ») : jamais « Pas de sucre ajouté » quand il y en a. « Tasty Minis » (Pedigree) et « przysmaki » (polonais) : des friandises. Sur 2 400 produits réels, 7 produits jusque-là sans note en reçoivent une, aucune note ni alerte existante ne change.' },
   ],
 
@@ -633,7 +634,9 @@ export default {
   friandisesLanieres: { words: ['streifen', 'strips', 'jerky', 'jerkies', 'lanière', 'lanières'], sauf: ['sauce', 'soße', 'sosse', 'gelée', 'gelee', 'jelly', 'gravy', 'pâtée', 'nassfutter', 'wet', 'pouch'] },
   familyWords: {
     friandises: ['friandise', 'friandises', 'treat', 'treats', 'snack', 'snacks', 'bâtonnet', 'bâtonnets', 'biscuit', 'biscuits', 'os à mâcher', 'à mâcher', 'récompense', 'récompenses', 'stick', 'sticks', 'dental', 'dentastix', 'dentalife', 'catisfactions', 'dreamies', 'lick', 'crème à lécher', 'trachée', 'trachées', 'oreille de porc', 'oreilles de porc', 'oreilles de lapin', 'nerf de bœuf', 'nerfs de bœuf', 'nerf de boeuf', 'tendon', 'tendons', 'sabot', 'sabots', 'peau de buffle', 'museau de bœuf', 'chew', 'chews', 'kauknochen', 'kausnack', 'staafjes', 'runderstaafjes', 'baguette', 'baguettes', 'kräcker', 'kracker', 'cracker', 'crackers', 'knabberstange', 'knabberstangen', 'drops', 'tasty minis', 'przysmak', 'przysmaki', 'godbit', 'godbiter'], // baguettes, Kräcker, drops : bâtonnets et bonbons pour rongeurs, lapins et oiseaux (18/12)
-    soins: ['shampoing', 'shampooing', 'shampoo', 'lotion', 'spray', 'dentifrice', 'nettoyant auriculaire', 'pelage', 'répulsif', 'anti-puces', 'antiparasitaire', 'pipette', 'pipettes', 'baume', 'nettoyant', 'lingettes', 'soin des coussinets'],
+    soins: ['shampoing', 'shampooing', 'shampoo', 'lotion', 'spray', 'dentifrice', 'nettoyant auriculaire', 'pelage', 'répulsif', 'anti-puces', 'antiparasitaire', 'pipette', 'pipettes', 'baume', 'nettoyant', 'lingettes', 'soin des coussinets',
+      // Mots composés et autres langues (27/12) : « Hundeshampoo » était rangé dans les aliments
+      'hundeshampoo', 'katzenshampoo', 'welpenshampoo', 'trockenshampoo', 'champú', 'champu', 'zahnpasta', 'tandpasta', 'dentifricio', 'ohrenreiniger', 'pfotenbalsam'],
     litieres: ['litière', 'litter', 'substrat', 'copeaux', 'paillage', 'granulés de bois', 'sable pour chinchilla'],
     jouets: ['jouet', 'jouets', 'toy', 'toys', 'balle', 'peluche', 'griffoir', 'corde à mâcher', 'canne à pêche', 'plumeau', 'canne à chat', 'tunnel', 'grattoir', 'arbre à chat', 'gamelle', 'laisse', 'harnais', 'panier', 'coussin', 'accessoire', 'accessoires'],
   },
@@ -1113,9 +1116,12 @@ export default {
       e324: { name: 'Éthoxyquine', source: 'ethoxyquine' },
       e171: { name: 'Dioxyde de titane', source: 'tio2Animaux' },
     },
+    // Ces refus visent l'alimentation des animaux : ils ne s'appliquent ni aux soins (le dioxyde de titane est permis dans un shampoing),
+    // ni aux litières, ni aux accessoires (27/12)
+    bannedEUFamilies: ['alimentation', 'friandises'],
     textAliases: {
       'bha': 'e320', 'bht': 'e321', 'éthoxyquine': 'e324', 'ethoxyquine': 'e324', 'ethoxyquin': 'e324',
-      'dioxyde de titane': 'e171', 'propylène glycol': 'e1520', 'propylene glycol': 'e1520', 'propilenglicol': 'e1520', 'propilenoglicol': 'e1520', 'propylenglykol': 'e1520', 'propyleenglycol': 'e1520', 'glicole propilenico': 'e1520', 'glicol propilenico': 'e1520', 'glikol propylenowy': 'e1520', 'sorbate de potassium': 'e202',
+      'dioxyde de titane': 'e171', 'titanium dioxide': 'e171', 'titandioxid': 'e171', 'biossido di titanio': 'e171', 'dióxido de titanio': 'e171', 'propylène glycol': 'e1520', 'propylene glycol': 'e1520', 'propilenglicol': 'e1520', 'propilenoglicol': 'e1520', 'propylenglykol': 'e1520', 'propyleenglycol': 'e1520', 'glicole propilenico': 'e1520', 'glicol propilenico': 'e1520', 'glikol propylenowy': 'e1520', 'sorbate de potassium': 'e202',
       'carraghénane': 'e407', 'carraghénanes': 'e407', 'carrageenan': 'e407', 'glutamate monosodique': 'e621', 'tartrazine': 'e102',
     },
   },

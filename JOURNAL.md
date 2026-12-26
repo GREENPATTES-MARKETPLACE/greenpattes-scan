@@ -2554,3 +2554,30 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
 ### À faire par Chloé
 - Rien de nouveau.
+
+## 27 décembre 2026, 1 h 00 (séance programmée de 0 h 49) — Soins : plus de « refusé dans l'alimentation » sur un shampoing, ingrédients des shampoings reconnus
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Déploiement de 22 h 00 réussi. Phase A : il ne reste que le rapport final du 31/12.
+### Constat
+- Relevé des soins et produits d'hygiène d'Open Products Facts et d'Open Pet Food Facts (recherches « shampoo », « Hundeshampoo », « antiparasitaire »…, 59 fiches). Les produits pour humains (Nivea, Elvive…) sont bien écartés (« Produit non identifié »).
+- **Défauts trouvés** :
+  - **Erreur de fond** : le shampoing Hartz pour chien était plafonné à 24/100 avec l'alerte « E171 Dioxyde de titane : additif refusé dans l'Union européenne pour l'alimentation animale ». Le règlement (UE) 2021/2090 vise les aliments, pas un shampoing. L'appli affirmait une chose fausse.
+  - La liste commençait par « ingredients (ingrédients): water » (titre en deux langues pas retiré) et finissait par l'adresse du fabricant lue comme des ingrédients (« secaucus », « st », « thomas », « ontario n5p 3w7 », « www.hartz.com »).
+  - Ingrédients courants des shampoings inconnus : acrylates copolymer, laureth carboxylate, amine oxide, guar hydroxypropyltrimonium chloride, PEG sans trait d'union, EDTA, DMDM hydantoin (pourtant signalé dans les points de vigilance), extraits écrits « extract », mica, dioxyde de titane, colorants « red 33 », numéros CI. Silicone « peg-12 dimethicone » rangé à tort parmi les produits lavants.
+  - « Hundeshampoo » (deux fiches) rangé dans les aliments.
+### Fait (méthode 2.42-provisoire)
+- `rules.js` : nouveau réglage `bannedEUFamilies` (aliments et friandises seulement) pour le refus européen du dioxyde de titane et de l'éthoxyquine. Dioxyde de titane repéré dans les aliments aussi en anglais, allemand, italien et espagnol. « Hundeshampoo », « Katzenshampoo », « champú », « Zahnpasta »… rangés dans les soins. Entrée 2.42 dans l'historique de la page Méthode, phrase de la page Méthode précisée (« dans un aliment ou une friandise »).
+- `engine.js` : l'alerte et le plafond ne s'appliquent qu'aux familles de ce réglage.
+- `texte.js` : titre « Ingredients (ingrédients) : » ou « Ingredients/Ingrédients : » retiré.
+- `composition.js` : la liste s'arrête à l'adresse du fabricant ou de l'importateur (« manufactured », « fabriqué aux / par / pour », « importé par », « www. »…), seulement après au moins deux ingrédients et si aucun pourcentage ne suit.
+- `ingredients.js` (glossaire des soins) : stabilisant (EDTA), épaississant de synthèse, silicone, colorant minéral, colorant, conservateurs libérateurs de formaldéhyde, produits lavants et démêlants complétés.
+### Vérifié
+- Avant / après sur 1 000 aliments parmi les plus scannés (France, Allemagne, Royaume-Uni, Italie, Espagne) et les 59 soins, sans profil, chien et chat : 14 fiches changent. Aucune note ni alerte d'aliment ne change. Un aliment allemand perd deux fausses lignes (« Spielen », « Pflegen », texte après l'adresse). Hartz : 24 → 50/100, 22 ingrédients tous reconnus au lieu de 18 inconnus, isothiazolinones, formaldéhyde et parfum restent en points de vigilance. Shampoings pour humains : moins d'inconnus, toujours « Produit non identifié ».
+- 690 tests (7 nouveaux, `test/soins-dioxyde-titane.test.js`, dont 5 échouent sans la correction). Build sans avertissement, vocabulaire conforme, accessibilité (axe-core) sans problème.
+- Fiche Hartz (données réelles) capturée en 390 et 1280 px, liste « Ce qu'il y a dedans » ouverte, et page Méthode : rien de coupé, pas de débordement, aucune erreur. Pas de relecture indépendante (changement limité à la lecture des soins et à une alerte réservée aux aliments).
+### Décisions
+- Une friandise ou un aliment garde le plafond à 24 : c'est bien là que le refus s'applique.
+- Le dioxyde de titane d'un shampoing est décrit comme « Colorant minéral », sans mention de l'alimentation : le règlement ne parle pas des soins.
+### Prochaine tâche
+- Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau.

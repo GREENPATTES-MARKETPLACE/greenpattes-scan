@@ -40,7 +40,8 @@ export function findWords(text, words = []) {
 /** Retire les mentions parasites avant la liste (« Composition : », « Ingrédients : ») et les astérisques. */
 export function cleanIngredientsText(text) {
   let t = String(text || '').replace(/\*/g, '').replace(/\s+/g, ' ').trim();
-  const m = t.match(/^(.{0,120}?)(composition|ingr[ée]dients?|ingredients|zusammensetzung)\s*:\s*/i);
+  // « Ingredients (ingrédients) : », « Ingredients/Ingrédients : » (étiquettes en deux langues, 27/12)
+  const m = t.match(/^(.{0,120}?)(composition|ingr[ée]dients?|ingredients|zusammensetzung)(?:\s*\([^)]{0,30}\)|\s*\/\s*[a-zà-ÿ]{3,20})?\s*:\s*/i);
   if (m) t = t.slice(m[0].length);
   return t;
 }

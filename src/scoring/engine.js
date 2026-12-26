@@ -1073,7 +1073,7 @@ function analyser(product, profile, rules, sources) {
 
   for (const v of destinees.flatMap((sp) => vigilances(p, sp, rules, sources))) if (!alerts.some((a) => a.text === v.text)) alerts.push(v);
   const codes = additiveCodes(p, rules);
-  const banned = codes.filter((c) => rules.additives.bannedEU[c]);
+  const banned = (rules.additives.bannedEUFamilies || []).includes(family) ? codes.filter((c) => rules.additives.bannedEU[c]) : [];
   for (const c of banned) {
     const b = rules.additives.bannedEU[c];
     const s = src(rules, sources, b.source);
