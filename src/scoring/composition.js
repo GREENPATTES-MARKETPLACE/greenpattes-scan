@@ -162,6 +162,8 @@ export function lireComposition(p, famille, espece, rules, sources = {}) {
     if (percent === undefined && !g?.categorie && parts.length > 1 && !/\b(dont|incl|davon|min)|[ée]quival/i.test(precision) && somme <= 100) percent = Math.round(somme * 10) / 10;
     if (percent > 100) percent = undefined;
     const nomme = precision && !/^[\d.,\s%]*$/.test(precision) ? precision : '';
+    // « tierisches Protein (hydrolysiert) », « viandes (fraîches) » : un mot sur la préparation ne dit pas de quel animal ou de quelle plante il s'agit
+    const detailPrecis = Boolean(nomme) && /[a-zà-ÿœ]/i.test(nomme.replace(new RegExp(`(?<![a-zà-ÿœ])(${L.etatsIngredient}|et|and|und|e|y|en|ou|or)(?![a-zà-ÿœ])|\\d+(?:[.,]\\d+)?\\s*[%℅]|[\\s,;.:/+-]`, 'gi'), ''));
     // Catégorie d'étiquetage : toujours son nom français, quelle que soit la langue de l'étiquette
     const nomLu = propre(avantDont.replace(new RegExp(PC.source, 'g'), '')).replace(/^(de la |de l['’]|du |des |de |d['’])(?=[a-zà-ÿœ])/i, '');
     const nom = fleur ? `${fleur.charAt(0).toUpperCase()}${fleur.slice(1)} (${nomFleur})` : (g?.categorie && !soin) ? g.nom : couper(nomLu || g?.nom || texte, L.longueurNom);
@@ -171,7 +173,7 @@ export function lireComposition(p, famille, espece, rules, sources = {}) {
     vus.add(cle);
     rang += 1;
     const l = {
-      rang, nom: nom.length > 3 && nom === nom.toUpperCase() ? nom.toLowerCase() : nom, fonction: g?.nom || '', texte, percent, detail: couper(nomme.replace(/\s*;\s*/g, ', '), L.longueurDetail),
+      rang, nom: nom.length > 3 && nom === nom.toUpperCase() ? nom.toLowerCase() : nom, fonction: g?.nom || '', texte, percent, detail: couper(nomme.replace(/\s*;\s*/g, ', '), L.longueurDetail), detailPrecis,
       id: g?.id || null, groupe: g?.groupe || null, categorie: !!g?.categorie, reconnu: !!g, partNommee: Math.max(0, ...parts),
       quoi: g?.quoi || '', role: g?.role || '', source: g?.source ? src(g.source) : null,
     };
@@ -211,7 +213,7 @@ export function lireComposition(p, famille, espece, rules, sources = {}) {
   for (const l of lignes) {
     const w = 1 / l.rang;
     poids += w;
-    precis += w * (l.categorie ? (l.detail ? (l.partNommee >= L.partBienPrecisee ? L.categorieBienPrecisee : L.categoriePrecisee) : 0) : 1);
+    precis += w * (l.categorie ? (l.detail && l.detailPrecis !== false ? (l.partNommee >= L.partBienPrecisee ? L.categorieBienPrecisee : L.categoriePrecisee) : 0) : 1);
   }
   const compte = {};
   for (const l of lignes) if (l.groupe) compte[l.groupe] = (compte[l.groupe] || 0) + 1;
@@ -224,7 +226,7 @@ export function lireComposition(p, famille, espece, rules, sources = {}) {
     partReconnue: lignes.length ? reconnus.length / lignes.length : 0,
     precision: poids ? precis / poids : 0,
     // Même calcul sans les ingrédients non reconnus (lignes mal lues) : sert au plafond « étiquette presque sans nom »
-    precisionReconnue: (() => { const k = lignes.filter((l) => l.reconnu); const w = k.reduce((x, l) => x + 1 / l.rang, 0); return w ? k.reduce((x, l) => x + (l.categorie ? (l.detail ? (l.partNommee >= L.partBienPrecisee ? L.categorieBienPrecisee : L.categoriePrecisee) : 0) : 1) / l.rang, 0) / w : 1; })(),
+    precisionReconnue: (() => { const k = lignes.filter((l) => l.reconnu); const w = k.reduce((x, l) => x + 1 / l.rang, 0); return w ? k.reduce((x, l) => x + (l.categorie ? (l.detail && l.detailPrecis !== false ? (l.partNommee >= L.partBienPrecisee ? L.categorieBienPrecisee : L.categoriePrecisee) : 0) : 1) / l.rang, 0) / w : 1; })(),
     premier: lignes[0] || null,
     pourcentages: pcLignes.length,
     partDeclaree: pcLignes.reduce((s, l) => s + l.percent, 0),

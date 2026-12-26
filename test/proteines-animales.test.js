@@ -61,5 +61,5 @@ test('Un produit pour chien avec « protéines animales » reste signalé à vé
 
 test('Historique de la méthode : 2.37 décrite une fois', () => {
   assert.equal(rules.changelog.filter((h) => h.version === '2.37-provisoire').length, 1);
-  assert.equal(rules.version, '2.37-provisoire');
+  assert.ok(rules.changelog.some((h) => h.version === rules.version), 'la version en cours est décrite');
 });

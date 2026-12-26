@@ -2438,3 +2438,22 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
 ### À faire par Chloé
 - Rien de nouveau.
+
+## 26 décembre 2026, 10 h 35 (séance programmée de 9 h 47) — Mot de préparation entre parenthèses, protéines de plantes en quatre langues
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Déploiement de 7 h 00 réussi. Phase A : il ne reste que le rapport final du 31/12.
+### Constat
+- Fiches réelles capturées en 390 et 1280 px (accueil, friandises Catsatisfactions, litière Pouce, Royal Canin Mini Aging 12+ en allemand) : rien de coupé, pas de débordement. Alternatives à 100/100 vérifiées (« 100 % de canard », « 100 % de poulet ») : la note est juste.
+- Limite laissée en attente à 7 h : « tierisches Protein (hydrolysiert) » comptait comme une famille précisée en partie, alors que « hydrolysiert » ne dit pas de quel animal il s'agit. Même chose pour « graisses animales (séchées) » ou « céréales (moulues) ».
+- Sur la fiche Royal Canin en allemand, « Pflanzenproteinisolat » restait « Nous ne connaissons pas encore cet ingrédient ».
+### Fait (méthode 2.38-provisoire)
+- `composition.js` : une parenthèse qui ne contient que des mots de préparation (séché, moulu, frais, hydrolysé… en six langues) ne compte plus comme une précision. Un nom entre parenthèses (« graisses animales (volaille) ») compte toujours en partie.
+- `rules.js` : liste des mots de préparation complétée en anglais, allemand, italien, espagnol et néerlandais. Entrée 2.38 dans l'historique de la page Méthode.
+- `ingredients.js` : « Pflanzenproteinisolat », « pflanzliches Protein », « proteine vegetali », « proteínas vegetales », « plantaardige eiwitten » rangés avec les protéines de plantes (nom vague), comme en français depuis la 2.32. Une plante nommée (« Erbsenprotein ») reste un nom précis.
+### Vérifié
+- Avant / après sur 1 207 fiches réelles parmi les plus scannées de 7 pays, sans profil, chien et chat : aucune note, alerte ni verdict ne change. Une fiche mieux lue (Royal Canin Mini Aging 12+, qui n'a pas de note faute de constituants analytiques).
+- 655 tests (5 nouveaux, `test/preparation-parentheses.test.js`, qui échouent sans la correction, et un ancien test qui ne fige plus le numéro de version). Build sans avertissement, vocabulaire conforme, accessibilité (axe-core) sans problème.
+- Fiche Royal Canin Mini Aging 12+ et page Méthode capturées en 390 et 1280 px : « Protéines de plantes · On ne sait pas exactement ce que c'est », rien de coupé, aucune erreur. Pas de relecture indépendante (changement limité à la lecture des noms).
+### Prochaine tâche
+- Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau.
