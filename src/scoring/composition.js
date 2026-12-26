@@ -102,6 +102,13 @@ function lireAdditifs(p, texteAdditifs, texteCompo) {
   return { liste, inconnus: [...codes].filter((c) => /^e\d/.test(c) && !additifs.some((a) => (a.code || []).includes(c))) };
 }
 
+// 26/12 : renvoi en bas de liste (« * Ingrédients issus de l'agriculture biologique »), en six langues : jamais un ingrédient
+const NOTE_BIO = /^(\d+ ?° ?)?((les )?ingredients? |produits? )?(issus?|provenant|obtenus?|produits?) (de l'|d'une )?agriculture biologique|^(\d+ ?° ?)?(certified )?organic(ally)? (produced |grown )?ingredients?$|^(ingredients? )?(from|of) (certified )?organic (farming|agriculture|origin)|^(zutaten )?aus (kontrolliert )?(biologischem|okologischem) (anbau|landbau)|^(zutaten )?aus (kontrolliert )?(biologischer|okologischer) (landwirtschaft|erzeugung)|^(ingredienti )?(da|provenienti da) agricoltura biologica|^(ingredientes )?(procedentes )?de (la )?agricultura ecologica|^(ingredienten )?(van|uit) (de )?biologische (landbouw|oorsprong)/;
+// 26/12 : répartition du paquet (« 1° Contenu total dans le produit : 1,6 % de bœuf », « Composition type : 80 % de croquettes en forme de cube ») : rien n'est un ingrédient de plus
+const REPARTITION = /^(\d+ ?° ?)?((contenu|teneur|quantite) totale?|composition type|repartition)\b/;
+const ARGUMENT = /\b(cliniquement|scientifiquement|prouvee?s?|recommandee?s? par|veterinaires?|favorise(nt)?|contribue(nt)? a|assimilation|a l'interieur comme|clinically|scientifically|proven|recommended by|klinisch|wissenschaftlich|clinicamente|scientificamente)\b/;
+const FORME_CROQUETTES = /^croquettes?( (en forme d[a-z' ]+|rondes?|carrees?|fourrees?|croquantes?))?$/;
+
 const propre = (s) => String(s).replace(/\*/g, '').replace(/\s+/g, ' ').replace(/^[\s.,;:·•–-]+|[\s.,;:]+$/g, '').trim();
 
 /**
@@ -125,15 +132,21 @@ export function lireComposition(p, famille, espece, rules, sources = {}) {
   let rang = 0;
   for (const i of splitIngredients(compo).flatMap((x) => (/\. [A-ZÀ-Ý]/.test(x.text) ? splitIngredients(x.text.replace(/\. (?=[A-ZÀ-Ý])/g, ', ')) : [x]))) {
     let texte = propre(i.text);
+    // Renvoi collé à l'ingrédient d'avant quand la ligne n'est pas coupée (« Légumes (…) 1° Contenu total dans le produit : … »)
+    const renvoi = texte.search(/\s\d+ ?°\s*(contenu|teneur|quantit[ée]) totale?/i);
+    if (renvoi > 0) texte = texte.slice(0, renvoi);
+    if (REPARTITION.test(norm(texte))) continue;
     const r = soin ? null : texte.match(/^([^:(]{3,60}):\s*(.+)$/);
     if (r) texte = propre(r[2]);
     // « 25 % de viande fraîche de sanglier » → « viande fraîche de sanglier (25 %) »
     const tete = texte.match(/^(\d+(?:[.,]\d+)?)\s*[%℅]\s*(?:de la |de l['’]|du |des |de |d['’])?(.+)$/i);
     if (tete) texte = tete[2];
-    if (!texte || texte.length < 2 || /^\d+([.,]\d+)?\s*(%|mg|g)?$/.test(texte) || PAS_INGREDIENT.test(norm(texte))) continue;
+    if (!texte || texte.length < 2 || /^\d+([.,]\d+)?\s*(%|mg|g)?$/.test(texte) || PAS_INGREDIENT.test(norm(texte)) || NOTE_BIO.test(norm(texte)) || FORME_CROQUETTES.test(norm(texte))) continue;
     const { hors, dans } = parentheses(texte);
     // Phrase d'emballage (consigne, argument de la marque) : ni un ingrédient, ni un texte que l'appli reprend
     if (hors.split(/\s+/).length > L.motsMax || /\b(nous|vous|votre|surveillez|veillez|always|your)\b/i.test(hors)) continue;
+    // 26/12 : argument de la marque recopié dans la liste (« Action cliniquement prouvée », « recommandée par les vétérinaires ») : l'appli ne le reprend jamais
+    if (ARGUMENT.test(norm(hors))) continue;
     const n = preparer(texte, rules);
     // Fleur nommée en anglais : son nom français d'abord, le nom de l'étiquette entre parenthèses
     // Nom anglais lu sur le texte de l'étiquette, avant les traductions de `displayFr` (« aspen » y devient « tremble » pour les litières)

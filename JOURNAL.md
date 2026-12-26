@@ -2457,3 +2457,29 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
 ### À faire par Chloé
 - Rien de nouveau.
+
+## 26 décembre 2026, 12 h 58 (séance programmée de 12 h 47) — Notes sous la liste et arguments de marque plus lus comme des ingrédients
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Déploiement de 9 h 59 réussi. Phase A : il ne reste que le rapport final du 31/12.
+### Constat
+- Relevé sur 1 141 fiches réelles (les 1 000 plus scannées en France, plus Italie, Espagne, Allemagne, Royaume-Uni, Belgique), Open Pet Food Facts. La lecture des ingrédients français est presque complète : ce qui reste « non reconnu » est surtout du texte mal lu sur les photos.
+- **Défauts trouvés** :
+  - « * Ingrédients issus de l'agriculture biologique » (renvoi en bas de liste) comptait comme un ingrédient inconnu (terrine Felichef).
+  - Friskies 5 promesses (très scanné) : les renvois « 1° Contenu total dans le produit : 1,6 % de bœuf… » et « Composition type : 80 % de croquettes en forme de cube » ajoutaient 4 lignes fausses (« bœuf », « légumes réhydratés », « croquettes rondes »…).
+  - Purina One : la liste de la base contient le texte publicitaire de la marque. La fiche reprenait « Action cliniquement prouvée » et « recommandée par les vétérinaires » comme ingrédients, donc une allégation santé non vérifiée affichée par l'appli.
+  - « Sous-produits d'ange végétale » (Dentalife) et « sous - végétale » (Catisfactions) : « origine » mal lu sur la photo, ingrédient inconnu.
+  - « Latte e derivati » (Vitakraft, italien) pas reconnu comme la famille du lait.
+### Fait (méthode 2.39-provisoire)
+- `composition.js` : renvois bio en six langues écartés, répartition du paquet écartée (même collée à l'ingrédient d'avant), formes de croquettes seules écartées, arguments de marque (« cliniquement », « prouvé », « recommandé par », « vétérinaires », « favorise »…) jamais repris dans la liste.
+- `ingredients.js` : « sous-produits d'… végétale » avec un mot mal lu est rangé dans la famille légale « Sous-produits d'origine végétale » (nom vague, on ne dit rien de plus que la loi).
+- `rules.js` : « latte e derivati », « leche y productos lácteos » traduits en « lait et produits laitiers ». Entrée 2.39 dans l'historique de la page Méthode.
+### Vérifié
+- Avant / après sur les 1 141 fiches, sans profil, chien et chat : 6 fiches changent. Deux notes baissent : Dentalife 72 → 70 et Catisfactions saumon 35 → 31 (la ligne compte maintenant comme une famille légale, donc un nom vague, comme le reste de la méthode). Aucune alerte ne change.
+- 662 tests (7 nouveaux, `test/notes-bas-de-liste.test.js`, dont 6 échouent sans la correction). Build sans avertissement, vocabulaire conforme, accessibilité (axe-core) sans problème.
+- Fiches Dentalife et Friskies (données réelles) capturées en 390 et 1280 px : « Étiquette floue 7 sur 9 », Friskies affiche 8 ingrédients au lieu de 12, rien de coupé, pas de débordement, aucune erreur. Pas de relecture indépendante (changement limité à la lecture des listes).
+### Décisions
+- Étiquettes norvégiennes ou danoises (« kjøtt og animalske biprodukter ») : une seule fiche sur 1 141, laissées pour plus tard.
+- Une liste qui ne contient que de la publicité (Purina One) n'a plus aucune ligne : la fiche dit qu'il n'y a pas de liste lisible et propose de la compléter par photo, ce qui est juste.
+### Prochaine tâche
+- Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau.
