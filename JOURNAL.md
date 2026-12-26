@@ -2530,3 +2530,27 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
 ### À faire par Chloé
 - Rien de nouveau.
+
+## 26 décembre 2026, 22 h 00 (séance programmée de 21 h 47) — Fruits à coque, laits végétaux, propylène glycol dans d'autres langues
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Déploiement de 18 h 55 réussi. Phase A : il ne reste que le rapport final du 31/12.
+### Constat
+- Relevé sur 849 fiches réelles (France, Allemagne, Royaume-Uni, friandises chien et chat, et 93 aliments pour lapins, rongeurs, oiseaux, poissons, chevaux), Open Pet Food Facts, plus 117 accessoires et litières d'Open Products Facts. Litières et accessoires : rien d'anormal.
+- **Défauts trouvés** :
+  - Les fruits à coque n'étaient pas connus du tout : « noix (noisettes 0,5 %) » (Donut pour rongeurs), « Nüsse » (mélange pour oiseaux), amandes, pistaches… restaient « ingrédient que nous ne connaissons pas ».
+  - « Lait de coco », « lait de soja », « lait d'amande » étaient affichés comme « Lait ou dérivé du lait », avec du lactose. C'est faux.
+  - **Sécurité** : le propylène glycol écrit en espagnol (« propilenglicol », friandise Trixie) n'était pas repéré. Pour un chat, l'alerte ne s'affichait pas. Même trou en allemand, italien, néerlandais, portugais et polonais.
+  - Catégories légales non reconnues : « Fette und Öle » (ordre inversé), « Pflanzliche Eiweissextrakte » (« ss » au lieu de « ß »), « derivados vegetales », « carne y derivados cárnicos », catégories tchèques. Quelques mots allemands simples aussi (Blaubeeren, Rote Beete, Borretschöl, Flohsamenschalen, Glukosesirup).
+### Fait (méthode 2.41-provisoire)
+- `ingredients.js` : nouvelle entrée « Fruit à coque » (six langues, la noix de coco reste un fruit, la noix de muscade, de lavage ou de Saint-Jacques est exclue). Nouvelle entrée « Lait végétal ». Huile d'amande reconnue comme huile. Propylène glycol reconnu en six langues de plus.
+- `rules.js` : propylène glycol ajouté dans les mots de l'alerte du chat et dans les numéros E. Catégories et mots traduits. Entrée 2.41 dans l'historique de la page Méthode.
+### Vérifié
+- Avant / après sur les 849 fiches : aucune ligne reconnue perdue. Une seule note change (46 → 45, une catégorie lue comme nom vague). La friandise Trixie affiche maintenant l'alerte propylène glycol pour un chat.
+- 683 tests (7 nouveaux, `test/fruits-coque-laits-vegetaux.test.js`, qui échouent tous sans la correction). Build sans avertissement, vocabulaire conforme.
+- Fiches Donut noisettes, Sticky Fruits et Trixie (avec un profil chat), et page Méthode capturées en 390 et 1280 px : rien de coupé, pas de débordement, aucune erreur. Pas de relecture indépendante (changement limité à la lecture des listes et à une alerte déjà existante).
+### Décisions
+- « Noix » seul n'est pas compté comme catégorie vague. La loi a peut-être une catégorie « noix », mais nous n'avons pas relu le texte français. Le texte de la fiche (« une noix, une noisette, une amande ou un autre fruit à coque ») reste juste dans les deux cas.
+- Pas d'alerte sur les noix pour le chien (hors macadamia, déjà signalée) : pas de source lue.
+### Prochaine tâche
+- Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau.

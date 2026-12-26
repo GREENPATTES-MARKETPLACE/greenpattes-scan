@@ -231,7 +231,7 @@ export const additifs = [
   { id: 'polyphosphates', code: ['e450', 'e450iii', 'e451', 'e452', 'e452vi'], re: null, nom: 'Phosphates (E450 à E452)', famille: 'texture', role: 'Des sels qui gardent l\'eau dans l\'aliment et aident à la texture.', source: 'reg1831' },
   { id: 'lecithine', code: ['e322', 'e322i'], re: /lecithine|lecithin/, nom: 'Lécithine (E322)', famille: 'texture', role: 'Aide l\'eau et les graisses à se mélanger.', source: 'reg1831' },
   { id: 'glycerol-add', code: ['e422'], re: null, nom: 'Glycérol (E422)', famille: 'texture', role: 'Garde l\'aliment moelleux.', source: 'reg68' },
-  { id: 'propylene', code: ['e1520'], re: /propylene glycol/, nom: 'Propylène glycol (E1520)', famille: 'texture', role: 'Garde l\'aliment moelleux.', source: 'reg68' },
+  { id: 'propylene', code: ['e1520'], re: /propylene glycol|propilen(o)?glicol|propylenglykol|propyleenglycol|glicol[e]? propilenico|glikol propylenowy/, nom: 'Propylène glycol (E1520)', famille: 'texture', role: 'Garde l\'aliment moelleux.', source: 'reg68' },
   { id: 'argiles', code: ['e558', 'e559', 'e551'], re: /bentonite|clinoptilolite|kaolin|sepiolite|silice/, nom: 'Anti-collants (argiles, silice)', famille: 'texture', role: 'Évitent que les grains collent entre eux.', source: 'reg1831' },
   { id: 'gelatine-add', code: ['e428', 'e441'], re: null, nom: 'Gélatine', famille: 'texture', role: 'Fait la gelée.', source: 'reg68' },
 

@@ -40,3 +40,17 @@ test('Donut noisettes pour rongeurs : plus d\'ingrédient inconnu, alerte macada
   const chien = analyze({ source: 'opff', name: 'Biscuits pour chien', categoriesTags: ['en:dog-treats'], ingredientsText: 'Farine de blé, noix de macadamia, sucre' }, { name: 'Rex', species: 'chien', ageMonths: 36 });
   assert.ok(chien.alerts.some((a) => /macadamia/i.test(a.text || '')));
 });
+
+// Même séance : propylène glycol écrit dans une autre langue, catégories légales allemandes, espagnoles et tchèques
+test('propylène glycol en espagnol, allemand, italien, néerlandais, portugais, polonais : alerte du chat', () => {
+  for (const mot of ['propilenglicol', 'Propylenglykol', 'glicole propilenico', 'propyleenglycol', 'propilenoglicol', 'glikol propylenowy']) {
+    const r = analyze({ source: 'opff', name: 'Snack', categoriesTags: ['en:cat-treats'], ingredientsText: `Cereales, carne, ${mot}, azúcares` }, { name: 'Mimi', species: 'chat', ageMonths: 60 });
+    assert.ok(r.alerts.some((a) => /propylène glycol/.test(a.text || '')), mot);
+    assert.ok(r.score <= 10, mot);
+  }
+});
+
+test('« Fette und Öle », « Eiweissextrakte », « derivados vegetales », catégories tchèques : reconnues', () => {
+  const r = ids('Fette und Öle, Pflanzliche Eiweissextrakte, derivados vegetales, oleje a tuky, zelenina', 'alimentation', 'chien');
+  assert.deepEqual(Object.values(r).filter((x) => !x), []);
+});
