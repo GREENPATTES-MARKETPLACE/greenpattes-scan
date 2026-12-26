@@ -342,7 +342,7 @@ export function findToxics(p, speciesId, rules = defaultRules, sources = default
 
 /** Points de vigilance propres à l'espèce : information sourcée, sans effet sur le score. */
 function vigilances(p, speciesId, rules, sources) {
-  return (rules.vigilance?.[speciesId] || []).filter((v) => hasAny(`${p._ing} ${p._descS} ${p._nameS}`, v.words)).map((v) => {
+  return (rules.vigilance?.[speciesId] || []).filter((v) => hasAny((v.except || []).reduce((acc, e) => removeWord(acc, e), `${p._ing} ${p._descS} ${p._nameS}`), v.words)).map((v) => {
     const s = src(rules, sources, v.source);
     return { type: 'info', text: fill(v.text, { source: s.court }), source: s };
   });
@@ -1057,7 +1057,7 @@ function analyser(product, profile, rules, sources) {
   for (const { t, especes } of parSubstance.values()) {
     toxicHit = true;
     capSubstance = Math.min(capSubstance ?? 100, rules.caps[(family === 'soins' && p.ingredients.length > 1 && t.capSoins) || t.cap || 'toxic']);
-    alerts.push({ type: 'toxique', parNom: Boolean(t.parNom && !t.text), especes, nom: /\{trouve\}/.test(t.text || '') ? t.trouve : t.label, substance: t.label, text: fill(t.text || (t.parNom ? (t.sansListe ? rules.texts.toxicNom : rules.texts.toxicNomAbsent) : rules.texts.toxic), { substance: t.label, trouve: t.trouveTexte ?? t.trouve, article: especes.map((sp) => rules.species[sp].article).join(' et '), source: t.source.court }), source: t.source });
+    alerts.push({ type: 'toxique', parNom: Boolean(t.parNom && !t.text), especes, ...(t.court ? { court: t.court } : {}), nom: /\{trouve\}/.test(t.text || '') ? t.trouve : t.label, substance: t.label, text: fill(t.text || (t.parNom ? (t.sansListe ? rules.texts.toxicNom : rules.texts.toxicNomAbsent) : rules.texts.toxic), { substance: t.label, trouve: t.trouveTexte ?? t.trouve, article: especes.map((sp) => rules.species[sp].article).join(' et '), source: t.source.court }), source: t.source });
   }
 
   if (isMedicine(p, rules)) {

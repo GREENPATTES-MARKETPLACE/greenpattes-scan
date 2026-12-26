@@ -2388,3 +2388,27 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
 ### À faire par Chloé
 - Rien de nouveau.
+
+## 26 décembre 2026, 4 h 40 (séance programmée de 3 h 49) — Chat : chocolat signalé, raisin en point de vigilance
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Déploiement de 2 h 35 réussi. Phase A : il ne reste que le rapport final du 31/12.
+### Constat
+- Captures 390 et 1280 px des écrans pas revus la veille (favoris, comparateur, alertes de rappel, classements, recherche, Méthode, vétérinaires, « Comment nous classons », fabricants, aide, photo, compte, mentions, confidentialité, CGU, besoins, animaux) : rien de coupé, pas de débordement. Les rappels affichent « indisponible » ici car le réseau de cette séance bloque Supabase (normal).
+- Le Merck Veterinary Manual a enfin pu être lu (Hayes, ASPCA, relu en septembre 2024). Chocolat : « Chocolate poisoning occurs most commonly in dogs, although many species are susceptible ». Aucune dose donnée pour le chat. Raisin : « anecdotal reports exist of renal failure in cats and ferrets after ingesting grapes or raisins, although there are no published case reports in these species ».
+- **Manque** : le chocolat n'était pas signalé pour le chat (il l'était pour le chien, le lapin, les rongeurs, le furet, les oiseaux et le cheval).
+### Fait (méthode 2.36-provisoire)
+- `rules.js` : chat, chocolat et cacao signalés (six langues, sauf le beurre de cacao), avec un texte qui dit exactement ce que dit la source : « l'intoxication touche surtout le chien, mais beaucoup d'espèces y sont sensibles. La dose n'est pas connue ». Note limitée à 49/100 (plafond « dose inconnue », comme les huiles essentielles), pas à 10, car la source ne nomme pas le chat.
+- `rules.js` : raisin pour le chat en point de vigilance, **sans effet sur le score** (pas de cas publié). Extrait et pépins exclus. Listes `RAISIN_FRUIT` et `CHOCOLAT` mises en commun.
+- `engine.js` : les points de vigilance acceptent des exceptions (`except`). Une règle peut donner son propre texte court (`court`) pour la carte « Les points de vigilance ».
+- **Défaut évité, vu sur la capture** : la carte disait « Cacao · Signalé comme toxique pour le chat », plus fort que la source. Elle dit maintenant « Beaucoup d'espèces y sont sensibles, dose inconnue pour le chat » (`fiche-points.js`).
+- Page Méthode (exception du plafond 49) et CGU 3.2 mises à jour. Entrée 2.36 dans l'historique.
+### Vérifié
+- 604 tests (8 nouveaux, `test/chat-chocolat-raisin.test.js`, dont 4 échouaient sans la correction). Build sans avertissement, vocabulaire conforme, accessibilité (axe-core) sans problème.
+- Avant / après sur 447 produits réels pour chat (Open Pet Food Facts) avec le profil d'un chat : aucune note ni alerte ne change (aucun ne contient de cacao ni de raisin).
+- Fiches de test « Friandises au poulet et au cacao » (49/100 « Médiocre », alerte sourcée) et « Bouchées au poulet et aux raisins secs » (74/100, « À vérifier pour Mimi », « Bon à savoir »), chat « Mimi », capturées en 390 et 1280 px : rien de coupé, pas de débordement, aucune erreur. Pas de relecture indépendante (changement limité à deux règles).
+### Décisions
+- Produit « chien et chat » avec du cacao : deux cartes (règle du chien avec l'EFSA, plafond 10, et règle du chat). Le plafond le plus strict s'applique.
+- Point déjà présent, laissé tel quel : une substance vue seulement dans le nom du produit, avec une règle à texte propre (ail, ciboulette, chocolat pour le chat), garde le mot « Contient ». À revoir si Chloé le souhaite.
+### Prochaine tâche
+- Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau.

@@ -41,5 +41,5 @@ test('La ciboulette est un ingrédient reconnu (plus « non reconnu »)', () => 
 
 test('Méthode 2.35 dans l\'historique, une seule fois, et version à jour', () => {
   assert.equal(rules.changelog.filter((h) => h.version === '2.35-provisoire').length, 1);
-  assert.equal(rules.version, '2.35-provisoire');
+  assert.ok(rules.version >= '2.35-provisoire');
 });
