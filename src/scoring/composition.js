@@ -65,7 +65,8 @@ const PAS_INGREDIENT = /^(www\.|servir |biologique$|\d?peche durable|mode d.{0,3
 /** Texte d'un ingrédient ramené au français pour les catégories d'étiquetage étrangères, orthographe unifiée. */
 function preparer(texte, rules) {
   let t = norm(texte).replace(/\*/g, '').replace(/sous ?-? ?produit/g, 'sous-produit').replace(/^[\s.,;:·•–-]+|[\s.;:]+$/g, '');
-  if (t === 'zucker') return 'sucres'; // en allemand, la catégorie « sucres » s'écrit au singulier
+  // « Zucker » (la catégorie « sucres » s'écrit au singulier en allemand), « Korn » (céréales) : seulement quand le mot forme toute la ligne
+  if (rules.displayFrMotSeul?.[t]) return norm(rules.displayFrMotSeul[t]);
   for (const [mot, traduit] of Object.entries(rules.displayFr || {})) {
     const w = norm(mot);
     if (w.length > 4 && t.includes(w) && hasWord(t, w)) t = t.replace(w, norm(traduit));
@@ -107,7 +108,26 @@ const NOTE_BIO = /^(\d+ ?° ?)?((les )?ingredients? |produits? )?(issus?|provena
 // 26/12 : répartition du paquet (« 1° Contenu total dans le produit : 1,6 % de bœuf », « Composition type : 80 % de croquettes en forme de cube ») : rien n'est un ingrédient de plus
 const REPARTITION = /^(\d+ ?° ?)?((contenu|teneur|quantite) totale?|composition type|repartition)\b/;
 const ARGUMENT = /\b(cliniquement|scientifiquement|prouvee?s?|recommandee?s? par|veterinaires?|favorise(nt)?|contribue(nt)? a|assimilation|a l'interieur comme|clinically|scientifically|proven|recommended by|klinisch|wissenschaftlich|clinicamente|scientificamente)\b/;
-const FORME_CROQUETTES = /^croquettes?( (en forme d[a-z' ]+|rondes?|carrees?|fourrees?|croquantes?))?$/;
+// 26/12 (après-midi) : consignes de l'emballage, type d'aliment et arguments de vente recopiés dans la liste,
+// en anglais, allemand, italien, espagnol et français (« Trocken lagern », « feed up to 2 chews per week »,
+// « Alimento completo per gatti adulti », « car ils réduisent la formation du tartre »). Jamais un ingrédient,
+// et l'appli ne reprend pas un effet annoncé par la marque (règlement (CE) n° 767/2009, art. 13).
+const CONSIGNE = new RegExp([
+  // conservation et service
+  '\\b(trocken|kuhl) (und trocken )?lagern\\b', '\\bvor (warme|hitze|sonne)', '\\bnach dem offnen\\b', '\\bverbrauchen\\b', '\\bsollte immer\\b', '\\bmindesthaltbar', '\\bbezugsnummer\\b', '^siehe (vorderseite|ruckseite|packung|boden|deckel)\\b',
+  '^(best before|see (front|back|base|lid)|a consommer de preference|voir (face|dessous|couvercle))\\b',
+  '^(bitte|futtern sie|reduzieren sie|reduzierung der|stets |als belohnung|tun sie|sie erfullt|es sind \\d)',
+  '\\b(store|keep) (in|out|away|bags?|cool|dry)\\b', '\\bcool and dry\\b', '\\bwithin \\d+ days?\\b', '^(feed|use each|wash hands|serve|not to be used|not suitable)\\b',
+  '\\b(fresh|clean) drinking water\\b', '\\bas a (treat|reward)\\b', '\\bnormal diet\\b',
+  '^(servire|lasciare|conservare|somministrare)\\b', '\\bacqua (fresca|pulita)\\b', '\\bridott[ao] di conseguenza\\b',
+  '^(conservar|puedes|mantiene|son (el|ideales))\\b', '\\b(costillas|sobrepeso|silueta|condiciones climatologicas)\\b',
+  // type d'aliment (déjà donné ailleurs sur la fiche)
+  '\\b(complementary|complete) (pet )?(feed|food)\\b', '^(alimento|aliments?) (completo|complementar[a-z]*|complet[a-z]*)\\b',
+  '\\b(allein|erganzungs|einzel)futtermittel\\b', '\\bvoll ?- ?nahrung\\b', '\\bvollnahrung\\b',
+  // arguments de vente et effets annoncés
+  '\\breduisent\\b', '\\btartre\\b', '\\ballergic reaction\\b', '\\bglossy coat\\b', '\\bdental societ', '\\bernahrungsphysiologisch', '\\bfrescor\\b', '\\bapetitosidad\\b', '\\bsecreto de\\b',
+].join('|'));
+const FORME_CROQUETTES =/^croquettes?( (en forme d[a-z' ]+|rondes?|carrees?|fourrees?|croquantes?))?$/;
 
 const propre = (s) => String(s).replace(/\*/g, '').replace(/\s+/g, ' ').replace(/^[\s.,;:·•–-]+|[\s.,;:]+$/g, '').trim();
 
@@ -146,7 +166,7 @@ export function lireComposition(p, famille, espece, rules, sources = {}) {
     // Phrase d'emballage (consigne, argument de la marque) : ni un ingrédient, ni un texte que l'appli reprend
     if (hors.split(/\s+/).length > L.motsMax || /\b(nous|vous|votre|surveillez|veillez|always|your)\b/i.test(hors)) continue;
     // 26/12 : argument de la marque recopié dans la liste (« Action cliniquement prouvée », « recommandée par les vétérinaires ») : l'appli ne le reprend jamais
-    if (ARGUMENT.test(norm(hors))) continue;
+    if (ARGUMENT.test(norm(hors)) || CONSIGNE.test(norm(hors))) continue;
     const n = preparer(texte, rules);
     // Fleur nommée en anglais : son nom français d'abord, le nom de l'étiquette entre parenthèses
     // Nom anglais lu sur le texte de l'étiquette, avant les traductions de `displayFr` (« aspen » y devient « tremble » pour les litières)

@@ -41,7 +41,8 @@ test('premier ingrédient non reconnu : pas de note plutôt qu\'un reproche', ()
 });
 
 test('premier ingrédient en croate reconnu, mais liste trop peu comprise : pas de note (23/12)', () => {
-  const r = chien('Meso i prerađevine životinjskog podrijetla 85%, povrće');
+  // (26/12 : « povrće » et la catégorie entière sont lus depuis la 2.40 ; le test garde des mots croates encore inconnus)
+  const r = chien('Meso 85%, kukuruz, pšenica, repa');
   assert.equal(r.status, 'insufficient');
   assert.deepEqual(r.missing, ['lecture']);
 });

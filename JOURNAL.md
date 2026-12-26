@@ -2483,3 +2483,29 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
 ### À faire par Chloé
 - Rien de nouveau.
+
+## 26 décembre 2026, 16 h 05 (séance programmée de 15 h 47) — Consignes de l'emballage plus lues comme des ingrédients, étiquettes du nord et de l'est de l'Europe
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Déploiement de 12 h 58 réussi. Phase A : il ne reste que le rapport final du 31/12.
+### Constat
+- Relevé sur 2 400 fiches réelles parmi les plus scannées de 11 pays (France, Allemagne, Belgique, Royaume-Uni, Italie, Espagne, Suisse, Pologne, Portugal, Norvège, Autriche), Open Pet Food Facts.
+- **Défauts trouvés** :
+  - Des consignes de l'emballage restaient affichées comme ingrédients « que nous ne connaissons pas encore » : « Trocken lagern und vor Wärme schützen », « feed up to 2 chews per week », « Servire a temperatura ambiente », « Mindesthaltbarkeitsdatum », « Siehe Vorderseite »… Même chose pour le type d'aliment (« Alimento completo per gatti adulti », « complementary pet food for adult dogs »).
+  - **Effets annoncés par la marque repris tels quels** dans la liste : « car ils réduisent la formation du tartre et de la plaque », « glossy coat », « Has nothing in it that would cause a allergic reaction ». C'est contraire à la consigne sur les allégations (règlement (CE) n° 767/2009, art. 13).
+  - Les catégories légales en norvégien, polonais, portugais et croate (« Kjøtt og animalske biprodukter », « mięso i produkty pochodzenia zwierzęcego », « Korn », « cereais ») n'étaient pas reconnues.
+  - Vu sur la capture « Tasty minis » (Pedigree, en polonais) : **« Pas de sucre ajouté » alors que la liste contient « cukry » (sucres)**. Le mot n'était pas dans la liste des sucres. Le produit était aussi noté comme un aliment complet alors que ce sont des friandises.
+### Fait (méthode 2.40-provisoire)
+- `composition.js` : consignes de conservation et de service, type d'aliment et effets annoncés écartés de la liste, en allemand, anglais, italien, espagnol et français (`CONSIGNE`). Un vrai ingrédient comme « Trinkwasser » (eau) ou « fresh water » reste lu.
+- `rules.js` : catégories légales en norvégien, danois, suédois, polonais, portugais et croate traduites, comptées comme noms vagues. Nouveau réglage `displayFrMotSeul` (« Korn », « Zucker » traduits seulement quand le mot forme toute la ligne, l'ancien cas « Zucker » était écrit en dur dans le code). Sucres reconnus en polonais, norvégien, portugais et croate. « Tasty minis », « przysmak(i) », « godbit(er) » rangés en friandises.
+- `normalize.js` : « Nom d'origine, en norvégien » s'affiche (la langue `nb` manquait).
+- Entrée 2.40 dans l'historique de la page Méthode.
+### Vérifié
+- Avant / après sur les 2 400 fiches (493 avec une liste), sans profil : 60 fiches mieux lues, aucune ligne reconnue perdue. Aucune note ni alerte existante ne change. 7 produits jusque-là sans note en reçoivent une, cohérente avec la même gamme en anglais (Dreamies en norvégien 33, en anglais 35). Tasty minis : 51/100 avec « Sucre ajouté » en point de vigilance.
+- 670 tests (8 nouveaux, `test/consignes-categories-nord.test.js`, qui échouent sans la correction, et un ancien test croate qui garde des mots encore inconnus). Build sans avertissement, vocabulaire conforme, accessibilité (axe-core) sans problème.
+- Fiches Dreamies en norvégien, Dreamies en allemand et Tasty minis capturées en 390 et 1280 px, et page Méthode : rien de coupé, pas de débordement, aucune erreur. Pas de relecture indépendante (changement limité à la lecture des listes).
+### Décisions
+- Les phrases écartées ne sont pas remplacées par un message : la fiche n'affiche que de vrais ingrédients.
+- Une fiche sans nom lisible (Dreamies en allemand, « Produit sans nom ») reste ainsi : la base n'a pas de nom pour ce code.
+### Prochaine tâche
+- Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau.

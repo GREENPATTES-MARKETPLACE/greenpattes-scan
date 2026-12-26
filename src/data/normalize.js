@@ -97,7 +97,7 @@ export function cleanName(n) {
 }
 
 // Langues des noms de produits les plus fréquentes dans les bases ouvertes (affichage seulement)
-export const LANGUES = { en: 'anglais', nl: 'néerlandais', de: 'allemand', es: 'espagnol', it: 'italien', pt: 'portugais', pl: 'polonais', cs: 'tchèque', sv: 'suédois', da: 'danois', fi: 'finnois', hu: 'hongrois', ro: 'roumain', el: 'grec', bg: 'bulgare', hr: 'croate', sk: 'slovaque', sl: 'slovène', lt: 'lituanien', lv: 'letton', et: 'estonien', ja: 'japonais', zh: 'chinois', ru: 'russe', tr: 'turc' };
+export const LANGUES = { en: 'anglais', nl: 'néerlandais', de: 'allemand', es: 'espagnol', it: 'italien', pt: 'portugais', pl: 'polonais', cs: 'tchèque', sv: 'suédois', da: 'danois', nb: 'norvégien', no: 'norvégien', nn: 'norvégien', fi: 'finnois', hu: 'hongrois', ro: 'roumain', el: 'grec', bg: 'bulgare', hr: 'croate', sk: 'slovaque', sl: 'slovène', lt: 'lituanien', lv: 'letton', et: 'estonien', ja: 'japonais', zh: 'chinois', ru: 'russe', tr: 'turc' };
 
 /** Nom nettoyé ; réduit à un seul mot par le nettoyage (« Nutriprotect Emballage… »), il est complété par la dénomination de l'étiquette. */
 function nomLisible(name, denomination) {
