@@ -18,7 +18,7 @@ const attendus = {
   'gedroogde appels': 'fruit', 'kiwi': 'fruit',
   'wortelen': 'legume', 'gedroogde tomaat': 'legume',
   'eend': 'viande', 'honing': 'sucre',
-  'leverhydrolysaat': 'hydrolysat-animal', 'tierisches Fett': 'graisse-animale',
+  'leverhydrolysaat': 'hydrolysat-animal', 'tierisches Fett': 'cat-graisse-animale',
   'groente': 'cat-legumes', 'producten van plantaardige oorsprong': 'cat-sousveg', 'melk en melkbijproducten': 'cat-lait',
   'crustacés': 'cat-mollusques', 'beurre de cacahuètes': 'graines-ol',
 };

@@ -49,7 +49,7 @@ test('Extrait ou pépins de raisin : pas de point de vigilance pour le chat', ()
 
 test('Méthode 2.36 dans l\'historique, une seule fois, et version à jour', () => {
   assert.equal(rules.changelog.filter((h) => h.version === '2.36-provisoire').length, 1);
-  assert.equal(rules.version, '2.36-provisoire');
+  assert.ok(rules.version >= '2.36-provisoire');
 });
 
 test('Carte « points de vigilance » : n\'écrit pas « toxique pour le chat » pour le cacao', async () => {

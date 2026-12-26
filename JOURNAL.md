@@ -2412,3 +2412,25 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
 ### À faire par Chloé
 - Rien de nouveau.
+
+## 26 décembre 2026, 7 h 45 (séance programmée de 6 h 49) — « Protéines animales » et « graisses animales » sans nom d'animal : des noms vagues
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Déploiement de 4 h 57 réussi. Phase A : il ne reste que le rapport final du 31/12.
+### Constat
+- Point laissé en attente le 25/12. « Protéines animales », « graisses animales », « animal fat », « Tierfett », « grassi animali », « proteine animali idrolizzate » ne disent pas de quel animal ils viennent, mais comptaient comme des noms précis. La fiche pouvait donc dire « Étiquette claire : ingrédients appelés par leur nom ». C'était la même incohérence que « protéines végétales » avant la version 2.32.
+- Relevé sur 1 207 fiches réelles parmi les plus scannées de 7 pays (Open Pet Food Facts) : 13 « graisses animales », 13 « proteine animali idrolizzate », 7 « grassi animali », 5 « animal fat », 5 « grasas animales », 4 « Tierfett »…
+### Fait (méthode 2.37-provisoire)
+- `ingredients.js` : deux familles, « Protéines animales » et « Graisse animale », lues avant les entrées précises, en français, anglais, allemand, italien, espagnol et néerlandais. Texte : « L'étiquette ne dit pas de quel animal elles viennent. » Même source que les autres matières premières (règlement (UE) n° 68/2013). Un animal nommé (« graisse de poulet », « farine de saumon », « Geflügelfett ») reste un nom précis. Un animal donné entre parenthèses (« graisses animales (volaille) ») compte en partie, comme pour les autres familles.
+- Rien ne change pour les allergies : ces mots restent signalés « à vérifier ».
+- Entrée 2.37 dans l'historique de la page Méthode.
+### Vérifié
+- Avant / après sur les 1 207 fiches, sans profil, chien et chat : 20 fiches mieux lues. 4 notes changent de 1 ou 2 points : Companino expert sensitive 95 → 93, Croquettes bœuf chat stérilisé (3222270494083) 99 → 98, Royal Canin Sterilised 93 → 92, Ultima Système urinaire 99 → 98. Aucune alerte ne change.
+- 636 tests (32 nouveaux, `test/proteines-animales.test.js`, dont 21 échouent sans la correction, et 3 anciens tests mis à jour pour le nouvel identifiant). Build sans avertissement, vocabulaire conforme, accessibilité (axe-core) sans problème.
+- Fiches Royal Canin Sterilised et Companino (données réelles) capturées en 390 et 1280 px, liste « Ce qu'il y a dedans » ouverte : « Graisse animale · On ne sait pas exactement ce que c'est », rien de coupé, pas de débordement, aucune erreur. Pas de relecture indépendante (changement limité à des noms d'ingrédients).
+### Décisions
+- Je n'ai pas eu besoin de relire le catalogue européen : qu'un nom soit permis par la loi ne dit pas s'il est précis. « Céréales » est permis et compte déjà comme vague. La règle porte sur ce que l'étiquette dit au propriétaire.
+- Petite limite connue, laissée telle quelle : une parenthèse qui ne contient qu'un mot de préparation (« tierisches Protein (hydrolysiert) ») compte comme une précision partielle, comme pour les autres familles. À revoir si besoin.
+### Prochaine tâche
+- Vu sur la capture Royal Canin : « Hydrolysat de protéines riz » est rangé avec le riz et dit « Apporte de l'énergie ». Un hydrolysat de protéines apporte surtout des protéines. À corriger à la prochaine séance.
+- Puis améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau.

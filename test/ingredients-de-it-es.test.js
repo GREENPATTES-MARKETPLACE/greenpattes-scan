@@ -16,7 +16,7 @@ const attendus = {
   'Rübentrockenschnitzel': 'betterave', 'pulpa de remolacha': 'betterave',
   'Brühe': 'bouillon', 'brodo di trota': 'bouillon',
   'Leber': 'abats', 'Putenherzen': 'abats', 'Pansen': 'abats', 'fegato di pollo': 'abats', 'cuore di manzo': 'abats', 'hígado': 'abats',
-  'Tierfett': 'graisse-animale', 'grasso di pollo': 'graisse-animale', 'grasa animal': 'graisse-animale',
+  'Tierfett': 'cat-graisse-animale', 'grasso di pollo': 'graisse-animale', 'grasa animal': 'cat-graisse-animale',
   'olio di girasole': 'huile-vegetale', 'Kokosnussöl': 'huile-vegetale', 'aceite de girasol': 'huile-vegetale',
   'semi di lino': 'lin', 'linaza': 'lin',
   'Kartoffelstärke': 'amidon', 'amido di mais': 'amidon', 'almidón de guisante': 'amidon',
