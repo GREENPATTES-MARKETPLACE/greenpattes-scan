@@ -2509,3 +2509,24 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
 ### À faire par Chloé
 - Rien de nouveau.
+
+## 26 décembre 2026, 19 h 35 (séance programmée de 18 h 49) — Produits sans nom : nom saisi dans une autre langue repris
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Déploiement de 16 h 02 réussi. Phase A : il ne reste que le rapport final du 31/12.
+### Constat
+- Tour visuel de l'appli construite en 390 et 1280 px (accueil, recherche « royal », classements, compte, Premium, favoris, scanner, aide, deux fiches) : rien de coupé, pas de débordement, aucune erreur dans la page.
+- Relevé des 500 fiches les plus scannées en France (Open Pet Food Facts) : 52 s'affichaient « Produit sans nom ». Pour 6 d'entre elles, la base a pourtant un nom, saisi seulement en italien, espagnol ou polonais (« whiskas pollo crocchette », « última cat esterilizado salmón ») ou en nom abrégé (« Chat barquette terrinne lapin petits pois »). L'appli ne demandait pas ces champs.
+- Piste écartée : deviner l'espèce par la marque (Canaillou, Carnilove, Friskies…). Les bases montrent que ces marques font des produits pour chiens et pour chats. Ce serait affirmer sans être sûr.
+### Fait
+- `products.js` : les noms en allemand, italien, espagnol, néerlandais, portugais et polonais et le nom abrégé sont demandés aux bases.
+- `normalize.js` : quand il n'y a ni nom principal, ni nom français ou anglais, ni dénomination, le nom dans une autre langue est repris, avec « Nom d'origine, en italien » sur la fiche. Un nom qui est en fait en français n'a pas de mention de langue. Le nom sert aussi à lire l'espèce.
+- Pas de changement de méthode (aucune note ne change).
+### Vérifié
+- Sur les 52 fiches sans nom : 6 ont maintenant un nom, dont 3 avec l'espèce reconnue (chat). Elles restent sans note (pas de liste ni d'analyse), ce qui est juste.
+- 676 tests (6 nouveaux, `test/nom-autre-langue.test.js`, dont 4 échouent sans la correction). Build sans avertissement, vocabulaire conforme.
+- Fiches Whiskas (nom en italien) et Canaillou (nom abrégé) capturées en 390 et 1280 px : nom, « Nom d'origine, en italien », icône du chat, rien de coupé, aucune erreur. Pas de relecture indépendante (changement limité au nom affiché).
+### Décisions
+- La clé de la copie locale des fiches n'a pas changé : une fiche sans nom déjà enregistrée sur un téléphone se met à jour d'elle-même sous une semaine.
+### Prochaine tâche
+- Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau.

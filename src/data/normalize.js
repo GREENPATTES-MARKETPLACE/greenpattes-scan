@@ -108,6 +108,9 @@ function nomLisible(name, denomination) {
   return `${nom}, ${den.charAt(0).toLowerCase()}${den.slice(1)}`;
 }
 
+// Ordre de lecture des noms dans d'autres langues (les plus fréquentes dans les bases ouvertes, en Europe)
+const AUTRES_LANGUES_NOM = ['de', 'it', 'es', 'nl', 'pt', 'pl'];
+
 export function normalizeOff(raw, source = 'opff') {
   if (!raw) return null;
   const n = raw.nutriments || {};
@@ -120,11 +123,14 @@ export function normalizeOff(raw, source = 'opff') {
   const nomFr = first(utile(raw.product_name_fr), langue === 'fr' ? utile(raw.product_name) : undefined);
   // (langue inconnue : on garde le nom principal, qui peut être français)
   const nomEn = nomFr || !langue ? undefined : first(raw.product_name_en, langue === 'en' ? raw.product_name : undefined);
-  const name = first(nomFr, nomEn, utile(raw.product_name), raw.generic_name_fr, raw.generic_name, raw.abbreviated_product_name_fr);
+  const nomPrincipal = first(nomFr, nomEn, utile(raw.product_name), raw.generic_name_fr, raw.generic_name, raw.abbreviated_product_name_fr);
+  // Aucun de ces noms : nom saisi dans une autre langue (« whiskas pollo crocchette » en italien), puis nom abrégé
+  const autre = nomPrincipal ? null : AUTRES_LANGUES_NOM.find((l) => utile(raw[`product_name_${l}`]));
+  const name = first(nomPrincipal, autre ? raw[`product_name_${autre}`] : undefined, utile(raw.abbreviated_product_name));
   // Langue du nom affiché quand elle n'est pas le français (la fiche le signale : « Nom en néerlandais »)
   // La langue enregistrée dans la base est parfois fausse : un nom qui contient ces mots est en français
   const francais = /(^|[^a-zà-ÿ])(shamp(oo|o)ing|chiens?|chats?|chatons?|chiots?|pour|avec|sans|croquettes?|p[âa]t[ée]es?|liti[èe]re|poulet|b(oe|œ)uf|saumon|friandises?)(?=$|[^a-zà-ÿ])/i.test(name || '');
-  const nameLang = nomFr || francais || !name || name === raw.generic_name_fr || name === raw.abbreviated_product_name_fr ? '' : nomEn ? 'en' : (/^[a-z]{2}$/.test(langue) && langue !== 'fr' ? langue : '');
+  const nameLang = autre ? (francais ? '' : autre) : nomFr || francais || !name || name === raw.generic_name_fr || name === raw.abbreviated_product_name_fr ? '' : nomEn ? 'en' : (/^[a-z]{2}$/.test(langue) && langue !== 'fr' ? langue : '');
   const ingredientsText = first(raw.ingredients_text_fr, raw.ingredients_text, raw.ingredients_text_en);
   const analysis = {
     protein: positive(pick('crude-protein', 'proteins')),

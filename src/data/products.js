@@ -23,7 +23,9 @@ const API = [
   { source: 'opf', base: 'https://world.openproductsfacts.org' },
 ];
 const CHAMPS = [
-  'code', 'lang', 'product_name', 'product_name_fr', 'product_name_en', 'generic_name', 'generic_name_fr', 'abbreviated_product_name_fr', 'brands', 'quantity',
+  'code', 'lang', 'product_name', 'product_name_fr', 'product_name_en', 'generic_name', 'generic_name_fr', 'abbreviated_product_name_fr',
+  // Nom dans une autre langue quand la fiche n'a ni nom principal, ni nom français ou anglais (26/12)
+  'product_name_de', 'product_name_it', 'product_name_es', 'product_name_nl', 'product_name_pt', 'product_name_pl', 'abbreviated_product_name', 'brands', 'quantity',
   'image_front_small_url', 'image_front_url', 'categories', 'categories_tags', 'ingredients_text', 'ingredients_text_fr', 'ingredients_text_en',
   'additives_tags', 'nutriments', 'labels', 'labels_tags', 'packaging', 'packaging_text_fr', 'packaging_tags', 'origins', 'manufacturing_places',
   'manufacturing_places_tags', 'nutrition',
