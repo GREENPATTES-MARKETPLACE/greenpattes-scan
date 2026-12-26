@@ -2413,7 +2413,7 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 ### À faire par Chloé
 - Rien de nouveau.
 
-## 26 décembre 2026, 7 h 15 (séance programmée de 6 h 49) — « Protéines animales » sans nom d'animal, protéines de plantes hydrolysées
+## 26 décembre 2026, 7 h 00 (séance programmée de 6 h 49) — « Protéines animales » sans nom d'animal, protéines de plantes hydrolysées
 Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Déploiement de 4 h 57 réussi. Phase A : il ne reste que le rapport final du 31/12.
 ### Constat
 - Point laissé en attente le 25/12. « Protéines animales », « graisses animales », « animal fat », « Tierfett », « grassi animali », « proteine animali idrolizzate » ne disent pas de quel animal ils viennent, mais comptaient comme des noms précis. La fiche pouvait donc dire « Étiquette claire : ingrédients appelés par leur nom ». C'était la même incohérence que « protéines végétales » avant la version 2.32.
