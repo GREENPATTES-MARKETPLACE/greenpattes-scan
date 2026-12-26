@@ -2413,7 +2413,7 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 ### À faire par Chloé
 - Rien de nouveau.
 
-## 26 décembre 2026, 7 h 45 (séance programmée de 6 h 49) — « Protéines animales » et « graisses animales » sans nom d'animal : des noms vagues
+## 26 décembre 2026, 7 h 15 (séance programmée de 6 h 49) — « Protéines animales » sans nom d'animal, protéines de plantes hydrolysées
 Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Déploiement de 4 h 57 réussi. Phase A : il ne reste que le rapport final du 31/12.
 ### Constat
 - Point laissé en attente le 25/12. « Protéines animales », « graisses animales », « animal fat », « Tierfett », « grassi animali », « proteine animali idrolizzate » ne disent pas de quel animal ils viennent, mais comptaient comme des noms précis. La fiche pouvait donc dire « Étiquette claire : ingrédients appelés par leur nom ». C'était la même incohérence que « protéines végétales » avant la version 2.32.
@@ -2429,8 +2429,12 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 ### Décisions
 - Je n'ai pas eu besoin de relire le catalogue européen : qu'un nom soit permis par la loi ne dit pas s'il est précis. « Céréales » est permis et compte déjà comme vague. La règle porte sur ce que l'étiquette dit au propriétaire.
 - Petite limite connue, laissée telle quelle : une parenthèse qui ne contient qu'un mot de préparation (« tierisches Protein (hydrolysiert) ») compte comme une précision partielle, comme pour les autres familles. À revoir si besoin.
+### Deuxième correction de la séance (même version 2.37)
+- Vu sur la capture Royal Canin : « Hydrolysat de protéines riz » (sans « de ») était rangé avec le riz, avec « Apporte de l'énergie ».
+- En cherchant, **défaut de fiabilité plus grave** : « hydrolysed rice protein », « hydrolyzed wheat protein », « hydrolysed pea protein », « protéine de pomme de terre hydrolysée » étaient rangés en **protéines animales** (l'exclusion des plantes ne connaissait pas « rice », « potato », « pomme de terre », « wheat »). Conséquences : pour un chat, un hydrolysat de riz en premier comptait comme « Un ingrédient animal en premier », et une recette sans viande pouvait échapper à l'avertissement « Aucun ingrédient animal ».
+- Fait : exclusion complétée (riz, blé, maïs, soja, pois, lupin, pomme de terre en plusieurs langues), « protéines riz » sans « de » reconnu, protéines de blé et de maïs en anglais rangées avec les protéines de plantes. Entrée 2.37 complétée.
+- Vérifié : avant / après sur les 1 207 fiches, aucune note ni alerte ne change (les 3 fiches concernées n'ont pas ce cas en premier ingrédient). 650 tests (14 nouveaux, `test/hydrolysats-vegetaux.test.js`, dont 8 échouent sans la correction). Build sans avertissement, vocabulaire conforme. Fiche Royal Canin Sterilised capturée en 390 et 1280 px : « Hydrolysat de protéines riz · Apporte des protéines », rien de coupé, pas de débordement, aucune erreur.
 ### Prochaine tâche
-- Vu sur la capture Royal Canin : « Hydrolysat de protéines riz » est rangé avec le riz et dit « Apporte de l'énergie ». Un hydrolysat de protéines apporte surtout des protéines. À corriger à la prochaine séance.
-- Puis améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
+- Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
 ### À faire par Chloé
 - Rien de nouveau.
