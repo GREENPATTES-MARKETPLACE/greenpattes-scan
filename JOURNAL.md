@@ -2636,3 +2636,28 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
 ### À faire par Chloé
 - Rien de nouveau.
+
+## 27 décembre 2026, 10 h 35 (séance programmée de 9 h 47) — Titre « Nutritional additives » plus lu comme un ingrédient, huile d'algue, crevettes et cretons
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Déploiement de 7 h 00 réussi. Phase A : il ne reste que le rapport final du 31/12.
+### Constat
+- Relevé de 1 900 fiches parmi les plus scannées en France, Belgique, Suisse, Royaume-Uni, Italie et Allemagne (Open Pet Food Facts), 454 avec une liste : 197 lignes non reconnues sur 3 228, presque toutes du texte mal lu sur les photos.
+- **Défauts trouvés** :
+  - « NUTRITIONAL ADDITIVES (per kg) : » (Wellness Core, 6 fiches) : le mot « nutritional » restait affiché comme un ingrédient inconnu. Même risque avec « ernährungsphysiologische Zusatzstoffe ».
+  - « Huile d'algue » était décrite comme « une algue séchée et broyée ». C'est faux. « Algal oil » n'était pas reconnu.
+  - Inconnus courants : « prawn » (crevette), « Grieben » (cretons), « cicoria » (chicorée), « mint », « Aromen », catégories italiennes « derivati vegetali » et « molluschi e crostacei ».
+### Fait (méthode 2.45-provisoire)
+- `rules.js` : réglage `intituleAdditifsAvant` (qualificatif placé avant le titre des additifs, en anglais et en allemand). Catégorie « derivati vegetali » traduite et comptée comme nom vague. Entrée 2.45 dans l'historique de la page Méthode.
+- `composition.js` : le titre des additifs englobe ce qualificatif.
+- `ingredients.js` : nouvelle entrée « Huile d'algue » (huile tirée de micro-algues, source règlement (UE) n° 68/2013). Mots ajoutés aux entrées existantes (crevettes, cretons, chicorée, menthe, arômes, mollusques et crustacés).
+### Vérifié
+- Avant / après sur les 1 900 fiches : 197 → 176 lignes inconnues. Aucune note, aucun statut, aucune alerte ne change.
+- 712 tests (7 nouveaux, `test/titres-additifs-huile-algue.test.js`, dont 5 échouent sans la correction). Build sans avertissement, vocabulaire conforme.
+- Fiches Purely Paté Chicken et Cashida Selection junior (données réelles) et page Méthode capturées en 390 et 1280 px : 4 ingrédients justes au lieu de 5, « Grieben » expliqué, rien de coupé, pas de débordement, aucune erreur. Pas de relecture indépendante (changement limité à la lecture des listes).
+### Décisions
+- « Insuline (0,1 %) » sur une friandise (sans doute « inuline » mal écrit) reste inconnu : on ne devine pas.
+- « MSM » reste inconnu : pas de texte sourcé et sans allégation pour l'instant.
+- À regarder plus tard : Cashida Selection junior (Lidl) dit « nous ne savons pas évaluer le premier ingrédient pour cet animal » alors que « Geflügelfleisch » est reconnu (la fiche reste sans note de toute façon, les taux manquent).
+### Prochaine tâche
+- Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau.

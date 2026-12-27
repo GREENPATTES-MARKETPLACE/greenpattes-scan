@@ -10,7 +10,8 @@ export function separerAdditifs(texte, rules) {
   const plie = [...t].map((c) => c.normalize('NFD').toLowerCase()[0]).join('');
   const L = rules.composition.lecture;
   // « Additifs » doit être un intitulé (suivi de « : », d'une unité ou d'un sous-titre), pas « sans additifs »
-  const m = plie.match(new RegExp(`(^|[^a-z])(?:${L.intituleAdditifs})\\s*(?=[:(/]|nutritionnels|technologiques|sensoriels|par kg|mg)`));
+  const avant = L.intituleAdditifsAvant ? `(?:(?:${L.intituleAdditifsAvant})\\s+)?` : '';
+  const m = plie.match(new RegExp(`(^|[^a-z])${avant}(?:${L.intituleAdditifs})\\s*(?=[:(/]|nutritionnels|technologiques|sensoriels|par kg|mg)`));
   if (!m || /\b(sans|without|no|ohne)\s*$/.test(plie.slice(0, m.index + m[1].length))) return { composition: t, additifs: '' };
   const debut = m.index + m[1].length;
   const suite = plie.slice(debut + 8).search(new RegExp(`\\b(?:${L.finAdditifs})\\b`));
