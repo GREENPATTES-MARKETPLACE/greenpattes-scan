@@ -2731,3 +2731,26 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
 ### À faire par Chloé
 - Rien de nouveau.
+
+## 27 décembre 2026, 22 h 05 (séance programmée de 21 h 47) — Étiquettes en norvégien, suédois et danois mieux lues
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Déploiement de 18 h 57 réussi. Phase A : il ne reste que le rapport final du 31/12.
+### Constat
+- Relevé de 290 fiches parmi les plus scannées en Suède, Norvège, Danemark et Finlande (Open Pet Food Facts), 82 avec une liste : 189 lignes non reconnues sur 571. Les ingrédients courants (« kylling », « laks », « kyllinglever », « fiskemel », « bruddris », « gjær », « solsikkeolje ») et plusieurs catégories (« oljor och fetter », « grönsaker », « ägg och äggprodukter ») n'étaient pas lus.
+- « Varav 14 % lever » (« dont 14 % de foie ») était compté comme un ingrédient de plus.
+- Le raisin et le chocolat écrits en norvégien, suédois ou danois (« rosiner », « russin », « sjokolade », « choklad ») ne donnaient pas d'alerte. L'ail et l'oignon, eux, étaient déjà lus.
+- Relevé de 1 000 fiches modifiées récemment dans le monde : « herbe aux chats » (en français), « Ziege » (chèvre), « Möhrchen » (carottes), « Wildente », « Grünlippmuschel » inconnus.
+### Fait (méthode 2.49-provisoire)
+- `ingredients.js` : mots norvégiens, suédois et danois ajoutés aux entrées existantes. Aucune nouvelle entrée, aucun nouveau texte : explications et sources déjà relues. Garde-fous : « ris de veau » n'est pas du riz, « Ziegenmilch » n'est pas de la viande, « tørket fjørfelever » reste un abat.
+- `rules.js` : catégories dans ces langues (`displayFr`, `vagueIngredients`, `displayFrMotSeul`), raisin et chocolat pour les alertes (mêmes sources), version 2.49 et entrée dans l'historique de la page Méthode.
+- `composition.js` : une ligne qui commence par « varav », « hvorav », « heraf » ou « herav » n'est plus un ingrédient.
+### Vérifié
+- Avant / après sur 1 939 fiches (les 290 du nord, 600 de France, 400 d'Allemagne et 1 000 récentes), sans profil, chien et chat : 189 → 67 lignes inconnues dans le relevé du nord (le reste est surtout du finnois et du texte d'emballage). Aucune alerte ne change. Aucune note ne change sur les fiches déjà notées. Sept fiches sans note en reçoivent une, toutes à 74/100 au plus (liste des substances ajoutées absente ou un ingrédient encore inconnu) : Josera Kattemat, deux pâtés Coop, Carnilove faisan, Mjamjam chèvre, deux Mila's World (dont une soupe à 50/100). J'ai regardé chacune, ingrédient par ingrédient.
+- 734 tests (5 nouveaux, `test/etiquettes-scandinaves.test.js`, tous en échec sans la correction). Build sans avertissement, vocabulaire conforme.
+- Fiches Josera Kattemat et Mila's World (données réelles) et page Méthode capturées en 390 et 1280 px : rien de coupé, pas de débordement. Pas de relecture indépendante (changement limité à la lecture des listes, relecture complète prévue le 30/12).
+### Décisions
+- « Kyllingsaus » (sauce au poulet), « melkebiprodukter » seul, « natriumtripolyfosfat » et les additifs écrits après un titre norvégien (« konserveringsmiddel (kaliumsorbat) ») restent inconnus pour l'instant.
+- Le finnois (« sika », « nauta », « peruna ») n'est pas traité : peu de fiches.
+### Prochaine tâche
+- Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau.
