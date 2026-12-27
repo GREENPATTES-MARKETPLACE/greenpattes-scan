@@ -2704,3 +2704,30 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
 ### À faire par Chloé
 - Rien de nouveau.
+
+## 27 décembre 2026, 19 h 50 (séance programmée de 18 h 47) — Étiquettes en espagnol, portugais et italien mieux lues
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Déploiement de 15 h 58 réussi. Phase A : il ne reste que le rapport final du 31/12.
+### Constat
+- Relevé de 826 fiches parmi les plus scannées en Espagne, au Portugal, en Italie, au Brésil, au Mexique, en Argentine, au Chili et en Colombie (Open Pet Food Facts), 156 avec une liste : 533 lignes non reconnues sur 1 628.
+- **Défauts trouvés** :
+  - Vitamines, minéraux et acides aminés écrits en espagnol ou en portugais (« vitamina K3 », « biotina », « ácido fólico », « cloreto de colina », « DL-metionina », « sulfato ferroso », « sulfato de cobre », « iodato de cálcio », « selenito de sodio ») affichés comme des ingrédients inconnus au lieu d'être rangés avec les substances ajoutées. Même chose pour « ácido propiônico », « extrato de alecrim », « tocoferol », « bentonita ».
+  - Ingrédients courants inconnus : « gordura de frango », « sebo bovino », « grasa de ave », « farinha de vísceras de aves », « farinha de torresmo », « óleo de peixe », « ovo em pó », « fígado de frango », « hidrolisado de fígado », « polpa de beterraba », « levedura », « milho », « cevada », « ervilhas », « sal », « cloreto de sódio / potássio », « fosfato bicálcico », « lignocelulose », « lattuga », « hortelã »…
+  - Catégories italiennes « Pesci e sottoprodotti », « Estratti di proteine vegetali », « grasso di origine animale » pas comptées comme des catégories (Gourmet mon petit : « Pesci e sottoprodotti » était lu comme un poisson nommé).
+  - « vitamina E (acetato de tocoferol) » aurait été compté comme conservateur (tocophérols).
+  - Numéros E écrits avec un tiret (« E-200 ») pas lus.
+### Fait (méthode 2.48-provisoire)
+- `ingredients.js` : mots espagnols, portugais et italiens ajoutés aux entrées existantes (ingrédients, catégories, vitamines, minéraux, acides aminés, conservateurs). Aucune nouvelle entrée, aucun nouveau texte : les explications et les sources restent celles déjà relues. Exception tocophérols étendue à « tocoferol ».
+- `texte.js` : `numerosE` lit « e-200 ».
+- `rules.js` : version 2.48 et entrée dans l'historique de la page Méthode.
+### Vérifié
+- Avant / après sur les 826 fiches, sans profil, chien et chat : 533 → 189 lignes inconnues (le reste est surtout du texte mal lu sur les photos et des bonbons pour humains). Aucune alerte ne disparaît, aucune n'apparaît. Une note change : Gourmet mon petit (Italie) 74 → 72, parce que ses catégories sont maintenant comptées comme des catégories, comme en français. Une fiche sans note (Monge Fresh) passe à « rien de gênant » pour le chien, son dernier inconnu (« Selenio ») étant maintenant lu.
+- Avant / après sur 1 009 fiches parmi les plus scannées en France, Allemagne, Royaume-Uni et Belgique : aucune note, aucune alerte, aucun ingrédient ne change.
+- 729 tests (6 nouveaux, `test/etiquettes-sud.test.js`, dont 4 échouent sans la correction, et contrôle que « bajo en grasa » et « salsa » ne sont pas lus). Build sans avertissement, vocabulaire conforme.
+- Fiches Quatree Life (Brésil) et Gourmet mon petit (Italie), données réelles, et page Méthode capturées en 390 et 1280 px : vitamines et minéraux rangés dans « Ce qui a été ajouté », rien de coupé, pas de débordement, aucune erreur. Pas de relecture indépendante (changement limité à la lecture des listes, relecture complète prévue le 30/12).
+### Décisions
+- « Plasma suíno », « ácido láctico », « xilo-oligosaccaride » restent inconnus : il faudrait un texte précis et sourcé (le texte des FOS parle de chicorée et de betterave, pas du bois).
+- « Complexo de vegetais (farinha de batata-doce, polpa de beterraba…) » est rangé d'après le premier mot reconnu, comme avant.
+### Prochaine tâche
+- Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau.

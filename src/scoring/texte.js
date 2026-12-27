@@ -106,7 +106,7 @@ export const elider = (texte, v) => texte.replace(/\bde \{(name|nom)\}/g, (m, k)
 /** Numéros E écrits sur l'étiquette. « Vitamine E 300 mg » n'est pas l'additif E300. */
 export function numerosE(texteNormalise) {
   const codes = new Set();
-  for (const m of String(texteNormalise).matchAll(/(^|[^a-z0-9])e( ?)(\d{3,4}[a-z]?)(?=$|[^a-z0-9])/g)) {
+  for (const m of String(texteNormalise).matchAll(/(^|[^a-z0-9])e( ?|-)(\d{3,4}[a-z]?)(?=$|[^a-z0-9])/g)) {
     const avant = texteNormalise.slice(Math.max(0, m.index - 14), m.index + m[1].length);
     const apres = texteNormalise.slice(m.index + m[0].length, m.index + m[0].length + 6);
     if (/vit(amin[ea]?s?)?\.?[\s:]*$/.test(avant)) continue; // « vitamine E 300 » (mais « vitamines, E306 » est un autre ingrédient)
