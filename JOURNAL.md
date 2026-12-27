@@ -2661,3 +2661,22 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
 ### À faire par Chloé
 - Rien de nouveau.
+
+## 27 décembre 2026, 13 h 20 (séance programmée de 12 h 49) — Premier ingrédient animal reconnu dans une autre langue, date de la méthode corrigée
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Déploiement de 9 h 53 réussi. Phase A : il ne reste que le rapport final du 31/12.
+### Constat
+- Suite du point noté à la séance de 9 h 47. Cashida Selection junior (Lidl) disait « nous ne savons pas évaluer le premier ingrédient pour cet animal » alors que « Geflügelfleisch » est reconnu comme ingrédient animal. Le contrôle des données manquantes ne regardait que la liste de mots, pas la lecture ingrédient par ingrédient (la grille, elle, la regardait déjà).
+- La page Méthode affichait « Version 2.45-provisoire du 25/12/2026 ». La date n'avait pas suivi depuis la version 2.41.
+### Fait (méthode 2.46-provisoire)
+- `engine.js` : `premierIngredientInconnu` tient compte de la lecture (premier ingrédient du groupe « animal » → on sait l'évaluer).
+- `rules.js` : version 2.46, date 27/12/2026, entrée dans l'historique de la page Méthode.
+### Vérifié
+- Avant / après sur 1 394 fiches parmi les plus scannées en France, Allemagne, Royaume-Uni, Italie, Espagne et Belgique (Open Pet Food Facts), sans profil, chien et chat : 3 fiches changent, toutes déjà sans note. Pansen (Rinderherzen) et Purina One (proteina di pollame) : seule la vraie raison reste (taux manquants). Pedigree Ranchos (texte de photo illisible) : « trop d'ingrédients que l'appli n'arrive pas à lire ». Aucune note, aucune alerte ne change. Cashida : seule la raison « taux de protéines et de graisses manquent » reste.
+- 715 tests (3 nouveaux, `test/premier-ingredient-reconnu.test.js`, dont 2 échouent sans la correction). Build sans avertissement, vocabulaire conforme.
+- Fiche Cashida (données réelles) et page Méthode capturées en 390 et 1280 px : rien de coupé, pas de débordement, date juste. Pas de relecture indépendante (changement limité à la raison affichée sur des fiches sans note).
+### Décisions
+- Un premier ingrédient vraiment inconnu garde « pas de note » pour un carnivore strict (testé).
+### Prochaine tâche
+- Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau.

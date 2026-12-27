@@ -362,8 +362,10 @@ function vigilances(p, speciesId, rules, sources) {
  * Carnivores : premier élément de la liste absent des ingrédients connus, adaptés ou non (« Clementes conservantes… », langue non couverte).
  * L'ingrédient principal est alors inconnu : ni reproche ni point fort possible, donc pas de note.
  */
-function premierIngredientInconnu(p, speciesId, rules) {
+function premierIngredientInconnu(p, speciesId, rules, lecture) {
   if (!/^carnivore/.test(rules.species[speciesId]?.diet || '')) return false;
+  // Premier ingrédient reconnu par la lecture (« Geflügelfleisch ») : on sait l'évaluer, comme dans la grille
+  if (lecture?.premier?.groupe === 'animal') return false;
   const fi = firstIngredientCheck(p, speciesId, rules);
   return Boolean(fi.first) && !fi.ok && !hasAny(fi.first, rules.firstIngredientAutres || []);
 }
@@ -1106,7 +1108,7 @@ function analyser(product, profile, rules, sources) {
   if (need.ingredients && !p.ingredients.length) missing.push('ingredients');
   else if (p.ingredients.length && compositionEstUneAnalyse(p, rules)) missing.push('ingredients');
   else if (p.ingredients.length && (ingredientsIllisibles(p) || (['alimentation', 'friandises'].includes(family) && !lecture.lignes.length))) missing.push('unreadable');
-  else if (need.ingredients && target && ['alimentation', 'friandises'].includes(family) && premierIngredientInconnu(p, target, rules)) missing.push('mainIngredient');
+  else if (need.ingredients && target && ['alimentation', 'friandises'].includes(family) && premierIngredientInconnu(p, target, rules, lecture)) missing.push('mainIngredient');
   if (need.analysis && !need.analysis.every((k) => Number.isFinite(p.analysis[k]))) missing.push('analysis');
   if (need.material) {
     const connus = family === 'litieres' ? findWords(p._prodRaw, rules.litter.materials) : materiauxJouet(p, rules);
