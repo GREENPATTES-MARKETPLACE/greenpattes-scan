@@ -1129,7 +1129,9 @@ function analyser(product, profile, rules, sources) {
   if (family === 'soins' && hasAny(`${p._name} ${p._desc}`, rules.care.ambiance)) missing.splice(0, missing.length, 'ambiance');
   // Aliment complémentaire en petite quantité : aucune grille ne s'applique, quelles que soient les informations présentes
   if (estComplement(p, family, rules)) missing.splice(0, missing.length, 'complement');
-  if (hasAny(p._name, rules.lots?.words || []) && rules.lots.families.includes(family)) missing.unshift('lot');
+  // « Kit & Kaboodle », « Kit Cat » : marques, pas des lots (rules.lots.sauf)
+  const nomLot = (rules.lots?.sauf || []).reduce((t, m) => removeWord(t, norm(m)), p._name);
+  if (hasAny(nomLot, rules.lots?.words || []) && rules.lots.families.includes(family)) missing.unshift('lot');
   if (missing.includes('analysis')) { /* analyse incomplète : pas de jugement de vraisemblance */ }
   else if (['alimentation', 'friandises'].includes(family) && analysisImplausible(p.analysis, rules, knownMoisture(p, rules))) missing.push('implausible');
   else if (family === 'alimentation' && speciesForRules && Number.isFinite(p.analysis.protein) && proteinesInvraisemblables(p, speciesForRules, rules)) missing.push('implausible');

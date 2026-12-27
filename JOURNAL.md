@@ -2604,3 +2604,35 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
 ### À faire par Chloé
 - Rien de nouveau.
+
+## 27 décembre 2026, 7 h 00 (séance programmée de 6 h 49) — Étiquettes d'Amérique du Nord : colorants « Red 40 », ciboule, chardon-marie, mentions « Grain free »
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Déploiement de 3 h 55 réussi. Phase A : il ne reste que le rapport final du 31/12.
+### Constat
+- Relevé de 1 048 fiches parmi les plus scannées aux États-Unis, au Canada, aux Pays-Bas, en Suède, en Tchéquie, en Hongrie, en Roumanie, au Danemark et en Finlande (Open Pet Food Facts) : 405 lignes non reconnues sur 2 741.
+- **Défauts trouvés** :
+  - **Colorants** écrits à l'américaine (« red 40 », « yellow 5 », « blue 2 ») pas reconnus : la fiche Kit & Kaboodle ne disait pas qu'il y a de la tartrazine (E102) et du rouge allura (E129).
+  - **Sécurité** : « scallion » (ciboule, oignon vert) absent des mots de l'alerte ail et oignon du chien et du chat.
+  - « Milk thistle » (chardon-marie, une plante) rangé dans « Lait ou dérivé du lait ».
+  - Mentions « Sugar free », « Soya free », « Gluten free » lues comme des ingrédients : « Sugar free » comptait comme du sucre, « Soya free » comme du soja. Collée au dernier ingrédient (« various sugars Grain free »), la mention faisait aussi perdre l'ingrédient.
+  - Constituants analytiques à l'américaine (« Crude Protein (min) 14 % ») et adresse du fabricant (« contact us: freshpet, p.o. box… ») lus comme des ingrédients.
+  - « Kit & Kaboodle » (marque Purina) rangé parmi les lots à cause du mot « kit » : la fiche disait « Ce lot réunit des produits différents » et « La liste des ingrédients manque ».
+  - « Sodium acid pyrophosphate » décrit comme un phosphate de calcium.
+  - Ingrédients courants inconnus : « soybean meal », kale, beets, celery, cherries, strawberries, papaya, ginger, paprika, chamomile, nori, mushrooms, whiting, mussels, sels de magnésium, cassia gum, carrageen, L-tryptophan, ascorbic acid, vitamin K1, silicon dioxide…
+### Fait (méthode 2.44-provisoire)
+- `ingredients.js` : colorants américains reliés aux numéros E (E102, E110, E129, E132, E133, E127), sans prendre « yellow 5 % » pour un colorant. Mots anglais ajoutés aux entrées existantes (légumes, fruits, plantes, algues, champignons, poissons, minéraux, additifs). « milk thistle » exclu du lait. Phosphates de sodium complétés.
+- `rules.js` : « scallion(s) » dans les mots de l'alerte ail et oignon. Chardon-marie exclu de l'allergie au lait. « Guaranteed analysis » reconnu comme titre des constituants analytiques. `lots.sauf` (« Kit & Kaboodle », « Kit Cat »). Entrée 2.44 dans l'historique de la page Méthode.
+- `composition.js` : mentions « … free » retirées (l'ingrédient collé avant reste lu), « ZERO artificial… » et « are the first four ingredients » écartés, lignes « Crude… », « Moisture… » écartées, adresse coupée aussi après « prepared in », « contact us ».
+- `engine.js` : le repérage des lots utilise `rules.lots.sauf`.
+### Vérifié
+- Avant / après sur les 1 048 fiches, sans profil, chien et chat : 405 → 275 lignes inconnues, aucun ingrédient reconnu perdu (seulement les mentions « … free » et des bouts d'analyse). Trois notes montent (74 → 92, 74 → 80, 74 → 91) parce que tous les ingrédients sont maintenant connus. Aucune alerte ne disparaît.
+- Avant / après sur 1 726 fiches parmi les plus scannées en France, en Allemagne et au Royaume-Uni : deux fiches perdent des bouts d'analyse anglaise, aucune note, alerte ou verdict ne change.
+- 705 tests (9 nouveaux, `test/etiquettes-americaines.test.js`, dont 8 échouent sans la correction). Build sans avertissement, vocabulaire conforme.
+- Fiches Kit & Kaboodle et Acana (données réelles) et page Méthode capturées en 390 et 1280 px : liste des ingrédients affichée, tartrazine et rouge allura nommés, rien de coupé, aucune erreur. Pas de relecture indépendante (changement limité à la lecture des listes).
+### Décisions
+- L'avocat reste signalé seulement pour les espèces de la liste ASPCA (lapin, cheval, oiseaux…), comme avant : pas de nouvelle source lue pour le chien et le chat.
+- « Ground bone », « blood meal », « sodium bisulfate », « lactic acid » restent inconnus : il faudrait un texte précis et sourcé, à faire plus tard.
+- Étiquettes en russe : laissées inconnues (rare en France).
+### Prochaine tâche
+- Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau.

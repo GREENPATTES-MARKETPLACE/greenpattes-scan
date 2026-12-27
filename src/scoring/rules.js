@@ -50,7 +50,7 @@ const HE_INCI_FR = Object.fromEntries(HE_PLANTES.flatMap((pl) => heInci(pl).map(
 const HE_LANGUES = ['ätherisches öl', 'ätherische öle', 'ätherischen ölen', 'olio essenziale', 'oli essenziali', 'aceite esencial', 'aceites esenciales', 'etherische olie', 'etherische oliën', 'óleo essencial', 'óleos essenciais'];
 
 // Ail, oignon et plantes proches (genre Allium). Salgado et al. (2011) nomment l'oignon, l'ail, le poireau et la ciboulette parmi les plus souvent en cause, et rangent l'échalote dans le même genre
-const ALLIUM = ['oignon', 'oignons', 'ail', 'onion', 'garlic', 'poireau', 'poireaux', 'leek', 'knoblauch', 'zwiebel', 'zwiebeln', 'lauch', 'knoflook', 'aglio', 'cipolla', 'cebolla', 'løk', 'lök', 'løg', 'hvitløk', 'vitlök', 'hvidløg', 'ciboulette', 'échalote', 'échalotes', 'echalote', 'echalotes', 'chives', 'chive', 'shallot', 'shallots', 'schnittlauch', 'schalotte', 'schalotten', 'erba cipollina', 'scalogno', 'cebollino', 'chalota', 'bieslook', 'sjalot', 'sjalotten'];
+const ALLIUM = ['oignon', 'oignons', 'ail', 'onion', 'garlic', 'poireau', 'poireaux', 'leek', 'knoblauch', 'zwiebel', 'zwiebeln', 'lauch', 'knoflook', 'aglio', 'cipolla', 'cebolla', 'løk', 'lök', 'løg', 'hvitløk', 'vitlök', 'hvidløg', 'ciboulette', 'échalote', 'échalotes', 'echalote', 'echalotes', 'chives', 'chive', 'shallot', 'shallots', 'scallion', 'scallions', 'schnittlauch', 'schalotte', 'schalotten', 'erba cipollina', 'scalogno', 'cebollino', 'chalota', 'bieslook', 'sjalot', 'sjalotten'];
 
 // Extraits de raisin (arôme, polyphénols), à distinguer du fruit
 const EXTRAITS_RAISIN = ['extrait de raisin', 'extraits de raisin', 'extrait sec de raisin', 'extraits de thé vert et de raisin', 'extrait de thé vert et de raisin', 'extraits de raisin et de thé vert', 'grape extract', 'dry grape extract', 'green tea and grape extract'];
@@ -170,7 +170,7 @@ const TOURNESOL_TRANSFORME = ['huile de tournesol', 'huiles de tournesol', 'tour
 const COMPOSANTS_MELANGE = ['granulés', 'granulé', 'extrudés', 'extrudé'];
 
 export default {
-  version: '2.43-provisoire',
+  version: '2.44-provisoire',
   date: '2026-12-25',
   provisional: true,
   provisionalNotice: 'Méthode provisoire, publique et sourcée : elle peut évoluer. Elle ne remplace pas l\'avis d\'un vétérinaire.',
@@ -219,6 +219,7 @@ export default {
     { version: '2.28-provisoire', date: '2026-12-25', note: 'Allergies : les mots composés allemands et néerlandais sont lus (« Rinderhaut » pour le bœuf, « Frischhuhn » pour le poulet, « Lachsöl » pour le poisson, « Sojaöl », « Volleipulver »), avec leurs faux amis (« Milchsäure » est l\'acide lactique, « Perlhuhn » la pintade, « Buchweizen » le sarrasin, « weizenfrei » veut dire sans blé). Noms des allergènes ajoutés en norvégien, suédois, danois, polonais, tchèque et croate (« kylling », « okse », « wołowina », « janjetina »…), et « granturco », « soybean ». « Geflügelprotein » ou « Fleischprotein » : origine non précisée, à vérifier. Aucune note ne change.' },
     { version: '2.27-provisoire', date: '2026-12-25', note: 'Étiquettes en anglais : « sucrose » compte comme sucre ajouté (saccharose), comme « sucre » ou « sugar ». « Meat & meat by-products », « vegetable protein », « plant protein » et « cereal protein » sont des noms vagues, comme leurs équivalents français. Additifs et ingrédients courants des étiquettes anglaises reconnus (vitamines, minéraux, gommes, acide phosphorique, couleurs, huile de canola…). Une substance ajoutée citée seulement par un nom commercial (« Aubygel TPF 43 ») est dite inconnue : jamais « Excellent » ni « Rien de gênant » dans ce cas.' },
     { version: '2.41-provisoire', date: '2026-12-26', note: 'Fruits à coque reconnus dans la liste des ingrédients (noix, noisettes, amandes, noix de cajou, pistaches, pignons…), en français, anglais, allemand, italien, espagnol et néerlandais. La noix de coco reste un fruit. Les laits tirés d\'une plante (lait de coco, de soja, d\'amande, d\'avoine, de riz) ne sont plus présentés comme du lait d\'animal. Propylène glycol reconnu aussi en espagnol, portugais, allemand, néerlandais, italien et polonais : l\'alerte pour le chat s\'affiche (elle manquait sur une friandise étiquetée en espagnol). Catégories « Fette und Öle », « Pflanzliche Eiweissextrakte », « derivados vegetales » et catégories tchèques reconnues comme noms vagues : une note baisse d\'un point (46 → 45).' },
+    { version: '2.44-provisoire', date: '2026-12-27', note: 'Étiquettes d\'Amérique du Nord mieux lues. Les colorants écrits à l\'américaine sont reconnus comme les numéros E européens (« Red 40 » est le E129, « Yellow 5 » le E102, « Yellow 6 » le E110, ainsi que « Blue 1 », « Blue 2 » et « Red 3 »). La ciboule (« scallion », oignon vert) est signalée comme l\'ail et l\'oignon pour le chien et le chat. « Milk thistle » est le chardon-marie, une plante, et non du lait. Les mentions « Grain free », « Sugar free » ou « Soya free » ne sont plus lues comme des ingrédients (« Sugar free » comptait comme du sucre). Constituants analytiques à l\'américaine (« Crude Protein (min) ») et adresse du fabricant écartés de la liste. Ingrédients reconnus en anglais : « soybean meal », légumes, fruits, plantes, algues, minéraux et additifs. « Kit & Kaboodle » et « Kit Cat » sont des marques, plus des lots. Sur 1 048 produits d\'Amérique du Nord et d\'Europe du Nord et de l\'Est, trois notes montent parce que tous leurs ingrédients sont maintenant connus. Sur 1 726 produits parmi les plus scannés en France, en Allemagne et au Royaume-Uni, aucune note ne change.' },
     { version: '2.43-provisoire', date: '2026-12-27', note: 'Petits animaux : un repas pour « lapin toy » (une taille de race) n\'est plus rangé parmi les jouets, et « Nourriture pour poisson » est reconnu comme fait pour les poissons. Seul, sans « pour », le mot « poisson » reste une saveur. Aucune note existante ne change.' },
     { version: '2.42-provisoire', date: '2026-12-27', note: 'Le refus européen du dioxyde de titane et de l\'éthoxyquine vise l\'alimentation des animaux : il ne s\'applique plus aux shampoings et autres soins (un shampoing pour chien était plafonné à 24/100 à tort). Dans les aliments, le dioxyde de titane est aussi repéré quand il est écrit en anglais, en allemand, en italien ou en espagnol. Couleurs des soins reconnues (mica, dioxyde de titane, numéros CI). « Hundeshampoo », « Katzenshampoo », « champú » rangés dans les soins.' },
     { version: '2.40-provisoire', date: '2026-12-26', note: 'Consignes de l\'emballage recopiées dans la liste plus prises pour des ingrédients, en allemand, anglais, italien et espagnol (« Trocken lagern », « feed up to 2 chews per week », « Servire a temperatura ambiente »), ni le type d\'aliment (« Alimento completo per gatti adulti »). Les effets annoncés par la marque (« réduisent la formation du tartre », « glossy coat ») ne sont jamais repris. Catégories d\'étiquetage lues en norvégien, danois, suédois, polonais, portugais et croate (« Kjøtt og animalske biprodukter », « mięso i produkty pochodzenia zwierzęcego », « Korn », « cereais »), comme noms vagues. Le sucre est reconnu dans ces langues (« cukry », « sukker », « açúcar », « šećer ») : jamais « Pas de sucre ajouté » quand il y en a. « Tasty Minis » (Pedigree) et « przysmaki » (polonais) : des friandises. Sur 2 400 produits réels, 7 produits jusque-là sans note en reçoivent une, aucune note ni alerte existante ne change.' },
@@ -422,7 +423,7 @@ export default {
   negations: { before: ['sans', 'ni', 'non', 'aucun', 'aucune', 'pas de', 'zéro', '0 %', '0%', 'without', 'no'], after: ['free'] },
 
   // Lot de plusieurs produits de familles différentes (« Kit pelage : huile, aliment complémentaire et brosses ») : aucune grille ne s'applique
-  lots: { words: ['kit', 'coffret'], families: ['alimentation', 'friandises', 'soins'] },
+  lots: { words: ['kit', 'coffret'], sauf: ['kit & kaboodle', 'kit and kaboodle', 'kit cat', 'kit kat'], families: ['alimentation', 'friandises', 'soins'] },
 
   // Données minimales pour calculer un score, par famille
   // Lecture automatique ratée de l'étiquette : liste d'ingrédients jugée illisible → pas de score (données insuffisantes)
@@ -431,7 +432,7 @@ export default {
   // Lecture des constituants analytiques imprimés dans le texte de composition (src/scoring/lecture-analyse.js).
   // Motifs comparés au texte en minuscules sans accents. Ce n'est pas une règle de note : seulement la lecture de l'étiquette.
   lectureAnalyse: {
-    intitules: 'constituants?(?: analytiques?)?|composants? analytiques?|analytiques|analytical (?:constituents?|compounds?|components?)|analytische (?:bestanddelen|bestandteile)|componenti analitici|componentes analiticos|constituintes analiticos',
+    intitules: 'constituants?(?: analytiques?)?|guaranteed analysis|composants? analytiques?|analytiques|analytical (?:constituents?|compounds?|components?)|analytische (?:bestanddelen|bestandteile)|componenti analitici|componentes analiticos|constituintes analiticos',
     libelles: {
       protein: 'proteines?|proteins?|proteina|eiwit|rohprotein',
       fat: 'matieres? grasses?|graisses? brutes?|lipides|fat|rohfett|ruw vet|grassi|grasa|gordura',
@@ -954,7 +955,7 @@ export default {
   allergensExcept: {
     porc: ['jambon de poulet', 'jambon de dinde', 'jambon de volaille', 'chicken ham', 'turkey ham', 'lard de dinde'],
     ble: ['blé noir'],
-    lait: ['lait de coco', 'lait d\'amande', 'lait de soja', 'lait d\'avoine', 'lait de riz', 'lait végétal', 'coconut milk', 'beurre de karité', 'beurre de cacao', 'beurre de cacahuète', 'beurre de cacahuètes', 'beurre de coco', 'beurre de mangue', 'peanut butter', 'cocoa butter', 'shea butter', 'nut butter', 'coconut butter', 'mango butter'],
+    lait: ['milk thistle', 'milkthistle', 'chardon-marie', 'chardon marie', 'mariendistel', 'cardo mariano', 'lait de coco', 'lait d\'amande', 'lait de soja', 'lait d\'avoine', 'lait de riz', 'lait végétal', 'coconut milk', 'beurre de karité', 'beurre de cacao', 'beurre de cacahuète', 'beurre de cacahuètes', 'beurre de coco', 'beurre de mangue', 'peanut butter', 'cocoa butter', 'shea butter', 'nut butter', 'coconut butter', 'mango butter'],
   },
   // Mots composés : « debuts » et « fins » repèrent l'allergène au début ou à la fin d'un mot (« Rinderhaut », « Frischhuhn », « Sojaöl »).
   // Lus seulement dans la liste des ingrédients. « composesSauf » : faux amis (« Milchsäure » est l'acide lactique, « Perlhuhn » la pintade).

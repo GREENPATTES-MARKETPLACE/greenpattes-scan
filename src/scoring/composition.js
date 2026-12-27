@@ -22,7 +22,7 @@ export function separerAdditifs(texte, rules) {
  * Sauf si des pourcentages suivent : colonnes mélangées à la lecture, la recette continue sans doute plus loin. */
 // 27/12 : adresse du fabricant ou de l'importateur après la liste (« manufactured in the USA for… », « importé par… », site web) : rien d'autre ne suit.
 // Seulement après au moins deux ingrédients, pour ne jamais couper une étiquette qui commence par « Fabriqué en France ».
-const FABRICANT = /(?:^|[.,;]\s*)(?:manufactured|made in|produced (?:for|by)|distributed by|imported by|fabriqu[ée]e?s? (?:en|aux?|par|pour)|distribu[ée]e?s? par|import[ée]e?s? par|hergestellt (?:in|für|von)|vertrieben von|www\.)/i;
+const FABRICANT = /(?:^|[.,;]\s*)(?:manufactured|prepared in|contact us|questions or comments|made in|produced (?:for|by)|distributed by|imported by|fabriqu[ée]e?s? (?:en|aux?|par|pour)|distribu[ée]e?s? par|import[ée]e?s? par|hergestellt (?:in|für|von)|vertrieben von|www\.)/i;
 const sansConsignes = (t) => {
   let i = t.search(/mode d.{0,3}emploi|(num[ée]ro|n°) de lot|[àa] (utiliser|consommer) de pr[ée]f[ée]rence/i);
   const f = t.search(FABRICANT);
@@ -68,7 +68,7 @@ const PC = /(\d+(?:[.,]\d+)?)\s*[%℅]/;
 const PRE_PC = '(?:(?:min(?:imum)?\\.?|au total|total|env(?:iron)?\\.?)\\s*)?';
 const nb = (x) => parseFloat(String(x).replace(',', '.'));
 // Phrases d'emballage, constituants et répartitions du paquet : jamais des ingrédients (25/12 : consignes et constituants néerlandais)
-const PAS_INGREDIENT = /^(www\.|servir |biologique$|\d?peche durable|mode d.{0,3}emploi)|^(ruwe? (eiwit|vet|as|celstof)|(eiwit|vet|vetgehalte|vocht|vezels?|as)\b[^a-z]*(\d|$)|analytische|koel en droog|(zorg|let op|houd|geef|gebruik|bewaren|bewaar|opdienen|verwijder|waarschuwing|tenminste houdbaar|ten minste houdbaar)\b|niet geschikt|(volledig|aanvullend) (nat |droog )?diervoeder|een (kat|hond) van \d|.*\b(diervoeder|koelkast|kuipjes?|onze website|gebalanceerd dieet)\b|natuurlijke ingredienten|(koper|jodaat|ijzer|mangaan|zink|seleen)\b[^a-z]*\d)|^((contains?|contient) )?(no |sans |without |ohne |aucun)|^(proteines?( brutes?)? ?:? ?\d|(protein|fettgehalt|roh(asche|faser|fett|protein)|feuchtigkeit|calcium|phosphor)\b[^a-z]*\d|(taux d')?humidite|vitamines? ui|matieres? (grasses|inorganiques?|minerales? ?:? ?\d)|cendres|glucides?( totaux)?\b[^a-z]*\d|sucres? totaux|(cellulose|fibres?) brutes?|teneur|conformes? a la|adjuvants?$|constituants?|masse volumique|energie|omega|a (utiliser|consommer|conserver)|conserver|voir |peut contenir|kann spuren|may contain|ration|pour un |poids|par kg|lot\b|fabrique|tableau \d|granulometrie|consultez|recommandees? ?:|additi[a-z]* ?-|bouchees representant|\d[\d ]*([.,]\d+)? ?(u\.? ?i\.?|mg|iu)\b|sulfate de man|(minimum|maximum)$|\(?(i|mn|zn|se|cu|fe|co) ?: ?\d|ingredients? (naturel|d'origine)|(sech|deshydrat|entier|frais|fraiche)[a-z]*$|mg\/kg|pauvre en|(de |des )?(biscuits|croquettes|coeurs|carres|poissons|batonnets|morceaux|etoiles?)( [a-z]+)? (au |aux |a la |a l')|des (biscuits|croquettes)|aliment (complet|complementaire)|bocconcini (di solito|rappresent)|con [a-z]+( [a-z]+)?$)/; // 23/12 : note et titre de recette italiens (« Bocconcini di solito il 43 % », « con agnello »)
+const PAS_INGREDIENT = /^(www\.|servir |biologique$|\d?peche durable|mode d.{0,3}emploi)|^(ruwe? (eiwit|vet|as|celstof)|(eiwit|vet|vetgehalte|vocht|vezels?|as)\b[^a-z]*(\d|$)|analytische|koel en droog|(zorg|let op|houd|geef|gebruik|bewaren|bewaar|opdienen|verwijder|waarschuwing|tenminste houdbaar|ten minste houdbaar)\b|niet geschikt|(volledig|aanvullend) (nat |droog )?diervoeder|een (kat|hond) van \d|.*\b(diervoeder|koelkast|kuipjes?|onze website|gebalanceerd dieet)\b|natuurlijke ingredienten|(koper|jodaat|ijzer|mangaan|zink|seleen)\b[^a-z]*\d)|^((contains?|contient) )?(no |sans |without |ohne |aucun)|^(proteines?( brutes?)? ?:? ?\d|(protein|fettgehalt|roh(asche|faser|fett|protein)|feuchtigkeit|calcium|phosphor)\b[^a-z]*\d|(taux d')?humidite|vitamines? ui|matieres? (grasses|inorganiques?|minerales? ?:? ?\d)|cendres|glucides?( totaux)?\b[^a-z]*\d|sucres? totaux|(cellulose|fibres?) brutes?|teneur|conformes? a la|adjuvants?$|constituants?|masse volumique|energie|omega|a (utiliser|consommer|conserver)|conserver|voir |peut contenir|kann spuren|may contain|ration|pour un |poids|par kg|lot\b|fabrique|tableau \d|granulometrie|consultez|recommandees? ?:|additi[a-z]* ?-|bouchees representant|\d[\d ]*([.,]\d+)? ?(u\.? ?i\.?|mg|iu)\b|sulfate de man|(minimum|maximum)$|^(crude|maximum|minimum)\b|^moisture\b|\(?(i|mn|zn|se|cu|fe|co) ?: ?\d|ingredients? (naturel|d'origine)|(sech|deshydrat|entier|frais|fraiche)[a-z]*$|mg\/kg|pauvre en|(de |des )?(biscuits|croquettes|coeurs|carres|poissons|batonnets|morceaux|etoiles?)( [a-z]+)? (au |aux |a la |a l')|des (biscuits|croquettes)|aliment (complet|complementaire)|bocconcini (di solito|rappresent)|con [a-z]+( [a-z]+)?$)/; // 23/12 : note et titre de recette italiens (« Bocconcini di solito il 43 % », « con agnello »)
 
 /** Texte d'un ingrédient ramené au français pour les catégories d'étiquetage étrangères, orthographe unifiée. */
 function preparer(texte, rules) {
@@ -133,8 +133,13 @@ const CONSIGNE = new RegExp([
   '\\b(complementary|complete) (pet )?(feed|food)\\b', '^(alimento|aliments?) (completo|complementar[a-z]*|complet[a-z]*)\\b',
   '\\b(allein|erganzungs|einzel)futtermittel\\b', '\\bvoll ?- ?nahrung\\b', '\\bvollnahrung\\b',
   // arguments de vente et effets annoncés
+  // 27/12 : allégations à l'anglaise (« ZERO artificial preservatives », « are the first four ingredients »)
+  '^(zero|no) (artificial|added)\\b', '\\bthe first (two|three|four|five) ingredients\\b', '^(additives?|fillers?|synthetic ingredients?)( or [a-z ]+)?$',
   '\\breduisent\\b', '\\btartre\\b', '\\ballergic reaction\\b', '\\bglossy coat\\b', '\\bdental societ', '\\bernahrungsphysiologisch', '\\bfrescor\\b', '\\bapetitosidad\\b', '\\bsecreto de\\b',
 ].join('|'));
+// 27/12 : allégation « sans » à l'anglaise (« Grain free », « artificial flavour free », « soy-free »), parfois collée au dernier
+// ingrédient quand la ligne n'est pas coupée (« minerals Grain free », « various sugars Grain free ») : retirée, l'ingrédient reste
+const SANS_ANGLAIS = /(?:^|\s)(?:it is |and )?(?:artificial |added )?(?:grain|cereal|sugar|gluten|soya?|gmo|wheat|corn|dairy|preservatives?|colou?rs?|colou?ring|flavou?rs?|additives?)\s?[-‐]?\s?free\b\.?/gi;
 const FORME_CROQUETTES =/^croquettes?( (en forme d[a-z' ]+|rondes?|carrees?|fourrees?|croquantes?))?$/;
 
 const propre = (s) => String(s).replace(/\*/g, '').replace(/\s+/g, ' ').replace(/^[\s.,;:·•–-]+|[\s.,;:]+$/g, '').trim();
@@ -163,6 +168,7 @@ export function lireComposition(p, famille, espece, rules, sources = {}) {
     // Renvoi collé à l'ingrédient d'avant quand la ligne n'est pas coupée (« Légumes (…) 1° Contenu total dans le produit : … »)
     const renvoi = texte.search(/\s\d+ ?°\s*(contenu|teneur|quantit[ée]) totale?/i);
     if (renvoi > 0) texte = texte.slice(0, renvoi);
+    texte = propre(texte.replace(SANS_ANGLAIS, ' '));
     if (REPARTITION.test(norm(texte))) continue;
     const r = soin ? null : texte.match(/^([^:(]{3,60}):\s*(.+)$/);
     if (r) texte = propre(r[2]);
