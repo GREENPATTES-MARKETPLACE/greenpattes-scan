@@ -2680,3 +2680,27 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
 ### À faire par Chloé
 - Rien de nouveau.
+
+## 27 décembre 2026, 16 h 35 (séance programmée de 15 h 47) — Alertes de sécurité dans d'autres langues (ail, xylitol, raisin, chocolat)
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Déploiement de 12 h 54 réussi. Phase A : il ne reste que le rapport final du 31/12.
+### Constat
+- Relevé de 1 058 fiches parmi les plus scannées en Pologne, au Portugal, en Autriche, en Espagne, en Grèce, en Irlande, en Croatie, en Slovaquie, en Slovénie et en Bulgarie (Open Pet Food Facts), 161 avec une liste.
+- **Défaut de sécurité trouvé en regardant les mots des alertes** : l'ail écrit « ajo » (espagnol), « alho » (portugais), « czosnek » (polonais), l'oignon « cebola », « cebula », le poireau « puerro », « porro » ne donnaient **aucune alerte** pour le chien et le chat. Même chose pour le xylitol écrit « xilitol », « ksylitol » ou « Xylit » (chien), le raisin « passas », « rodzynki », « uva », le chocolat « cacau », « czekolada », « chocolade », et l'arbre à thé « Teebaumöl », « árbol del té » (chat).
+- À l'inverse, « burro di cacao » et « manteca de cacao » (beurre de cacao) donnaient une alerte chocolat, alors que le beurre de cacao est écarté en français et en anglais.
+- La page Méthode affichait les versions dans le désordre (2.40, 2.42, 2.43 puis 2.47…).
+- Fiche d'essai « harina de trigo, pollo… » : « nous ne savons pas évaluer le premier ingrédient » alors que la farine de blé est reconnue.
+### Fait (méthode 2.47-provisoire)
+- `rules.js` : mots en espagnol, portugais, italien, polonais, tchèque, croate et slovène ajoutés à l'ail et l'oignon (même source, Salgado et al. 2011), au raisin, au chocolat, au xylitol et à l'arbre à thé (listes `XYLITOL`, `ARBRE_THE`). Beurre de cacao écarté dans ces langues pour toutes les espèces (`BEURRE_CACAO`). Pépins, extraits de raisin et busserole (« uva ursi », une autre plante) écartés du raisin. Les espèces autres que chien et chat utilisent la même liste chocolat. Version 2.47 et entrée dans l'historique.
+- `engine.js` : un premier ingrédient reconnu dans un groupe précis (céréale, légume…) n'est plus « non évalué », comme pour un ingrédient animal (13 h 20).
+- `methode.js` : versions triées par date puis par numéro, la plus récente en haut.
+### Vérifié
+- Avant / après sur 2 959 fiches réelles (1 058 ci-dessus et 1 901 parmi les plus scannées en France, Allemagne, Royaume-Uni, Italie, Belgique, Pays-Bas, Suisse et États-Unis), sans profil, chien et chat : aucune note, aucune alerte ne change. Une fiche sans note (Fido Fun Tastix) garde seulement la vraie raison (analyse douteuse). Aucun des nouveaux mots n'apparaît dans ces fiches : la correction protège les prochains scans.
+- 723 tests (8 nouveaux, `test/alertes-autres-langues.test.js`, dont 6 échouent sans la correction, et contrôle que « bajo », « ajouté », « porridge » ne déclenchent rien). Build sans avertissement, vocabulaire conforme.
+- Fiche d'essai espagnole avec « ajo en polvo » (profil chien) et page Méthode capturées en 390 et 1280 px : alerte affichée avec sa source, rien de coupé, pas de débordement, aucune erreur. Pas de relecture indépendante (changement limité aux listes de mots des alertes, relecture complète prévue le 30/12).
+### Décisions
+- « luk » seul (oignon en croate) et « por » (poireau en polonais) ne sont pas ajoutés : « por » veut dire « pour » en espagnol. Seuls « crveni luk » et « bijeli luk » sont lus.
+- « Grasa de ave », « sal », « ajo en polvo » restent inconnus dans la liste des ingrédients (l'alerte, elle, marche) : à compléter plus tard.
+### Prochaine tâche
+- Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau.

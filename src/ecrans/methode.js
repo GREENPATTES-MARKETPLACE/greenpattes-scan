@@ -7,6 +7,10 @@ import { page, CONTACT } from './pages.js';
 
 const lienSrc = (k) => (sources[k]?.url ? `<a href="${esc(sources[k].url)}" target="_blank" rel="noopener">${esc(sources[k].court)}</a>` : '');
 const maj = (t) => t.replace(/^./, (c) => c.toUpperCase());
+// Versions de la plus récente à la plus ancienne : par date, puis par numéro (2.47 avant 2.46 et 2.40), quel que soit l'ordre de rules.js
+const numeroVersion = (v) => (String(v).match(/^(\d+)\.(\d+)/) || [0, 0, 0]).slice(1).map(Number);
+export const versionsRecentes = (liste) => liste.map((c, i) => ({ c, i, n: numeroVersion(c.version) }))
+  .sort((a, b) => b.c.date.localeCompare(a.c.date) || b.n[0] - a.n[0] || b.n[1] - a.n[1] || b.i - a.i).map((x) => x.c);
 const especes = (l) => l.map((e) => rules.species[e].label.toLowerCase()).join(', ');
 
 // Sur quoi repose la règle. Le nombre de points, lui, est toujours un choix de GREENPATTES.
@@ -169,7 +173,7 @@ export function pageMethode() {
     </section>
     <section class="carte"><h2>Qui sont nos sources ?</h2><ul class="qui">${qui}</ul></section>
     <details class="carte sources"><summary>Toutes les sources (${Object.values(sources).filter((s) => s.url).length})</summary><ol>${liste}</ol></details>
-    <details class="carte sources"><summary>Les versions de la méthode</summary><ul class="regles">${[...rules.changelog].reverse().map((c) => `<li><strong>${esc(c.version)}</strong>, ${new Date(c.date).toLocaleDateString('fr-FR')} : ${esc(insecables(c.note))}</li>`).join('')}</ul></details>`);
+    <details class="carte sources"><summary>Les versions de la méthode</summary><ul class="regles">${versionsRecentes(rules.changelog).map((c) => `<li><strong>${esc(c.version)}</strong>, ${new Date(c.date).toLocaleDateString('fr-FR')} : ${esc(insecables(c.note))}</li>`).join('')}</ul></details>`);
 }
 
 /** Espace des vétérinaires : la méthode soumise à leur critique. Ne jamais annoncer une validation ou une collaboration qui n'existe pas. */

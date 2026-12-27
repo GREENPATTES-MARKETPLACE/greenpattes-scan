@@ -50,14 +50,25 @@ const HE_INCI_FR = Object.fromEntries(HE_PLANTES.flatMap((pl) => heInci(pl).map(
 const HE_LANGUES = ['ätherisches öl', 'ätherische öle', 'ätherischen ölen', 'olio essenziale', 'oli essenziali', 'aceite esencial', 'aceites esenciales', 'etherische olie', 'etherische oliën', 'óleo essencial', 'óleos essenciais'];
 
 // Ail, oignon et plantes proches (genre Allium). Salgado et al. (2011) nomment l'oignon, l'ail, le poireau et la ciboulette parmi les plus souvent en cause, et rangent l'échalote dans le même genre
-const ALLIUM = ['oignon', 'oignons', 'ail', 'onion', 'garlic', 'poireau', 'poireaux', 'leek', 'knoblauch', 'zwiebel', 'zwiebeln', 'lauch', 'knoflook', 'aglio', 'cipolla', 'cebolla', 'løk', 'lök', 'løg', 'hvitløk', 'vitlök', 'hvidløg', 'ciboulette', 'échalote', 'échalotes', 'echalote', 'echalotes', 'chives', 'chive', 'shallot', 'shallots', 'scallion', 'scallions', 'schnittlauch', 'schalotte', 'schalotten', 'erba cipollina', 'scalogno', 'cebollino', 'chalota', 'bieslook', 'sjalot', 'sjalotten'];
+const ALLIUM = ['oignon', 'oignons', 'ail', 'onion', 'garlic', 'poireau', 'poireaux', 'leek', 'knoblauch', 'zwiebel', 'zwiebeln', 'lauch', 'knoflook', 'aglio', 'cipolla', 'cebolla', 'løk', 'lök', 'løg', 'hvitløk', 'vitlök', 'hvidløg', 'ciboulette', 'échalote', 'échalotes', 'echalote', 'echalotes', 'chives', 'chive', 'shallot', 'shallots', 'scallion', 'scallions', 'schnittlauch', 'schalotte', 'schalotten', 'erba cipollina', 'scalogno', 'cebollino', 'chalota', 'bieslook', 'sjalot', 'sjalotten',
+  // 27/12 : espagnol, portugais, italien, polonais, tchèque, croate et slovène (« ajo » et « alho » n'étaient pas reconnus)
+  'ajo', 'puerro', 'alho', 'alho-porro', 'alho-poró', 'alho-francês', 'cebola', 'cebolinho', 'cebolinha', 'porro', 'czosnek', 'cebula', 'szczypiorek', 'szalotka', 'česnek', 'cibule', 'pažitka', 'pórek', 'češnjak', 'bijeli luk', 'crveni luk', 'poriluk', 'vlasac', 'česen', 'čebula'];
 
 // Extraits de raisin (arôme, polyphénols), à distinguer du fruit
 const EXTRAITS_RAISIN = ['extrait de raisin', 'extraits de raisin', 'extrait sec de raisin', 'extraits de thé vert et de raisin', 'extrait de thé vert et de raisin', 'extraits de raisin et de thé vert', 'grape extract', 'dry grape extract', 'green tea and grape extract'];
 // Le fruit (frais ou sec), en six langues. Les pépins et l'extrait ne sont pas le fruit.
-const RAISIN_FRUIT = ['raisin', 'raisins', 'raisins secs', 'grape', 'grapes', 'raisins sultanines', 'weintraube', 'weintrauben', 'rosine', 'rosinen', 'sultaninen', 'uvetta', 'pasas', 'rozijnen', 'druiven'];
-const RAISIN_SAUF = ['pépins de raisin', 'grape seed', ...EXTRAITS_RAISIN];
-const CHOCOLAT = ['chocolat', 'cacao', 'théobromine', 'chocolate', 'cocoa', 'schokolade', 'kakao', 'cioccolato'];
+const RAISIN_FRUIT = ['raisin', 'raisins', 'raisins secs', 'grape', 'grapes', 'raisins sultanines', 'weintraube', 'weintrauben', 'rosine', 'rosinen', 'sultaninen', 'uvetta', 'pasas', 'rozijnen', 'druiven',
+  // 27/12 : espagnol, portugais, italien, polonais, tchèque, croate
+  'uva', 'passas', 'winogrona', 'winogron', 'rodzynki', 'hrozny', 'rozinky', 'grožđe', 'grozdje'];
+// Pépins, extraits et busserole (« uva ursi », une autre plante) : pas le fruit
+const RAISIN_SAUF = ['pépins de raisin', 'grape seed', ...EXTRAITS_RAISIN, 'uva ursi', 'uva-ursi', 'semilla de uva', 'semillas de uva', 'pepita de uva', 'pepitas de uva', 'extracto de uva', 'extracto de semilla de uva', 'extracto de semillas de uva', 'semente de uva', 'sementes de uva', 'grainha de uva', 'extrato de uva', 'extrato de semente de uva', 'semi d\'uva', 'semi di uva', 'estratto di uva', 'estratto d\'uva', 'estratto di semi d\'uva', 'pestki winogron', 'ekstrakt z winogron', 'ekstrakt z pestek winogron', 'olej z pestek winogron'];
+const CHOCOLAT = ['chocolat', 'cacao', 'théobromine', 'chocolate', 'cocoa', 'schokolade', 'kakao', 'cioccolato', 'chocolade', 'cacau', 'czekolada', 'čokoláda', 'čokolada'];
+// Le beurre de cacao ne contient presque pas de théobromine : écarté, dans les mêmes langues (27/12 : « burro di cacao » donnait une alerte)
+const BEURRE_CACAO = ['beurre de cacao', 'cocoa butter', 'manteca de cacao', 'manteiga de cacau', 'burro di cacao', 'masło kakaowe', 'kakaové máslo', 'kakaovo maslo'];
+// Arbre à thé (huile essentielle) dans d'autres langues (27/12)
+const ARBRE_THE = ['arbre à thé', 'tea tree', 'melaleuca', 'teebaum', 'teebaumöl', 'árbol del té', 'árbol de té', 'albero del tè', 'theeboom', 'theeboomolie', 'árvore do chá', 'drzewa herbacianego', 'drzewo herbaciane'];
+// Xylitol dans d'autres langues (27/12 : « xilitol », « ksylitol », « Xylit » n'étaient pas reconnus)
+const XYLITOL = ['xylitol', 'e967', 'xylit', 'xilitol', 'xilitolo', 'ksylitol'];
 
 // Premier ingrédient animal écrit en allemand, néerlandais ou anglais, en un seul mot (« Hühnerfleisch », « gevogelte-eiwit ») : lu sur de vraies étiquettes (22/12)
 const premiersAnimauxEtrangers = ['hühnerfleisch', 'hühnerbrust', 'hähnchenfleisch', 'hähnchenbrust', 'hähnchenbrustfilet', 'entenbrust', 'entenbrustfilet', 'entenfleisch', 'putenfleisch', 'putenbrust', 'lammfleisch', 'rinderfleisch', 'hirsch', 'rothirsch', 'rothirschprotein', 'hirschfleisch', 'gevogelte', 'zalm', 'carp', 'carpe', 'rawhide',
@@ -170,7 +181,7 @@ const TOURNESOL_TRANSFORME = ['huile de tournesol', 'huiles de tournesol', 'tour
 const COMPOSANTS_MELANGE = ['granulés', 'granulé', 'extrudés', 'extrudé'];
 
 export default {
-  version: '2.46-provisoire',
+  version: '2.47-provisoire',
   date: '2026-12-27',
   provisional: true,
   provisionalNotice: 'Méthode provisoire, publique et sourcée : elle peut évoluer. Elle ne remplace pas l\'avis d\'un vétérinaire.',
@@ -222,6 +233,7 @@ export default {
     { version: '2.44-provisoire', date: '2026-12-27', note: 'Étiquettes d\'Amérique du Nord mieux lues. Les colorants écrits à l\'américaine sont reconnus comme les numéros E européens (« Red 40 » est le E129, « Yellow 5 » le E102, « Yellow 6 » le E110, ainsi que « Blue 1 », « Blue 2 » et « Red 3 »). La ciboule (« scallion », oignon vert) est signalée comme l\'ail et l\'oignon pour le chien et le chat. « Milk thistle » est le chardon-marie, une plante, et non du lait. Les mentions « Grain free », « Sugar free » ou « Soya free » ne sont plus lues comme des ingrédients (« Sugar free » comptait comme du sucre). Constituants analytiques à l\'américaine (« Crude Protein (min) ») et adresse du fabricant écartés de la liste. Ingrédients reconnus en anglais : « soybean meal », légumes, fruits, plantes, algues, minéraux et additifs. « Kit & Kaboodle » et « Kit Cat » sont des marques, plus des lots. Sur 1 048 produits d\'Amérique du Nord et d\'Europe du Nord et de l\'Est, trois notes montent parce que tous leurs ingrédients sont maintenant connus. Sur 1 726 produits parmi les plus scannés en France, en Allemagne et au Royaume-Uni, aucune note ne change.' },
     { version: '2.45-provisoire', date: '2026-12-27', note: 'Le titre « Nutritional additives (per kg) » (et son équivalent allemand) n\'est plus lu en partie comme un ingrédient. L\'huile d\'algue est présentée comme une huile, et non plus comme une algue séchée. Crevettes en anglais (« prawn »), cretons en allemand (« Grieben »), chicorée et menthe dans d\'autres langues, catégories italiennes « derivati vegetali » et « molluschi e crostacei » reconnues. Sur 1 900 produits réels, aucune note ni alerte ne change.' },
     { version: '2.46-provisoire', date: '2026-12-27', note: 'Premier ingrédient d\'origine animale reconnu dans une autre langue (« Geflügelfleisch », « Rinderherzen », « proteina di pollame ») : la fiche ne dit plus « nous ne savons pas évaluer le premier ingrédient ». Sur 1 400 produits réels, 3 fiches sans note changent de raison, aucune note ni alerte ne change.' },
+    { version: '2.47-provisoire', date: '2026-12-27', note: 'Alertes de sécurité dans d\'autres langues : l\'ail et l\'oignon (« ajo », « alho », « czosnek »…), le xylitol (« xilitol », « ksylitol », « Xylit »), le raisin, le chocolat et l\'arbre à thé écrits en espagnol, portugais, italien, polonais, tchèque ou croate sont reconnus. Le beurre de cacao, les pépins de raisin et la busserole (« uva ursi ») ne donnent pas d\'alerte, dans ces langues aussi. Un premier ingrédient reconnu dans une autre langue (« harina de trigo ») n\'est plus dit « non évalué ». Sur 2 959 produits réels, aucune note ni alerte ne change, une fiche sans note change de raison.' },
     { version: '2.43-provisoire', date: '2026-12-27', note: 'Petits animaux : un repas pour « lapin toy » (une taille de race) n\'est plus rangé parmi les jouets, et « Nourriture pour poisson » est reconnu comme fait pour les poissons. Seul, sans « pour », le mot « poisson » reste une saveur. Aucune note existante ne change.' },
     { version: '2.42-provisoire', date: '2026-12-27', note: 'Le refus européen du dioxyde de titane et de l\'éthoxyquine vise l\'alimentation des animaux : il ne s\'applique plus aux shampoings et autres soins (un shampoing pour chien était plafonné à 24/100 à tort). Dans les aliments, le dioxyde de titane est aussi repéré quand il est écrit en anglais, en allemand, en italien ou en espagnol. Couleurs des soins reconnues (mica, dioxyde de titane, numéros CI). « Hundeshampoo », « Katzenshampoo », « champú » rangés dans les soins.' },
     { version: '2.40-provisoire', date: '2026-12-26', note: 'Consignes de l\'emballage recopiées dans la liste plus prises pour des ingrédients, en allemand, anglais, italien et espagnol (« Trocken lagern », « feed up to 2 chews per week », « Servire a temperatura ambiente »), ni le type d\'aliment (« Alimento completo per gatti adulti »). Les effets annoncés par la marque (« réduisent la formation du tartre », « glossy coat ») ne sont jamais repris. Catégories d\'étiquetage lues en norvégien, danois, suédois, polonais, portugais et croate (« Kjøtt og animalske biprodukter », « mięso i produkty pochodzenia zwierzęcego », « Korn », « cereais »), comme noms vagues. Le sucre est reconnu dans ces langues (« cukry », « sukker », « açúcar », « šećer ») : jamais « Pas de sucre ajouté » quand il y en a. « Tasty Minis » (Pedigree) et « przysmaki » (polonais) : des friandises. Sur 2 400 produits réels, 7 produits jusque-là sans note en reçoivent une, aucune note ni alerte existante ne change.' },
@@ -1141,48 +1153,48 @@ export default {
   toxics: {
     chat: [
       { words: ['perméthrine', 'permethrin'], label: 'de la perméthrine', source: 'permethrineChat' },
-      { words: ['arbre à thé', 'tea tree', 'melaleuca'], label: 'de l\'huile essentielle d\'arbre à thé', text: 'Contient de l\'huile essentielle d\'arbre à thé, signalée comme toxique pour {article} par {source}. Les cas publiés concernent l\'huile concentrée. Si l\'étiquette ne donne pas la dose, demandez à votre vétérinaire.', source: 'arbreATthe', capSoins: 'doseInconnue' },
+      { words: ARBRE_THE, label: 'de l\'huile essentielle d\'arbre à thé', text: 'Contient de l\'huile essentielle d\'arbre à thé, signalée comme toxique pour {article} par {source}. Les cas publiés concernent l\'huile concentrée. Si l\'étiquette ne donne pas la dose, demandez à votre vétérinaire.', source: 'arbreATthe', capSoins: 'doseInconnue' },
       { words: ['paracétamol', 'acetaminophen'], label: 'du paracétamol', text: 'Contient du paracétamol, un médicament à ne jamais donner sans l\'avis d\'un vétérinaire ({source}).', source: 'avma' },
       { familles: ['alimentation', 'friandises'], additif: true, words: ['propylène glycol', 'propylene glycol', 'e1520', 'propilenglicol', 'propilenoglicol', 'propylenglykol', 'propyleenglycol', 'glicole propilenico', 'glicol propilenico', 'glikol propylenowy'] /* 26/12 : aussi en espagnol, portugais, allemand, néerlandais, italien, polonais */, label: 'du propylène glycol', text: 'Contient du propylène glycol : son usage est interdit dans les aliments pour chats aux États-Unis ({source}), en raison de ses effets sur les globules rouges du chat.', source: 'propyleneGlycolChat' },
       // La source ne nomme pas le chat : elle dit que beaucoup d'espèces sont sensibles. Plafond « dose inconnue » (49), pas 10.
-      { words: CHOCOLAT, except: ['beurre de cacao', 'cocoa butter'], sauf: 'le beurre de cacao', label: 'du chocolat ou du cacao (théobromine)', text: 'Contient du chocolat ou du cacao (lu sur l\'étiquette : {trouve}). Selon {source}, l\'intoxication touche surtout le chien, mais beaucoup d\'espèces y sont sensibles. La dose n\'est pas connue : demandez l\'avis de votre vétérinaire.', source: 'merckChocolat', cap: 'doseInconnue', court: 'Beaucoup d\'espèces y sont sensibles, dose inconnue pour le chat' },
+      { words: CHOCOLAT, except: BEURRE_CACAO, sauf: 'le beurre de cacao', label: 'du chocolat ou du cacao (théobromine)', text: 'Contient du chocolat ou du cacao (lu sur l\'étiquette : {trouve}). Selon {source}, l\'intoxication touche surtout le chien, mais beaucoup d\'espèces y sont sensibles. La dose n\'est pas connue : demandez l\'avis de votre vétérinaire.', source: 'merckChocolat', cap: 'doseInconnue', court: 'Beaucoup d\'espèces y sont sensibles, dose inconnue pour le chat' },
       { words: ALLIUM, label: 'de l\'ail, de l\'oignon ou une plante proche', text: 'Contient de l\'ail, de l\'oignon ou une plante proche (lu sur l\'étiquette : {trouve}). Avalées, ces plantes sont signalées comme toxiques pour {article} par {source}.', source: 'allium' },
       // Liste du PDSA (huiles à éviter « en particulier » chez le chat)
       { words: ['huile essentielle d\'eucalyptus', 'huile essentielle de menthe', 'huile essentielle de menthe poivrée', 'huile essentielle de cannelle', 'huile essentielle de citron', 'huile essentielle d\'orange', 'huile essentielle de mandarine', 'huile essentielle de pamplemousse', 'huile essentielle de bergamote', 'huile essentielle de clou de girofle', 'huile essentielle de girofle', 'huile essentielle de lavande', 'huile essentielle de lavande vraie', 'huile essentielle de ylang ylang', 'huile essentielle de ylang-ylang', 'huile essentielle de gaulthérie', 'huile essentielle de pin', 'huile essentielle de pin sylvestre', 'huile essentielle de bouleau', 'huile essentielle d\'écorce de citron', ...HE_INCI_PDSA], label: 'une huile essentielle signalée comme toxique pour le chat', prefixePlusieurs: 'huile essentielle ', textPlusieurs: 'Contient des huiles essentielles {trouve}, signalées comme toxiques pour le chat par {source}. Cette association précise que le risque est faible quand il y en a très peu. Si la dose n\'est pas indiquée, demandez au fabricant ou à votre vétérinaire.', text: 'Contient de l\'{trouve}, signalée comme toxique pour le chat par {source}. Cette association précise que le risque est faible quand il y en a très peu. Si la dose n\'est pas indiquée, demandez au fabricant ou à votre vétérinaire.', source: 'pdsaHuiles', cap: 'doseInconnue' },
       { words: ['goudron', 'huile de cade', 'coal tar', 'sulfure de sélénium', 'selenium sulfide'], label: 'du goudron ou du sulfure de sélénium', text: 'Contient {trouve}, à ne pas utiliser chez le chat selon {source}.', source: 'carlotti2005' },
     ],
     chien: [
-      { words: ['xylitol', 'e967'], additif: true, label: 'du xylitol', source: 'xylitolChien' },
-      { words: CHOCOLAT, except: ['beurre de cacao', 'cocoa butter'], sauf: 'le beurre de cacao', label: 'du chocolat ou du cacao (théobromine)', source: 'efsaTheobromine' },
+      { words: XYLITOL, additif: true, label: 'du xylitol', source: 'xylitolChien' },
+      { words: CHOCOLAT, except: BEURRE_CACAO, sauf: 'le beurre de cacao', label: 'du chocolat ou du cacao (théobromine)', source: 'efsaTheobromine' },
       { words: RAISIN_FRUIT, except: RAISIN_SAUF, sauf: 'l\'extrait et les pépins, qui ne sont pas le fruit', label: 'du raisin', source: 'raisinChien' },
       { words: ALLIUM, label: 'de l\'ail, de l\'oignon ou une plante proche', text: 'Contient de l\'ail, de l\'oignon ou une plante proche (lu sur l\'étiquette : {trouve}). Avalées, ces plantes sont signalées comme toxiques pour {article} par {source}.', source: 'allium' },
       { words: ['noix de macadamia', 'macadamia'], label: 'de la noix de macadamia', source: 'macadamia' },
-      { words: ['arbre à thé', 'tea tree', 'melaleuca'], label: 'de l\'huile essentielle d\'arbre à thé', text: 'Contient de l\'huile essentielle d\'arbre à thé, signalée comme toxique pour {article} par {source}. Les cas publiés concernent l\'huile concentrée. Si l\'étiquette ne donne pas la dose, demandez à votre vétérinaire.', source: 'arbreATthe', capSoins: 'doseInconnue' },
+      { words: ARBRE_THE, label: 'de l\'huile essentielle d\'arbre à thé', text: 'Contient de l\'huile essentielle d\'arbre à thé, signalée comme toxique pour {article} par {source}. Les cas publiés concernent l\'huile concentrée. Si l\'étiquette ne donne pas la dose, demandez à votre vétérinaire.', source: 'arbreATthe', capSoins: 'doseInconnue' },
     ],
     lapin: [
-      { words: ['chocolat', 'cacao', 'chocolate', 'cocoa'], except: ['beurre de cacao', 'cocoa butter'], sauf: 'le beurre de cacao', label: 'du chocolat ou du cacao (théobromine)', source: 'efsaTheobromine' },
+      { words: CHOCOLAT, except: BEURRE_CACAO, sauf: 'le beurre de cacao', label: 'du chocolat ou du cacao (théobromine)', source: 'efsaTheobromine' },
       { words: ['avocat', 'avocado'], label: 'de l\'avocat', source: 'aspcaAliments' },
     ],
     cobaye: [
-      { words: ['chocolat', 'cacao', 'chocolate', 'cocoa'], except: ['beurre de cacao', 'cocoa butter'], sauf: 'le beurre de cacao', label: 'du chocolat ou du cacao (théobromine)', source: 'efsaTheobromine' },
+      { words: CHOCOLAT, except: BEURRE_CACAO, sauf: 'le beurre de cacao', label: 'du chocolat ou du cacao (théobromine)', source: 'efsaTheobromine' },
       { words: ['avocat', 'avocado'], label: 'de l\'avocat', text: 'Contient de l\'avocat, signalé comme toxique pour les lapins, les chevaux et les oiseaux par {source}. Par prudence, évitez-le aussi pour cet animal.', source: 'aspcaAliments' },
     ],
-    chinchilla: [{ words: ['chocolat', 'cacao', 'chocolate', 'cocoa'], except: ['beurre de cacao', 'cocoa butter'], sauf: 'le beurre de cacao', label: 'du chocolat ou du cacao (théobromine)', source: 'efsaTheobromine' }],
+    chinchilla: [{ words: CHOCOLAT, except: BEURRE_CACAO, sauf: 'le beurre de cacao', label: 'du chocolat ou du cacao (théobromine)', source: 'efsaTheobromine' }],
     rongeur: [
-      { words: ['chocolat', 'cacao', 'chocolate', 'cocoa'], except: ['beurre de cacao', 'cocoa butter'], sauf: 'le beurre de cacao', label: 'du chocolat ou du cacao (théobromine)', source: 'efsaTheobromine' },
+      { words: CHOCOLAT, except: BEURRE_CACAO, sauf: 'le beurre de cacao', label: 'du chocolat ou du cacao (théobromine)', source: 'efsaTheobromine' },
       { words: ['avocat', 'avocado'], label: 'de l\'avocat', text: 'Contient de l\'avocat, signalé comme toxique pour les lapins, les chevaux et les oiseaux par {source}. Par prudence, évitez-le aussi pour cet animal.', source: 'aspcaAliments' },
     ],
-    furet: [{ words: ['chocolat', 'cacao', 'chocolate', 'cocoa'], except: ['beurre de cacao', 'cocoa butter'], sauf: 'le beurre de cacao', label: 'du chocolat ou du cacao (théobromine)', source: 'efsaTheobromine' }],
+    furet: [{ words: CHOCOLAT, except: BEURRE_CACAO, sauf: 'le beurre de cacao', label: 'du chocolat ou du cacao (théobromine)', source: 'efsaTheobromine' }],
     oiseau: [
       { words: ['avocat', 'avocado'], label: 'de l\'avocat', source: 'aspcaAliments' },
-      { words: ['chocolat', 'cacao', 'chocolate', 'cocoa'], except: ['beurre de cacao', 'cocoa butter'], sauf: 'le beurre de cacao', label: 'du chocolat ou du cacao (théobromine)', source: 'efsaTheobromine' },
+      { words: CHOCOLAT, except: BEURRE_CACAO, sauf: 'le beurre de cacao', label: 'du chocolat ou du cacao (théobromine)', source: 'efsaTheobromine' },
     ],
     poisson: [],
     reptile: [],
     cheval: [
       { words: ['avocat', 'avocado'], label: 'de l\'avocat', source: 'aspcaAliments' },
       { words: ['monensin', 'monensine', 'lasalocide', 'salinomycine', 'narasin'], label: 'un anticoccidien ionophore', source: 'ionophores' },
-      { words: ['chocolat', 'cacao', 'théobromine'], except: ['beurre de cacao', 'cocoa butter'], sauf: 'le beurre de cacao', label: 'du chocolat ou du cacao (théobromine)', source: 'efsaTheobromine' },
+      { words: CHOCOLAT, except: BEURRE_CACAO, sauf: 'le beurre de cacao', label: 'du chocolat ou du cacao (théobromine)', source: 'efsaTheobromine' },
     ],
   },
 

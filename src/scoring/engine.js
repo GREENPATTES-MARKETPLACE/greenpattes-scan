@@ -366,6 +366,8 @@ function premierIngredientInconnu(p, speciesId, rules, lecture) {
   if (!/^carnivore/.test(rules.species[speciesId]?.diet || '')) return false;
   // Premier ingrédient reconnu par la lecture (« Geflügelfleisch ») : on sait l'évaluer, comme dans la grille
   if (lecture?.premier?.groupe === 'animal') return false;
+  // Premier ingrédient reconnu dans un autre groupe précis (« harina de trigo » : céréale) : la grille sait le juger (27/12)
+  if (lecture?.premier?.reconnu && lecture.premier.groupe && lecture.premier.groupe !== 'autre') return false;
   const fi = firstIngredientCheck(p, speciesId, rules);
   return Boolean(fi.first) && !fi.ok && !hasAny(fi.first, rules.firstIngredientAutres || []);
 }
