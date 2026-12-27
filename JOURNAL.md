@@ -2582,7 +2582,7 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 ### À faire par Chloé
 - Rien de nouveau.
 
-## 27 décembre 2026, 4 h 25 (séance programmée de 3 h 49) — Petits animaux : « lapin toy » n'est plus un jouet, « nourriture pour poisson » reconnue
+## 27 décembre 2026, 3 h 55 (séance programmée de 3 h 49) — Petits animaux : « lapin toy » n'est plus un jouet, « nourriture pour poisson » reconnue
 Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Déploiement de 2 h 35 réussi. Phase A : il ne reste que le rapport final du 31/12.
 ### Constat
 - Tour visuel en 390 et 1280 px des écrans moins vus (nouvel animal, Premium, compte, rappels, ajout d'un produit, validation, aide, besoins, photo, fabricants) : rien de coupé, pas de débordement.
