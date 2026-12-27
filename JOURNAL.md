@@ -2581,3 +2581,26 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
 ### À faire par Chloé
 - Rien de nouveau.
+
+## 27 décembre 2026, 4 h 25 (séance programmée de 3 h 49) — Petits animaux : « lapin toy » n'est plus un jouet, « nourriture pour poisson » reconnue
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Déploiement de 2 h 35 réussi. Phase A : il ne reste que le rapport final du 31/12.
+### Constat
+- Tour visuel en 390 et 1280 px des écrans moins vus (nouvel animal, Premium, compte, rappels, ajout d'un produit, validation, aide, besoins, photo, fabricants) : rien de coupé, pas de débordement.
+- Relevé de 417 fiches pour lapins, rongeurs, oiseaux, poissons, chevaux, reptiles et furets (Open Pet Food Facts), analysées avec un profil de chaque espèce.
+- **Défauts trouvés** :
+  - « Hampi forme repas complet lapin toy » et « Optima Lapin Toy et lapereaux » étaient rangés parmi les **jouets** (« toy » est ici une taille de lapin nain). La fiche parlait de matières au lieu d'ingrédients.
+  - « Nourriture pour poisson », « Granulés pour poisson », « Aliment complet pour poisson » (12 fiches) : **espèce inconnue**. Seul le pluriel « poissons » était compris, le singulier étant aussi une saveur.
+### Fait (méthode 2.43-provisoire)
+- `rules.js` : réglage `jouetsTaille`. Sur un repas annoncé (« repas », « aliment complet », croquettes, pâtée…) ou un produit qui déclare protéines et matières grasses, le mot « toy » seul n'en fait plus un jouet. Réglage `pourSeulement` pour le poisson : « poisson » compte seulement après « pour ». Entrée 2.43 dans l'historique de la page Méthode.
+- `engine.js` : `detectFamily` et `detectSpecies` utilisent ces réglages (aucune valeur dans le moteur).
+### Vérifié
+- Avant / après sur les 417 fiches de petits animaux et sur 1 300 fiches parmi les plus scannées (Open Pet Food Facts France et Allemagne, Open Products Facts France), sans profil, chien, chat et l'espèce du produit : seules les 14 fiches visées changent. Aucune note ni alerte ne change sur les 1 300 fiches.
+- 696 tests (6 nouveaux, `test/nac-toy-poisson.test.js`, dont 4 échouent sans la correction). Build sans avertissement, vocabulaire conforme.
+- Fiches « Aliment complet pour poisson » et « Hampi lapin toy » (données réelles) et page Méthode capturées en 390 et 1280 px : icône de l'espèce juste, rien de coupé, aucune erreur. Pas de relecture indépendante (changement limité au rangement de 14 fiches).
+### Décisions
+- « Drops + Carotte » (étiquette « pour tous les rongeurs », rangé aussi dans la nourriture pour lapins par la base) reste annoncé pour les rongeurs seulement, comme décidé avant : c'est ce que dit l'étiquette.
+- « Nourriture poisson » sans « pour » reste sans espèce : le mot seul peut être une saveur.
+### Prochaine tâche
+- Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau.

@@ -85,9 +85,11 @@ export function detectSpecies(p, rules = defaultRules) {
   let best = null, bestScore = 0, bestMots = [];
   for (const [id, sp] of Object.entries(rules.species)) {
     let s = 0; const mots = [];
-    for (const w of sp.words) {
+    for (const w of [...sp.words, ...(sp.pourSeulement || [])]) {
       const nw = norm(w);
+      const seulApresPour = (sp.pourSeulement || []).includes(w);
       if (new RegExp(`(pour|for|special|spécial|per|para|dla) (les |le |la |l'|votre |vos |jeunes |petits |o |os |el |los |i )?${escapeRe(nw)}(?=$|[^a-z0-9])`).test(text)) s += 3;
+      else if (seulApresPour) s += 0;
       else if (new RegExp(`(au|aux|a la|avec|with|saveur|gout) ${escapeRe(nw)}(?=$|[^a-z0-9])`).test(text)) s += 0; // saveur, pas espèce
       else if ((sp.ambigus || []).includes(w)) s += 0; // aussi un ingrédient (« Chicken & Ocean Fish ») : compte seulement après « pour »
       else if (p.source === 'opf' && (rules.motsEspeceFaibles || []).includes(w)) s += 0; // base de tous les produits : « Bref mon beau lapin », « Les Lapins Crétins »
@@ -123,7 +125,7 @@ function especeContredite(p, id, rules) {
 /** Espèce lue ailleurs quand catégories, nom et dénomination ne la disent pas : « aliment complet pour chats » dans le texte, puis gamme d'une seule espèce. */
 function especeAnnexe(p, rules) {
   if (p.source === 'opf') return null; // base de tous les produits : trop incertain
-  const annoncees = Object.entries(rules.species).filter(([, sp]) => sp.words.some((w) => new RegExp(`(^|[^a-z])(pour|for|fur|voor|per|para|dla) (les |jeunes |adult |los |os |i )?${escapeRe(norm(w))}(?=$|[^a-z0-9])`).test(p._ing || ''))).map(([id]) => id);
+  const annoncees = Object.entries(rules.species).filter(([, sp]) => [...sp.words, ...(sp.pourSeulement || [])].some((w) => new RegExp(`(^|[^a-z])(pour|for|fur|voor|per|para|dla) (les |jeunes |adult |los |os |i )?${escapeRe(norm(w))}(?=$|[^a-z0-9])`).test(p._ing || ''))).map(([id]) => id);
   if (annoncees.length) return annoncees.length === 1 ? annoncees[0] : null;
   const gammes = Object.entries(rules.gammesEspece || {}).filter(([, noms]) => hasAny(p._name || '', noms)).map(([id]) => id);
   return gammes.length === 1 ? gammes[0] : null;
@@ -294,7 +296,15 @@ export function detectFamily(p, rules = defaultRules) {
     || (p.source === 'opff' && findWords(text, rules.familyWords.soins).every((w) => w === 'pelage'));
   const L = rules.friandisesLanieres;
   if (L && hasAny(p._name, L.words) && !hasAny(`${p._name} ${p._cat}`, [...L.sauf, ...rules.nutrition.wetWords])) return 'friandises';
-  for (const fam of ['litieres', 'soins', 'jouets', 'friandises']) if (!(aliment && fam === 'soins') && hasAny(fam === 'jouets' && deBase ? `${p._name} ${p._desc}` : text, rules.familyWords[fam])) return fam;
+  const T = rules.jouetsTaille;
+  const repas = aliment || (T && hasAny(p._name, [...T.repas, ...rules.nutrition.dryWords, ...rules.nutrition.wetWords]));
+  for (const fam of ['litieres', 'soins', 'jouets', 'friandises']) {
+    if (aliment && fam === 'soins') continue;
+    const mots = findWords(fam === 'jouets' && deBase ? `${p._name} ${p._desc}` : text, rules.familyWords[fam]);
+    // « Toy » seul sur un repas : taille de race, pas un jouet
+    if (fam === 'jouets' && repas && T && mots.every((w) => T.mots.includes(w))) continue;
+    if (mots.length) return fam;
+  }
   return 'alimentation';
 }
 
