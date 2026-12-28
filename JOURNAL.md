@@ -2797,3 +2797,24 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
 ### À faire par Chloé
 - Rien de nouveau.
+
+## 28 décembre 2026, 7 h 05 (séance programmée de 6 h 49) — Friandises connues bien rangées, croquettes ou pâtée reconnues dans plus de noms
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Déploiement de 4 h 12 réussi. Phase A : il ne reste que le rapport final du 31/12.
+### Constat
+- Relevé de 823 fiches parmi les plus scannées en France, Belgique et Suisse, puis 1 092 d'Allemagne, du Royaume-Uni, des Pays-Bas, d'Espagne et d'Italie (Open Pet Food Facts). En France, 58 seulement ont une note : les autres n'ont pas de liste d'ingrédients ou ont des chiffres impossibles (souvent saisis en fraction, « 0,34 » pour 34 %). On ne corrige pas ces chiffres à leur place : ce serait deviner.
+- **Défaut de fiabilité** : Whiskas Temptations, Felix Party Mix, Pedigree Schmackos, Jumbone, Markies, Whiskas Dentabits, Fido Fun Tastix et certaines Catisfactions étaient rangés avec les **aliments** et non les friandises. Temptations n'avait donc pas de note (grille des repas complets), et ces fiches ne proposaient rien, ou auraient été comparées à des repas. Même chose pour les fiches néerlandaises « Hondensnacks » et « Kattensnacks ».
+- 170 des 369 aliments sans note de ce relevé n'avaient aucune proposition de produits notés, parce que le format (croquettes ou pâtée) n'était pas reconnu. Une partie avait pourtant un mot clair : « en sauces », « barquette », « Mijotés », « Trockenfutter », « crocchette », « Nassfutter », « droogvoer ».
+### Fait
+- `rules.js` : gammes de friandises et mots « hondensnack(s) », « kattensnack(s) » ajoutés à `familyWords.friandises`. Méthode 2.52-provisoire et entrée dans l'historique de la page Méthode.
+- `rules.js` : nouveaux `formatParMots` (croquettes ou pâtée d'après le nom, pour ranger et proposer, jamais pour noter), repris de `recherche.js` où ils étaient en dur, avec les pluriels et les mots ci-dessus.
+### Vérifié
+- Avant / après sur les 1 915 fiches, sans profil, chien et chat (allergie poulet) : 33 fiches passent d'aliment à friandise, toutes de vraies friandises. Une seule note change : Whiskas Temptations, sans note avant, 25/100 avec la grille des friandises (céréales en premier, que des catégories, pas de quantités). Aucune alerte ne change. Format : 12 fiches gagnent un format, toutes vérifiées une par une (dont « Whiskas Blik Brokjes in saus » = pâtée).
+- 748 tests (7 nouveaux, `test/format-mots.test.js` et `test/gammes-friandises.test.js`, en échec sans la correction). Le test Markies du 23/12 garde ses données sous un nom neutre. Build sans avertissement, vocabulaire conforme, `npm run a11y` : aucun problème.
+- Fiches Chat barquette Canaillou, Whiskas Temptations, Felix Party Mix et page Méthode capturées en 390 et 1280 px : produits notés de la même catégorie affichés, rien de coupé, pas de débordement. Pas de relecture indépendante (changement limité, relecture complète prévue le 30/12).
+### Décisions
+- « filets », « morceaux », « soupe », « lait » ne disent pas le format : friandise ou aliment complémentaire possible. « Brokjes » (néerlandais) se dit des croquettes comme des morceaux en sauce : laissé de côté.
+- Frolic et Regal'crok restent des aliments (ce sont des repas).
+### Prochaine tâche
+- Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau.
