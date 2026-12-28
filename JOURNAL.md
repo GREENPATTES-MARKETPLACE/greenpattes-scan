@@ -2780,7 +2780,7 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Déploiement de 1 h 03 réussi. Phase A : il ne reste que le rapport final du 31/12.
 ### Constat
 - Relevé de 2 841 fiches parmi les plus scannées en France, Allemagne, Royaume-Uni, Italie, Espagne, Belgique et Pologne (Open Pet Food Facts), 967 avec une liste. En France, seulement 66 lignes inconnues sur 2 774, presque toutes du texte mal lu sur les photos.
-- « Vitamine D3 (E671) » (Physyo, un aliment tchèque) et « E562 (sépiolite) » (Goldfish) : anciens numéros européens que l'appli ne connaissait pas.
+- « Vitamine D3 (E671) » (Physyo, et un aliment tchèque) et « E562 (sépiolite) » (Goldfish) : anciens numéros européens que l'appli ne connaissait pas.
 - **Défaut de fiabilité** : un numéro E inconnu n'était dit nulle part. La fiche affichait « Rien à signaler parmi celles indiquées » sans le citer, et la note n'était pas limitée, alors qu'un ingrédient inconnu, lui, la limite à 74/100.
 ### Fait (méthode 2.51-provisoire)
 - `ingredients.js` : E 672 (vitamine A), E 670 et E 671 (vitamine D), E 562 (sépiolite) et E 563 (argile sépiolitique) ajoutés aux entrées existantes. Source vérifiée mot à mot : directive 70/524/CEE, annexe I, sections H et L, version consolidée de 1994 sur legislation.gov.uk.
