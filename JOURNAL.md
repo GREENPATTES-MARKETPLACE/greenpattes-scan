@@ -2856,6 +2856,7 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Fiches Natuli' Green Dogs (Norvège) et Gran Plus (Brésil), données réelles, capturées en 390 et 1280 px : sorbate et acide phosphorique affichés avec leur source, plus de ligne « konserveringsmiddel » ni « Aditivo Acidificante », rien de coupé, pas de débordement. Pas de relecture indépendante (changement limité, relecture complète prévue le 30/12).
 ### Décisions
 - Pas de nouvelle entrée « acidifiants » sans nom : la source (annexe I du règlement 1831/2003) n'a pas pu être lue cette séance. « Aditivo acidificante » seul reste un ingrédient inconnu.
+- Règle resserrée en fin de séance : la ligne n'est retirée que si **chaque** nom entre parenthèses est un additif connu. Sinon un nom inconnu (« methylcellulose ») disparaîtrait de la fiche. Relevé refait : aucune différence sur les 2 269 fiches, 755 tests.
 - Remarqué sur la fiche norvégienne : « Fortykningsmiddel » (épaississant, sans nom) est encore affiché comme un ingrédient en plus de l'additif, et « Solsikke - » garde un tiret. À traiter à une prochaine séance.
 ### Prochaine tâche
 - Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
