@@ -2755,7 +2755,7 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 ### À faire par Chloé
 - Rien de nouveau.
 
-## 28 décembre 2026, 2 h 25 (séance programmée de 1 h 49) — Plasma et sang reconnus, allergie « à vérifier » quand l'animal n'est pas nommé
+## 28 décembre 2026, 1 h 05 (séance programmée de 0 h 49) — Plasma et sang reconnus, allergie « à vérifier » quand l'animal n'est pas nommé
 Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Déploiement de 21 h 59 réussi. Phase A : il ne reste que le rapport final du 31/12.
 ### Constat
 - Coup d'œil aux fiches les plus scannées en France (Pedigree Biscrok, Purina One, Ultima) en 390 px : affichage correct. Purina One et Ultima sont sans note parce que la fiche Open Pet Food Facts n'a ni liste ni taux (vérifié dans la base).
