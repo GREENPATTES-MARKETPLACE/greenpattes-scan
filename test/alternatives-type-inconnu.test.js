@@ -1,6 +1,7 @@
 // Alternatives : un produit sans note, sans liste d'ingrédients, dont ni le nom ni la catégorie ne disent ce qu'il est
 // (croquettes, pâtée, friandise…), n'a pas de « même catégorie » connue : aucune alternative plutôt qu'un mauvais rayon.
 // Cas réel du 23/12 : Markies (Pedigree), friandise rangée « dog-food », chiffres impossibles, comparée à des pâtées.
+// Depuis le 28/12, Markies est reconnu comme friandise (rules.familyWords) : le test garde ses données sous un nom neutre.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { normalizeOff } from '../src/data/normalize.js';
@@ -18,7 +19,7 @@ globalThis.fetch = async (url) => {
 const { alternatives } = await import('../src/data/recherche.js');
 
 const markies = normalizeOff({
-  code: '5010394996587', lang: 'fr', product_name_fr: 'Markies original', brands: 'Pedigree', categories_tags: ['en:dog-and-cat-food', 'en:dog-food', 'en:pet-food'],
+  code: '5010394996587', lang: 'fr', product_name_fr: 'Original mix', brands: 'Exemple', categories_tags: ['en:dog-and-cat-food', 'en:dog-food', 'en:pet-food'],
   ingredients_text_fr: '', nutriments: { proteins_100g: 1.43, fat_100g: 1.07, carbohydrates_100g: 0.82, 'energy-kcal_100g': 625 },
 });
 
