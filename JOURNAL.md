@@ -2863,7 +2863,7 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 ### À faire par Chloé
 - Rien de nouveau.
 
-## 28 décembre 2026, 19 h 35 (séance programmée de 18 h 49) — Additifs nommés après leur rôle, traits d'union détachés
+## 28 décembre 2026, 18 h 55 (séance programmée de 18 h 49) — Additifs nommés après leur rôle, traits d'union détachés
 Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Déploiement de 13 h 01 réussi. Aucune trace de la séance de 15 h 47 dans le dépôt (pas de commit, pas d'entrée) : le point de 21 h 47 résumera tout depuis le point de 9 h 47. Phase A : il ne reste que le rapport final du 31/12.
 ### Constat (suite de la séance de 12 h 49)
 - **Défaut de fiabilité** : « geleringsmiddel (guargummi) », « gelling agents (carrageenan) » affichaient aussi « Épaississants ou gélifiants : l'étiquette ne dit pas lesquels », alors qu'elle les nomme.
