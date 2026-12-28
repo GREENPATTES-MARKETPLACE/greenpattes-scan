@@ -2885,3 +2885,27 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
 ### À faire par Chloé
 - Rien de nouveau.
+
+## 28 décembre 2026, 22 h 05 (séance programmée de 21 h 47) — Vitamine E sous son nom chimique, terre de diatomées
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Déploiement de 18 h 59 réussi. Phase A : il ne reste que le rapport final du 31/12.
+### Constat
+- Relevé de 413 fiches parmi les plus scannées (365 en France, le reste en Belgique, Suisse et Australie : les autres pays n'ont presque rien renvoyé). En France, les lignes inconnues sont surtout des fautes de lecture des photos.
+- **Défaut de fiabilité** : la vitamine E écrite sous son nom chimique (« acétate d'alpha-tocophéryle totalement racémique ») était un ingrédient inconnu. Écrite « acétate de dl-alpha-tocophérol », elle était présentée comme un conservateur (« Tocophérols E306 à E309 »).
+- « Diatomite », « protéines de légumineuses » et « herbes et épices » étaient comptés comme des ingrédients inconnus.
+### Fait (méthode 2.56-provisoire)
+- `ingredients.js` : formes chimiques de la vitamine E (français, anglais, espagnol, italien) lues comme « Vitamine E », et retirées des tocophérols conservateurs. « Extraits riches en tocophérols » reste un conservateur.
+- `ingredients.js` : « Terre de diatomées (kieselguhr) », additif « Pour la texture » (une poudre de roche faite de silice, fait tenir l'aliment ou évite que les grains collent). « Protéines de légumineuses » rangées avec « Protéines de plantes » (une catégorie : on ne sait pas de quelle plante). « Herbes et épices » rangées avec « Herbes ou plantes ».
+- `rules.js` : source EFSA (2025), avis FEEDAP sur le kieselguhr, lu sur PubMed Central (section 1.2 : déjà autorisé dans l'UE comme additif technologique, liants et anti-agglomérants, toutes espèces). Version 2.56 et entrée dans l'historique de la page Méthode.
+### Vérifié
+- Avant / après sur les 413 fiches, sans profil, chien, et chat allergique au poulet : aucune note, aucun statut, aucune alerte, aucun message de compatibilité ne change. 3 fiches changent d'affichage, vérifiées. Sur l'une (3760080533535), la note avant plafond passe de 90 à 89 (« protéines de légumineuses » est une catégorie vague). Sa note affichée reste 74/100 (un autre ingrédient reste inconnu).
+- 762 tests (3 nouveaux, `test/vitamine-e-diatomite.test.js`, 2 en échec sans la correction, le troisième garde le cas des tocophérols conservateurs). Build sans avertissement, vocabulaire conforme. Déploiement de 22 h 00 réussi.
+- Fiches Lukullus bœuf charolais (4260358517094) et 3760080533535, données réelles, et page Méthode capturées en 390 et 1280 px : « Vitamines : A, D, E, C, B », terre de diatomées affichée avec sa source, rien de coupé, pas de débordement. Pas de relecture indépendante (changement limité, relecture complète prévue le 30/12).
+### Décisions
+- « Carbonate de potassium », « MSM » et « chitosan » restent inconnus : pas de source lue cette séance (le catalogue des matières premières n'a pas pu être lu jusqu'au chapitre des minéraux). Pour MSM et chitosan, il faudra aussi un texte sans allégation.
+- « Marc de raisin » garde l'alerte raisin pour le chien (c'est bien du raisin). La faute « marc de raison » n'est pas corrigée : on ne devine pas.
+- Fautes de frappe (« petit poids ») non corrigées : un seul produit, et « poids » a un autre sens.
+- Remarqué : « Natuli' Green Dogs » (7039010574549) n'a aucune catégorie sur Open Pet Food Facts et sa composition ressemble à celle d'une saucisse végétale. Ce n'est peut-être pas un produit pour animaux. Rien n'est changé dans l'appli : on n'en est pas sûr. L'alerte oignon pour le chien reste affichée.
+### Prochaine tâche
+- Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau.
