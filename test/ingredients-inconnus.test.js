@@ -17,7 +17,7 @@ test('un ingrédient inconnu : note limitée à 74, avec l\'explication', () => 
   const tout = analyze(croq(RECETTE), null);
   assert.equal(tout.status, 'scored');
   assert.ok(tout.score > 74, `recette entièrement reconnue : ${tout.score}`);
-  const r = analyze(croq(RECETTE.replace('levure', 'levure, msm')), null);
+  const r = analyze(croq(RECETTE.replace('levure', 'levure, xyzine')), null);
   assert.equal(r.score, 74);
   assert.equal(r.level.label, 'Bon');
   assert.ok(JSON.stringify(r).includes('nous ne reconnaissons pas tous les ingrédients'), 'raison écrite sur la fiche');
@@ -65,12 +65,12 @@ test('mots reconnus en plus : pomegranate, coconut, milet, glucosamina', () => {
 
 test('la fiche dit pourquoi la note est limitée, dans les points de vigilance', async () => {
   const { pointsFiche } = await import('../src/ecrans/fiche-points.js');
-  const r = analyze(croq(RECETTE.replace('levure', 'levure, msm')), null);
+  const r = analyze(croq(RECETTE.replace('levure', 'levure, xyzine')), null);
   assert.equal(r.plafond?.cause, 'inconnus');
   const v = pointsFiche(r).vigilances.find((x) => /ne connaissons pas/.test(x.titre));
   assert.ok(v, 'point de vigilance attendu');
   assert.equal(v.court, 'La note est limitée à 74/100');
-  assert.match(v.texte, /« msm »/);
+  assert.match(v.texte, /« xyzine »/);
   assert.doesNotMatch(v.texte, /;/);
 });
 
