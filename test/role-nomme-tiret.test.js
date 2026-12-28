@@ -30,3 +30,8 @@ test('trait d\'union détaché : retiré du nom', () => {
   assert.deepEqual(c.lignes.map((l) => l.nom), ['vann', 'solsikke', 'erte- og potetprotein', 'Poulet']);
   assert.equal(c.lignes[1].percent, 4);
 });
+
+test('produits laitiers et phosphates de sodium lus en norvégien', () => {
+  const c = lire('kyllingkjøtt (28%), natriumtripolyfosfat, melkebiprodukter');
+  assert.deepEqual(c.lignes.map((l) => l.id), ['viande', 'phosphates-sodium', 'cat-lait']);
+});
