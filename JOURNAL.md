@@ -2818,3 +2818,24 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
 ### À faire par Chloé
 - Rien de nouveau.
+
+## 28 décembre 2026, 10 h 40 (séance programmée de 9 h 47) — Acide lactique et bisulfate de sodium reconnus
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Déploiement de 7 h 04 réussi. Phase A : il ne reste que le rapport final du 31/12.
+### Constat
+- Relevé de 1 200 fiches parmi les plus scannées en Autriche, Tchéquie, Hongrie, Roumanie, Irlande, Canada, États-Unis, Mexique et Argentine (Open Pet Food Facts). Autriche, Roumanie et Irlande : presque tout est lu. Ailleurs, les lignes inconnues sont surtout du texte d'emballage ou des fautes de frappe.
+- Deux additifs revenaient souvent sur les croquettes d'Amérique : « sodium bisulfate » (« bisulfate de sodium », « bisulfato de sodio ») et « lactic acid ». Ils étaient comptés comme des ingrédients inconnus, sans explication.
+### Fait (méthode 2.53-provisoire)
+- `ingredients.js` : « Acide lactique (E270) » (règle l'acidité et aide à conserver l'aliment) et « Bisulfate de sodium » (un sel acide autorisé en Europe comme additif pour les animaux de compagnie), dans plusieurs langues. Garde-fous : « lactic acid bacteria », « Milchsäurebakterien » et « metabisulfite » ne sont pas ces additifs.
+- `rules.js` : sources ajoutées. Acide lactique : règlement d'exécution (UE) 2022/415 (titre et considérant 4 lus sur EUR-Lex : additif technologique, conservateur ou régulateur d'acidité, toutes espèces). Bisulfate : règlement d'exécution (UE) 2015/1414 (titre lu sur legislation.gov.uk : animaux de compagnie et animaux non producteurs de denrées), renouvelé en 2024 (2024/2393, page EUR-Lex illisible, résumé lu sur la note du gouvernement norvégien). Version 2.53 et entrée dans l'historique de la page Méthode.
+### Vérifié
+- Avant / après sur 1 370 fiches (Canada, États-Unis, Mexique, Argentine, France, Allemagne), sans profil, chien, et chat allergique au poulet : 4 110 analyses, aucune note, aucun statut, aucune alerte ne change. Lignes inconnues : 60 → 57 au Canada, 72 → 70 aux États-Unis.
+- 750 tests (2 nouveaux, `test/acide-lactique-bisulfate.test.js`, en échec sans la correction). Build sans avertissement, vocabulaire conforme.
+- Fiches 0055800435200 (bisulfate) et 0052742204505 (acide lactique), données réelles, et page Méthode capturées en 390 et 1280 px : additif affiché sous « Autres » avec sa source, rien de coupé, pas de débordement. Pas de relecture indépendante (changement limité, relecture complète prévue le 30/12).
+### Décisions
+- Le rôle du bisulfate n'est pas détaillé au-delà de « sel acide » : seul le résumé du règlement de 2024 dit « régulateur d'acidité et arôme ». On n'affirme pas plus.
+- « Acidificante (bisulfato de sodio) » reste inconnu : le titre « acidifiant » n'est pas lu, comme « konserveringsmiddel (kaliumsorbat) ». À traiter ensemble plus tard.
+- « Canola meal » (tourteau de colza) reste inconnu pour l'instant.
+### Prochaine tâche
+- Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau.
