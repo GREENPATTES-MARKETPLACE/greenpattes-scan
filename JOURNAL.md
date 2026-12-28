@@ -2775,3 +2775,25 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
 ### À faire par Chloé
 - Rien de nouveau.
+
+## 28 décembre 2026, 4 h 05 (séance programmée de 3 h 49) — Anciens numéros E reconnus, numéro E inconnu affiché
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Déploiement de 1 h 03 réussi. Phase A : il ne reste que le rapport final du 31/12.
+### Constat
+- Relevé de 2 841 fiches parmi les plus scannées en France, Allemagne, Royaume-Uni, Italie, Espagne, Belgique et Pologne (Open Pet Food Facts), 967 avec une liste. En France, seulement 66 lignes inconnues sur 2 774, presque toutes du texte mal lu sur les photos.
+- « Vitamine D3 (E671) » (Physyo, un aliment tchèque) et « E562 (sépiolite) » (Goldfish) : anciens numéros européens que l'appli ne connaissait pas.
+- **Défaut de fiabilité** : un numéro E inconnu n'était dit nulle part. La fiche affichait « Rien à signaler parmi celles indiquées » sans le citer, et la note n'était pas limitée, alors qu'un ingrédient inconnu, lui, la limite à 74/100.
+### Fait (méthode 2.51-provisoire)
+- `ingredients.js` : E 672 (vitamine A), E 670 et E 671 (vitamine D), E 562 (sépiolite) et E 563 (argile sépiolitique) ajoutés aux entrées existantes. Source vérifiée mot à mot : directive 70/524/CEE, annexe I, sections H et L, version consolidée de 1994 sur legislation.gov.uk.
+- Numéro E inconnu : cité dans « Ce qui a été ajouté » (« Ce numéro n'est pas dans notre liste, ou il a été mal lu sur l'étiquette »), dans les points de vigilance et dans l'analyse pour l'animal, et la note ne dépasse pas 74/100, comme pour un ingrédient inconnu (`composition.js`, `engine.js`, `fiche-points.js`, `pour-animal.js`, textes dans `rules.js`).
+- `rules.js` : version 2.51 et entrée dans l'historique de la page Méthode.
+### Vérifié
+- Avant / après sur les 2 841 fiches, sans profil, chien et chat : aucune note, aucune alerte ne change. Une seule fiche touchée (Purina chat stérilisé saumon, déjà sans note) : « E390 », sans doute une quantité mal lue, est maintenant citée.
+- 741 tests (3 nouveaux, `test/numeros-e-anciens.test.js`, dont 2 échouent sans la correction, et contrôle que « vitamine E 300 mg » et « E 50 mg » ne sont pas des numéros). Build sans avertissement, vocabulaire conforme.
+- Fiches Purina (données réelles) et Goldfish, et page Méthode capturées en 390 et 1280 px : « E390 » affiché dans « Autres », rien de coupé, pas de débordement, aucune erreur. Pas de relecture indépendante (changement limité, relecture complète prévue le 30/12).
+### Décisions
+- « Insuline (0,1 %) » dans une friandise pour chat est sans doute « inuline », mais on ne l'affirme pas : la ligne reste inconnue.
+- Les additifs d'un bonbon espagnol pour humains (E100, E120, E471…) restent inconnus : le produit n'est pas pour animal et n'a pas de note.
+### Prochaine tâche
+- Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau.

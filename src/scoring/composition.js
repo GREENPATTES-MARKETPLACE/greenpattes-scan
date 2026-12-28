@@ -254,6 +254,7 @@ export function lireComposition(p, famille, espece, rules, sources = {}) {
     if (a.lot === 'oligo') x.nom = `${L2.nom} : ${x.noms.join(', ').toLowerCase()}`;
   }
   for (const nom of commerciaux) affiches.push({ nom, familleLabel: familleAdditif.autre, role: rules.texts?.composition?.additifNomCommercial || '', source: null });
+  for (const c of lus.inconnus) affiches.push({ nom: c.toUpperCase(), familleLabel: familleAdditif.autre, role: rules.texts?.composition?.additifCodeInconnu || '', source: null });
   for (const x of affiches) if (x.lot && lotsAdditifs[x.lot].roleSansAD && !x.noms.some((n) => /^[AD]/.test(n))) x.role = lotsAdditifs[x.lot].roleSansAD;
   const ajoutes = lus.liste.map((a) => ({ id: a.id, nom: a.nom, famille: a.famille, familleLabel: familleAdditif[a.famille], role: a.role, precision: a.precision || '', anonyme: !!a.anonyme, code: a.code || [], source: src(a.source) }));
   const reconnus = lignes.filter((l) => l.reconnu);

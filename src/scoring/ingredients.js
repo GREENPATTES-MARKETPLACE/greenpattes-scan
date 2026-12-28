@@ -192,9 +192,12 @@ export const familleAdditif = {
   sensoriel: 'Pour la couleur, le goût ou l\'odeur',
   autre: 'Autres',
 };
+// Anciens numéros CE encore imprimés sur certaines étiquettes (« Vitamine D3 (E671) ») : directive 70/524/CEE, annexe I,
+// section H (E 672 vitamine A, E 670 vitamine D2, E 671 vitamine D3) et section L (E 558, E 559, E 562 sépiolite, E 563 argile
+// sépiolitique), version consolidée de 1994 lue le 28/12/2026 sur legislation.gov.uk (eudr 1970/524).
 export const additifs = [
-  { id: 'vit-a', lot: 'vitamines', re: /\b(?:vitamin(?:es?|as?)?\s|vit[. ]+)a\b|retinol|retinyl/, nom: 'Vitamine A', famille: 'nutritionnel', role: VIT, source: 'fediaf', precision: 'La FEDIAF fixe un maximum à ne pas dépasser.' },
-  { id: 'vit-d', lot: 'vitamines', re: /\b(?:vitamin(?:es?|as?)?\s|vit[. ]+)d ?[23]?\b|cholecalciferol|colecalciferol|^d ?3$/, nom: 'Vitamine D', famille: 'nutritionnel', role: VIT, source: 'fediaf', precision: 'La FEDIAF fixe un maximum à ne pas dépasser.' },
+  { id: 'vit-a', lot: 'vitamines', code: ['e672'], re: /\b(?:vitamin(?:es?|as?)?\s|vit[. ]+)a\b|retinol|retinyl/, nom: 'Vitamine A', famille: 'nutritionnel', role: VIT, source: 'fediaf', precision: 'La FEDIAF fixe un maximum à ne pas dépasser.' },
+  { id: 'vit-d', lot: 'vitamines', code: ['e670', 'e671'], re: /\b(?:vitamin(?:es?|as?)?\s|vit[. ]+)d ?[23]?\b|cholecalciferol|colecalciferol|^d ?3$/, nom: 'Vitamine D', famille: 'nutritionnel', role: VIT, source: 'fediaf', precision: 'La FEDIAF fixe un maximum à ne pas dépasser.' },
   { id: 'vit-e', lot: 'vitamines', re: /\b(?:vitamin(?:es?|as?)?\s|vit[. ]+)e\b/, nom: 'Vitamine E', famille: 'nutritionnel', role: VIT, source: 'reg1831' },
   { id: 'vit-c', lot: 'vitamines', re: /\b(?:vitamin(?:es?|as?)?\s|vit[. ]+)c\b/, nom: 'Vitamine C', famille: 'nutritionnel', role: VIT, source: 'reg1831' },
   { id: 'vit-k', lot: 'vitamines', re: /vitamin(?:es?|as?)? k ?\d?\b|menadion[ea]?|phylloquinone|filoquinona|^k ?3$/, nom: 'Vitamine K', famille: 'nutritionnel', role: VIT, source: 'reg1831' },
@@ -235,7 +238,7 @@ export const additifs = [
   { id: 'lecithine', code: ['e322', 'e322i'], re: /lecithine|lecithin/, nom: 'Lécithine (E322)', famille: 'texture', role: 'Aide l\'eau et les graisses à se mélanger.', source: 'reg1831' },
   { id: 'glycerol-add', code: ['e422'], re: null, nom: 'Glycérol (E422)', famille: 'texture', role: 'Garde l\'aliment moelleux.', source: 'reg68' },
   { id: 'propylene', code: ['e1520'], re: /propylene glycol|propilen(o)?glicol|propylenglykol|propyleenglycol|glicol[e]? propilenico|glikol propylenowy/, nom: 'Propylène glycol (E1520)', famille: 'texture', role: 'Garde l\'aliment moelleux.', source: 'reg68' },
-  { id: 'argiles', code: ['e558', 'e559', 'e551', 'e554'], re: /bentonit[ea]|clinoptilolite|kaolin|sepiolite|silice|silicon dioxide|aluminosilicate/, nom: 'Anti-collants (argiles, silice)', famille: 'texture', role: 'Évitent que les grains collent entre eux.', source: 'reg1831' },
+  { id: 'argiles', code: ['e558', 'e559', 'e551', 'e554', 'e562', 'e563'], re: /bentonit[ea]|clinoptilolite|kaolin|sepiolite|silice|silicon dioxide|aluminosilicate/, nom: 'Anti-collants (argiles, silice)', famille: 'texture', role: 'Évitent que les grains collent entre eux.', source: 'reg1831' },
   { id: 'gelatine-add', code: ['e428', 'e441'], re: null, nom: 'Gélatine', famille: 'texture', role: 'Fait la gelée.', source: 'reg68' },
 
   { id: 'dioxyde-titane', code: ['e171'], re: /dioxyde de titane|titanium dioxide/, nom: 'Dioxyde de titane (E171)', famille: 'sensoriel', role: 'Colorant blanc. Refusé en Europe dans l\'alimentation de tous les animaux.', source: 'tio2Animaux' },

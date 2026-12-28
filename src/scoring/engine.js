@@ -590,7 +590,10 @@ function scoreAdditives(p, speciesId, max, rules, sources, ctx) {
   }
   if (anonymes.length) notes.push({ type: 'info', text: `${anonymes.map((a) => a.nom).join(', ')} : l'étiquette ne dit pas lesquels. C'est permis, et vous pouvez le demander au fabricant.`, source: src(rules, sources, 'reg767') });
   if (commerciaux.length) notes.push({ type: 'info', text: fill(rules.texts.additifsCommerciaux, { liste: commerciaux.map((n) => `« ${n} »`).join(', ') }) });
-  if (!notes.some((n) => n.type === 'moins')) notes.unshift({ type: 'plus', titre: 'Substances ajoutées', court: commerciaux.length ? 'Rien à signaler parmi celles que nous connaissons' : anonymes.length ? 'Rien à signaler parmi celles qui sont nommées' : 'Rien à signaler parmi celles indiquées', text: commerciaux.length ? 'Rien à signaler parmi les additifs que nous connaissons' : 'Rien à signaler parmi les additifs indiqués' });
+  // Numéro E absent de notre liste, ou mal lu (méthode 2.51) : on le dit, sans rien affirmer
+  const codesInconnus = (L?.additifsInconnus || []).map((c) => c.toUpperCase());
+  if (codesInconnus.length) notes.push({ type: 'info', text: fill(rules.texts.additifsCodesInconnus, { liste: codesInconnus.map((n) => `« ${n} »`).join(', ') }) });
+  if (!notes.some((n) => n.type === 'moins')) notes.unshift({ type: 'plus', titre: 'Substances ajoutées', court: commerciaux.length || codesInconnus.length ? 'Rien à signaler parmi celles que nous connaissons' : anonymes.length ? 'Rien à signaler parmi celles qui sont nommées' : 'Rien à signaler parmi celles indiquées', text: commerciaux.length || codesInconnus.length ? 'Rien à signaler parmi les additifs que nous connaissons' : 'Rien à signaler parmi les additifs indiqués' });
   return { points: clamp(round(pts), 0, max), notes, codes };
 }
 
@@ -1194,7 +1197,7 @@ function analyser(product, profile, rules, sources) {
   if (imprecis) score = PI.max;
   // Ingrédient de la recette non reconnu : la note ne peut pas dire « Excellent »
   const PII = rules.composition.plafondInconnus;
-  const inconnus = (rules.composition.plafondInconnusFamilles || []).includes(family) && Number.isFinite(PII) && ((lecture.lignes || []).some((l) => !l.reconnu) || (lecture.additifsCommerciaux || []).length > 0) && score > PII;
+  const inconnus = (rules.composition.plafondInconnusFamilles || []).includes(family) && Number.isFinite(PII) && ((lecture.lignes || []).some((l) => !l.reconnu) || (lecture.additifsCommerciaux || []).length > 0 || (lecture.additifsInconnus || []).length > 0) && score > PII;
   if (inconnus) score = PII;
   // Litière en bois sans essence nommée pour un rongeur ou un lapin (méthode 2.19)
   const PE = rules.litter.plafondEssence;
