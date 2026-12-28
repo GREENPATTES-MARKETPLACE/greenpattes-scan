@@ -2909,3 +2909,23 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
 ### À faire par Chloé
 - Rien de nouveau.
+
+## 29 décembre 2026, 1 h 10 (séance programmée de 0 h 49) — « Produit introuvable » à tort, carbonate de potassium et MSM
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Déploiement de 22 h 00 réussi. Phase A : il ne reste que le rapport final du 31/12.
+### Constat
+- **Défaut de fiabilité** : pendant les captures, la fiche Ydolo (6091008211288, bien présente sur Open Pet Food Facts) a affiché « Produit introuvable : le code n'est ni dans Open Pet Food Facts ni dans Open Products Facts ». Cause : quand Open Pet Food Facts ne répond pas (erreur, délai de 8 s dépassé) et qu'Open Products Facts répond « absent », l'appli affirmait que le produit n'était dans aucune des deux bases. On n'en sait rien.
+- « Carbonate de potassium » (Alleva Holistic) et « MSM » (Ydolo, et une fiche sans note) étaient comptés comme des ingrédients inconnus (note limitée à 74/100).
+### Fait
+- `products.js` : si une base n'a pas répondu et qu'aucune n'a le produit, la recherche s'arrête sur l'erreur « base-injoignable » (fiche gardée sur le téléphone ou fiche du fabricant d'abord, comme hors connexion). `fiche.js` : écran « Base de produits indisponible. Une des bases de produits ne répond pas pour le moment. Réessayez dans quelques instants. » avec « Réessayer ». Hors connexion, l'écran « Connexion impossible » ne change pas.
+- `ingredients.js` (méthode 2.57-provisoire) : « Carbonate de potassium » (un sel de potassium, apporte du potassium) et « MSM (méthylsulfonylméthane) » (un composé qui contient du soufre, fabriqué par synthèse, le même existe dans certaines plantes, « L'appli n'évalue pas l'effet annoncé », comme la glucosamine). Source vérifiée mot à mot : règlement (UE) n° 68/2013, partie C, entrées 11.5.3 « Potassium carbonate » et 13.9.1 « Methyl sulphonyl methane », sur legislation.gov.uk. `rules.js` : version 2.57 et entrée dans l'historique de la page Méthode.
+### Vérifié
+- Avant / après sur 993 fiches parmi les plus scannées en France, aux États-Unis, en Allemagne et au Royaume-Uni, puis sur les 3 fiches qui contiennent ces mots, sans profil, chien, et chat allergique au poulet : aucune alerte ne change. Une seule note change : Ydolo Healthy & Pure Chicken passe de 74 à 100/100 (le MSM était sa seule ligne inconnue, recette détaillée avec quantités). Alleva reste à 74 (substances ajoutées non indiquées).
+- 767 tests (5 nouveaux : `test/base-injoignable.test.js`, dont 1 en échec sans la correction, et `test/carbonate-potassium-msm.test.js`). Le test des ingrédients inconnus utilise maintenant « xyzine » (le MSM est connu). Build sans avertissement, vocabulaire conforme.
+- Captures 390 et 1280 px : fiche Ydolo (MSM sous « Voir le dernier ingrédient »), fiche Alleva, page Méthode, et écran « Base de produits indisponible » (Open Pet Food Facts simulé en panne) : rien de coupé, pas de débordement. Pas de relecture indépendante (changement limité, relecture complète prévue le 30/12).
+### Décisions
+- « Chitosan » reste inconnu : il n'a pas d'entrée au catalogue (cité seulement dans la description de la glucosamine). « Bicarbonate de potassium » garde l'entrée « Bicarbonate » déjà existante. « Konjacgum », « kaliumlaktat », « kaliumacetat » restent inconnus (pas de source lue).
+- Remarqué : la fiche d'un aliment pour chien affiche « Taurine : le chat en a besoin dans son alimentation ». C'est exact, mais pas le plus utile sur une fiche chien. À regarder à une prochaine séance.
+### Prochaine tâche
+- Améliorer l'appli en attendant les retours de Chloé. Relecture indépendante complète le 30/12, rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau.
