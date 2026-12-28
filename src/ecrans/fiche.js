@@ -338,9 +338,13 @@ export function fiche(params, code) {
           }
         });
         document.title = `${produit.name || 'Produit'} — GREENPATTES Scan`;
-      } catch {
+      } catch (e) {
         if (!zone.isConnected) return;
-        zone.innerHTML = `<section class="carte"><div class="statut statut-analyse">${icones.info}<p><strong role="heading" aria-level="1">Connexion impossible</strong><br>Vérifiez votre connexion internet puis réessayez.</p></div>
+        // Base de produits qui ne répond pas (connexion pourtant active) : ne pas accuser la connexion du téléphone
+        const base = e?.message === 'base-injoignable';
+        const titre = base ? 'Base de produits indisponible' : 'Connexion impossible';
+        const texte = base ? 'Une des bases de produits ne répond pas pour le moment. Réessayez dans quelques instants.' : 'Vérifiez votre connexion internet puis réessayez.';
+        zone.innerHTML = `<section class="carte"><div class="statut statut-analyse">${icones.info}<p><strong role="heading" aria-level="1">${titre}</strong><br>${texte}</p></div>
           <button class="bouton-principal bloc" type="button" id="reessayer">Réessayer</button></section>${mentionsHtml(null)}`;
         titreAuFocus();
         zone.querySelector('#reessayer').addEventListener('click', () => this.monter(racine));

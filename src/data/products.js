@@ -133,6 +133,7 @@ export async function produitPourHumains(code) {
 
 async function chercherBasesOuvertes(code) {
   let joint = false;
+  let echec = false;
   for (const api of API) {
     try {
       const d = await lireJson(`${api.base}/api/v2/product/${encodeURIComponent(code)}.json?fields=${CHAMPS}`);
@@ -142,8 +143,10 @@ async function chercherBasesOuvertes(code) {
         mettreEnCache(code, produit);
         return { produit, depuis: api.source };
       }
-    } catch { /* base suivante */ }
+    } catch { echec = true; /* base suivante */ }
   }
   if (!joint) throw new Error('hors-ligne');
+  // Une base n'a pas répondu (erreur, délai dépassé) : on ne peut pas dire que le produit n'y est pas (29/12)
+  if (echec) throw new Error('base-injoignable');
   return { produit: null };
 }
