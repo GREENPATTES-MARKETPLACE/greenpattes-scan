@@ -2819,7 +2819,7 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 ### À faire par Chloé
 - Rien de nouveau.
 
-## 28 décembre 2026, 10 h 40 (séance programmée de 9 h 47) — Acide lactique et bisulfate de sodium reconnus
+## 28 décembre 2026, 10 h 00 (séance programmée de 9 h 47) — Acide lactique et bisulfate de sodium reconnus
 Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Déploiement de 7 h 04 réussi. Phase A : il ne reste que le rapport final du 31/12.
 ### Constat
 - Relevé de 1 200 fiches parmi les plus scannées en Autriche, Tchéquie, Hongrie, Roumanie, Irlande, Canada, États-Unis, Mexique et Argentine (Open Pet Food Facts). Autriche, Roumanie et Irlande : presque tout est lu. Ailleurs, les lignes inconnues sont surtout du texte d'emballage ou des fautes de frappe.
