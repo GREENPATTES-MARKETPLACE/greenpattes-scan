@@ -374,8 +374,7 @@ export async function produitsPourBesoin(profil, besoinId) {
 
 // ---------- Alternatives mieux notées ----------
 // « Même catégorie » = même espèce, même famille et, pour les aliments, même format (sec ou humide) quand il est connu.
-const SEC = ['croquette', 'croquettes', 'kibble', 'dry', 'sec', 'biscuits', 'granules', 'granulés', 'extrudes', 'extrudés'];
-const HUMIDE = ['patee', 'pâtée', 'pâtées', 'pate', 'pâté', 'pâtés', 'mousseline', 'terrine', 'mousse', 'emince', 'émincé', 'émincés', 'effiles', 'effilés', 'sachet', 'sachets', 'boite', 'boîte', 'gelee', 'gelée', 'sauce', 'wet', 'pouch', 'humide', 'bouchees', 'bouchées', 'tin', 'conserve', 'canette'];
+const { sec: SEC, humide: HUMIDE } = rules.formatParMots;
 const contientMot = (texte, mots) => mots.some((m) => new RegExp(`(^|[^a-z])${sansAccent(m)}(?=$|[^a-z])`).test(texte));
 
 /** 'sec' ou 'humide' d'après les catégories puis le nom seulement, sinon null. */

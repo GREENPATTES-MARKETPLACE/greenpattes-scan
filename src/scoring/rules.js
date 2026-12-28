@@ -274,6 +274,16 @@ export default {
   // Croquettes ou pâtée, quand la fiche ne le dit pas : protéines telles quelles (chien et chat). Une pâtée, pleine d'eau, en a peu. Sert à
   // ranger et à proposer des produits comparables, jamais à noter.
   formatParProteines: { secMin: 20, humideMax: 13 },
+  // Croquettes ou pâtée d'après le nom et les catégories (mêmes usages : ranger, proposer des produits comparables, jamais noter).
+  // Mots sûrs seulement : « filets », « morceaux », « soupe », « lait » peuvent être une friandise ou un aliment complémentaire,
+  // et « brokjes » (néerlandais) se dit des croquettes comme des morceaux en sauce.
+  formatParMots: {
+    sec: ['croquette', 'croquettes', 'kibble', 'kibbles', 'dry', 'sec', 'biscuits', 'granules', 'granulés', 'extrudes', 'extrudés', 'aliment sec', 'nourriture sèche',
+      'trockenfutter', 'crocchette', 'crocchetta', 'pienso', 'droogvoer'],
+    humide: ['patee', 'pâtée', 'pâtées', 'pate', 'pâté', 'pâtés', 'mousseline', 'mousselines', 'terrine', 'terrines', 'mousse', 'mousses', 'emince', 'émincé', 'émincés', 'effiles', 'effilés',
+      'sachet', 'sachets', 'boite', 'boîte', 'boîtes', 'gelee', 'gelée', 'sauce', 'sauces', 'wet', 'pouch', 'humide', 'bouchee', 'bouchée', 'bouchees', 'bouchées', 'barquette', 'barquettes',
+      'mijoté', 'mijotés', 'tin', 'conserve', 'canette', 'nassfutter', 'umido', 'natvoer', 'saus', 'blik'],
+  },
   // Libellés des groupes d'ingrédients (glossaire : ingredients.js)
   groupesIngredients: Object.fromEntries(Object.entries(groupes).map(([k, g]) => [k, g.label])),
   pluriels: { chien: 'chiens', chat: 'chats', lapin: 'lapins', cobaye: 'cobayes', chinchilla: 'chinchillas', rongeur: 'rongeurs', furet: 'furets', oiseau: 'oiseaux', poisson: 'poissons', reptile: 'reptiles', cheval: 'chevaux' },
