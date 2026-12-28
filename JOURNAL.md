@@ -2862,3 +2862,25 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
 ### À faire par Chloé
 - Rien de nouveau.
+
+## 28 décembre 2026, 19 h 35 (séance programmée de 18 h 49) — Additifs nommés après leur rôle, traits d'union détachés
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Déploiement de 13 h 01 réussi. Aucune trace de la séance de 15 h 47 dans le dépôt (pas de commit, pas d'entrée) : le point de 21 h 47 résumera tout depuis le point de 9 h 47. Phase A : il ne reste que le rapport final du 31/12.
+### Constat (suite de la séance de 12 h 49)
+- **Défaut de fiabilité** : « geleringsmiddel (guargummi) », « gelling agents (carrageenan) » affichaient aussi « Épaississants ou gélifiants : l'étiquette ne dit pas lesquels », alors qu'elle les nomme.
+- « fortykningsmiddel (methylcellulose, karragenan, konjacgum, cellulose) » était présenté comme de la cellulose (un de ses noms), et un nom inconnu après un rôle (« épaississant (konjac) », « conservateur (xyzine) ») disparaissait de la fiche.
+- « solsikke - (4 %) », « erte - og potetprotein », « Mono - And Diglycerides » : trait d'union détaché par la lecture de la photo.
+### Fait (méthode 2.55-provisoire)
+- `composition.js` : un rôle suivi de noms retire la mention générale du même rôle. Si un nom est inconnu, la ligne reste un ingrédient inconnu (on ne la lit plus d'après ses noms, et elle ne disparaît plus). Trait d'union détaché retiré du nom.
+- `rules.js` : rôles en norvégien, danois et suédois (fortykningsmiddel, geleringsmiddel, surhetsregulerende middel…). Version 2.55 et entrée dans l'historique de la page Méthode.
+- `ingredients.js` : noms d'additifs déjà connus, sans nouveau texte : « karragenan » (carraghénanes), « methylcellulose » et « carboxymethyl cellulose » (E461 et E466 étaient déjà dans l'entrée cellulose), « Johannisbrotkernmehl » (gomme de caroube).
+### Vérifié
+- Avant / après sur 1 375 fiches parmi les plus scannées dans 10 pays (Norvège, Suède, Danemark, Allemagne, France, Royaume-Uni, États-Unis, Pays-Bas, Espagne, Italie), sans profil, chien, et chat allergique au poulet : aucune note, aucun statut, aucune alerte ne change. 6 fiches changent d'affichage, vérifiées une par une (4 Liquid Snack Europris, Natuli' Green Dogs, Utterly mutterly).
+- 758 tests (3 nouveaux, `test/role-nomme-tiret.test.js`, tous en échec sans la correction). Un test du 28/12 midi utilise maintenant un nom vraiment inconnu (« methylcellulose » est connu). Build sans avertissement, vocabulaire conforme.
+- Fiches Natuli' Green Dogs et Liquid Snack Kylling capturées en 390 et 1280 px : « Solsikke », « Erte- og potetprotein », plus de mention « ne dit pas lesquels », rien de coupé, pas de débordement. Pas de relecture indépendante (changement limité, relecture complète prévue le 30/12).
+### Décisions
+- « konjacgum », « kaliumlaktat », « kaliumacetat » restent inconnus : pas de source lue cette séance.
+- Remarqué : la pâtée végétale Natuli propose des croquettes et des pâtées à la viande comme produits de la même catégorie. À regarder à une prochaine séance.
+### Prochaine tâche
+- Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau.

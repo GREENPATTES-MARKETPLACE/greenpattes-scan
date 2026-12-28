@@ -163,6 +163,7 @@ export function lireComposition(p, famille, espece, rules, sources = {}) {
   const compo = listeSeule(technique > 0 ? brut.slice(0, technique) : brut, rules).replace(/\s\*[^,;]{3,80}$/g, '').replace(/[\s.*]*ingr[ée]dients? (d['’]origine|naturels?).*$/i, '');
   const annonceFleurs = soin && fleursAnglais.annonce.test(norm(`${p.name || ''} ${brut}`));
   const vus = new Set();
+  const anonymesNommes = new Set();
   const lignes = [];
   let rang = 0;
   for (const i of splitIngredients(compo).flatMap((x) => (/\. [A-ZÀ-Ý]/.test(x.text) ? splitIngredients(x.text.replace(/\. (?=[A-ZÀ-Ý])/g, ', ')) : [x]))) {
@@ -171,6 +172,8 @@ export function lireComposition(p, famille, espece, rules, sources = {}) {
     const renvoi = texte.search(/\s\d+ ?°\s*(contenu|teneur|quantit[ée]) totale?/i);
     if (renvoi > 0) texte = texte.slice(0, renvoi);
     texte = propre(texte.replace(SANS_ANGLAIS, ' '));
+    // 28/12 (soir) : trait d'union détaché par la lecture de la photo (« solsikke - (4 %) », « erte - og potetprotein »)
+    texte = texte.replace(/\s+-\s*(?=\(|$)/g, '').replace(/([a-zà-ÿœ])\s+-\s+(?=(?:og|och|und|en|and|et|e|y|oder|or|ou)\s)/gi, '$1- ');
     if (REPARTITION.test(norm(texte))) continue;
     const r = soin ? null : texte.match(/^([^:(]{3,60}):\s*(.+)$/);
     if (r) texte = propre(r[2]);
@@ -185,17 +188,20 @@ export function lireComposition(p, famille, espece, rules, sources = {}) {
     if (ARGUMENT.test(norm(hors)) || CONSIGNE.test(norm(hors))) continue;
     // Rôle d'un additif suivi de son nom (« acidity regulator (citric acid) ») : l'additif est lu et affiché à part, avec sa source.
     // Seulement si chaque nom entre parenthèses est connu : sinon un nom inconnu disparaîtrait de la fiche.
-    if (!soin && !litiere && dans && L.titreFonctionAdditif && new RegExp(L.titreFonctionAdditif).test(norm(hors).replace(/[\s.:-]+$/, ''))
-      && norm(dans).split(/\s*[,;/]\s*|\s+(?:et|and|und|e|y|og|och|ou|or)\s+/).filter(Boolean).every((x) => additifs.some((a) => a.re && a.re.test(x)) || [...numerosE(x)].some((c) => additifs.some((a) => (a.code || []).includes(c))))) continue;
+    // 28/12 (soir) : le rôle est suivi de noms, donc l'étiquette dit lesquels. La mention générale (« L'étiquette ne dit pas lesquels ») est retirée.
+    const roleNomme = !soin && !litiere && /[a-zà-ÿœ]/i.test(dans) && L.titreFonctionAdditif && new RegExp(L.titreFonctionAdditif).test(norm(hors).replace(/[\s.:-]+$/, ''));
+    if (roleNomme) for (const a of additifs) if (a.anonyme && a.re && a.re.test(norm(hors))) anonymesNommes.add(a.id);
+    if (roleNomme && norm(dans).split(/\s*[,;/]\s*|\s+(?:et|and|und|e|y|og|och|ou|or)\s+/).filter(Boolean).every((x) => additifs.some((a) => a.re && a.re.test(x)) || [...numerosE(x)].some((c) => additifs.some((a) => (a.code || []).includes(c))))) continue;
     const n = preparer(texte, rules);
     // Fleur nommée en anglais : son nom français d'abord, le nom de l'étiquette entre parenthèses
     // Nom anglais lu sur le texte de l'étiquette, avant les traductions de `displayFr` (« aspen » y devient « tremble » pour les litières)
     const nomFleur = norm(texte).replace(/\*/g, '').replace(/[\s.;:]+$/g, '').replace(fleursAnglais.prefixe, '');
     const fleur = annonceFleurs ? fleursAnglais.noms[nomFleur] : null;
-    const g = fleur ? glossaireSoins.find((x) => x.id === 's-fleurs') : reconnaitre(n, soin ? glossaireSoins : litiere ? glossaireLitieres : glossaire);
+    // Rôle suivi d'un nom inconnu (« fortykningsmiddel (…, konjacgum) ») : on ne sait pas ce que c'est, la ligne reste inconnue
+    const g = roleNomme ? null : fleur ? glossaireSoins.find((x) => x.id === 's-fleurs') : reconnaitre(n, soin ? glossaireSoins : litiere ? glossaireLitieres : glossaire);
     if (litiere && !g && /\d/.test(hors)) continue; // pH, granulométrie, contenance
     // Une substance ajoutée citée au milieu de la liste (« taurine », « vitamines ») : rangée avec les additifs
-    if (!soin && !litiere && (!g || g.id === 'mineral') && additifs.some((x) => (x.re && x.re.test(sansDetail(n) || n)) || x.code?.includes((sansDetail(n) || n).replace(/[\s-]/g, '')))) continue;
+    if (!soin && !litiere && !roleNomme && (!g || g.id === 'mineral') && additifs.some((x) => (x.re && x.re.test(sansDetail(n) || n)) || x.code?.includes((sansDetail(n) || n).replace(/[\s-]/g, '')))) continue;
     // Quantité de l'ingrédient lui-même : « poulet 30 % », « viandes (57 %, dont agneau 4 %) », « viandes (agneau 56 %, jambon 10 %) »
     const avantDont = hors.split(/\bdont\b/i)[0];
     const apresDont = (hors.match(/\bdont\b.*$/i) || [''])[0];
@@ -218,7 +224,7 @@ export function lireComposition(p, famille, espece, rules, sources = {}) {
     // « tierisches Protein (hydrolysiert) », « viandes (fraîches) » : un mot sur la préparation ne dit pas de quel animal ou de quelle plante il s'agit
     const detailPrecis = Boolean(nomme) && /[a-zà-ÿœ]/i.test(nomme.replace(new RegExp(`(?<![a-zà-ÿœ])(${L.etatsIngredient}|et|and|und|e|y|en|ou|or)(?![a-zà-ÿœ])|\\d+(?:[.,]\\d+)?\\s*[%℅]|[\\s,;.:/+-]`, 'gi'), ''));
     // Catégorie d'étiquetage : toujours son nom français, quelle que soit la langue de l'étiquette
-    const nomLu = propre(avantDont.replace(new RegExp(PC.source, 'g'), '')).replace(/^(de la |de l['’]|du |des |de |d['’])(?=[a-zà-ÿœ])/i, '');
+    const nomLu = propre(avantDont.replace(new RegExp(PC.source, 'g'), '').replace(/\s+[-–]\s*$/, '')).replace(/^(de la |de l['’]|du |des |de |d['’])(?=[a-zà-ÿœ])/i, '');
     const nom = fleur ? `${fleur.charAt(0).toUpperCase()}${fleur.slice(1)} (${nomFleur})` : (g?.categorie && !soin) ? g.nom : couper(nomLu || g?.nom || texte, L.longueurNom);
     // Même ingrédient répété dans plusieurs recettes : une seule ligne
     const cle = `${g?.id || ''}|${norm(nom)}`;
@@ -235,6 +241,7 @@ export function lireComposition(p, famille, espece, rules, sources = {}) {
     lignes.push(l);
   }
   const lus = soin || litiere ? { liste: [], inconnus: [] } : lireAdditifs(p, `${sep.additifs} | ${suite}`, sep.composition);
+  lus.liste = lus.liste.filter((a) => !anonymesNommes.has(a.id));
   // Substance ajoutée citée par un nom commercial (« Aubygel TPF 43 ») : on ne sait pas ce que c'est, et on le dit (méthode 2.27)
   const commerciaux = [];
   if (!soin && !litiere && sep.additifs && L.nomCommercialAdditif) {

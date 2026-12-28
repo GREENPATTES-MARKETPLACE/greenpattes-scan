@@ -39,7 +39,7 @@ test('un ingrédient entre parenthèses après un vrai ingrédient n\'est pas re
 });
 
 test('un seul nom inconnu entre parenthèses : la ligne reste, aucun nom ne disparaît', () => {
-  const c = lire('agneau, riz, thickener (methylcellulose, carrageenan)').composition;
+  const c = lire('agneau, riz, thickener (xyzine, carrageenan)').composition;
   assert.equal(c.lignes.length, 3);
   const c2 = lire('agneau, riz, preservatives (potassium sorbate and citric acid)').composition;
   assert.equal(c2.lignes.length, 2);
