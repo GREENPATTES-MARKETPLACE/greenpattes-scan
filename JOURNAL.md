@@ -2754,3 +2754,24 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
 ### À faire par Chloé
 - Rien de nouveau.
+
+## 28 décembre 2026, 2 h 25 (séance programmée de 1 h 49) — Plasma et sang reconnus, allergie « à vérifier » quand l'animal n'est pas nommé
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Déploiement de 21 h 59 réussi. Phase A : il ne reste que le rapport final du 31/12.
+### Constat
+- Coup d'œil aux fiches les plus scannées en France (Pedigree Biscrok, Purina One, Ultima) en 390 px : affichage correct. Purina One et Ultima sont sans note parce que la fiche Open Pet Food Facts n'a ni liste ni taux (vérifié dans la base).
+- « Plasma de porc » était lu comme de la **viande** (à cause du mot « porc »). « Plasma sanguin », « blood plasma », « hémoglobine » restaient inconnus.
+- **Défaut de sécurité** : « plasma » ou « farine de sang » sans animal nommé, face à une allergie au porc, au poulet ou au bœuf, donnait « Aucune incompatibilité relevée ». On ne peut pas le savoir.
+### Fait (méthode 2.50-provisoire)
+- `ingredients.js` : nouvelle entrée « Plasma ou sang » (groupe animal), placée avant « viande » et « abats ». Texte : « Du sang d'animaux abattus, ou une partie du sang comme le plasma, séché, congelé ou liquide. » Rôle : « Apporte des protéines. » Source : règlement (UE) n° 68/2013, partie C, 9.7.1 « farine de sang » et 9.8.1 « produits sanguins » (dont le plasma), vérifié sur legislation.gov.uk (la page EUR-Lex n'a pas pu être lue cette nuit).
+- `rules.js` : plasma, sang, farine de sang, hémoglobine (et leurs noms en anglais et en allemand) ajoutés aux mentions d'origine non précisée pour les allergies viande et volaille. « Plasma de porc », « plasma bovin », « porcine plasma »… écartés de cette liste (animal nommé). Version 2.50 du 28/12 et entrée dans l'historique de la page Méthode.
+### Vérifié
+- Avant / après sur 1 439 fiches parmi les plus scannées en France, Allemagne, Italie, Espagne, Royaume-Uni, Brésil, Pologne et Portugal, sans profil, chien et chat avec allergies porc, poulet et bœuf : aucune note, aucune alerte, aucun message de compatibilité ne change. Deux pâtées Whiskas (Brésil, « plasma suíno em pó ») passent de « viande » à « plasma ou sang ».
+- 738 tests (4 nouveaux, `test/plasma-sang.test.js`, dont 2 échouent sans la correction, et contrôle que « sanglier », « sangria », « Blutorange » ne sont pas du sang). Build sans avertissement, vocabulaire conforme.
+- Fiche Whiskas Peixe ao Molho (données réelles, ingrédient ouvert) et page Méthode capturées en 390 et 1280 px : texte et source affichés, couleur marron (origine animale), rien de coupé, pas de débordement, aucune erreur. Pas de relecture indépendante (changement limité à un ingrédient et aux mots des allergies, relecture complète prévue le 30/12).
+### Décisions
+- Le rôle de liant du plasma dans les pâtées n'est pas écrit : le règlement 68/2013 ne le dit pas, on ne l'affirme pas.
+- « Sang » seul suffit, pas « blood » seul (« blood orange »).
+### Prochaine tâche
+- Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau.
