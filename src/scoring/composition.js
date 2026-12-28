@@ -183,6 +183,9 @@ export function lireComposition(p, famille, espece, rules, sources = {}) {
     if (hors.split(/\s+/).length > L.motsMax || /\b(nous|vous|votre|surveillez|veillez|always|your)\b/i.test(hors)) continue;
     // 26/12 : argument de la marque recopié dans la liste (« Action cliniquement prouvée », « recommandée par les vétérinaires ») : l'appli ne le reprend jamais
     if (ARGUMENT.test(norm(hors)) || CONSIGNE.test(norm(hors))) continue;
+    // Rôle d'un additif suivi de son nom (« acidity regulator (citric acid) ») : l'additif est lu et affiché à part, avec sa source
+    if (!soin && !litiere && dans && L.titreFonctionAdditif && new RegExp(L.titreFonctionAdditif).test(norm(hors).replace(/[\s.:-]+$/, ''))
+      && (additifs.some((a) => a.re && a.re.test(norm(dans))) || [...numerosE(norm(dans))].some((c) => additifs.some((a) => (a.code || []).includes(c))))) continue;
     const n = preparer(texte, rules);
     // Fleur nommée en anglais : son nom français d'abord, le nom de l'étiquette entre parenthèses
     // Nom anglais lu sur le texte de l'étiquette, avant les traductions de `displayFr` (« aspen » y devient « tremble » pour les litières)

@@ -2839,3 +2839,25 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
 ### À faire par Chloé
 - Rien de nouveau.
+
+## 28 décembre 2026, 13 h 40 (séance programmée de 12 h 49) — Rôle d'un additif écrit avant son nom
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Déploiement de 9 h 58 réussi. Phase A : il ne reste que le rapport final du 31/12.
+### Constat
+- Relevé de 2 269 fiches parmi les plus scannées dans 16 pays (France, Allemagne, Royaume-Uni, États-Unis, Espagne, Italie, Pays-Bas, Belgique, Suède, Norvège, Danemark, Pologne, Canada, Brésil, Suisse, Autriche). Seulement 384 lignes inconnues, surtout du texte mal lu sur les photos.
+- Quand l'étiquette écrit le rôle d'un additif avant son nom (« konserveringsmiddel (kaliumsorbat) », « Aditivo Acidificante (Ácido Fosfórico) », « acidity regulator (citric acid) », « Säuerungsmittel (Zitronensäure) »), le rôle était compté comme un **ingrédient inconnu** (note limitée à 74/100), ou affiché comme un ingrédient (« emulsifier » décrit comme du soja, « antioxydant » décrit comme du romarin).
+### Fait (méthode 2.54-provisoire)
+- `rules.js` : liste `titreFonctionAdditif` (conservateur, antioxydant, acidifiant, régulateur d'acidité, émulsifiant, stabilisant, épaississant, colorant, agent d'enrobage, en plusieurs langues). Version 2.54 et entrée dans l'historique de la page Méthode.
+- `composition.js` : une ligne « rôle (nom) » n'est plus un ingrédient **seulement si le nom entre parenthèses est un additif connu** (il est affiché à part, avec son explication et sa source). Rôle seul ou nom inconnu : la ligne reste un ingrédient inconnu, on ne devine pas.
+- `ingredients.js` : quelques additifs déjà connus lus dans d'autres langues, sans nouveau texte : « tokoferol », « rosemary extract », « rosmarinextrakt », « ácido fosfórico », « Phosphorsäure », « Zitronensäure », « sitronsyre », « citronsyra ».
+### Vérifié
+- Avant / après sur les 2 269 fiches, sans profil, chien, et chat allergique au poulet : aucune note, aucun statut, aucune alerte, aucun message de compatibilité ne change. Lignes inconnues 384 → 379. Le romarin est maintenant compté comme additif sur 17 fiches américaines, comme il l'était déjà en français.
+- Allergie au soja toujours signalée avec « emulsifier (soy lecithin) ».
+- 754 tests (4 nouveaux, `test/role-avant-additif.test.js`, le premier échoue sans la correction). Build sans avertissement, vocabulaire conforme.
+- Fiches Natuli' Green Dogs (Norvège) et Gran Plus (Brésil), données réelles, capturées en 390 et 1280 px : sorbate et acide phosphorique affichés avec leur source, plus de ligne « konserveringsmiddel » ni « Aditivo Acidificante », rien de coupé, pas de débordement. Pas de relecture indépendante (changement limité, relecture complète prévue le 30/12).
+### Décisions
+- Pas de nouvelle entrée « acidifiants » sans nom : la source (annexe I du règlement 1831/2003) n'a pas pu être lue cette séance. « Aditivo acidificante » seul reste un ingrédient inconnu.
+- Remarqué sur la fiche norvégienne : « Fortykningsmiddel » (épaississant, sans nom) est encore affiché comme un ingrédient en plus de l'additif, et « Solsikke - » garde un tiret. À traiter à une prochaine séance.
+### Prochaine tâche
+- Améliorer l'appli en attendant les retours de Chloé. Relecture finale le 30/12, rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau.
