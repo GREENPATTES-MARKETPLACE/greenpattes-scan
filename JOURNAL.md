@@ -3009,3 +3009,27 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Relecture indépendante complète de l'appli déployée le 30/12, corrections, puis rapport le 31/12.
 ### À faire par Chloé
 - Rien de nouveau.
+
+## 29 décembre 2026, 13 h 50 (séance programmée de 12 h 49) — Rein, rate et os dans d'autres langues (méthode 2.63-provisoire)
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Déploiement de 10 h 12 réussi. Phase A : il ne reste que le rapport final du 31/12.
+### Constat
+- Relevé de 1 416 fiches parmi les plus scannées (Royaume-Uni, États-Unis, Espagne, Italie, Pays-Bas, Pologne) et décompte des lignes inconnues. La plupart sont du texte parasite lu sur les photos (« Keep apart from food », phrases publicitaires).
+- « Kidney », « Spleen », « Bone » (aliment cru britannique), « ground bone », « Nieren », « Milz », « riñones », « bazo » étaient comptés comme des ingrédients inconnus, alors que « rein », « rate » et « os » sont reconnus en français.
+- **Défaut de fiabilité** : « British & Irish Farmed (Beef 23 %, Chicken 16 %, Lamb 11 %, Kidney 5 %) » aurait été lu comme des abats (l'abat cité en dernier passait avant la viande citée en premier). « Dried Herbs (Parsley, …, Glucosamine) » était lu comme de la glucosamine.
+### Fait
+- `ingredients.js` : rein et rate en anglais, allemand et espagnol ajoutés aux abats. « Bone », « bones », « ground bone », « organic beef bones » lus comme « Peau, os ou tendon » (seulement quand la ligne n'est que de l'os : « Duck with Ground Bone » reste de la viande, « bone broth » reste un bouillon, « bone meal » et « bone marrow » restent inconnus, on ne devine pas). Texte de l'entrée rendu juste aussi pour un os dans un aliment cru : « Une partie d'animal : peau, os, oreille, tendon… », « Apporte des protéines. » (avant : « à mâcher… s'use en mâchant »).
+- `composition.js` : un nom inconnu suivi d'une parenthèse est lu d'après le premier élément de la parenthèse, avant le texte entier.
+- `rules.js` : version 2.63-provisoire et entrée dans l'historique de la page Méthode.
+### Vérifié
+- Avant / après sur les 1 416 fiches, sans profil, chien, et chat allergique au poulet : aucune note, aucun statut, aucune alerte, aucune compatibilité ne change. 7 fiches changent d'affichage, vérifiées une par une (Butchers Grain Free : « British & Irish Farmed (viande) » et une ligne en double en moins, Duck with potato : « Dried Herbs (plante) », aliment cru Durham, Human Grade Food, organic beef bones, Mega Chewy Duck Twist pour le nouveau texte).
+- 797 tests (4 nouveaux, `test/abats-os-langues.test.js`, 3 en échec sans la correction). Build sans avertissement, vocabulaire conforme, accessibilité sans problème (`npm run a11y`). Déploiement de 5686ba8 réussi.
+- Captures 390 et 1280 px regardées : aliment cru Durham (5060027592532), Butchers (5011792008889), page Méthode. Rien de coupé, pas de débordement. Pas de relecture indépendante (changement limité, relecture complète prévue le 30/12).
+### Décisions
+- « Mono- and diglycerides of fatty acids » (E471) reste inconnu : je n'ai trouvé que les avis de l'EFSA sur son usage dans l'alimentation humaine, pas de source lue sur son autorisation pour les animaux.
+- « Natural ingredients » reste inconnu : ce n'est pas une catégorie légale, on ne sait pas ce que c'est.
+- Fiches sans catégorie qui semblent humaines (« Energy Drink », « Taco Seasoning Mix ») : elles restent « Pas de note », on ne devine pas d'après le nom.
+- La ligne « (70% Meat, 10% Bone, 10% Offal, 30% Heart) » de l'aliment Durham reste lue comme des abats (inchangé, l'étiquette elle-même est incohérente : 120 %).
+### Prochaine tâche
+- Relecture indépendante complète de l'appli déployée le 30/12, corrections, puis rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau.
