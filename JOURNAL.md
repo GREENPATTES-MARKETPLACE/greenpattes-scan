@@ -3084,3 +3084,24 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Relecture indépendante complète de l'appli déployée le 30/12, corrections, puis rapport le 31/12.
 ### À faire par Chloé
 - Rien de nouveau.
+
+## 29 décembre 2026, 22 h 45 (séance programmée de 21 h 47) — Contrôle de santé avant la relecture du 30/12, manioc en anglais (méthode 2.66-provisoire)
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Déploiements de 19 h réussis. Phase A : il ne reste que le rapport final du 31/12.
+### Constat
+- Relevé de 2 847 fiches parmi les plus scannées dans 17 pays (France, Belgique, Allemagne, Royaume-Uni, Espagne, Italie, Pays-Bas, Pologne, Suisse, Australie, Brésil, Grèce, États-Unis, Mexique, Japon, Irlande, Suède), lues avec les mêmes champs que l'appli, plus 1 066 fiches d'autres pays (Russie, Ukraine, Serbie, Amérique latine).
+- 2 274 fiches n'ont aucune liste d'ingrédients dans la base, et la plupart des autres fiches sans note n'ont pas d'analyse ou ont des chiffres impossibles (« protéines 1,1 % » sur une pâtée). C'est un manque de données, pas un défaut de l'appli : la fiche le dit et propose « Compléter la fiche avec mes photos ».
+- Les lignes inconnues restantes sont presque toutes du texte parasite ou des mots isolés. Seul ajout sûr : « cassava » (manioc en anglais) était inconnu alors que « manioc » et « tapioca » sont reconnus.
+### Fait
+- `ingredients.js` : « cassava » ajouté à l'entrée « Amidon ou fécule » (déjà sourcée, règlement (UE) n° 68/2013). `rules.js` : version 2.66-provisoire et entrée dans l'historique.
+### Vérifié
+- Avant / après sur les 2 847 fiches : aucune note, aucun statut, aucune liste ne change.
+- 816 tests (2 nouveaux, `test/manioc-anglais.test.js`). Build sans avertissement, vocabulaire conforme, accessibilité sans problème (`npm run a11y`). Capture 390 et 1280 px de la page Méthode : pas de débordement.
+### Non retenu
+- Nouvelle entrée « Tourteau » (« canola meal », « pasta de oleaginosas », « tourteau de soja ») : je n'ai pas pu relire le règlement (UE) n° 68/2013 sur EUR-Lex cette séance (page refusée par l'outil de lecture). Pas d'entrée sans source relue, ces lignes restent inconnues.
+- « Yuca » seul : en espagnol c'est le manioc, mais sur les étiquettes il désigne souvent le yucca (« extracto de yuca »). On ne devine pas.
+- « Binders (derived from Beef…) » des étiquettes australiennes : liant qui peut être d'origine animale, il reste inconnu (utile pour les allergies de ne pas le ranger dans les additifs).
+- Listes en russe et en ukrainien (catégories « мясо и субпродукты »…) : presque aucune de ces fiches n'a d'analyse, l'ajout ne donnerait pas de note. Plus tard si besoin.
+### Prochaine tâche
+- Relecture indépendante complète de l'appli déployée le 30/12, corrections, puis rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau.
