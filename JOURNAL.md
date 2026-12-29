@@ -2948,7 +2948,7 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 ### À faire par Chloé
 - Rien de nouveau.
 
-## 29 décembre 2026, 8 h 50 (séance programmée de 6 h 49) — Relecture indépendante anticipée et corrections (méthode 2.59-provisoire)
+## 29 décembre 2026, 7 h 40 (séance programmée de 6 h 49) — Relecture indépendante anticipée et corrections (méthode 2.59-provisoire)
 Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Déploiement de 6 h 08 réussi. Phase A : il ne reste que le rapport final du 31/12.
 ### Relecture indépendante
 Pour arriver au 30/12 avec moins de défauts, j'ai lancé dès aujourd'hui un sous-agent qui n'a pas écrit le code. Mission : tester l'appli comme un utilisateur sur mobile (390 px), avec création de compte, profil chat allergique au poulet, profils lapin et chien, 25 produits de toutes espèces et familles, tous les écrans, pages légales, vocabulaire. Il a testé la version construite locale : le site GitHub Pages et Supabase ne sont pas joignables depuis la machine de travail. Il n'a trouvé aucun mot interdit, aucun point-virgule, aucun débordement, et les mentions sont sur toutes les fiches. Il a relevé 15 points.
@@ -2982,3 +2982,4 @@ Pour arriver au 30/12 avec moins de défauts, j'ai lancé dès aujourd'hui un so
 - Relecture indépendante complète le 30/12, corrections, puis rapport le 31/12.
 ### À faire par Chloé
 - Rien de nouveau.
+- Déploiement de 7 h 36 (dernier commit de la séance) réussi.
