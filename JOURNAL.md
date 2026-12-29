@@ -3058,3 +3058,29 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Relecture indépendante complète de l'appli déployée le 30/12, corrections, puis rapport le 31/12.
 ### À faire par Chloé
 - Rien de nouveau.
+
+## 29 décembre 2026, 19 h 10 (séance programmée de 18 h 49) — Allergies sur les étiquettes croates, portugaises et bulgares, sucres (méthode 2.65-provisoire)
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Déploiements de 16 h réussis. Phase A : il ne reste que le rapport final du 31/12.
+### Constat
+- Relevé de 1 134 fiches parmi les plus scannées dans 18 pays peu étudiés (Croatie, Roumanie, Bulgarie, Brésil, Mexique, Pays-Bas, pays nordiques, Europe centrale, Inde, Afrique du Sud…), et 1 800 fiches européennes pour contrôle (France, Belgique, Allemagne, Espagne, Italie, Royaume-Uni, Portugal, Pologne, Suisse).
+- **Défaut de sécurité, allergies** : une grande famille d'ingrédients écrite dans une autre langue (« meso i proizvodi životinjskog porijekla », « carne e subprodutos animais ») n'était pas vérifiée pour les allergies. Pour un chien allergique au poulet, l'appli pouvait écrire « Pas trouvé : du poulet » alors que l'étiquette ne dit pas de quelles viandes il s'agit. En français, la même étiquette donne bien « L'étiquette ne dit pas tout… Demandez au fabricant ». Trouvé sur des fiches hongroises et croates déjà notées.
+- **Défaut de sécurité, allergies** : « pileća mast » (graisse de poulet en croate), « govedine », « ribe », et en portugais « peixe », « bovino », « suíno » n'étaient pas reconnus comme allergènes. Le croate change la fin des mots, seules quelques formes étaient dans la liste.
+- **Contradiction, sucre** : « glukozni sirup » était nommé « Sucre » dans la liste des ingrédients, mais la fiche disait « Pas de sucre ajouté ». Même chose possible pour « honing », « dekstrose », « druesukker », « xylose ».
+- Mots croates, portugais et bulgares courants inconnus (piletina, riža, krumpir, jetra, losos, kolagen, miúdo, milheto, feijão, vitaminas, minerais, catégories bulgares…), et « triticale » même en français.
+### Fait
+- `engine.js` : pour les allergies, une catégorie reconnue (quelle que soit sa langue) est vérifiée avec son nom français, comme la même catégorie écrite en français.
+- `rules.js` : allergènes complétés (formes croates déclinées, portugais, bulgare). `addedSugars` aligné sur l'entrée « Sucre » du glossaire, mots affichés en français (« Sirop »). Catégories croates, bulgares et « fats and oils » ajoutées.
+- `ingredients.js` : mots croates et portugais ajoutés aux entrées existantes (viande, abats, poisson, céréales, légumes, levure, collagène, graisse animale, huiles, algues, glucosamine, fibres, additifs sans nom). « Meso » seul n'est pas lu comme une viande nommée : c'est souvent l'abréviation d'une catégorie (« Meso i prer. živ. podrijetla »). « Grasa » (espagnol) reste une graisse.
+- Page Méthode : version 2.65-provisoire et entrée dans l'historique.
+### Vérifié
+- Avant / après sur les 2 900 fiches, sans profil, chien, chat allergique au poulet, lapin, chien allergique au poulet, au bœuf et au poisson. Aucune fiche française ne change. 9 fiches croates passent de « Pas de note » à une note (61 à 80/100). 2 notes croates baissent (74 → 69, 54 → 51) : ce sont les notes de la même étiquette écrite en français (vérifié). Changements d'allergies vérifiés un par un : 13 nouvelles alertes justes (mot présent sur l'étiquette), 8 lignes « Pas trouvé » ou « On ne sait pas » devenues « À vérifier » ou « Contient ». Aucune alerte ne disparaît.
+- 814 tests (9 nouveaux, `test/croate-portugais-allergies.test.js`, 3 en échec sans la correction). Build sans avertissement, vocabulaire conforme, accessibilité sans problème (`npm run a11y`). Déploiement de ac4450b réussi.
+- Captures 390 et 1280 px regardées, avec un profil de chien allergique au poulet et au bœuf : friandise croate Sport snacks (4002064500126, « À vérifier »), Salmon skin & coat (8595602508372, « Sucre ajouté : Sirop »), Chew'n snack (5400274880011, « Contient du bœuf »), page Méthode. Rien de coupé, pas de débordement. Pas de relecture indépendante (relecture complète prévue le 30/12).
+### Décisions
+- Pas de nouvelle entrée sans source : seuls des mots ont été ajoutés à des entrées déjà sourcées. « Regulador de acidez », « aditivo acidificante », « xilose », « triguilho », « srčenica » restent inconnus.
+- Liste mal lue (« pačje meso pileće meso Pšenični protein ») : la ligne est lue d'après son premier mot, comme une liste française sans virgules.
+- « Ovo » (œuf en portugais, mais « ceci » en croate) n'est pas pris seul. Seuls « ovos », « ovo em pó », « ovo desidratado », « ovo inteiro » comptent.
+### Prochaine tâche
+- Relecture indépendante complète de l'appli déployée le 30/12, corrections, puis rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau.
