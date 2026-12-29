@@ -67,3 +67,11 @@ test('nom français sans sa parenthèse, et rien si le mot lu est déjà dans ce
   assert.equal(ligne('chicken, rice, inulin', 'en', 'inulin').nomFr, '');
   assert.equal(ligne('chicken, rice, fructo-oligosaccharides', 'en', 'fructo-oligosaccharides').nomFr, 'fibres spéciales');
 });
+
+test('« Oils », « Öle », « aceites » seuls : la catégorie « huiles et graisses », comme « huiles » seul', () => {
+  for (const [t, lang] of [['chicken, rice, oils', 'en'], ['Huhn, Reis, Öle', 'de'], ['pollo, arroz, aceites', 'es'], ['poulet, riz, huiles', 'fr']]) {
+    assert.equal(lignes(t, lang)[2].id, 'cat-gras', t);
+  }
+  // Une huile nommée garde son nom
+  assert.equal(lignes('chicken, rice, sunflower oil', 'en')[2].id, 'huile-vegetale');
+});
