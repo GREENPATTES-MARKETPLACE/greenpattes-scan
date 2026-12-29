@@ -56,3 +56,16 @@ test('la méthode est passée en 2.64 avec son entrée dans l\'historique', () =
   assert.equal(rules.version, '2.64-provisoire');
   assert.ok(rules.changelog.some((c) => c.version === '2.64-provisoire'));
 });
+
+test('graisse ou huile de volaille : graisse animale, pas de la viande', () => {
+  for (const t of ['poultry fat', 'Poultry Oil', 'poultry tallow', 'beef tallow', 'duck fat', 'turkey fat', 'huile de volaille']) {
+    assert.equal(lignes(`rice, ${t}`)[1].id, 'graisse-animale', t);
+  }
+  assert.equal(lignes('rice, chicken')[1].id, 'viande');
+});
+
+test('« Colour (non-artificial) » : un colorant, pas un ingrédient inconnu', () => {
+  const r = lire('Meat (Poultry and Lamb); Plant Protein; Thickeners; Poultry Oil; Colour (non-artificial); Yeast');
+  assert.ok(!r.composition.lignes.some((l) => /colour/i.test(l.nom)));
+  assert.ok(r.composition.additifsAffiches.some((a) => a.nom === 'Colorants'));
+});

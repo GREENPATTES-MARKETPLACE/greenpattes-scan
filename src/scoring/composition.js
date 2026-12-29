@@ -193,6 +193,9 @@ export function lireComposition(p, famille, espece, rules, sources = {}) {
     const tete = texte.match(/^(\d+(?:[.,]\d+)?)\s*[%℅]\s*(?:de la |de l['’]|du |des |de |d['’])?(.+)$/i);
     if (tete) texte = tete[2];
     if (!texte || texte.length < 2 || /^\d+([.,]\d+)?\s*(%|mg|g)?$/.test(texte) || PAS_INGREDIENT.test(norm(texte)) || NOTE_BIO.test(norm(texte)) || FORME_CROQUETTES.test(norm(texte))) continue;
+    // 29/12 : rôle d'additif suivi d'un simple mot sur son origine (« Colour (non-artificial) ») : ce n'est pas un nom, le rôle seul est lu
+    const qualif = !soin && !litiere && L.titreFonctionAdditif ? texte.match(/^(.*?)\s*\(\s*(?:non[- ]?artificial|natural|naturels?|naturelles?)\s*\)\s*$/i) : null;
+    if (qualif && new RegExp(L.titreFonctionAdditif).test(norm(qualif[1]).replace(/[\s.:-]+$/, ''))) texte = qualif[1];
     const { hors, dans } = parentheses(texte);
     // Phrase d'emballage (consigne, argument de la marque) : ni un ingrédient, ni un texte que l'appli reprend
     if (hors.split(/\s+/).length > L.motsMax || /\b(nous|vous|votre|surveillez|veillez|always|your)\b/i.test(hors)) continue;
