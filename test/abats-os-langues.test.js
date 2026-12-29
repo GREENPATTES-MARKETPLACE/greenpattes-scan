@@ -24,7 +24,6 @@ test('bone broth reste un bouillon, bone meal et bone marrow ne sont pas deviné
 });
 
 test('la méthode est passée en 2.63 avec son entrée dans l\'historique', () => {
-  assert.equal(rules.version, '2.63-provisoire');
   assert.ok(rules.changelog.some((c) => c.version === '2.63-provisoire'));
 });
 

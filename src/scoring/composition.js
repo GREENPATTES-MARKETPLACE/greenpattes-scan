@@ -237,7 +237,7 @@ export function lireComposition(p, famille, espece, rules, sources = {}) {
     const detailPrecis = Boolean(nomme) && /[a-zà-ÿœ]/i.test(nomme.replace(new RegExp(`(?<![a-zà-ÿœ])(${L.etatsIngredient}|et|and|und|e|y|en|ou|or)(?![a-zà-ÿœ])|\\d+(?:[.,]\\d+)?\\s*[%℅]|[\\s,;.:/+-]`, 'gi'), ''));
     // Catégorie d'étiquetage : toujours son nom français, quelle que soit la langue de l'étiquette
     const nomLu = propre(avantDont.replace(new RegExp(PC.source, 'g'), '').replace(/\s+[-–]\s*$/, '')).replace(/^(de la |de l['’]|du |des |de |d['’])(?=[a-zà-ÿœ])/i, '');
-    const nom = fleur ? `${fleur.charAt(0).toUpperCase()}${fleur.slice(1)} (${nomFleur})` : (g?.categorie && !soin) ? g.nom : couper(nomLu || g?.nom || texte, L.longueurNom);
+    const nom = fleur ? `${fleur.charAt(0).toUpperCase()}${fleur.slice(1)} (${nomFleur})` : (g?.categorie && !soin && !g.garderNom) ? g.nom : couper(nomLu || g?.nom || texte, L.longueurNom);
     // Même ingrédient répété dans plusieurs recettes : une seule ligne
     const cle = `${g?.id || ''}|${norm(nom)}`;
     if (vus.has(cle)) continue;
@@ -245,7 +245,7 @@ export function lireComposition(p, famille, espece, rules, sources = {}) {
     rang += 1;
     // 29/12 : liste écrite dans une autre langue (langue donnée par la base) : nom français de l'entrée reconnue, montré à côté du mot lu
     // (« Rapsolje (huile végétale) »). Rien si le mot lu partage déjà un mot avec ce nom (liste en partie française).
-    const motsFr = g && !g.categorie && !fleur && p.ingredientsLang && p.ingredientsLang !== 'fr' ? norm(g.nom).replace(/\([^)]*\)/g, ' ').split(/[^a-z0-9]+/).filter((m) => m.length >= 4) : [];
+    const motsFr = g && (!g.categorie || g.garderNom) && !fleur && p.ingredientsLang && p.ingredientsLang !== 'fr' ? norm(g.nom).replace(/\([^)]*\)/g, ' ').split(/[^a-z0-9]+/).filter((m) => m.length >= 4) : [];
     // Nom français sans sa parenthèse (« fibres spéciales », pas « fibres spéciales (inuline, FOS, MOS) »). Rien non plus si le mot lu est dans ce nom (« Inulin »).
     const nomFrCourt = g ? g.nom.replace(/\s*\([^)]*\)/g, '').trim() : '';
     const lu = norm(nom);
