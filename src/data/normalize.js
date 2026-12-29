@@ -108,6 +108,8 @@ function nomLisible(name, denomination) {
   return `${nom}, ${den.charAt(0).toLowerCase()}${den.slice(1)}`;
 }
 
+const utileTexte = (v) => v !== undefined && v !== null && v !== ''; // même test que first()
+
 // Ordre de lecture des noms dans d'autres langues (les plus fréquentes dans les bases ouvertes, en Europe)
 const AUTRES_LANGUES_NOM = ['de', 'it', 'es', 'nl', 'pt', 'pl'];
 
@@ -132,6 +134,11 @@ export function normalizeOff(raw, source = 'opff') {
   const francais = /(^|[^a-zà-ÿ])(shamp(oo|o)ing|chiens?|chats?|chatons?|chiots?|pour|avec|sans|croquettes?|p[âa]t[ée]es?|liti[èe]re|poulet|b(oe|œ)uf|saumon|friandises?)(?=$|[^a-zà-ÿ])/i.test(name || '');
   const nameLang = autre ? (francais ? '' : autre) : nomFr || francais || !name || name === raw.generic_name_fr || name === raw.abbreviated_product_name_fr ? '' : nomEn ? 'en' : (/^[a-z]{2}$/.test(langue) && langue !== 'fr' ? langue : '');
   const ingredientsText = first(raw.ingredients_text_fr, raw.ingredients_text, raw.ingredients_text_en);
+  // Langue de la liste d'ingrédients lue (29/12) : la fiche ajoute le nom français d'un ingrédient reconnu écrit dans une autre langue
+  // (« Rapsolje (huile végétale) »). Langue inconnue : rien n'est ajouté.
+  const ingredientsLang = utileTexte(raw.ingredients_text_fr) ? 'fr'
+    : utileTexte(raw.ingredients_text) ? (/^[a-z]{2}$/.test(langue) ? langue : '')
+      : utileTexte(raw.ingredients_text_en) ? 'en' : '';
   const analysis = {
     protein: positive(pick('crude-protein', 'proteins')),
     fat: positive(pick('crude-fat', 'fat')),
@@ -154,6 +161,7 @@ export function normalizeOff(raw, source = 'opff') {
     categories: first(raw.categories, '') || '',
     categoriesTags: raw.categories_tags || [],
     ingredientsText: ingredientsText ? decode(ingredientsText).replace(/_/g, '').trim() : '',
+    ingredientsLang,
     additivesTags: raw.additives_tags || [],
     analysis,
     labels: raw.labels || '',

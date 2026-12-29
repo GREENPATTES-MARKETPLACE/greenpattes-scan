@@ -663,6 +663,7 @@ button.puce-age[aria-pressed="true"] { background: var(--accent); border-color: 
 .ing-rang { flex: none; width: 26px; height: 26px; border-radius: 50%; background: #DDF3E8; color: #00504F; font-size: 13px; font-weight: 600; display: grid; place-items: center; }
 .ing-texte { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .ing-texte strong { display: block; font-size: 15px; font-weight: 600; line-height: 1.35; }
+.ing-texte .ing-fr { font-weight: 400; }
 .ing-texte small { font-size: 13px; color: var(--texte-doux); }
 .ing-texte .ing-vague { color: #8A4B08; }
 .ing-pc { flex: none; font-weight: 600; font-size: 14px; white-space: nowrap; }

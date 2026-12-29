@@ -54,7 +54,7 @@ function ligneIngredient(l) {
     : '<p>Nous préférons ne rien en dire plutôt que de nous tromper.</p>';
   return `<li><details class="ingredient">
     <summary><span class="ing-rang g-${l.groupe || 'autre'}" aria-hidden="true">${l.rang}</span>
-      <span class="ing-texte"><strong>${esc(majuscule(l.nom))}</strong><small${l.categorie ? ' class="ing-vague"' : ''}>${esc(sousTitre)}</small></span>
+      <span class="ing-texte"><strong>${l.nomFr ? `<span lang="${esc(l.langue)}">${esc(majuscule(l.nom))}</span> <span class="ing-fr">(${esc(l.nomFr)})</span>` : esc(majuscule(l.nom))}</strong><small${l.categorie ? ' class="ing-vague"' : ''}>${esc(sousTitre)}</small></span>
       ${Number.isFinite(l.percent) ? `<span class="ing-pc">${pourcent(l.percent)}</span>` : ''}<span class="chevron">${icones.chevron}</span></summary>
     <div class="ing-detail">${detail}</div></details></li>`;
 }
