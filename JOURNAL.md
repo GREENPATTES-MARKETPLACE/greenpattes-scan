@@ -3033,3 +3033,28 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Relecture indépendante complète de l'appli déployée le 30/12, corrections, puis rapport le 31/12.
 ### À faire par Chloé
 - Rien de nouveau.
+
+## 29 décembre 2026, 16 h 40 (séance programmée de 15 h 47) — Sous-produits et graisses de volaille en anglais (méthode 2.64-provisoire)
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Déploiements de 12 h 00 réussis. Phase A : il ne reste que le rapport final du 31/12.
+### Constat
+- Relevé de 508 fiches parmi les plus scannées en Australie, Nouvelle-Zélande, Royaume-Uni, États-Unis, Irlande et Canada, plus 566 fiches européennes (France, Belgique, Allemagne, Espagne, Italie, Suisse) pour contrôle.
+- **Défaut de fiabilité** : « Chicken by-product meal », « poultry by-products », « Chicken and poultry co-products », « Beef by-product » étaient lus comme de la viande, donc comme un nom précis. On sait de quel animal ils viennent, mais pas quels morceaux. Des croquettes américaines avaient ainsi 88 à 92/100. « Meat by-products » seul était aussi lu comme de la viande, alors que « Meat & meat by-products » comptait déjà comme un nom flou (méthode 2.27).
+- **Défaut de fiabilité** : « poultry fat », « poultry oil », « poultry tallow », « duck fat », « beef tallow » étaient lus comme de la viande (le mot « poultry » est traduit en « volaille » avant la recherche, et « volaille fat » n'était pas reconnu).
+- « Colour (non-artificial) » était un ingrédient inconnu : la parenthèse dit l'origine, pas un nom.
+### Fait
+- `ingredients.js` : nouvelle entrée « Sous-produits animaux » pour les sous-produits d'un animal nommé (anglais et français). Elle compte comme un nom flou (« Étiquette floue »), comme une catégorie, mais le mot de l'étiquette reste affiché avec son nom français : « **Chicken by-product meal** (sous-produits animaux) ». Texte : « Des morceaux de l'animal nommé : viande, abats, os ou autres morceaux. L'étiquette ne dit pas lesquels. » Même note que la catégorie (étude Chuppava 2023). Sans animal nommé (« meat by-products », « Meats & Meat Co-products », « Meat by-product & Meat »), lu comme la catégorie « viandes et sous-produits animaux ». « Fish by-products » lu comme « poissons et sous-produits de poissons ». « By-products » tout seul reste inconnu (animal ou plante, on ne sait pas).
+- Graisse, huile ou suif d'un animal nommé (anglais, et « huile de volaille ») lus comme « Graisse animale ». « Chicken liver oil » reste un abat.
+- `composition.js` : drapeau `garderNom` (catégorie floue dont on garde le mot lu). Rôle d'additif suivi de « (non-artificial) » ou « (natural) » : le rôle seul est lu, avec les substances ajoutées.
+- « Lucerne » (luzerne, comme le foin) et « capsicum » (poivron, comme les légumes) reconnus.
+- Page Méthode : version 2.64-provisoire et entrée dans l'historique.
+### Vérifié
+- Avant / après sur les 1 074 fiches, sans profil, chien, chat allergique au poulet : aucune fiche européenne ne change. Aucun statut, aucune alerte, aucune compatibilité ne change. 5 notes changent, toutes des croquettes américaines dont le premier ingrédient est un sous-produit : 92 → 86, 91 → 82, 89 → 80, 88 → 77 (Excellent → Bon pour la dernière). Les autres changements sont des noms affichés (sous-produits, graisse de volaille sur 20 fiches australiennes et thaïlandaises, colorant).
+- 805 tests (8 nouveaux, `test/sous-produits-anglais.test.js`, 5 en échec sans la correction). Un test existant ne vérifie plus le numéro exact de version (seulement son entrée dans l'historique). Build sans avertissement, vocabulaire conforme, accessibilité sans problème (`npm run a11y`).
+- Captures 390 et 1280 px regardées : croquette chiot américaine (0030111493255, liste et points de vigilance), Purina One Australie (9300605157248, 9300605153899 : « Poultry Oil (graisse animale) », colorant avec les substances ajoutées), page Méthode. Rien de coupé, pas de débordement. Pas de relecture indépendante (changement limité, relecture complète prévue le 30/12).
+### Décisions
+- L'entrée « Sous-produits animaux » n'a pas de source pour son texte : c'est une description en mots simples, qui ne dit que ce que dit l'étiquette (l'animal) et ce qu'elle ne dit pas (les morceaux). Je n'ai pas de texte légal européen qui définisse « by-product » ou « co-product ».
+- Non corrigés, notés : « canola meal » (tourteau de colza) et « cassava root flour » (farine de manioc) restent inconnus, je préfère une entrée propre avec source plutôt que de les ranger dans une famille approchante. « Colour (brown HT) » reste inconnu (colorant E155, autorisation à vérifier dans le registre européen avant de le nommer).
+### Prochaine tâche
+- Relecture indépendante complète de l'appli déployée le 30/12, corrections, puis rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau.
