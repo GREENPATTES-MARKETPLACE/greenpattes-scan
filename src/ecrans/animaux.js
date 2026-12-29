@@ -15,7 +15,6 @@ const barre = (titre, retour) => `<div class="barre">
 function resumeSante(p) {
   const P = rules.profil;
   const items = [
-    p.race || '',
     ...(p.sante || []).map((k) => P.sante[k]),
     ...(p.allergies || []).map((k) => `allergie ${rules.allergens[k]?.label.replace(/^(du |de la |de l'|de l’)/, '')}`),
     ...(p.sensibilites || []).map((k) => `sensible aux ${P.sensibilites[k]?.toLowerCase()}`),
@@ -40,7 +39,7 @@ export function listeAnimaux({ limite = false } = {}) {
       ${liste.length ? `<ul class="carte liste-animaux">${liste.map((p) => `
         <li><a class="ligne-animal" href="#/animaux/${esc(p.id)}">
           ${avatar(p, 52)}
-          <span class="animal-texte"><strong>${esc(p.name)}</strong><small>${esc([rules.species[p.species]?.label, ageTexte(p.ageMonths), p.weightKg ? `${String(p.weightKg).replace('.', ',')} kg` : '', p.neutered === true ? (p.sexe === 'femelle' ? 'stérilisée' : 'stérilisé') : p.neutered === false ? (p.sexe === 'femelle' ? 'non stérilisée' : 'non stérilisé') : ''].filter(Boolean).join(' · '))}</small>${resumeSante(p)}</span>
+          <span class="animal-texte"><strong>${esc(p.name)}</strong><small>${esc([rules.species[p.species]?.label, p.race || '', ageTexte(p.ageMonths), p.weightKg ? `${String(p.weightKg).replace('.', ',')} kg` : '', p.neutered === true ? (p.sexe === 'femelle' ? 'stérilisée' : 'stérilisé') : p.neutered === false ? (p.sexe === 'femelle' ? 'non stérilisée' : 'non stérilisé') : ''].filter(Boolean).join(' · '))}</small>${resumeSante(p)}</span>
           <span class="chevron">${icones.chevron}</span>
         </a>
         ${liste.length < 2 ? '' : p.id === actif.id ? `<p class="animal-actif">${icones.ok}<span>Les fiches sont analysées pour ${esc(p.name)}</span></p>` : `<button type="button" class="bouton-contour-vert choisir-animal" data-choisir="${esc(p.id)}">Analyser les fiches pour ${esc(p.name)}</button>`}
@@ -104,7 +103,10 @@ function questionHtml(id, rep) {
   if (q.femelleSeulement && rep.sexe === 'male') return '';
   if (id === 'gestation' && String(rep.sterilise) === 'true') return ''; // animal stérilisé : question sans objet
   const libelle = rep.sexe === 'femelle' && q.labelFemelle ? q.labelFemelle : q.label;
-  return `<fieldset class="champ" data-q="${id}"><legend>${esc(libelle)}${q.facultatif ? ' <span class="facultatif">facultatif</span>' : ''}</legend><div class="cases">${pastilles(id, q.options, rep[id])}</div></fieldset>`;
+  // Options sans objet pour l'espèce (« Nu ou presque » pour un lapin) : retirées
+  const sauf = q.sauf?.[rep.species] || [];
+  const options = Object.fromEntries(Object.entries(q.options).filter(([k]) => !sauf.includes(k)));
+  return `<fieldset class="champ" data-q="${id}"><legend>${esc(libelle)}${q.facultatif ? ' <span class="facultatif">facultatif</span>' : ''}</legend><div class="cases">${pastilles(id, options, rep[id])}</div></fieldset>`;
 }
 
 function etapeHtml(etape, rep) {
@@ -285,6 +287,9 @@ export function formulaireAnimal(id, params = new URLSearchParams()) {
       form.querySelector('#precedent').addEventListener('click', () => { lire(); i -= 1; afficherEtape(); window.scrollTo(0, 0); });
       form.addEventListener('submit', (e) => {
         e.preventDefault();
+        // Touche Entrée du clavier pendant la création : passer à l'étape suivante, jamais enregistrer
+        // un profil à moitié rempli (âge, allergies jamais demandés). Relecture du 29/12.
+        if (!existant && i < etapesPour(rep.species).length - 1) { form.querySelector('#suivant').click(); return; }
         lire();
         if (!nomValide() || !ageValide() || !poidsValide()) return;
         const E = P.especes[rep.species];

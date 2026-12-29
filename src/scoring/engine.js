@@ -835,7 +835,7 @@ function compatibility(p, profile, targetSpecies, rules, sources, { verdict = tr
   // Huiles essentielles et chat : jamais « rien à signaler »
   const V = rules.verifEspece?.[profile.species];
   const nommee = V && lines.some((l) => l.source?.key === V.source);
-  const huiles = (p._lecture?.lignes || []).filter((l) => l.id === 's-ess').length;
+  const huiles = (p._lecture?.lignes || []).filter((l) => ['s-ess', 'huiles-ess'].includes(l.id)).length;
   // Huiles déjà nommées dans « Ce qu'il doit éviter » : « une autre huile essentielle » seulement s'il en reste une qui ne l'est pas
   const nommees = nommee ? lines.filter((l) => l.source?.key === V.source).reduce((n, l) => n + (l.nb || 1), 0) : 0;
   if (V && (!nommee || huiles > nommees) && hasAny(p._ing, V.words)) lines.push({ sujet: 'substance', type: 'verif', text: fill(nommee ? V.autres : huiles > 1 ? V.plusieurs : V.text, { name, source: src(rules, sources, V.source).court }), source: src(rules, sources, V.source) });
@@ -1049,7 +1049,7 @@ function analyser(product, profile, rules, sources) {
     environment: environmentFacts(p, rules),
     composition: lecture,
     melanges: family === 'soins' ? melangesDe(p, lecture, rules) : [],
-    risquesSoin: family === 'soins' ? rules.careRisks.filter((x) => x.animal && hasAny(p._ing, x.words)).map((x) => ({ quoi: x.animaux && lecture.lignes.filter((l) => l.id === 's-ess').length > 1 ? x.animaux : x.animal, d: x.d, source: src(rules, sources, x.source) })) : [],
+    risquesSoin: family === 'soins' ? rules.careRisks.filter((x) => x.animal && hasAny(p._ing, x.words)).map((x) => ({ quoi: x.animaux && lecture.lignes.filter((l) => ['s-ess', 'huiles-ess'].includes(l.id)).length > 1 ? x.animaux : x.animal, d: x.d, source: src(rules, sources, x.source) })) : [],
     origine: origineDe(p, rules),
     stade: stadeDeVie(p, family, rules),
     complementaire: hasAny(p._all, rules.complementaryWords),
@@ -1184,6 +1184,15 @@ function analyser(product, profile, rules, sources) {
     const list = Object.entries(lus).map(([k, v]) => `${k === 'moisture' ? 'humidité' : rules.nutrition.nutrientLabels[k].toLowerCase()} ${String(v).replace('.', ',')} %`).join(', ');
     critAnalyse.notes.push({ type: 'info', text: fill(rules.texts.analyseLue, { list }) + (p._desaccordAnalyse ? ` ${rules.texts.analyseLueDesaccord}` : '') });
   }
+  // Litière dont la fiche ne donne qu'une partie de la composition (« 88 % bois résineux ») : on ne peut pas dire
+  // « Rien à signaler » pour le parfum, ni « Excellent » (relecture du 29/12/2026)
+  const LR = rules.litter.partConnueMin;
+  const resteLitiere = family === 'litieres' && Number.isFinite(LR) && (lecture.lignes || []).length > 0 && lecture.pourcentages === lecture.lignes.length && lecture.partDeclaree < LR
+    ? Math.round(100 - lecture.partDeclaree) : null;
+  if (resteLitiere !== null && results.respiratoire) {
+    results.respiratoire.notes = results.respiratoire.notes.filter((n) => n.type !== 'plus');
+    if (!results.respiratoire.notes.length) results.respiratoire.notes.push({ type: 'info', titre: 'Parfum et poussière', court: `Le reste (${resteLitiere} %) n'est pas décrit`, text: fill(rules.texts.litiereReste, { reste: resteLitiere }) });
+  }
   const eau = moistureOf(p, rules).value;
   if (family === 'alimentation' && Number.isFinite(p.analysis.protein) && Number.isFinite(p.analysis.fat)) base.nutriments = { protein: (p.analysis.protein / (100 - eau)) * 100, fat: (p.analysis.fat / (100 - eau)) * 100, eauSupposee: !Number.isFinite(p.analysis.moisture) };
   const criteria = crit.map((c) => ({ id: c.id, label: c.label, question: c.question || '', max: c.max, evalue: results[c.id]?.evalue !== false, points: results[c.id]?.evalue === false ? null : results[c.id]?.points ?? 0, notes: results[c.id]?.notes ?? [] }));
@@ -1203,6 +1212,8 @@ function analyser(product, profile, rules, sources) {
   const PE = rules.litter.plafondEssence;
   const essence = family === 'litieres' && Boolean(results.adaptation?.essenceInconnue) && Number.isFinite(PE) && score > PE;
   if (essence) score = PE;
+  const reste = resteLitiere !== null && Number.isFinite(PII) && score > PII;
+  if (reste) score = PII;
   const sousMinimum = Boolean(results.nutrition?.belowMin) && score > rules.caps.sousMinimum;
   if (sousMinimum) score = rules.caps.sousMinimum;
   if (banned.length && score > rules.caps.banned) { score = rules.caps.banned; capsApplied.push('banned'); }
@@ -1216,6 +1227,7 @@ function analyser(product, profile, rules, sources) {
   const notes = criteria.flatMap((c) => c.notes);
   if (imprecis && !capsApplied.length) notes.unshift({ type: 'info', text: fill(rules.texts.cappedImprecis, { cap: score, sum: rawTotal }), source: src(rules, sources, 'reg767') });
   if (inconnus && !imprecis && score === PII && !capsApplied.length) notes.unshift({ type: 'info', text: fill(rules.texts.cappedInconnus, { cap: score, sum: rawTotal }) });
+  if (reste && !essence && score === PII && !capsApplied.length) notes.unshift({ type: 'info', text: fill(rules.texts.cappedReste, { cap: score, sum: rawTotal, reste: resteLitiere }) });
   if (essence && score === PE && !capsApplied.length) notes.unshift({ type: 'info', text: fill(rules.texts.cappedEssence, { cap: score, sum: rawTotal }) });
   if (sousMinimum && !imprecis && !inconnus && !capsApplied.length) notes.unshift({ type: 'info', text: fill(rules.texts.cappedMinimum, { cap: score, sum: rawTotal }), source: src(rules, sources, rules.nutrition.bySpecies[speciesForRules]?.source) });
   if (muette && score === PA && !imprecis && !inconnus && !sousMinimum && !capsApplied.length) notes.unshift({ type: 'info', text: fill(rules.texts.cappedAdditifs, { cap: score, sum: rawTotal }) });

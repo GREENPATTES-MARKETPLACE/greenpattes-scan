@@ -83,6 +83,10 @@ export function analyserPourAnimal(r, profil, rules, sources) {
       for (const o of lignesAll) out.splice(out.indexOf(o), 1);
       Object.assign(ligneSub, { etat, titre: fill(T.allergiesEtSubstances, v), texte: fill(labels.length > 1 ? T.sansListePlusieurs : T.sansListeUne, { ...v, liste }) });
     }
+  } else if (aliment && (profil.allergies || []).length) {
+    // Produit d'une autre espèce : l'allergène nommé est quand même dit, comme les substances (relecture du 29/12/2026).
+    // Rien de rassurant (« absent ») sur un produit qui n'est pas fait pour lui.
+    for (const l of de('allergie').filter((x) => x.type === 'alerte')) ajoute(etatDe(l), T.allergies, l.text, l.source);
   }
 
   // 4. Âge

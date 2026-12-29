@@ -36,7 +36,7 @@ export function pageRappels() {
           </section>`).join('')
         : d.maj ? `<section class="carte vide-scans"><span class="vide-icone">${icones.ok}</span><p><strong>Aucun rappel trouvé</strong></p><p class="sous">Aucun de vos favoris ni des produits que vous avez scannés n'apparaît dans la liste officielle.</p></section>`
           // Liste non chargée : ne jamais rassurer sans avoir vérifié
-          : '<section class="carte vide-scans"><p><strong>Liste des rappels indisponible</strong></p><p class="sous">Nous n\'avons pas pu vérifier vos produits. Réessayez avec une connexion internet.</p></section>')
+          : `<section class="carte vide-scans"><p><strong>Liste des rappels indisponible</strong></p><p class="sous">Nous n'avons pas pu vérifier vos produits. ${typeof navigator !== 'undefined' && navigator.onLine === false ? 'Réessayez avec une connexion internet.' : 'La liste ne répond pas pour le moment. Réessayez dans quelques instants.'}</p></section>`)
         + `<section class="carte"><h2>Comment ça marche ?</h2>
             <p>Chaque nuit, l'appli récupère toute seule la liste officielle de RappelConso, le site de l'État. Elle la compare avec vos favoris et tous les produits que vous avez scannés, sur votre téléphone.</p>
             <p>Si un produit est concerné, l'alerte s'affiche sur l'accueil quand vous ouvrez l'appli. Elle reste ensuite visible ici, dans votre historique et sur la fiche du produit. C'est gratuit pour tous.</p>

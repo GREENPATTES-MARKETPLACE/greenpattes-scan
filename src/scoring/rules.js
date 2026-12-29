@@ -190,7 +190,7 @@ const TOURNESOL_TRANSFORME = ['huile de tournesol', 'huiles de tournesol', 'tour
 const COMPOSANTS_MELANGE = ['granulés', 'granulé', 'extrudés', 'extrudé'];
 
 export default {
-  version: '2.58-provisoire',
+  version: '2.59-provisoire',
   date: '2026-12-29',
   provisional: true,
   provisionalNotice: 'Méthode provisoire, publique et sourcée : elle peut évoluer. Elle ne remplace pas l\'avis d\'un vétérinaire.',
@@ -246,6 +246,7 @@ export default {
     { version: '2.51-provisoire', date: '2026-12-28', note: 'Les anciens numéros européens encore imprimés sur certaines étiquettes sont reconnus : E 672 (vitamine A), E 670 et E 671 (vitamine D), E 562 (sépiolite) et E 563 (argile sépiolitique), d\'après la directive 70/524/CEE. Un numéro E que nous ne connaissons pas, ou mal lu sur l\'étiquette, est maintenant affiché : la note ne dépasse pas 74/100, comme pour un ingrédient inconnu.' },
     { version: '2.56-provisoire', date: '2026-12-28', note: 'La vitamine E écrite sous son nom chimique (« acétate d\'alpha-tocophéryle ») est reconnue comme une vitamine, et non plus comme un conservateur ou un ingrédient inconnu. La terre de diatomées (kieselguhr, un additif qui fait tenir l\'aliment, EFSA 2025), les « protéines de légumineuses » et les « herbes et épices » sont reconnues. Aucune règle de notation ne change.' },
     { version: '2.55-provisoire', date: '2026-12-28', note: 'Quand l\'étiquette nomme les épaississants, les conservateurs ou les antioxydants après leur rôle (« gélifiant (gomme de guar) »), la fiche ne dit plus « l\'étiquette ne dit pas lesquels ». Un nom inconnu après un rôle (« épaississant (konjac) ») reste affiché comme un ingrédient inconnu, au lieu de disparaître. Carraghénanes, méthylcellulose et gomme de caroube sont aussi lus en norvégien, en anglais et en allemand, ainsi que les produits laitiers et les phosphates de sodium en norvégien. Aucune règle de notation ne change.' },
+    { version: '2.59-provisoire', date: '2026-12-29', note: 'Litière dont la fiche ne donne qu\'une partie de la composition (« 88 % bois résineux ») : la note est limitée à 74/100 et la fiche ne dit plus « Rien à signaler » pour le parfum, car on ne sait pas de quoi est fait le reste. « Huiles essentielles » sans nom dans un aliment : reconnues comme un nom vague (on ne sait pas lesquelles), au lieu d\'un ingrédient inconnu. L\'encadré du chat les signale toujours. Une allergie déclarée est dite aussi quand le produit est fait pour une autre espèce, ou quand on ne sait pas pour quelle espèce il est fait. Sur 1 782 fiches parmi les plus scannées, aucune autre note ne change.' },
     { version: '2.58-provisoire', date: '2026-12-29', note: 'La taurine est expliquée selon l\'espèce : sur une fiche pour chat, elle reste « indispensable au chat ». Pour les autres animaux, la fiche dit seulement que c\'est un acide aminé autorisé comme additif pour toutes les espèces. Aucune règle de notation ne change.' },
     { version: '2.57-provisoire', date: '2026-12-29', note: 'Le carbonate de potassium et le MSM (méthylsulfonylméthane) sont reconnus. Ils étaient comptés comme des ingrédients inconnus, ce qui limitait la note à 74/100. Les deux figurent au catalogue européen des matières premières. L\'appli n\'évalue pas l\'effet annoncé du MSM. Aucune règle de notation ne change.' },
     { version: '2.54-provisoire', date: '2026-12-28', note: 'Quand l\'étiquette écrit le rôle d\'un additif avant son nom (« conservateur (sorbate de potassium) », « acidity regulator (citric acid) », « Säuerungsmittel (Zitronensäure) »), le rôle n\'est plus compté comme un ingrédient : l\'additif est affiché seul, avec son explication et sa source. Si le nom entre parenthèses est inconnu, la ligne reste un ingrédient inconnu. Quelques additifs déjà connus sont aussi lus en anglais, en allemand, en espagnol et en norvégien. Aucune règle de notation ne change.' },
@@ -432,6 +433,8 @@ export default {
     allergenRecette: 'Une des {n} recettes de ce produit contient {allergen}, signalé comme allergie dans le profil de {name}.',
     essenceInconnue: 'L\'étiquette ne dit pas de quel bois il s\'agit. Les bois résineux (pin, sapin, cèdre) sont déconseillés par précaution pour les {pluriel}. Regardez l\'emballage ou demandez au fabricant.',
     essenceNonEtudiee: 'Bois résineux ({essence}). Nous n\'avons pas trouvé de source sur ce bois pour les {pluriel}. Nous ne pouvons donc pas dire qu\'il leur convient.',
+    cappedReste: 'La note est limitée à {cap}/100, car la fiche ne dit pas de quoi est fait le reste de la litière ({reste} %). Sans cela, elle serait de {sum}/100.',
+    litiereReste: 'Pas de parfum indiqué, mais la fiche ne dit pas de quoi est fait le reste de la litière ({reste} %). Regardez l\'emballage.',
     cappedEssence: 'La note est limitée à {cap}/100, car nous ne savons pas de quel bois il s\'agit, ou si ce bois convient. Sans cela, elle serait de {sum}/100.',
     cappedInconnus: 'La note est limitée à {cap}/100, car nous ne reconnaissons pas tous les ingrédients de la liste. Sans cela, elle serait de {sum}/100.',
     cappedImprecis: 'La note est limitée à {cap}/100, car l\'étiquette ne dit presque pas ce qu\'il y a vraiment dedans. Sans cela, elle serait de {sum}/100.',
@@ -842,7 +845,7 @@ export default {
       tailleLapin: { label: 'Gabarit', options: { nain: 'Nain', moyen: 'Moyen', geant: 'Géant' } },
       silhouette: { label: 'Silhouette', options: { mince: 'Mince', ideale: 'Idéale', surpoids: 'En surpoids' } },
       sterilise: { label: 'Stérilisé', labelFemelle: 'Stérilisée', options: { true: 'Oui', false: 'Non' } },
-      poil: { label: 'Poil', options: { court: 'Court', long: 'Long', nu: 'Nu ou presque' } },
+      poil: { label: 'Poil', options: { court: 'Court', long: 'Long', nu: 'Nu ou presque' }, sauf: { lapin: ['nu'] } },
       museauCourt: { label: 'Museau court (race brachycéphale)', options: { true: 'Oui', false: 'Non' } },
       habitatChat: { label: 'Lieu de vie', options: { interieur: 'En intérieur', exterieur: 'Sort dehors', mixte: 'Les deux' } },
       habitatNac: { label: 'Lieu de vie', options: { cage: 'Cage', enclos: 'Enclos ou parc', liberte: 'En liberté dans la maison' } },
@@ -1307,6 +1310,8 @@ export default {
     boisNommes: ['hêtre', 'peuplier', 'tremble', 'bouleau', 'chêne', 'feuillus', 'aspen', 'beech', 'poplar', 'birch', 'hardwood'],
     boisNonEtudies: ['épicéa', 'mélèze', 'douglas', 'spruce', 'larch'],
     plafondEssence: 74,
+    // Part de la composition donnée en dessous de laquelle la litière n'est ni « Rien à signaler » ni « Excellent » (méthode 2.59)
+    partConnueMin: 95,
     smallAnimals: ['lapin', 'cobaye', 'chinchilla', 'rongeur', 'furet'],
     rodents: ['lapin', 'cobaye', 'chinchilla', 'rongeur'],
     materials: ['bentonite', 'silice', 'chanvre', 'lin', 'maïs', 'bois', 'papier', 'paille', 'tofu', 'blé', 'coco', 'argile', 'sépiolite', 'attapulgite', 'palygorskite', 'hormite', 'cellulose', 'pin', 'hemp', 'wood', 'paper', 'corn', 'silica', 'clay', 'hêtre', 'peuplier', 'tremble', 'bouleau', 'chêne', 'épicéa', 'mélèze', 'douglas', 'sapin', 'cèdre', 'aspen', 'beech', 'poplar', 'birch', 'spruce'],

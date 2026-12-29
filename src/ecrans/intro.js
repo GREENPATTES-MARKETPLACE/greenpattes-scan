@@ -7,7 +7,7 @@ import { estConnecte } from '../app/compte-api.js';
 const SLIDES = [
   { titre: 'Bienvenue&nbsp;!', texte: 'GREENPATTES Scan vous aide à comprendre la composition des produits de vos animaux : aliments, friandises, soins, litières et jouets.', illus: () => illustrationAccueil() },
   { titre: 'Analyse des produits', texte: 'Scannez un code-barres : la composition est expliquée en mots simples, avec ses sources, et notée sur 100 quand l\'étiquette le permet.', illus: () => illustrationScan },
-  { titre: 'Recommandations', texte: 'Présentez votre animal : espèce, âge, allergies, besoins. Chaque fiche vous signale ce qui ne lui convient pas.', illus: () => `<div class="illu-reco">${illusEspece('chat', 112)}<span class="illu-reco-badge">${icones.ok}</span><span class="illu-reco-alerte">${icones.alerte}</span></div>` },
+  { titre: 'Pour votre animal', texte: 'Présentez votre animal : espèce, âge, allergies, besoins. Chaque fiche vous signale ce qui ne lui convient pas.', illus: () => `<div class="illu-reco">${illusEspece('chat', 112)}<span class="illu-reco-badge">${icones.ok}</span><span class="illu-reco-alerte">${icones.alerte}</span></div>` },
 ];
 
 export function intro() {

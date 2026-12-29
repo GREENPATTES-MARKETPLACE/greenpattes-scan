@@ -70,7 +70,7 @@ export function pointsFiche(r) {
   const huileNommee = huilesSignalees.length > 0;
   // Nombre d'huiles déjà nommées (« huile essentielle d'eucalyptus, huile essentielle de citron » : 2)
   const nbNommees = huilesSignalees.reduce((n, a) => n + String(a.nom || '').split(', ').length, 0);
-  const nbHuiles = (r.composition?.lignes || []).filter((l) => l.id === 's-ess').length;
+  const nbHuiles = (r.composition?.lignes || []).filter((l) => ['s-ess', 'huiles-ess'].includes(l.id)).length;
   const notes = [...(r.criteria || []).flatMap((c) => c.notes), ...(r.constats || [])];
   const fils = notes.some((n) => n.titre === 'Petites pièces ou fils');
   const pieces = notes.find((n) => n.cle === 'pieces');

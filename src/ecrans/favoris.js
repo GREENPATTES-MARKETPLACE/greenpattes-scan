@@ -14,7 +14,7 @@ export function ligneProduit(e) {
   return `<li><a class="ligne-histo" href="#/produit/${esc(e.code)}">
     ${image}
     <span class="histo-texte">
-      <strong>${esc(nom || 'Produit ' + e.code)}</strong>
+      <strong>${esc(nom || 'Produit sans nom')}</strong>
       <small>${esc([marque, e.detail].filter(Boolean).join(' · '))}</small>
       ${niveau
         ? `<span class="histo-score"><i style="background:${niveau.color}"></i>${e.score}/100<em style="color:${niveau.ink}">${esc(niveau.label)}</em></span>`
