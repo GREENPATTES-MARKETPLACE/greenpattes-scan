@@ -95,7 +95,10 @@ const sansDetail = (t) => t.replace(/[([].*$/, '').replace(/\d+(?:[.,]\d+)?\s*%.
 /** Première entrée du glossaire reconnue dans l'ingrédient (nom seul d'abord, sans la parenthèse). */
 function reconnaitre(texte, liste) {
   const court = sansDetail(texte);
-  return liste.find((g) => court && g.re.test(court)) || liste.find((g) => g.re.test(texte)) || null;
+  // 29/12 : nom inconnu suivi d'une parenthèse (« British & Irish Farmed (Beef 23 %, Kidney 5 %) ») : le premier élément de la parenthèse
+  // d'abord, sinon un abat cité en dernier passait avant la viande citée en premier
+  const premier = court && court !== texte ? sansDetail(texte.slice(court.length).replace(/^[\s([]+/, '').split(/[,)\]]/)[0] || '') : '';
+  return liste.find((g) => court && g.re.test(court)) || liste.find((g) => premier && g.re.test(premier)) || liste.find((g) => g.re.test(texte)) || null;
 }
 
 function lireAdditifs(p, texteAdditifs, texteCompo) {
