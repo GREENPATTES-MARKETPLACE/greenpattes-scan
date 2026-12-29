@@ -157,13 +157,17 @@ export function detectAlsoSpecies(p, target, rules = defaultRules) {
 /** Fiche Open Products Facts sans aucune catégorie liée aux animaux (savon, livre…). */
 export function notPetProduct(p, target, rules = defaultRules) {
   const tags = p.categoriesTags || [];
-  if (p.source !== 'opf' || target) return false;
-  if (tags.length) return !tags.some((t) => (rules.notPetTagHints || []).some((h) => t.includes(h)));
-  // Sans catégorie : rien dans le nom n'évoque un animal ni une famille de produits pour animaux
+  if (!['opf', 'opff'].includes(p.source) || target) return false;
   const nom = `${norm(p.name)} ${p._desc}`; // sans la marque (« Fer à Cheval » n'est pas un cheval)
   // « Shampooing », « Baume » ou « Jouet » seuls ne suffisent pas : cette base contient surtout des produits pour humains
   const faibles = rules.motsEspeceFaibles || [];
   const motsAnimaux = [...Object.values(rules.species).flatMap((s) => s.words).filter((w) => !faibles.includes(w)), ...rules.familyWords.litieres.filter((w) => !(rules.motsLitiereFaibles || []).includes(w)), ...rules.motsAnimauxSurs];
+  const tagAnimal = tags.some((t) => (rules.notPetTagHints || []).some((h) => t.includes(h)));
+  // Open Pet Food Facts contient aussi des produits pour humains rangés par erreur (« Burrata », catégories fromages) :
+  // seulement si toutes les catégories sont des catégories humaines et que rien dans le nom n'évoque un animal (relecture du 29/12/2026)
+  if (p.source === 'opff') return tags.length > 0 && !tagAnimal && !hasAny(nom, motsAnimaux) && !hasAny(nom, rules.antiparasiteWords || []);
+  if (tags.length) return !tagAnimal;
+  // Sans catégorie : rien dans le nom n'évoque un animal ni une famille de produits pour animaux
   return Boolean(norm(p.name)) && !hasAny(nom, motsAnimaux) && !hasAny(nom, rules.antiparasiteWords || []);
 }
 
@@ -1085,7 +1089,7 @@ function analyser(product, profile, rules, sources) {
   }
 
   if (notPetProduct(p, target, rules)) {
-    return { ...base, familyLabel: rules.notPetLabel, status: 'insufficient', missing: ['notPet'], missingText: rules.texts.notPet, score: null, level: null, criteria: [], alerts: [], compatibility: [] };
+    return { ...base, familyLabel: rules.notPetLabel, status: 'insufficient', missing: ['notPet'], missingText: fill(rules.texts.notPet, { base: p.source === 'opff' ? 'Open Pet Food Facts' : 'Open Products Facts' }), score: null, level: null, criteria: [], alerts: [], compatibility: [] };
   }
 
   for (const v of destinees.flatMap((sp) => vigilances(p, sp, rules, sources))) if (!alerts.some((a) => a.text === v.text)) alerts.push(v);

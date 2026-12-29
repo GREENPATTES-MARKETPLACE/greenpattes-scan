@@ -121,7 +121,7 @@ function ficheHtml(produit, r, profil) {
   if (r.missing?.includes('notPet')) {
     return `<section class="carte carte-score">${tete(produit)}
       ${statutHtml('Pas un produit pour animal ?', r.missingText)}
-      <p class="sous">GREENPATTES Scan analyse les produits pour animaux. Si c'en est un, vous pouvez corriger ses catégories sur <a href="${esc(produit.url)}" target="_blank" rel="noopener">Open Products Facts</a>, ou <a href="#/ajouter/${esc(produit.code)}">nous envoyer ses photos</a>.</p>
+      <p class="sous">GREENPATTES Scan analyse les produits pour animaux. Si c'en est un, vous pouvez corriger ses catégories sur <a href="${esc(produit.url)}" target="_blank" rel="noopener">${produit.source === 'opff' ? 'Open Pet Food Facts' : 'Open Products Facts'}</a>, ou <a href="#/ajouter/${esc(produit.code)}">nous envoyer ses photos</a>.</p>
       <a class="lien-secondaire" href="#/scan">Scanner un autre produit</a>
     </section>`;
   }

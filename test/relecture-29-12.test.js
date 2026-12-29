@@ -63,3 +63,13 @@ test('point de vigilance : un mot lu dans une autre langue garde son nom frança
   assert.equal(titre('Zwiebel'), 'Zwiebel (oignon)');
   assert.equal(titre('oignon'), 'Oignon');
 });
+
+test('Open Pet Food Facts : un fromage rangé par erreur n\'est pas présenté comme un produit pour animal', () => {
+  const p = { code: '8002626020013', name: 'Burrata in foglia', brand: 'Sabelli', categories: 'Cheeses', categoriesTags: ['en:cheeses', 'en:dairies'], ingredientsText: 'mozzarella, crema di latte, sale', analysis: {}, source: 'opff' };
+  const r = analyze(p, { species: 'chat', name: 'Mimi' });
+  assert.ok(r.missing.includes('notPet'));
+  assert.match(r.missingText, /Open Pet Food Facts/);
+  // Catégories en néerlandais sans mot anglais, mais nom de produit pour chat : reste un produit pour animal
+  const chat = analyze({ ...p, name: 'Perfect fit kitten kip', categoriesTags: ['en:huisdier', 'en:katten'], ingredientsText: 'kip, rijst' });
+  assert.equal(chat.missing?.includes('notPet') ?? false, false);
+});
