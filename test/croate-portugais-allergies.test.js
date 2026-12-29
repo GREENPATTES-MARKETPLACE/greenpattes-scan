@@ -79,3 +79,17 @@ test('« meso » seul n\'est pas lu comme une viande nommée (abréviation de ca
 test('la méthode 2.65 a son entrée dans l\'historique', () => {
   assert.ok(rules.changelog.some((c) => c.version === '2.65-provisoire'));
 });
+
+test('allergènes : formes croates déclinées et mots portugais', () => {
+  const cas = [
+    ['Dehidrirana janjetina (40 %), riža, pileća mast, pivski kvasac.', 'poulet'],
+    ['Žitarice, mesne prerađevine (2% govedine), riblje ulje.', 'boeuf'],
+    ['Žitarice, mesne prerađevine (2% govedine), riblje ulje.', 'poisson'],
+    ['Arroz, farinha de vísceras de aves, óleo de peixe.', 'poisson'],
+    ['Milho, carne bovina, farelo de soja.', 'boeuf'],
+  ];
+  for (const [texte, allergie] of cas) {
+    const r = analyze(produit(texte), { name: 'Rox', species: 'chien', ageMonths: 48, allergies: [allergie] });
+    assert.ok(allergies(r).some((l) => l.etat === 'attention'), `${allergie} dans « ${texte} » : ${JSON.stringify(allergies(r))}`);
+  }
+});
