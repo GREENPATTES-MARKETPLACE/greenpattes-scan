@@ -284,7 +284,9 @@ export default {
   // Outils (tire-tique) rangés avec les antiparasitaires ou les soins : ce sont des accessoires
   outils: ['tire-tique', 'tire-tiques', 'tire tique', 'tire tiques', 'tick twister', 'crochet à tiques'],
   // Alternatives proposées quand le produit scanné ne convient pas : note minimale
-  alternatives: { noteMin: 50 },
+  // Recette sans ingrédient d'origine animale lu (tous les ingrédients reconnus) : les produits proposés à la place doivent l'être aussi,
+  // sinon une pâtée végétale se voit proposer des pâtées à la viande. Ne sert qu'à choisir les produits comparables, jamais à noter.
+  alternatives: { noteMin: 50, recetteVegetale: { especes: ['chien', 'chat'], familles: ['alimentation'], groupesAnimaux: ['animal'], idsAnimauxOuIncertains: ['cat-graisse-animale', 'graisse-animale', 'huile-poisson', 'cat-gras', 'glucosamine'], lignesMin: 2 } },
   // Croquettes ou pâtée, quand la fiche ne le dit pas : protéines telles quelles (chien et chat). Une pâtée, pleine d'eau, en a peu. Sert à
   // ranger et à proposer des produits comparables, jamais à noter.
   formatParProteines: { secMin: 20, humideMax: 13 },

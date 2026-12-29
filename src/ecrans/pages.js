@@ -25,6 +25,7 @@ export function pageClassement() {
       <p>Accessoires et aliments complémentaires : ces rayons contiennent seulement les produits vendus sur greenpattes.com, notre boutique. Soins : ils contiennent aussi des produits d'autres marques, relevés un par un sur le site du fabricant ou, à défaut, d'un vendeur. Ce relevé n'est pas complet. Les règles sont les mêmes pour tous.</p>
       <p>Alternatives d'un aliment pour chien, chat ou furet : elles conviennent au même âge que le produit scanné (par exemple, pas d'aliment pour chaton à la place d'un aliment pour chat adulte). Pour un chiot ou un chaton, ce sont seulement des aliments annoncés pour lui ou pour tous les âges. Si l'âge de votre animal est renseigné, c'est son âge qui compte. Ce choix ne change aucune note.</p>
       <p>Pour un aliment, nous proposons des produits du même genre : croquettes pour des croquettes, pâtées pour des pâtées. Quand la fiche n'a pas de note, pas de liste d'ingrédients et que son nom ne dit pas ce qu'est le produit, nous ne savons pas à quoi le comparer : la fiche ne propose alors pas d'autres produits.</p>
+      <p>Aliment pour chien ou chat dont tous les ingrédients sont lus et dont aucun n'est d'origine animale : nous proposons seulement des aliments sans ingrédient d'origine animale, eux aussi. Ce choix ne change aucune note.</p>
     </section>
     <section class="carte">
       <h2>Partenaires</h2>

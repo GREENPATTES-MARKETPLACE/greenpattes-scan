@@ -402,6 +402,13 @@ export function formatAliment(produit) {
   return null;
 }
 
+/** Vrai si tous les ingrédients sont reconnus et qu'aucun n'est d'origine animale (ou d'origine incertaine). Sert seulement à comparer. */
+export function recetteVegetale(a) {
+  const R = rules.alternatives.recetteVegetale;
+  const lignes = a?.composition?.lignes || [];
+  return lignes.length >= R.lignesMin && lignes.every((l) => l.reconnu && !R.groupesAnimaux.includes(l.groupe) && !R.idsAnimauxOuIncertains.includes(l.id));
+}
+
 const TAGS_ALTERNATIVES = {
   alimentation: (sp, format) => {
     const anglais = { chien: 'dog', chat: 'cat' }[sp];
@@ -448,12 +455,15 @@ export async function alternatives(produit, r, profilActif) {
     const stade = stadeDeVie(produit, r.family);
     if (stade !== 'tous' && stade !== 'jeuneEtAdulte') ageCible = L.ageTypique[stade || 'aucun'];
   }
+  const RV = rules.alternatives.recetteVegetale;
+  const vegetale = RV.especes.includes(r.species) && RV.familles.includes(r.family) && recetteVegetale(r);
   const vus = new Set([cleDoublon(produit, r.family)]);
   const convient = (p, a) => (a.species === r.species || (r.family === 'litieres' && !a.species)) && a.family === r.family && Boolean(a.complement) === Boolean(r.complement) && a.score > seuil
     && (!format || formatAliment(p) === format)
     && (ageCible === null || stadeConvient(stadeDeVie(p, a.family), ageCible))
-    && !(a.compatibility || []).some((c) => c.type === 'alerte' || c.type === 'verif');
-  const rendre = (liste) => Object.assign(liste, { profil, incompatible, memeAge: ageCible !== null, sansEspece });
+    && !(a.compatibility || []).some((c) => c.type === 'alerte' || c.type === 'verif')
+    && (!vegetale || recetteVegetale(a));
+  const rendre = (liste) => Object.assign(liste, { profil, incompatible, memeAge: ageCible !== null, sansEspece, vegetale });
   // Liste déjà notée et triée : on s'arrête dès que cinq produits conviennent
   const catListe = CATEGORIES.find((c) => c.espece === r.species && c.famille === r.family);
   const prete = catListe ? await listePreparee(catListe.id) : null;
