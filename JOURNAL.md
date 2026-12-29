@@ -3010,7 +3010,7 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 ### À faire par Chloé
 - Rien de nouveau.
 
-## 29 décembre 2026, 13 h 50 (séance programmée de 12 h 49) — Rein, rate et os dans d'autres langues (méthode 2.63-provisoire)
+## 29 décembre 2026, 13 h 00 (séance programmée de 12 h 49) — Rein, rate et os dans d'autres langues (méthode 2.63-provisoire)
 Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Déploiement de 10 h 12 réussi. Phase A : il ne reste que le rapport final du 31/12.
 ### Constat
 - Relevé de 1 416 fiches parmi les plus scannées (Royaume-Uni, États-Unis, Espagne, Italie, Pays-Bas, Pologne) et décompte des lignes inconnues. La plupart sont du texte parasite lu sur les photos (« Keep apart from food », phrases publicitaires).
