@@ -750,6 +750,9 @@ button.puce-age[aria-pressed="true"] { background: var(--accent); border-color: 
 .rayon-texte small { display: block; margin-top: 2px; color: var(--texte-doux); font-size: 14px; }
 .rayon > svg { width: 18px; height: 18px; flex: none; color: var(--texte-doux); }
 .rayon-vide .rayon-icone { background: #EEF2F1; color: var(--texte-doux); }
+/* Rayon sans produit : pas de flèche, rien à ouvrir (relecture du 29/12/2026) */
+.rayon-vide { cursor: default; }
+.rayon-vide .chevron, .rayon-vide > svg:last-child { display: none; }
 button.puce-cat { font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
 button.puce-cat.active { font-weight: 700; }
 .filtres-liste { margin: 0 0 10px; }

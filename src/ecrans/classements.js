@@ -78,7 +78,7 @@ function pageMenu(params) {
           const plein = lignes.some((l) => r.sous.some((s) => l.r?.includes(s.id)));
           // Repas : rien de noté, mais d'autres produits dans le rayon. L'appui ouvre directement ceux-là.
           if (a && plein && cats.length) { const s = r.sous.find((x) => !x.cat && lignes.some((l) => l.r?.includes(x.id))); a.href = `#/classements?c=${s.id}`; a.querySelector('small').textContent = s.libelle; }
-          if (a && !plein) { a.classList.add('rayon-vide'); a.querySelector('small').textContent = cats.length ? 'Aucun produit noté pour l\'instant' : 'Aucun produit pour l\'instant'; }
+          if (a && !plein) { a.classList.add('rayon-vide'); a.removeAttribute('href'); a.setAttribute('aria-disabled', 'true'); a.querySelector('small').textContent = cats.length ? 'Aucun produit noté pour l\'instant' : 'Aucun produit pour l\'instant'; }
         }
         animal.rayons.flatMap((r) => r.sous).filter((s) => s.cat).slice(0, 1).forEach((s) => precharger(s.cat));
       };

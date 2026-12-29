@@ -2947,3 +2947,38 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Relecture indépendante complète de l'appli déployée le 30/12, corrections, puis rapport le 31/12.
 ### À faire par Chloé
 - Rien de nouveau.
+
+## 29 décembre 2026, 8 h 50 (séance programmée de 6 h 49) — Relecture indépendante anticipée et corrections (méthode 2.59-provisoire)
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Déploiement de 6 h 08 réussi. Phase A : il ne reste que le rapport final du 31/12.
+### Relecture indépendante
+Pour arriver au 30/12 avec moins de défauts, j'ai lancé dès aujourd'hui un sous-agent qui n'a pas écrit le code. Mission : tester l'appli comme un utilisateur sur mobile (390 px), avec création de compte, profil chat allergique au poulet, profils lapin et chien, 25 produits de toutes espèces et familles, tous les écrans, pages légales, vocabulaire. Il a testé la version construite locale : le site GitHub Pages et Supabase ne sont pas joignables depuis la machine de travail. Il n'a trouvé aucun mot interdit, aucun point-virgule, aucun débordement, et les mentions sont sur toutes les fiches. Il a relevé 15 points.
+### Corrigé (et vérifié)
+- **Grave, profil de l'animal** : la touche Entrée du clavier (« OK » sur téléphone) enregistrait le profil dès l'étape 1. L'âge et les allergies n'étaient jamais demandés. Entrée passe maintenant à l'étape suivante. Vérifié avec Playwright : après Entrée, « Étape 2 sur 4 ».
+- **Fiabilité, litière** (3596710547340, « 88 % bois résineux ») : 100/100 « Excellent » et « Rien à signaler » alors que la fiche ne dit pas de quoi sont faits les 12 % restants. Une litière dont la composition donnée fait moins de 95 % est limitée à 74/100, et le parfum n'est plus « Rien à signaler » (« Le reste (12 %) n'est pas décrit »). Valeur dans `rules.js` (`litter.partConnueMin`).
+- **Contradiction, huiles essentielles** (3760080533535) : l'encadré du chat les signalait, mais la note était limitée pour « un ingrédient que nous ne connaissons pas : Huiles essentielles ». Elles sont maintenant reconnues dans un aliment comme un nom vague (on ne sait pas lesquelles). Source PDSA, celle déjà utilisée pour l'encadré. Une huile nommée (« huile essentielle de romarin ») n'est pas prise pour cette catégorie. La fiche passe de 74 à 88/100.
+- **Allergies** : un chat allergique au poulet qui scanne un aliment pour chien au poulet ne voyait que « destiné au chien ». L'allergène est maintenant dit aussi quand le produit est fait pour une autre espèce, ou quand on ne sait pas pour quelle espèce. Rien de rassurant (« absent ») n'est dit dans ce cas.
+- **Mots étrangers en rouge** : « Løk — Signalé comme toxique pour le chien ». Le titre devient « Løk (oignon) » (ail, oignon, poireau, ciboulette, échalote, raisin, dans les langues déjà reconnues). Le texte garde le mot lu sur l'étiquette.
+- **Produit pour humains** : « Burrata in foglia » (8002626020013), rangé par erreur dans Open Pet Food Facts, avait une fiche complète. Quand toutes ses catégories sont des catégories humaines et que son nom n'évoque aucun animal, la fiche dit « Pas un produit pour animal ? », comme pour Open Products Facts. Le texte nomme maintenant la bonne base.
+- Même libellé « Produit sans nom » sur la fiche, l'historique, les favoris et le comparateur.
+- Mes animaux : la race est écrite en gris, et non plus dans le brun des points de santé. « Nu ou presque » n'est plus proposé pour un lapin. Intro, écran 3 : titre « Pour votre animal » au lieu de « Recommandations ».
+- Rappels : « Réessayez avec une connexion internet » seulement hors connexion, sinon « La liste ne répond pas pour le moment ».
+- Classements : un rayon sans produit n'a plus de flèche et ne s'ouvre plus.
+- Page Méthode : version 2.59-provisoire et entrée dans l'historique.
+### Vérifié
+- Avant / après sur 1 782 fiches parmi les plus scannées (France, Belgique, Suisse, Pologne, Portugal, Autriche, Irlande, Canada), sans profil, chien, chat allergique au poulet, lapin. Aucune note, aucun statut, aucune alerte ne change. Seul changement : 156 analyses « chat allergique au poulet » sur des produits d'une autre espèce ou d'espèce inconnue gagnent la ligne « Ses allergies ».
+- 780 tests (7 nouveaux, `test/relecture-29-12.test.js`, dont 4 en échec sans les corrections). Build sans avertissement, vocabulaire conforme, accessibilité sans problème (`npm run a11y`).
+- Captures 390 et 1280 px regardées : litière Auchan, Natuli' Green Dogs, Ydolo, Burrata, classements, profil lapin étape 2, Mes animaux. Rien de coupé, pas de débordement.
+### Non retenu (vérifié ou décidé)
+- « L'aide renvoie vers une option qui n'existe pas » : faux. « Compléter la fiche avec mes photos » est bien dans « Un problème sur ce produit ? » des fiches sans note (vérifié avec Playwright sur 5425007388084).
+- Rappels et classements presque vides : le fichier des rappels et les bases des classements sont fabriqués au déploiement, ils manquent seulement dans la version locale testée.
+- Texte parasite pris pour un ingrédient (« Hupple www.hupple.com… », fautes de lecture des photos) : la fiche reste sans note, ce qui est honnête. Correction plus profonde à étudier plus tard.
+- Noms d'ingrédients étrangers dans « Ce qu'il y a dedans » (« Rapsolje », « Fresh anchovies ») : à traduire progressivement, pas cette séance.
+- Source O'Connell et al. (2026) sur les bois résineux : je n'ai toujours pas pu la relire (page refusée par l'outil de lecture). Rien de plus ne lui est attribué.
+### Questions pour Chloé (non bloquantes, au rapport du 31/12)
+- Tant que le paiement Premium n'est pas ouvert, personne ne peut enregistrer un deuxième animal (1 profil en gratuit, cahier des charges). Faut-il l'autoriser jusqu'à l'ouverture du paiement ?
+- « Mon compte » ne permet pas de modifier son prénom, son nom ou son e-mail (le mot de passe passe par « Mot de passe oublié »). À ajouter avec le module PrestaShop (phase B) ?
+- Une croquette de supermarché (3222270494083) a 98/100 : la note mesure surtout la clarté de l'étiquette et l'analyse. La page Méthode le dit, la fiche non. À regarder ensemble.
+### Prochaine tâche
+- Relecture indépendante complète le 30/12, corrections, puis rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau.
