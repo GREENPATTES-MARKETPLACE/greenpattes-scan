@@ -2983,3 +2983,29 @@ Pour arriver au 30/12 avec moins de défauts, j'ai lancé dès aujourd'hui un so
 ### À faire par Chloé
 - Rien de nouveau.
 - Déploiement de 7 h 36 (dernier commit de la séance) réussi.
+
+## 29 décembre 2026, 10 h 15 (séance programmée de 9 h 47) — Nom français des ingrédients écrits dans une autre langue, caramel colorant, sucres (méthode 2.62-provisoire)
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Déploiement de 7 h 36 réussi. Phase A : il ne reste que le rapport final du 31/12.
+### Constat
+- Point laissé par la relecture de 7 h 40 : sur une étiquette étrangère, « Ce qu'il y a dedans » affichait « Rapsolje » ou « Chicken broth » sans dire ce que c'est.
+- Relevé de 413 fiches (Norvège, Allemagne, France, Royaume-Uni, et les fiches d'Open Pet Food Facts qui citent du caramel). En montrant le nom français, des lignes mal reconnues sont apparues : « chicken broth » et « bouillon de poulet » lus comme de la viande, « vegetable glycerin » comme un légume, « lososovo ulje » (huile de saumon, croate) comme du cartilage, « Fleisch und tierische Nebenprodukte » comme de la viande au lieu de la catégorie, « May also contain nuts and milk » et « davon » comme des ingrédients.
+- **Défaut de fiabilité** : « colorant : caramel », « Colour (Caramel) », « caramel color » étaient comptés comme du sucre ajouté (« Contient du sucre ajouté : caramel. », points retirés). Le caramel cité comme colorant est un additif colorant.
+- **Incohérence** : « Various sugars » (anglais) était lu comme un sucre précis, alors que « sucres » (français) est la catégorie d'étiquetage. Même étiquette, deux notes différentes.
+### Fait
+- `normalize.js` : langue de la liste d'ingrédients (`ingredientsLang`, d'après la base : liste française, ou langue de la fiche). `composition.js` et `fiche-blocs.js` : quand la liste n'est pas en français, le nom français de l'entrée reconnue est écrit à côté du mot lu, en maigre (« **Rapsolje** (huile végétale) », « **Chicken broth** (bouillon) »), avec l'attribut `lang` pour les lecteurs d'écran. Rien n'est ajouté pour une liste française, une langue inconnue, un ingrédient inconnu, une catégorie (déjà traduite), ou si le mot lu partage un mot avec le nom français.
+- `ingredients.js` : bouillon placé avant les viandes et poissons, « vegetable glycerin » lu comme glycérine, « lososovo ulje » et « riblje ulje » comme huile de poisson, « various sugars » et « verschiedene Zuckerarten » comme la catégorie « sucres ». Motif `caramelColorant` (caramel cité comme colorant) : retiré avant la recherche des sucres ajoutés (fiche et règle « diabétique » du profil), affiché comme « Colorant » avec les substances ajoutées (source : règlement (CE) n° 1831/2003). Le caramel seul (« poulet, riz, caramel ») reste un sucre : on ne devine pas.
+- `rules.js` : « Fleisch und tierische Nebenprodukte » (et « pflanzliche Nebenprodukte ») lus comme les catégories, « Oils », « Öle », « aceites » seuls comme la catégorie « huiles et graisses » (comme « huiles » seul en français), titre « acids (…) » reconnu. `composition.js` : « may also contain », « davon … » et le renvoi « *Chunk typically 40% of product » ne sont plus des ingrédients.
+- Page Méthode : versions 2.60, 2.61 et 2.62-provisoire, chacune avec son entrée dans l'historique.
+### Vérifié
+- Avant / après sur les 413 fiches, sans profil, chien, et chat allergique au poulet : aucun statut ni aucune alerte ne change. Une seule note change : la friandise Bakers Whirlers (7613036968829, « Various sugars ») passe de 51 à 49/100 (Bon → Médiocre). C'est la note qu'elle a avec la même étiquette écrite en français (vérifié par un test).
+- 793 tests (13 nouveaux : `test/nom-francais.test.js`, `test/caramel-colorant.test.js`, tous en échec sans les corrections). Un test existant (`etiquettes-americaines`) attendait « various sugars » lu comme un sucre précis : il attend maintenant la catégorie. Build sans avertissement, vocabulaire conforme, accessibilité sans problème (`npm run a11y`).
+- Captures 390 et 1280 px regardées : fiche norvégienne Hagen (7032069725986, 11 ingrédients traduits), Chicken broth (5060605830018), friandise australienne au caramel colorant (9319185009700), Whiskas Duo (4008429156632), Bakers Whirlers, page Méthode. Rien de coupé, pas de débordement. Déploiements de 9 h 58 et 10 h 03 réussis. Pas de relecture indépendante (changements limités, relecture complète prévue le 30/12).
+### Décisions
+- Le nom français montré est celui de l'entrée du glossaire (« Fiskemel (viande ou poisson déshydraté) »), jamais une traduction devinée mot à mot : c'est ce que l'appli a reconnu, et le détail « C'est quoi ? » dit la même chose.
+- La langue vient de la base. Si la base se trompe (liste française marquée « de »), le pire cas est une précision en trop (« Poulet (viande) »), jamais une erreur.
+- Fiches gardées sur le téléphone avant cette version : pas de nom français tant que la copie locale n'est pas renouvelée (une semaine au plus). La clé de la copie n'est pas changée, pour ne pas vider les fiches gardées hors connexion.
+- Non corrigés, notés : « insuline (0,1 %) » sur une friandise (sans doute « inuline », on ne devine pas), « Natural ingredients » dans une liste anglaise (reste inconnu), « malic acid » (pas de source lue), « Meats & Meat Co-products » lu comme viande.
+### Prochaine tâche
+- Relecture indépendante complète de l'appli déployée le 30/12, corrections, puis rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau.
