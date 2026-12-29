@@ -62,7 +62,10 @@ export function pointsFiche(r) {
   // Substances signalées, d'abord : ce sont les points les plus importants
   const signalees = (r.alerts || []).filter((a) => a.type === 'toxique');
   for (const a of signalees) {
-    const titre = majuscule((a.nom || a.substance).replace(/^(de l'|de la |du |des |un |une )/, '').replace(/ ou (de l'|de la |du |des )/g, ' ou '));
+    const brut = (a.nom || a.substance).replace(/^(de l'|de la |du |des |un |une )/, '').replace(/ ou (de l'|de la |du |des )/g, ' ou ');
+    // Mot lu dans une autre langue (« løk ») : son nom français entre parenthèses
+    const enFrancais = String(a.nom || '').split(', ').map((m) => rules.substancesFr?.[m.toLowerCase()]).filter(Boolean);
+    const titre = majuscule(enFrancais.length ? `${brut} (${[...new Set(enFrancais)].join(', ')})` : brut);
     vigilances.push({ titre, court: `${a.parNom ? `Annoncé${feminin(titre) ? 'e' : ''} par le nom du produit. ` : ''}${a.court || `Signalé${feminin(titre) ? 'e' : ''} comme toxique pour ${(a.especes || []).map((e) => rules.species[e].article).join(' et ')}`}`, texte: `${a.text}${limite('substance')}`, source: a.source, alerte: true });
   }
   for (const a of r.alerts || []) if (a.type === 'info' && r.status !== 'medicine' && a.text !== rules.texts.insufficient) infos.push(point(a));

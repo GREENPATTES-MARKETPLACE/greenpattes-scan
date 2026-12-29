@@ -55,3 +55,11 @@ test('allergie dite même quand le produit est fait pour une autre espèce, sans
   const sansAllergene = analyze(aliment('bœuf (45 %), patate douce (20 %)'), { species: 'chat', name: 'Mimi', allergies: ['poulet'] });
   assert.equal(sansAllergene.pourAnimal.lignes.some((l) => /allergie/i.test(l.titre) && l.etat === 'ok'), false);
 });
+
+test('point de vigilance : un mot lu dans une autre langue garde son nom français entre parenthèses', async () => {
+  const { pointsFiche } = await import('../src/ecrans/fiche-points.js');
+  const titre = (t) => pointsFiche(analyze(aliment(`poulet (30 %), riz (20 %), ${t}`), { species: 'chien', name: 'Rex' })).vigilances.find((v) => v.alerte)?.titre;
+  assert.equal(titre('tørket løk'), 'Løk (oignon)');
+  assert.equal(titre('Zwiebel'), 'Zwiebel (oignon)');
+  assert.equal(titre('oignon'), 'Oignon');
+});

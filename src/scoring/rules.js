@@ -1107,6 +1107,17 @@ export default {
   huilesEssentiellesFr: HE_INCI_FR,
   // Catégorie écrite en un seul mot court, traduite seulement quand elle forme toute la ligne (« Korn » : céréales en norvégien, danois et allemand)
   displayFrMotSeul: { zucker: 'sucres', korn: 'céréales', spannmal: 'céréales', gronsaker: 'légumes', 'grønnsaker': 'légumes', 'grøntsager': 'légumes', ortkryddor: 'herbes', urter: 'herbes', orter: 'herbes' },
+  // Nom français ajouté au titre d'un point de vigilance quand l'étiquette est dans une autre langue (« Løk (oignon) »).
+  // Le texte garde le mot lu sur l'étiquette. Relecture du 29/12/2026.
+  substancesFr: {
+    'løk': 'oignon', 'lök': 'oignon', 'løg': 'oignon', 'tørket løk': 'oignon séché', 'hvitløk': 'ail', 'vitlök': 'ail', 'hvidløg': 'ail',
+    onion: 'oignon', garlic: 'ail', leek: 'poireau', chives: 'ciboulette', chive: 'ciboulette', shallot: 'échalote', shallots: 'échalotes', scallion: 'oignon vert', scallions: 'oignons verts',
+    knoblauch: 'ail', zwiebel: 'oignon', zwiebeln: 'oignons', lauch: 'poireau', schnittlauch: 'ciboulette', schalotte: 'échalote', schalotten: 'échalotes',
+    knoflook: 'ail', bieslook: 'ciboulette', sjalot: 'échalote', sjalotten: 'échalotes', aglio: 'ail', cipolla: 'oignon', 'erba cipollina': 'ciboulette', scalogno: 'échalote', porro: 'poireau',
+    ajo: 'ail', cebolla: 'oignon', puerro: 'poireau', cebollino: 'ciboulette', chalota: 'échalote', alho: 'ail', cebola: 'oignon', czosnek: 'ail', cebula: 'oignon', 'česnek': 'ail', cibule: 'oignon',
+    grape: 'raisin', grapes: 'raisin', weintraube: 'raisin', weintrauben: 'raisin', rosine: 'raisin sec', rosinen: 'raisins secs', uvetta: 'raisin sec', pasas: 'raisins secs', rozijnen: 'raisins secs', druiven: 'raisin',
+    rosiner: 'raisins secs', russin: 'raisins secs', druer: 'raisin', vindruer: 'raisin', vindruvor: 'raisin',
+  },
   displayFr: {
     'poultry': 'volaille',
     // 27/12 soir : autres façons d'écrire ces catégories en norvégien, danois et suédois
