@@ -128,6 +128,8 @@ const CONSIGNE = new RegExp([
   '^(best before|see (front|back|base|lid)|a consommer de preference|voir (face|dessous|couvercle))\\b',
   '^(bitte|futtern sie|reduzieren sie|reduzierung der|stets |als belohnung|tun sie|sie erfullt|es sind \\d)',
   '\\b(store|keep) (in|out|away|bags?|cool|dry)\\b', '\\bcool and dry\\b', '\\bwithin \\d+ days?\\b', '^(feed|use each|wash hands|serve|not to be used|not suitable)\\b',
+  // 29/12 : renvoi sur la part des morceaux (« *Chunk typically 40% of product »)
+  '\\btypically\\b[^a-z]*(of )?(the )?product\\b', '^chunks? typically\\b',
   '\\b(fresh|clean) drinking water\\b', '\\bas a (treat|reward)\\b', '\\bnormal diet\\b',
   '^(servire|lasciare|conservare|somministrare)\\b', '\\bacqua (fresca|pulita)\\b', '\\bridott[ao] di conseguenza\\b',
   '^(conservar|puedes|mantiene|son (el|ideales))\\b', '\\b(costillas|sobrepeso|silueta|condiciones climatologicas)\\b',

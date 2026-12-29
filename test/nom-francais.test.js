@@ -75,3 +75,16 @@ test('« Oils », « Öle », « aceites » seuls : la catégorie « huiles et g
   // Une huile nommée garde son nom
   assert.equal(lignes('chicken, rice, sunflower oil', 'en')[2].id, 'huile-vegetale');
 });
+
+test('renvoi « *Chunk typically 40% of product » et titre « acids (…) » : pas des ingrédients', () => {
+  const t = 'meat and animal derivatives (30%, including 4% chicken in the chunk*), cereals, minerals. *Chunk typically 40% of product.';
+  assert.ok(lignes(t, 'en').every((l) => l.reconnu));
+  assert.deepEqual(lignes('chicken, rice, acids (citric acid, lactic acid)', 'en').map((l) => l.id), ['viande', 'cereale']);
+});
+
+test('« Various sugars » : la catégorie « sucres », notée comme « sucres » en français', () => {
+  const en = analyze(produit('Cereals, Vegetable protein extracts, Glycerol, Various sugars, Meat and animal derivatives (4%), Oils and fats, Minerals', 'en'), null);
+  const fr = analyze(produit('Céréales, extraits de protéines végétales, glycérol, sucres, viandes et sous-produits animaux (4 %), huiles et graisses, substances minérales', 'fr'), null);
+  assert.equal(en.composition.lignes[3].id, 'cat-sucres');
+  assert.equal(en.score, fr.score);
+});

@@ -42,7 +42,8 @@ test('« Sugar free », « Grain free » : pas des ingrédients, et l\'ingrédie
   const r = ids('40% meat and animal derivatives (4% beef), minerals, various sugars\r\nGrain free, Sugar free, Soya free, artificial flavour free');
   const noms = Object.keys(r);
   assert.ok(!noms.some((n) => /free/i.test(n)), noms.join(' | '));
-  assert.equal(r['various sugars'], 'sucre');
+  // 29/12 : « various sugars » est la catégorie « sucres » (méthode 2.62)
+  assert.equal(r.Sucres, 'cat-sucres');
   const s = ids('52% meat and animal derivatives, minerals\r\nGrain free');
   assert.ok(Object.values(s).includes('cat-mineraux'), JSON.stringify(s));
 });

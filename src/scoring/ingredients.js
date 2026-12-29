@@ -81,7 +81,7 @@ export const glossaire = [
     quoi: 'Pain, biscuits, pâtes, ou ce qui reste de leur fabrication.', role: 'Apporte de l\'énergie.' },
   { id: 'cat-mineraux', re: /^(substances? ?|sels? |matieres? |elements? )?minera(les?|ux)$|^minerals?$|substances? ?minerales?|sels? mineraux|matieres? minerales?|^mineraux/, nom: 'Substances minérales', groupe: 'mineral', categorie: true, source: 'reg767',
     quoi: 'C\'est une grande famille autorisée par la loi, pas un ingrédient précis : des minéraux comme le calcium ou le phosphore. On ne sait pas lesquels.', role: 'Complète la recette en minéraux.' },
-  { id: 'cat-sucres', re: /^(differents? )?sucres$|^sugars$|^zucker$/, nom: 'Sucres', groupe: 'sucre', categorie: true, source: 'reg767',
+  { id: 'cat-sucres', re: /^(differents? )?sucres$|^(various )?(sugars|sucres)$|^zucker$|^verschiedene zucker(arten)?$/, nom: 'Sucres', groupe: 'sucre', categorie: true, source: 'reg767',
     quoi: 'C\'est une grande famille autorisée par la loi, pas un ingrédient précis : du sucre, sans dire lequel.', role: 'Donne de la couleur, du goût ou de l\'énergie.' },
   { id: 'cat-cereales', re: /^(differentes? )?cereales?$|^cereals?$/, nom: 'Céréales', groupe: 'cereale', categorie: true, source: 'reg767',
     quoi: 'C\'est une grande famille autorisée par la loi, pas un ingrédient précis : blé, maïs, riz, orge… On ne sait pas lesquelles.', role: 'Apporte de l\'énergie.' },
