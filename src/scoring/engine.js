@@ -871,6 +871,13 @@ function compatibility(p, profile, targetSpecies, rules, sources, { verdict = tr
     // Mot composé d'origine non précisée (« Geflügelprotein ») : affiché tel qu'écrit sur l'étiquette
     const vagueCompose = al.vague && !vagues.length ? motCompose(texteVague, rules.allergenVagueDebuts?.[al.vague], [], [], rules) : null;
     if (vagueCompose) vagues.push(motOriginal(p.ingredientsText, vagueCompose));
+    // Catégorie reconnue dans une autre langue (« meso i proizvodi životinjskog porijekla ») : même vérification que la catégorie en français (29/12)
+    if (al.vague && !vagues.length) {
+      for (const l of p._lecture?.lignes || []) {
+        const f = String(l.fonction || '').toLowerCase();
+        if (l.categorie && f && !vagues.includes(f) && findWords(norm(f), rules.allergenVague?.[al.vague] || []).length) vagues.push(f);
+      }
+    }
     if (vagues.length) lines.push({ sujet: 'allergie', allergene: a, type: 'verif', text: fill(rules.texts.allergenVague, { words: fr(vagues, rules), allergen: al.label, name }) });
   }
   const min = minAgeMonths(p, rules);

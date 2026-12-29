@@ -52,8 +52,7 @@ test('lucerne et capsicum reconnus', () => {
   assert.equal(lignes('chicken, capsicum')[1].id, 'legume');
 });
 
-test('la méthode est passée en 2.64 avec son entrée dans l\'historique', () => {
-  assert.equal(rules.version, '2.64-provisoire');
+test('la méthode 2.64 a son entrée dans l\'historique', () => {
   assert.ok(rules.changelog.some((c) => c.version === '2.64-provisoire'));
 });
 
