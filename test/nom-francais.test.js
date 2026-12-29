@@ -10,7 +10,7 @@ import { normalizeOff } from '../src/data/normalize.js';
 import { compositionHtml } from '../src/ecrans/fiche-blocs.js';
 
 const produit = (ingredientsText, ingredientsLang = '') => ({
-  code: '0000000000000', name: 'Pâtée chien', brand: 'Marque', categories: 'dog food', species: ['chien'], family: 'alimentation',
+  code: '0000000000000', name: 'Pâtée chien', brand: 'Marque', categories: 'dog food', species: 'chien', family: 'alimentation',
   ingredientsText, ingredientsLang, analysis: { protein: 10, fat: 5, fibre: 1, ash: 2, moisture: 80 }, source: 'opff',
 });
 const lignes = (t, lang) => analyze(produit(t, lang), { species: 'chien', name: 'Rex' }).composition.lignes;
@@ -61,4 +61,9 @@ test('catégorie allemande « Fleisch und tierische Nebenprodukte » lue comme u
 test('« May also contain… » et « davon … » ne sont pas des ingrédients', () => {
   assert.deepEqual(lignes('chicken, rice, may also contain nuts and milk', 'en').map((l) => l.id), ['viande', 'cereale']);
   assert.deepEqual(lignes('Fleisch, davon 4% Ente, Reis', 'de').map((l) => l.id), ['viande', 'cereale']);
+});
+
+test('nom français sans sa parenthèse, et rien si le mot lu est déjà dans ce nom', () => {
+  assert.equal(ligne('chicken, rice, inulin', 'en', 'inulin').nomFr, '');
+  assert.equal(ligne('chicken, rice, fructo-oligosaccharides', 'en', 'fructo-oligosaccharides').nomFr, 'fibres spéciales');
 });

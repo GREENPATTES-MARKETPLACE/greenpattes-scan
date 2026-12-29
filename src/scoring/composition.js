@@ -2,7 +2,7 @@
 // Aucun texte ni seuil ici : le glossaire vit dans ingredients.js, les réglages dans rules.composition.lecture.
 import { norm, splitIngredients, hasWord, cleanIngredientsText, remettreEnListe, numerosE, sansTitreEtranger } from './texte.js';
 import { lireAnalyse } from './lecture-analyse.js';
-import { glossaire, glossaireSoins, glossaireLitieres, fleursAnglais, additifs, familleAdditif, groupes, lotsAdditifs } from './ingredients.js';
+import { glossaire, glossaireSoins, glossaireLitieres, fleursAnglais, additifs, familleAdditif, groupes, lotsAdditifs, caramelColorant } from './ingredients.js';
 
 /** Sépare la composition proprement dite de la liste d'additifs imprimée à la suite (« Additifs : … »). */
 export function separerAdditifs(texte, rules) {
@@ -175,6 +175,13 @@ export function lireComposition(p, famille, espece, rules, sources = {}) {
     // 28/12 (soir) : trait d'union détaché par la lecture de la photo (« solsikke - (4 %) », « erte - og potetprotein »)
     texte = texte.replace(/\s+-\s*(?=\(|$)/g, '').replace(/([a-zà-ÿœ])\s+-\s+(?=(?:og|och|und|en|and|et|e|y|oder|or|ou)\s)/gi, '$1- ');
     if (REPARTITION.test(norm(texte))) continue;
+    // 29/12 : caramel cité comme colorant (« Colour (Caramel) », « colorant : caramel ») : un additif, affiché avec les substances ajoutées, pas un sucre
+    // « colorantes (caramelo, dióxido de titanio) » : un titre de colorants suivi de leurs noms, tous lus avec les substances ajoutées
+    if (!soin && !litiere && caramelColorant.test(norm(texte))) {
+      const reste = norm(texte).replace(new RegExp(caramelColorant.source, 'g'), ' ');
+      const titre = sansDetail(norm(texte)).replace(/[\s:.-]+$/, '');
+      if (!/[a-z]{3}/.test(reste) || (titre.split(/\s+/).length <= 3 && additifs.some((a) => a.id === 'colorants' && a.re.test(titre)))) continue;
+    }
     const r = soin ? null : texte.match(/^([^:(]{3,60}):\s*(.+)$/);
     if (r) texte = propre(r[2]);
     // « 25 % de viande fraîche de sanglier » → « viande fraîche de sanglier (25 %) »
@@ -234,7 +241,10 @@ export function lireComposition(p, famille, espece, rules, sources = {}) {
     // 29/12 : liste écrite dans une autre langue (langue donnée par la base) : nom français de l'entrée reconnue, montré à côté du mot lu
     // (« Rapsolje (huile végétale) »). Rien si le mot lu partage déjà un mot avec ce nom (liste en partie française).
     const motsFr = g && !g.categorie && !fleur && p.ingredientsLang && p.ingredientsLang !== 'fr' ? norm(g.nom).replace(/\([^)]*\)/g, ' ').split(/[^a-z0-9]+/).filter((m) => m.length >= 4) : [];
-    const nomFr = motsFr.length && !motsFr.some((m) => hasWord(norm(nom), m) || norm(nom).includes(m)) ? (/^.[a-zà-ÿ]/.test(g.nom) ? g.nom.charAt(0).toLowerCase() + g.nom.slice(1) : g.nom) : '';
+    // Nom français sans sa parenthèse (« fibres spéciales », pas « fibres spéciales (inuline, FOS, MOS) »). Rien non plus si le mot lu est dans ce nom (« Inulin »).
+    const nomFrCourt = g ? g.nom.replace(/\s*\([^)]*\)/g, '').trim() : '';
+    const lu = norm(nom);
+    const nomFr = motsFr.length && !motsFr.some((m) => lu.includes(m)) && !(lu.length >= 4 && norm(g.nom).includes(lu)) ? (/^.[a-zà-ÿ]/.test(nomFrCourt) ? nomFrCourt.charAt(0).toLowerCase() + nomFrCourt.slice(1) : nomFrCourt) : '';
     const l = {
       rang, nom: nom.length > 3 && nom === nom.toUpperCase() ? nom.toLowerCase() : nom, nomFr, langue: nomFr ? p.ingredientsLang : '', fonction: g?.nom || '', texte, percent, detail: couper(nomme.replace(/\s*;\s*/g, ', '), L.longueurDetail), detailPrecis,
       id: g?.id || null, groupe: g?.groupe || null, categorie: !!g?.categorie, reconnu: !!g, partNommee: Math.max(0, ...parts),

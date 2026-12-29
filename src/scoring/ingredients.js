@@ -9,6 +9,20 @@
 // `re` est appliquée au texte normalisé (minuscules, sans accents). Le premier motif reconnu gagne : du plus précis au plus général.
 // `categorie: true` : catégorie d'étiquetage qui regroupe plusieurs matières sans les nommer.
 
+// 29/12/2026 : caramel cité comme colorant (« colorant : caramel », « Colour (Caramel) », « caramel colour », « colorante caramelo »,
+// « caramel E150a »). C'est un additif colorant autorisé dans l'UE (registre des additifs, règlement (CE) n° 1831/2003),
+// pas un sucre ajouté à la recette. Le caramel seul (« sucre, caramel ») reste un sucre : on ne devine pas.
+const COULEUR = '(?:colorants?|colorantes?|coloranti|corantes?|colou?rs?|colou?ring|farbstoffe?)(?: (?:naturels?|naturales?|naturale|naturali|natural|added|ajoutes?))?';
+const VARIANTE_CARAMEL = '(?:(?:ammonia|ammoniacal|plain|caustic|caustique|sulphite|sulfite|ordinaire) )?';
+const E150 = '(?:\\s*\\(?\\s*e\\s?150[a-d]?\\b\\)?)?';
+export const caramelColorant = new RegExp([
+  `${COULEUR}\\s*[:(]\\s*(?:[^.;:()]{0,40}?,\\s*)?${VARIANTE_CARAMEL}caramel[oa]?\\b${E150}`,
+  `${COULEUR}\\s+${VARIANTE_CARAMEL}caramel[oa]?\\b${E150}`,
+  '\\bcaramel[oa]?\\s*(?:colou?r(?:ing)?|colorant)\\b',
+  `\\b${VARIANTE_CARAMEL}caramel[oa]?\\s*\\(?\\s*e\\s?150[a-d]?\\b\\)?`,
+  '\\b(?:ammonia|ammoniacal|caustic|caustique|sulphite|sulfite) caramel\\b|\\bcaramel (?:ammoniacal|caustique|au sulfite|ordinaire)\\b',
+].join('|'));
+
 export const groupes = {
   animal: { label: 'Viande, poisson, œuf ou lait', singulier: 'produit animal', pluriel: 'produits animaux' },
   cereale: { label: 'Céréale ou féculent', singulier: 'céréale ou féculent', pluriel: 'céréales et féculents' },
@@ -255,7 +269,7 @@ export const additifs = [
   { id: 'e124', code: ['e124'], re: /ponceau 4r/, nom: 'Ponceau 4R (E124)', famille: 'sensoriel', role: 'Colorant rouge. Il ne sert qu\'à la couleur.', source: 'efsaE124' },
   { id: 'e129', code: ['e129'], re: /rouge allura|allura red|(?:fd ?&? ?c )?red (?:no\.? ?)?40\b(?! ?%)/, nom: 'Rouge allura AC (E129)', famille: 'sensoriel', role: 'Colorant rouge. Il ne sert qu\'à la couleur.', source: 'efsaE129' },
   { id: 'oxydes-fer', code: ['e172', 'e172ii'], re: /oxydes? de fer|jernoksid|jernoxid|jarnoxid/, nom: 'Oxydes de fer (E172)', famille: 'sensoriel', role: 'Colorant minéral. Il ne sert qu\'à la couleur.', source: 'reg1831' },
-  { id: 'colorants-nommes', code: ['e122', 'e131', 'e132', 'e133', 'e150a', 'e150c', 'e150d', 'e160a', 'e160b', 'e162', 'e141', 'e153', 'e127'], re: /azorubine|bleu (brillant|patente)|bleu brillant fcf|erythrosine|indigotine|brilliant blue|(?:fd ?&? ?c )?(?:blue (?:no\.? ?)?[12]|red (?:no\.? ?)?3)\b(?! ?%)/, nom: 'Colorant', famille: 'sensoriel', role: 'Il ne sert qu\'à la couleur.', source: 'reg1831' },
+  { id: 'colorants-nommes', code: ['e122', 'e131', 'e132', 'e133', 'e150a', 'e150c', 'e150d', 'e160a', 'e160b', 'e162', 'e141', 'e153', 'e127'], re: new RegExp(`${/azorubine|bleu (brillant|patente)|bleu brillant fcf|erythrosine|indigotine|brilliant blue|(?:fd ?&? ?c )?(?:blue (?:no\.? ?)?[12]|red (?:no\.? ?)?3)\b(?! ?%)/.source}|${caramelColorant.source}`), nom: 'Colorant', famille: 'sensoriel', role: 'Il ne sert qu\'à la couleur.', source: 'reg1831' },
   { id: 'glutamate', code: ['e621'], re: /glutamate/, nom: 'Glutamate (E621)', famille: 'sensoriel', role: 'Donne plus de goût.', source: 'reg1831' },
   { id: 'colorants', re: /colorants?|colou?rants?|farbstoffe?|\bcolou?rs?\b|\bcolou?ring\b/, nom: 'Colorants', famille: 'sensoriel', anonyme: true, role: 'Ils ne servent qu\'à la couleur. L\'étiquette ne dit pas lesquels, et c\'est autorisé : vous pouvez le demander au fabricant.', source: 'reg767' },
   { id: 'aromes', re: /aromes?\b|aromatisants?|flavou?rings?|flavou?rs?\b|aromastoffe?|palatants?|facteurs? d['’ ]?appetence/, nom: 'Arômes', famille: 'sensoriel', anonyme: true, role: 'Donnent plus d\'odeur ou de goût. L\'étiquette ne dit pas lesquels, et c\'est autorisé.', source: 'reg767' },

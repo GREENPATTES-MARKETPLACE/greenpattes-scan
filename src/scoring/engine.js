@@ -48,6 +48,8 @@ export function stripNegations(text, rules = defaultRules) {
   return t;
 }
 
+const sansCaramelColorant = (t, rules) => (rules.caramelColorant ? t.replace(new RegExp(rules.caramelColorant, 'g'), ' ') : t);
+
 export function prepare(product, rules = defaultRules) {
   const p = { ...product };
   // Constituants analytiques recopiés dans la composition : lus à part, et jamais pris pour des ingrédients
@@ -58,6 +60,8 @@ export function prepare(product, rules = defaultRules) {
     : splitIngredients(listeSeule(p.ingredientsText, rules));
   // « sous produits animaux » sans trait d'union : même mot que « sous-produits animaux »
   p._ing = norm(p.ingredientsText || p.ingredients.map((i) => i.text).join(', ')).replace(/\bsous produit/g, 'sous-produit');
+  // Texte lu pour les sucres ajoutés : sans le caramel cité comme colorant (« colorant : caramel »), qui est un additif (29/12)
+  p._ingSucres = sansCaramelColorant(p._ing, rules);
   p._name = norm([p.name, p.brand].filter(Boolean).join(' '));
   p._cat = norm([p.categories, (p.categoriesTags || []).join(' ')].filter(Boolean).join(' '));
   p._desc = norm(p.description);
@@ -539,7 +543,7 @@ function scoreComposition(p, speciesId, max, grid, rules, sources, ctx) {
   else notes.push({ type: 'moins', titre: 'Quantités non indiquées', court: 'On ne sait pas combien il y en a', text: 'L\'étiquette ne donne aucune quantité', source: src(rules, sources, c.source.percentages) });
   // 4. Sucres ajoutés (alimentation seulement : les friandises ont leur propre critère)
   if (grid.noSugar) {
-    const sugars = findWords(p._ing, rules.addedSugars);
+    const sugars = findWords(p._ingSucres ?? p._ing, rules.addedSugars);
     if (!sugars.length) { pts += grid.noSugar; notes.push({ type: 'plus', titre: 'Pas de sucre ajouté', court: 'Aucun dans la liste', text: 'Pas de sucre ajouté dans la liste' }); }
     else notes.push({ type: 'moins', titre: 'Sucre ajouté', court: fr(sugars, rules), text: `Contient du sucre ajouté : ${fr(sugars, rules)}.${['chien', 'chat', 'furet'].includes(speciesId) ? ' Le chien et le chat n\'ont pas besoin de sucre dans leur repas.' : ''}`, source: src(rules, sources, c.source.noSugarByDiet?.[rules.species[speciesId]?.diet] || c.source.noSugar) });
   }
@@ -605,7 +609,7 @@ function scoreTreatNutrients(p, speciesId, max, rules, sources) {
   const T = rules.treats;
   let pts = max;
   const notes = [];
-  const sugars = findWords(p._ing, rules.addedSugars);
+  const sugars = findWords(p._ingSucres ?? p._ing, rules.addedSugars);
   if (sugars.length) { pts -= T.sugarPenalty; notes.push({ type: 'moins', titre: 'Sucre ajouté', court: fr(sugars, rules), text: `Contient du sucre ajouté : ${fr(sugars, rules)}.${['chien', 'chat', 'furet'].includes(speciesId) ? ' Le chien et le chat n\'ont pas besoin de sucre dans leur repas.' : ''}`, source: src(rules, sources, T.source.sugar) }); }
   if (!sugars.length) notes.push({ type: 'plus', titre: 'Pas de sucre ajouté', court: 'Aucun dans la liste', text: 'Pas de sucre ajouté dans la liste' });
   // Sel : aucune source ne montre un problème chez l'animal en bonne santé → information
@@ -895,7 +899,7 @@ function compatibility(p, profile, targetSpecies, rules, sources, { verdict = tr
       if (r.absents && hasAny(p._allRaw, r.absents)) continue;
       let trouve = [];
       if (r.mots) {
-        const texte = r.sauf && hasAny(p._allRaw, r.sauf) ? '' : `${p._ing} ${p._all}`;
+        const texte = r.sauf && hasAny(p._allRaw, r.sauf) ? '' : sansCaramelColorant(`${p._ing} ${p._all}`, rules);
         trouve = findWords(texte, r.mots);
         if (!trouve.length) continue;
       }

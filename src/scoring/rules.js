@@ -11,7 +11,7 @@
 // - méthode publique, versionnée, provisoire ; elle ne remplace pas l'avis d'un vétérinaire.
 // Toute modification d'une valeur doit augmenter `version` et être notée dans `changelog`.
 
-import { groupes } from './ingredients.js';
+import { groupes, caramelColorant } from './ingredients.js';
 
 // Huiles essentielles écrites avec leur nom latin, comme dans la liste INCI des produits de soin (« Eucalyptus Globulus Leaf Oil »,
 // « Citrus Limon (Lemon) Peel Oil ») : 25/12/2026. Seulement le nom latin suivi de « oil », jamais l'extrait ni l'huile de graine
@@ -190,7 +190,7 @@ const TOURNESOL_TRANSFORME = ['huile de tournesol', 'huiles de tournesol', 'tour
 const COMPOSANTS_MELANGE = ['granulés', 'granulé', 'extrudés', 'extrudé'];
 
 export default {
-  version: '2.60-provisoire',
+  version: '2.61-provisoire',
   date: '2026-12-29',
   provisional: true,
   provisionalNotice: 'Méthode provisoire, publique et sourcée : elle peut évoluer. Elle ne remplace pas l\'avis d\'un vétérinaire.',
@@ -246,6 +246,7 @@ export default {
     { version: '2.51-provisoire', date: '2026-12-28', note: 'Les anciens numéros européens encore imprimés sur certaines étiquettes sont reconnus : E 672 (vitamine A), E 670 et E 671 (vitamine D), E 562 (sépiolite) et E 563 (argile sépiolitique), d\'après la directive 70/524/CEE. Un numéro E que nous ne connaissons pas, ou mal lu sur l\'étiquette, est maintenant affiché : la note ne dépasse pas 74/100, comme pour un ingrédient inconnu.' },
     { version: '2.56-provisoire', date: '2026-12-28', note: 'La vitamine E écrite sous son nom chimique (« acétate d\'alpha-tocophéryle ») est reconnue comme une vitamine, et non plus comme un conservateur ou un ingrédient inconnu. La terre de diatomées (kieselguhr, un additif qui fait tenir l\'aliment, EFSA 2025), les « protéines de légumineuses » et les « herbes et épices » sont reconnues. Aucune règle de notation ne change.' },
     { version: '2.55-provisoire', date: '2026-12-28', note: 'Quand l\'étiquette nomme les épaississants, les conservateurs ou les antioxydants après leur rôle (« gélifiant (gomme de guar) »), la fiche ne dit plus « l\'étiquette ne dit pas lesquels ». Un nom inconnu après un rôle (« épaississant (konjac) ») reste affiché comme un ingrédient inconnu, au lieu de disparaître. Carraghénanes, méthylcellulose et gomme de caroube sont aussi lus en norvégien, en anglais et en allemand, ainsi que les produits laitiers et les phosphates de sodium en norvégien. Aucune règle de notation ne change.' },
+    { version: '2.61-provisoire', date: '2026-12-29', note: 'Caramel cité comme colorant (« colorant : caramel », « Colour (Caramel) », « caramel color », « colorante caramelo », « caramel E150a ») : lu comme un additif colorant, autorisé en Europe, et non plus comme un sucre ajouté. Le caramel seul dans la liste reste compté comme un sucre ajouté : on ne devine pas. Aucune note ne change sur les 413 fiches relues.' },
     { version: '2.60-provisoire', date: '2026-12-29', note: 'Liste d\'ingrédients écrite dans une autre langue : le nom français de ce que l\'appli a reconnu est écrit à côté du mot lu (« Rapsolje (huile végétale) »). « Bouillon de poulet » et « chicken broth » sont lus comme du bouillon, et non plus comme de la viande. « Vegetable glycerin » est lu comme de la glycérine, et non plus comme un légume. « Fleisch und tierische Nebenprodukte » est lu comme la catégorie « viandes et sous-produits animaux ». Les phrases « may also contain » et « davon » ne sont plus prises pour des ingrédients. Aucune note ne change sur les 400 fiches relues.' },
     { version: '2.59-provisoire', date: '2026-12-29', note: 'Litière dont la fiche ne donne qu\'une partie de la composition (« 88 % bois résineux ») : la note est limitée à 74/100 et la fiche ne dit plus « Rien à signaler » pour le parfum, car on ne sait pas de quoi est fait le reste. « Huiles essentielles » sans nom dans un aliment : reconnues comme un nom vague (on ne sait pas lesquelles), au lieu d\'un ingrédient inconnu. L\'encadré du chat les signale toujours. Une allergie déclarée est dite aussi quand le produit est fait pour une autre espèce, ou quand on ne sait pas pour quelle espèce il est fait. Un produit d\'Open Pet Food Facts dont toutes les catégories sont celles d\'un produit pour humains (un fromage) et dont le nom n\'évoque aucun animal n\'est plus analysé comme un produit pour animal. Sur 1 782 fiches parmi les plus scannées, aucune autre note ne change.' },
     { version: '2.58-provisoire', date: '2026-12-29', note: 'La taurine est expliquée selon l\'espèce : sur une fiche pour chat, elle reste « indispensable au chat ». Pour les autres animaux, la fiche dit seulement que c\'est un acide aminé autorisé comme additif pour toutes les espèces. Aucune règle de notation ne change.' },
@@ -1102,6 +1103,9 @@ export default {
     // 26/12 : norvégien, danois, suédois, polonais, portugais, croate
     'cukry', 'ulja i masti', 'fisk og fiskprodukter', 'fisk og fiskebiprodukter', 'olje og fett', 'vegetabilske proteinekstrakt', 'vegetabiliskt proteinextrakt', 'kjøtt og animalske biprodukter', 'kød og animalske biprodukter', 'kött och animaliska biprodukter', 'mięso i produkty pochodzenia zwierzęcego', 'carne e subprodutos de origem animal', 'carne e subprodutos animais', 'meso i prerađevine životinjskog podrijetla', 'meso i preradevine zivotinjskog podrijetla', 'vegetabilske biprodukter', 'biprodukter av vegetabilsk opprinnelse', 'vegetabiliska biprodukter', 'produkty pochodzenia roślinnego', 'produkty uboczne pochodzenia roślinnego', 'subprodutos de origem vegetal', 'prerađevine biljnog podrijetla', 'preradevine biljnog podrijetla', 'vegetabilsk proteinekstrakt', 'vegetabilske proteinekstrakter', 'roślinne ekstrakty białkowe', 'ekstrakty białka roślinnego', 'extractos de proteinas vegetais', 'extratos de proteínas vegetais', 'fisk og fiskeprodukter', 'fisk og biprodukter av fisk', 'ryby i produkty rybne', 'peixe e subprodutos de peixe', 'oljer og fett', 'oljer & fett', 'oljer og fettstoffer', 'oleje i tłuszcze', 'óleos e gorduras', 'melk og melkeprodukter', 'mleko i produkty mleczne', 'leite e produtos lácteos', 'mineraler', 'minerały', 'substâncias minerais', 'substancias minerais', 'zboża', 'cereais', 'žitarice', 'grønnsaker', 'warzywa', 'povrće', 'legumes e hortaliças'],
 
+  // Caramel cité comme colorant (« colorant : caramel », « Colour (Caramel) », « caramel E150a ») : retiré avant la recherche des sucres ajoutés.
+  // C'est un additif colorant autorisé (règlement (CE) n° 1831/2003), pas du sucre ajouté à la recette (29/12/2026). Motif dans ingredients.js.
+  caramelColorant: caramelColorant.source,
   addedSugars: ['sucre', 'sucres', 'socker', 'sukker', 'cukry', 'cukier', 'açúcar', 'açúcares', 'šećer', 'šećeri', 'zucker', 'azúcar', 'zucchero', 'glucose', 'sirop', 'caramel', 'mélasse', 'dextrose', 'fructose', 'saccharose', 'sucrose', 'miel', 'sugar', 'molasses', 'honey', 'syrup', 'suiker', 'suikers', 'zuccheri', 'azúcares'],
   // Traduction à l'affichage des mots anglais reconnus
   // Huiles essentielles en latin ou en anglais, affichées en français (lues seulement quand le texte contient « oil »)
