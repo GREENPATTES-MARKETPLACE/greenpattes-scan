@@ -254,6 +254,8 @@ export function lireComposition(p, famille, espece, rules, sources = {}) {
       if (!commerciaux.includes(nom)) commerciaux.push(nom);
     }
   }
+  // Rôle propre à l'espèce (taurine : indispensable au chat, simple additif autorisé pour les autres), sinon le rôle général
+  lus.liste = lus.liste.map((a) => (a.parEspece?.[espece] ? { ...a, ...a.parEspece[espece] } : a));
   const affiches = [];
   for (const a of lus.liste) {
     if (!a.lot) { affiches.push({ nom: a.nom, familleLabel: familleAdditif[a.famille], role: a.role, source: src(a.source) }); continue; }
