@@ -2929,3 +2929,21 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Améliorer l'appli en attendant les retours de Chloé. Relecture indépendante complète le 30/12, rapport le 31/12.
 ### À faire par Chloé
 - Rien de nouveau.
+
+## 29 décembre 2026, 4 h 45 (séance programmée de 3 h 49) — Taurine selon l'espèce, alternatives d'un aliment végétal
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Déploiement de 3 h 37 réussi. Phase A : il ne reste que le rapport final du 31/12.
+### Fait
+- **Taurine (méthode 2.58-provisoire)** : sur une fiche pour chien, la taurine affichait « Le chat en a besoin dans son alimentation ». Elle dit maintenant « Un acide aminé, autorisé en Europe comme additif pour toutes les espèces animales », source règlement d'exécution (UE) 2018/249 (titre lu sur legislation.gov.uk : autorisation de la taurine et d'autres acides aminés « as feed additives for all animal species »). Sur une fiche pour chat, le texte ne change pas (source MacDonald et al. 1984). Rôle propre à l'espèce rangé dans `ingredients.js` (`parEspece`), appliqué dans `composition.js` sur une copie (le texte général n'est jamais modifié). Entrée dans l'historique de la page Méthode.
+- **Alternatives d'un aliment végétal** (point remarqué le 28/12) : un aliment pour chien ou chat dont tous les ingrédients sont lus et dont aucun n'est d'origine animale (ni graisse animale, huile de poisson, « huiles et graisses » d'origine inconnue, glucosamine) ne propose plus que des aliments dans le même cas. Valeurs dans `rules.js` (`alternatives.recetteVegetale`), fonction `recetteVegetale` dans `recherche.js`. La fiche le dit sous le titre des alternatives (« recette sans ingrédient d'origine animale »). Règle ajoutée dans « Comment nous classons ». Aucune note ne change.
+### Vérifié
+- 773 tests (6 nouveaux : `test/taurine-espece.test.js`, `test/alternatives-vegetales.test.js`, en échec sans les corrections). Build sans avertissement, vocabulaire conforme.
+- Relevé de 325 aliments parmi les plus scannés (chien et chat, monde, France, Allemagne, Royaume-Uni) : un seul est vu comme recette végétale (Peamutt Butter, cacahuètes et huile de palme), à juste titre. Aucun aliment à la viande pris pour végétal.
+- Captures 390 et 1280 px : fiche Ultima Mini Senior (taurine avec sa nouvelle source), fiche Peamutt Butter (plus d'aliments à la viande proposés), page « Comment nous classons » : rien de coupé, pas de débordement. Pas de relecture indépendante (changements limités, relecture complète prévue le 30/12).
+### Décisions
+- La règle végétale ne vaut que pour les aliments pour chien et chat : pour un lapin ou un rongeur, presque tout est végétal, et une friandise végétale (bâtonnet à mâcher) n'est pas forcément choisie pour cela.
+- Les étiquettes « vegan » d'Open Pet Food Facts ne sont pas utilisées : remplies par les contributeurs, parfois fausses (une friandise « goût saumon » marquée vegan).
+- Natuli' Green Dogs ne change pas : deux lignes restent inconnues (« fortykningsmiddel », « surhetsregulerende middel »), on ne sait donc pas si la recette est végétale.
+### Prochaine tâche
+- Relecture indépendante complète de l'appli déployée le 30/12, corrections, puis rapport le 31/12.
+### À faire par Chloé
+- Rien de nouveau.
