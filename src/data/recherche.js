@@ -466,7 +466,9 @@ export async function alternatives(produit, r, profilActif) {
     && (ageCible === null || stadeConvient(stadeDeVie(p, a.family), ageCible))
     && !(a.compatibility || []).some((c) => c.type === 'alerte' || c.type === 'verif') && !allergieIncertaine(a)
     && (!vegetale || recetteVegetale(a));
-  const rendre = (liste) => Object.assign(liste, { profil, incompatible, memeAge: ageCible !== null, sansEspece, vegetale });
+  // 30/12 : croquettes ou pâtée inconnu (ni le nom, ni les catégories, ni l'humidité ne le disent) : la fiche le dit
+  const formatInconnu = r.family === 'alimentation' && !format;
+  const rendre = (liste) => Object.assign(liste, { profil, incompatible, memeAge: ageCible !== null, sansEspece, vegetale, formatInconnu });
   // Liste déjà notée et triée : on s'arrête dès que cinq produits conviennent
   const catListe = CATEGORIES.find((c) => c.espece === r.species && c.famille === r.family);
   const prete = catListe ? await listePreparee(catListe.id) : null;
