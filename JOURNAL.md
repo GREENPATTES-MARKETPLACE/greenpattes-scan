@@ -3169,3 +3169,21 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - 31/12 : relecture indépendante finale sur l'appli déployée, puis rapport de fin de phase A dans ce journal.
 ### À faire par Chloé
 - Rien de nouveau.
+
+## 30 décembre 2026, 10 h 10 (séance programmée de 9 h 47) — Tourteaux de soja, de colza et de tournesol (méthode 2.70-provisoire)
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Déploiements de la nuit réussis. Phase A : il ne reste que le rapport final du 31/12.
+### Constat
+- Point noté le 29/12 : « canola meal » était inconnu. En regardant de plus près, **défaut d'explication** : « tourteau de colza », « tourteau de tournesol », « sunflower meal », « rapeseed meal » étaient lus comme une « Graine riche en huile, apporte surtout des graisses ». C'est faux : un tourteau est ce qui reste de la graine après qu'on en a retiré l'huile. « Soybean meal » et « tourteau de soja » étaient lus comme une graine de soja entière, et « Sojaextraktionsschrot » ou « Rapskuchen » étaient inconnus.
+### Source relue
+- Un sous-agent a relu le catalogue européen des matières premières (règlement (UE) n° 68/2013 modifié par le règlement (UE) 2017/1017, copie FAOLEX, partie B relue aussi sur legislation.gov.uk) : 2.14.2 « Rape seed, expeller » et 2.14.3 « Rape seed meal », 2.18.2 et 2.18.3 (soja), 2.19.2 et 2.19.3 (tournesol) : « Product of oil manufacture, obtained by pressing / by extraction », avec déclaration des protéines brutes. Le mot « canola » n'y figure pas (c'est une variété de colza).
+### Fait
+- `ingredients.js` : entrée « Tourteau (graine sans son huile) », groupe « Protéines de plantes », source catalogue européen : « Ce qui reste des graines de soja, de colza ou de tournesol quand on en a retiré l'huile. Apporte surtout des protéines. » Seules ces trois graines sont lues (lin, coton, palmiste non relus : « linseed meal » reste au lin, les autres restent inconnus).
+- `rules.js` : version 2.70-provisoire et entrée dans l'historique de la page Méthode.
+### Vérifié
+- Avant / après sur 1 519 fiches parmi les plus scannées (France, Allemagne, Royaume-Uni, États-Unis, Espagne, Italie, Pays-Bas, Pologne, Belgique) et les fiches marquées « soybean meal », sans profil, chien allergique au soja et au bœuf, chatte stérilisée allergique au poulet, lapin : aucune note, aucun statut, aucune alerte, aucune compatibilité, aucune qualité ni point de vigilance ne change. 2 fiches changent seulement le nom d'une ligne (« legumineuse » → « tourteau »). L'alerte d'allergie au soja reste sur « tourteau de soja ».
+- 839 tests (6 nouveaux, `test/tourteau.test.js`). Un test existant attendait « soybean meal » en légumineuse : mis à jour. Build sans avertissement, vocabulaire conforme, accessibilité sans problème (`npm run a11y`).
+- Captures 390 et 1280 px regardées avec un chien allergique au soja : Dog Chow (0017800101851, « Soybean meal (tourteau) — Apporte surtout des protéines », « Contient du soja »), page Méthode (2.70). Rien de coupé, pas de débordement. Pas de relecture indépendante (changement limité, relecture finale le 31/12).
+### Prochaine tâche
+- 31/12 : relecture indépendante finale sur l'appli déployée, puis rapport de fin de phase A dans ce journal.
+### À faire par Chloé
+- Rien de nouveau.
