@@ -3,6 +3,7 @@ import { normalizeOff } from './normalize.js';
 import { analyze, statutCourt, usageAnnonce, findWords, norm, stadeDeVie, stadeConvient, annonceNac } from '../scoring/engine.js';
 import { lireAnalyse } from '../scoring/lecture-analyse.js';
 import rules from '../scoring/rules.js';
+import { badgesDe } from '../scoring/badges.js';
 import { lire, ecrire } from '../app/stockage.js';
 import { rechercherGreenpattes, produitsGreenpattes } from './greenpattes.js';
 import { produitsReleves } from './releves.js';
@@ -90,9 +91,8 @@ export async function plusScannes(base, tags, pages = PAGES_CATEGORIE, lecteur =
  */
 export function avecCompat(ligne, produit, profil) {
   if (!profil) return ligne;
-  let comp = [];
-  try { comp = analyze(produit, profil).compatibility || []; } catch { return ligne; }
-  return { ...ligne, attention: comp.some((c) => c.type === 'alerte'), verif: comp.some((c) => c.type === 'verif'), profil: profil.name };
+  // Mêmes badges que l'encadré de la fiche (badgesDe), pas seulement la compatibilité (relecture du 30/12)
+  try { return { ...ligne, ...badgesDe(analyze(produit, profil)), profil: profil.name }; } catch { return ligne; }
 }
 /**
  * Clé de doublon : même marque et même nom (accents et majuscules ignorés). Pour les litières, la composition compte
@@ -462,7 +462,7 @@ export async function alternatives(produit, r, profilActif) {
   const RV = rules.alternatives.recetteVegetale;
   const vegetale = RV.especes.includes(r.species) && RV.familles.includes(r.family) && recetteVegetale(r);
   const vus = new Set([cleDoublon(produit, r.family)]);
-  const convient = (p, a) => (a.species === r.species || (r.family === 'litieres' && !a.species)) && a.family === r.family && Boolean(a.complement) === Boolean(r.complement) && a.score > seuil
+  const convient = (p, a) => (a.species === r.species || (r.family === 'litieres' && !a.species)) && a.family === r.family && memeType(a, r) && a.score > seuil
     && (!format || formatAliment(p) === format)
     && (ageCible === null || stadeConvient(stadeDeVie(p, a.family), ageCible))
     && !(a.compatibility || []).some((c) => c.type === 'alerte' || c.type === 'verif') && !allergieIncertaine(a)
@@ -516,6 +516,14 @@ export async function alternatives(produit, r, profilActif) {
     .slice(0, 5);
   return rendre(liste);
 }
+
+/**
+ * Même type de produit. Friandises : presque toutes sont des « aliments complémentaires » au sens de la loi, et
+ * seules certaines étiquettes l'écrivent. On ne sépare donc que les vrais aliments complémentaires (levure,
+ * huile, plantes, sans note) des friandises (relecture du 30/12 : une friandise à 49 ne voyait pas celles à 51).
+ */
+const vraiComplement = (x) => (x.missing || []).includes('complement');
+const memeType = (a, r) => (r.family === 'friandises' ? vraiComplement(a) === vraiComplement(r) : Boolean(a.complement) === Boolean(r.complement));
 
 /** Soins mieux notés du même sous-rayon (shampoings avec shampoings, yeux avec yeux), toutes marques confondues. */
 async function alternativesSoins(produit, r, profilActif) {

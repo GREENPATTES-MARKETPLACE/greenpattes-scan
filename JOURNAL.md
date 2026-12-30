@@ -3187,3 +3187,31 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - 31/12 : relecture indépendante finale sur l'appli déployée, puis rapport de fin de phase A dans ce journal.
 ### À faire par Chloé
 - Rien de nouveau.
+
+## 30 décembre 2026, 13 h 20 (séance programmée de 12 h 49) — Relecture des classements, badges des listes, alternatives des friandises (méthode 2.71-provisoire)
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Déploiements du matin réussis. Phase A : il ne reste que le rapport final du 31/12.
+### Relecture indépendante (complément de celle de 4 h 45)
+- Ce matin, classements, rappels et Premium n'avaient pas pu être testés (fichiers fabriqués au déploiement). J'ai fabriqué les classements ici avec le script du déploiement (`scripts/classements.mjs --lire`, bases ouvertes en lecture). Le catalogue greenpattes.com et RappelConso restent inaccessibles depuis cette session (réseau), donc non testés.
+- Un sous-agent qui n'a pas écrit le code a testé en 390 px (et 1280 px) : compte, profil, tous les rayons et toutes les espèces des classements, 16 fiches ouvertes depuis les listes, favoris, Premium, CGV, Mon compte, suppression du compte, codes-barres variés.
+- Bon : tri par note juste partout, note identique entre liste et fiche sur les 16 fiches, environ 1 s par liste et 1,6 s par fiche, aucun débordement, aucune erreur JavaScript, mentions présentes, aucun mot interdit.
+### Fait
+- **Badge différent entre la liste et la fiche** : Medica Hypoallergénique n'avait aucun badge dans le classement, mais « À vérifier pour Minou » sur sa fiche (chat en surpoids). Les listes (classements, recherche) ne regardaient que la compatibilité, pas l'analyse pour l'animal. Une seule règle maintenant, `src/scoring/badges.js`, pour la fiche, l'historique, les favoris, les classements et la recherche.
+- **« Aucun produit mieux noté » faux pour une friandise** : des baguettes pour oiseaux à 49/100 ne voyaient pas deux friandises à 51/100 du même rayon. Seules les baguettes écrivaient « aliment complémentaire » sur l'étiquette, ce qui les séparait des autres. Pour les friandises, on ne sépare plus que les vrais aliments complémentaires (levure, huile, plantes, sans note).
+- **Soins du cheval, des rongeurs, des oiseaux** : le message « Aucun produit mieux noté trouvé dans cette catégorie » était inexact (un onguent pour sabots à 92 et un savon à 100 dans le même rayon). J'ai d'abord essayé de proposer tout le rayon, mais un shampoing proposé à la place d'un onguent n'aide personne : retiré. La fiche dit maintenant « Même espèce, même usage » et « Aucun soin du même usage mieux noté trouvé pour l'instant ».
+- Huiles essentielles : « Certaines sont signalées comme toxiques pour les animaux » (avant : « sont toxiques »), comme le tableau Vocabulaire.
+- `rules.js` : version 2.71-provisoire et entrée dans l'historique. Aucune note ne change.
+### Vérifié
+- 841 tests (2 nouveaux, `test/relecture-30-12-apm.test.js`, les 2 en échec sans la correction). Build sans avertissement, vocabulaire conforme, accessibilité sans problème (`npm run a11y`).
+- Captures 390 et 1280 px regardées : classement Chat > Tous les repas avec un chat adulte en surpoids (badges présents sur les produits concernés), baguettes Cora 3257980617842 (les deux Kräcker à 51/100 proposés), onguent sabots humides (nouveau message). Rien de coupé, pas de débordement.
+### Non retenu (vérifié ou décidé)
+- Paiement Premium « Bientôt disponible » : voulu (décision notée plus haut, paiement pas encore ouvert). Le récapitulatif avant paiement reste visible à l'adresse `#/premium/souscrire`, à indiquer à Chloé dans le rapport.
+- Rayon Alimentation des chevaux et oiseaux qui ouvre directement les friandises : voulu, l'onglet « Aliments » est vide et le dit.
+- Onglet « Tout » d'Hygiène et soins du chat sans les litières : les litières ont un classement noté à part, avec son propre onglet. À revoir avec Chloé si elle le souhaite.
+- Dog Chow : « Contient du poulet » pour « Egg and chicken flavor » (arôme). Pour un animal allergique, je garde l'alerte la plus prudente.
+- « Salt », « Potassium chloride » sans traduction entre parenthèses : bien reconnus (sel, minéraux), seul l'affichage diffère. Plus tard.
+### Questions pour Chloé (au rapport du 31/12, non bloquantes)
+- Confirmé par ce relecteur : pour un chat en surpoids ou avec des troubles urinaires, la page « Besoins » et les alternatives sont presque toujours vides. Presque tous les aliments ont un point « à vérifier » pour ce profil, et ils sont écartés. Même un profil simple (allergie au poulet) n'a aucun produit pour « Stérilisé » (63 écartés). Proposition : montrer ces produits avec leur badge orange « À vérifier », plutôt qu'une page vide. À décider avec toi.
+### Prochaine tâche
+- 31/12 : relecture indépendante finale, puis rapport de fin de phase A dans ce journal.
+### À faire par Chloé
+- Rien de nouveau.

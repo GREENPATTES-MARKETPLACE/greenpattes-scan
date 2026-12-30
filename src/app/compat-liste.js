@@ -3,18 +3,10 @@
 import { analyze } from '../scoring/engine.js';
 import { produitEnCache } from '../data/products.js';
 import { profilActif } from './etat.js';
+import { badgesDe } from '../scoring/badges.js';
 
-/**
- * Badges d'une analyse (30/12) : mêmes niveaux que l'encadré de la fiche. « Attention » ou compatibilité en alerte → attention.
- * « À vérifier », ou allergies impossibles à vérifier (ingrédient illisible) → à vérifier.
- */
-export function badgesDe(r) {
-  const comp = r?.compatibility || [];
-  const v = r?.pourAnimal?.verdict;
-  const allergieIncertaine = (r?.pourAnimal?.lignes || []).some((l) => /allergies/i.test(l.titre || '') && l.etat === 'inconnu');
-  const attention = comp.some((c) => c.type === 'alerte') || v === 'attention';
-  return { attention, verif: !attention && (comp.some((c) => c.type === 'verif') || v === 'verif' || allergieIncertaine) };
-}
+/** Règle des badges : voir `src/scoring/badges.js`. */
+export { badgesDe };
 
 /** { attention, verif, profil } pour une ligne d'historique ou de favori. */
 export function compatLigne(e, profil = profilActif()) {

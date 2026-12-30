@@ -1,0 +1,123 @@
+{
+ "medica": {
+  "code": "4047777240747",
+  "source": "opff",
+  "name": "Medica Hypoallergénique - Insecte et maïs",
+  "brand": "Select Gold",
+  "quantity": "300g",
+  "image": "https://images.openpetfoodfacts.org/images/products/404/777/724/0747/front_fr.22.200.jpg",
+  "categories": "Nourriture pour chats adultes, croquettes pour chat, ru:корм-сухой-полнорационный-для-взрослых-кошек",
+  "categoriesTags": [
+   "en:dog-and-cat-food",
+   "en:dry-pet-food",
+   "en:cat-food",
+   "en:adult-cat-food",
+   "en:dry-cat-food",
+   "ru:корм-сухой-полнорационный-для-взрослых-кошек"
+  ],
+  "ingredientsText": "insectes 31%, maïs 28%, gluten de maïs 20%, huile de colza 6%, levure de bière 5%, carbonate de calcium 1,3%, phosphate bicalcique 1,2%, lignocellulose 0,9%, huile de saumon 0,5%, enveloppes de psyllium 0,5%, huile de lin 0,5%, chlorure de potassium 0,3%, pulpe de chicorée 0,3%, chlorure de sodium 0,2%, Yucca schidigera 0,02%.\r\n\r\nVitamine A : 18 000 UI\r\nVitamine D3 : 1 800 UI\r\nTaurine : 1 000 mg\r\nVitamine E (3a700) : 600 mg\r\nVitamine B1 (3a821) : 75 mg\r\nVitamine B2 : 60 mg\r\nVitamine B6 (3a831) : 75 mg\r\nVitamine B12 : 0,6 mg\r\nBiotine (3a880) : 2,5 mg\r\nAcide folique (3a316) : 5 mg\r\nNiacine : 600 mg\r\nAcide pantothénique (3a841) : 150 mg\r\nCholine : 2 000 mg\r\nZinc (3b605) : 65 mg\r\nManganèse (3b502) : 30 mg\r\nSélénium (3b801) : 0,1 mg\r\nCuivre (3b405) : 5 mg",
+  "ingredientsLang": "fr",
+  "analysis": {
+   "protein": 35,
+   "fat": 17,
+   "fiber": 4.3,
+   "ash": 7.1
+  },
+  "description": "Aliment diététique complet pour chat adulte",
+  "url": "https://world.openpetfoodfacts.org/product/4047777240747"
+ },
+ "oiseaux": [
+  {
+   "code": "4008239212658",
+   "source": "opff",
+   "name": "Original Kräcker Oeuf & Graines de graminées Canari",
+   "brand": "Vitakraft",
+   "quantity": "54 g",
+   "image": "https://images.openpetfoodfacts.org/images/products/400/823/921/2658/front_fr.8.200.jpg",
+   "categories": "nourriture pour oiseaux, en:pet-food",
+   "categoriesTags": [
+    "en:bird-food",
+    "en:pet-food"
+   ],
+   "ingredientsText": "Graines (graines de graminées 1,1%), céréales, produits de la boulangerie, substances minérales, oeufs et produits d'oeufs 0,74%, miel, algues. Additifs : colorants, conservateurs.",
+   "ingredientsLang": "fr",
+   "analysis": {},
+   "labels": "Sans sucre",
+   "labelsTags": [
+    "en:low-or-no-sugar",
+    "en:no-sugar"
+   ],
+   "packaging": "Carton",
+   "packagingTags": [
+    "carton"
+   ],
+   "manufacturingPlaces": "Allemagne",
+   "manufacturingCountriesTags": [
+    "en:Allemagne"
+   ],
+   "description": "Aliment composé pour canaris",
+   "url": "https://world.openpetfoodfacts.org/product/4008239212658"
+  },
+  {
+   "code": "4008239212580",
+   "source": "opff",
+   "name": "Original Kräcker Oeuf & Graines de graminées Perruches et Oiseaux Exotiques",
+   "brand": "Vitakraft",
+   "quantity": "54 g",
+   "image": "https://images.openpetfoodfacts.org/images/products/400/823/921/2580/front_fr.8.200.jpg",
+   "categories": "nourriture pour oiseaux, en:pet-food",
+   "categoriesTags": [
+    "en:bird-food",
+    "en:pet-food"
+   ],
+   "ingredientsText": "Céréales, graines (graines de graminées 1,1%), oeufs et produits d'oeufs 1,8%, substances minérales, miel, algues. Additifs: colorants, conservateurs.",
+   "ingredientsLang": "fr",
+   "analysis": {},
+   "labels": "Sans sucre",
+   "labelsTags": [
+    "en:low-or-no-sugar",
+    "en:no-sugar"
+   ],
+   "packaging": "carton",
+   "packagingTags": [
+    "carton"
+   ],
+   "manufacturingPlaces": "Allemagne",
+   "manufacturingCountriesTags": [
+    "en:Allemagne"
+   ],
+   "description": "Aliment composé pour perruches et oiseaux exotiques",
+   "url": "https://world.openpetfoodfacts.org/product/4008239212580"
+  },
+  {
+   "code": "3257980617842",
+   "source": "opff",
+   "name": "Baguettes pour oiseaux Graines vivifiantes",
+   "brand": "Cora",
+   "quantity": "60 g",
+   "image": "https://images.openpetfoodfacts.org/images/products/325/798/061/7842/front_fr.6.200.jpg",
+   "categories": "nourriture pour oiseaux, en:pet-food",
+   "categoriesTags": [
+    "en:bird-food",
+    "en:pet-food"
+   ],
+   "ingredientsText": "Graines (graines vivifiantes : 6%), céréales, sucres, huiles et graisses. Additifs: colorant, conservateur.",
+   "ingredientsLang": "fr",
+   "analysis": {},
+   "labels": "Mises au point par des vétérinaires",
+   "labelsTags": [
+    "fr:Mises au point par des vétérinaires"
+   ],
+   "packaging": "carton",
+   "packagingTags": [
+    "carton"
+   ],
+   "manufacturingPlaces": "Union Européenne",
+   "manufacturingCountriesTags": [
+    "en:Union Européenne"
+   ],
+   "description": "Aliment complémentaire pour animaux",
+   "url": "https://world.openpetfoodfacts.org/product/3257980617842"
+  }
+ ]
+}

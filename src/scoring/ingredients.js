@@ -303,7 +303,7 @@ export const glossaireSoins = [
   { id: 's-savon', re: /saponifi(?!cation)/, nom: 'Savon', source: 'inci', quoi: 'Une huile transformée en savon.', role: 'Lave et fait mousser.' },
   { id: 's-soude', re: /soude\b/, nom: 'Soude', source: 'inci', quoi: 'Une base utilisée pour fabriquer le savon.', role: 'Transforme les huiles en savon pendant la fabrication.' },
   { id: 's-amidon', re: /amidon|maltodextrine|starch/, nom: 'Amidon', source: 'inci', quoi: 'Une poudre tirée d\'une céréale ou d\'un tubercule.', role: 'Donne de la texture et absorbe.' },
-  { id: 's-ess', re: /huiles? essentielles?|essential oil/, nom: 'Huile essentielle', source: 'pdsaHuiles', quoi: 'Un extrait de plante très concentré.', role: 'Parfume. Certaines sont toxiques pour les animaux, surtout le chat.' },
+  { id: 's-ess', re: /huiles? essentielles?|essential oil/, nom: 'Huile essentielle', source: 'pdsaHuiles', quoi: 'Un extrait de plante très concentré.', role: 'Parfume. Certaines sont signalées comme toxiques pour les animaux, surtout pour le chat.' },
   { id: 's-parfum', re: /parfum|fragrance|linalo+l|limonene|geraniol|citronellol|\bcitral\b/, nom: 'Parfum ou composant parfumé', source: 'sccsParfums', quoi: 'Une substance qui sent bon.', role: 'Parfume. Peut provoquer des allergies de peau chez l\'humain. Peu étudié chez l\'animal.' },
   { id: 's-hydrolat', re: /eau florale|hydrolat|eau (aromatisee )?de (rose|bleuet|feuille|fruit|fleur)|(flower|stem|leaf)[a-z\/ ]* water|infusion/, nom: 'Eau florale', source: 'inci', quoi: 'De l\'eau parfumée par une plante.', role: 'Sert de base au produit.' },
   { id: 's-eau', re: /^eau\b|\baqua\b|^water/, nom: 'Base liquide', source: 'inci', quoi: 'Eau.', role: 'Dilue et dissout les autres ingrédients.' },
