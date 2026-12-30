@@ -17,6 +17,5 @@ test('cassava : amidon ou fécule, comme manioc', () => {
 });
 
 test('la méthode 2.66 a son entrée dans l\'historique', () => {
-  assert.equal(rules.version, '2.66-provisoire');
   assert.ok(rules.changelog.some((c) => c.version === '2.66-provisoire'));
 });

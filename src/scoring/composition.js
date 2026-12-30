@@ -112,10 +112,13 @@ function lireAdditifs(p, texteAdditifs, texteCompo) {
   const nommes = (f, id) => trouves.some((a) => a.famille === f && !a.anonyme && a.id !== id);
   const liste = trouves.filter((a) => !(a.anonyme && ((a.id === 'antioxydants' && ['bha', 'bht', 'gallate', 'tocopherols', 'romarin-add', 'ascorbique'].some((x) => ids.has(x)))
     || (a.id === 'conservateurs' && ['sorbate', 'benzoate', 'nitrite'].some((x) => ids.has(x)))
+    // 30/12 : titre suivi de noms (« Conservateurs et antioxygènes : extrait de tocophérol, extrait de romarin ») : l'étiquette dit lesquels
+    || (['conservateurs', 'antioxydants'].includes(a.id) && TITRE_CONSERVATION.test(propre) && nommes('conservation', a.id))
     || (a.id === 'colorants' && ['dioxyde-titane', 'tartrazine', 'e110', 'e124', 'e129', 'oxydes-fer', 'colorants-nommes'].some((x) => ids.has(x)) && nommes('sensoriel', a.id)))));
   return { liste, inconnus: [...codes].filter((c) => /^e\d/.test(c) && !additifs.some((a) => (a.code || []).includes(c))) };
 }
 
+const TITRE_CONSERVATION = /(conservateurs?|antioxygenes?|antioxydants?|preservatives?|antioxidants?)( (et|and) (conservateurs?|antioxygenes?|antioxydants?|preservatives?|antioxidants?))? ?:/;
 // 26/12 : renvoi en bas de liste (« * Ingrédients issus de l'agriculture biologique »), en six langues : jamais un ingrédient
 const NOTE_BIO = /^(\d+ ?° ?)?((les )?ingredients? |produits? )?(issus?|provenant|obtenus?|produits?) (de l'|d'une )?agriculture biologique|^(\d+ ?° ?)?(certified )?organic(ally)? (produced |grown )?ingredients?$|^(ingredients? )?(from|of) (certified )?organic (farming|agriculture|origin)|^(zutaten )?aus (kontrolliert )?(biologischem|okologischem) (anbau|landbau)|^(zutaten )?aus (kontrolliert )?(biologischer|okologischer) (landwirtschaft|erzeugung)|^(ingredienti )?(da|provenienti da) agricoltura biologica|^(ingredientes )?(procedentes )?de (la )?agricultura ecologica|^(ingredienten )?(van|uit) (de )?biologische (landbouw|oorsprong)/;
 // 26/12 : répartition du paquet (« 1° Contenu total dans le produit : 1,6 % de bœuf », « Composition type : 80 % de croquettes en forme de cube ») : rien n'est un ingrédient de plus

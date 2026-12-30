@@ -21,6 +21,25 @@ function motCompose(text, debuts = [], fins = [], sauf = [], rules = defaultRule
   return String(text).split(/[^\p{L}0-9]+/u).find((t) => t && !S.some((x) => t.startsWith(x) || t.endsWith(x)) && !sansFin.some((x) => t.endsWith(x))
     && (D.some((d) => t.startsWith(d)) || F.some((f) => t.endsWith(f) && t.length > f.length + 2))) || null;
 }
+/**
+ * Retire du texte, avant la recherche des mentions d'origine non précisée, ce qui désigne un animal nommé (relecture du 30/12/2026) :
+ * « viande d'agneau », « chicken meat », et le contenu d'une parenthèse qui suit un animal nommé (« porc 30 % (viandes 20 %, rognons 5 %) »).
+ */
+function sansViandesNommees(text, rules = defaultRules) {
+  const animaux = [...new Set([...Object.values(rules.allergens || {}).flatMap((a) => a.words || []), ...(rules.allergenAnimauxNommes || [])].map(norm))]
+    .filter((w) => w.length > 2).sort((a, b) => b.length - a.length).map(escapeRe);
+  const viandes = (rules.allergenViandeMots || []).map(norm).map(escapeRe);
+  if (!animaux.length || !viandes.length) return text;
+  const A = `(?:${animaux.join('|')})`; const V = `(?:${viandes.join('|')})`;
+  const b = '(?<![\\p{L}0-9])'; const e = '(?![\\p{L}0-9])';
+  let t = String(text);
+  // Parenthèse après un animal nommé, dans le même ingrédient (pas de virgule entre les deux)
+  t = t.replace(new RegExp(`(${b}${A}${e}[^,;(]*)\\([^()]*\\)`, 'gu'), '$1 ');
+  // « viande(s) de / d' / du + animal », « animal + meat »
+  t = t.replace(new RegExp(`${b}${V}\\s+(?:de\\s+(?:la\\s+)?|d'\\s*|du\\s+|des\\s+|of\\s+|di\\s+|von\\s+)?(?=${A}${e})`, 'gu'), ' ');
+  t = t.replace(new RegExp(`(${b}${A})\\s+${V}${e}`, 'gu'), '$1 ');
+  return t;
+}
 /** Le mot tel qu'il est écrit sur l'étiquette (« Geflügelprotein » plutôt que « geflugelprotein »). */
 const motOriginal = (texte, motNorm) => String(texte || '').split(/[^\p{L}0-9]+/u).find((t) => norm(t) === motNorm) || motNorm;
 /** Liste lisible en français des mots reconnus (sans doublon). */
@@ -769,6 +788,8 @@ export function ingredientsIllisibles(p, rules = defaultRules) {
   if (/[#@{}|\\¤§]/.test(brut) || /[a-zà-ÿ]&[a-zà-ÿ]/i.test(brut)) return true;
   // Début de la liste coupé (« rolised); minerals ») : l'ingrédient principal est inconnu
   if (/^[^(]*[a-zà-ÿ]{3,}[^(]*\)/i.test(brut)) return true;
+  // Parenthèses ouvertes et jamais refermées : morceaux de texte coupés (relecture du 30/12)
+  if (R.parenthesesOuvertes && (brut.match(/\(/g) || []).length - (brut.match(/\)/g) || []).length >= R.parenthesesOuvertes) return true;
   const mots = brut.toLowerCase().split(/[^a-zà-ÿœæµ]+/i).filter(Boolean);
   // Texte court sans vraie liste (un seul élément) avec un mot à casse mêlée (« éQuilibre BIO ainstinct ») : lecture ratée
   if (mots.length < R.motsMin) {
@@ -866,7 +887,10 @@ function compatibility(p, profile, targetSpecies, rules, sources, { verdict = tr
       if (['alimentation', 'friandises'].includes(p.family)) lines.push({ sujet: 'allergie', allergene: a, type: 'verif', text: fill(rules.texts.allergenUnknown, { allergen: al.label, name }) });
       continue;
     }
-    const texteVague = (rules.allergenVagueSauf || []).reduce((t, m) => removeWord(t, m), p._ing);
+    const proche = rules.allergenProches?.[norm(a)];
+    const proches = proche ? findWords(propre(p._ing), proche.words) : [];
+    if (proches.length) { lines.push({ sujet: 'allergie', allergene: a, type: 'verif', text: fill(proche.texte, { words: proches.map((w) => (/^[aeiouéè]/.test(w) ? `de l'${w}` : `du ${w}`)).join(', '), name }) }); continue; }
+    const texteVague = sansViandesNommees((rules.allergenVagueSauf || []).reduce((t, m) => removeWord(t, m), p._ing), rules);
     const vagues = al.vague ? findWords(texteVague, rules.allergenVague?.[al.vague] || []) : [];
     // Mot composé d'origine non précisée (« Geflügelprotein ») : affiché tel qu'écrit sur l'étiquette
     const vagueCompose = al.vague && !vagues.length ? motCompose(texteVague, rules.allergenVagueDebuts?.[al.vague], [], [], rules) : null;

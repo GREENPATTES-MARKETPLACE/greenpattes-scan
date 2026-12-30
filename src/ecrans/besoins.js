@@ -37,7 +37,7 @@ export function pageBesoins(id, params) {
   const ids = besoinsDuProfil(profil);
   const choisi = ids.includes(params.get('b')) ? params.get('b') : ids[0];
   const b = B.liste[choisi];
-  const puces = ids.map((k) => `<a class="puce-cat sans-illus${k === choisi ? ' active' : ''}" href="#/besoins/${esc(profil.id)}?b=${k}"${k === choisi ? ' aria-current="true"' : ''}><span>${esc(B.liste[k].label)}</span></a>`).join('');
+  const puces = ids.map((k) => `<a class="puce-cat sans-illus${k === choisi ? ' active' : ''}" href="#/besoins/${esc(profil.id)}?b=${k}"${k === choisi ? ' aria-current="true"' : ''}><span>${esc(profil.sexe === 'femelle' && B.liste[k].labelFemelle ? B.liste[k].labelFemelle : B.liste[k].label)}</span></a>`).join('');
   const sourceVet = sources[B.sourceVeterinaire];
   const entete = `<section class="carte besoins-entete">
       <div class="besoins-animal">${avatar(profil, 44)}<p>${esc(fill(B.intro, { name: profil.name }))}</p></div>

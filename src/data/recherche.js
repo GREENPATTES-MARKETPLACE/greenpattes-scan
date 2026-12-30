@@ -10,6 +10,9 @@ import { corrigerRequete, sansAccent, VOCABULAIRE } from './correction.js';
 import { produitsEnCache } from './products.js';
 import { dansRayon, SOUS_RAYONS } from './rayons.js';
 
+// Relecture du 30/12 : un ingrédient illisible empêche de vérifier les allergies. Le produit n'est jamais proposé comme « sans alerte ».
+const allergieIncertaine = (a) => (a?.pourAnimal?.lignes || []).some((l) => /allergies/i.test(l.titre || '') && ['inconnu', 'verif', 'attention'].includes(l.etat));
+
 const BASES = {
   opff: 'https://world.openpetfoodfacts.org',
   opf: 'https://world.openproductsfacts.org',
@@ -360,7 +363,7 @@ export async function produitsPourBesoin(profil, besoinId) {
   const tous = produits.concat(autres)
     .map((p) => {
       const r = analyze(p, profil);
-      const incompatible = (r.compatibility || []).some((c) => c.type === 'alerte' || c.type === 'verif');
+      const incompatible = (r.compatibility || []).some((c) => c.type === 'alerte' || c.type === 'verif') || allergieIncertaine(r);
       return { ...noterProduit(p, r), incompatible, mots: usageAnnonce(p, besoinId) };
     })
     .filter((p) => !['Médicament', 'Antiparasitaire'].includes(p.statut))
@@ -461,7 +464,7 @@ export async function alternatives(produit, r, profilActif) {
   const convient = (p, a) => (a.species === r.species || (r.family === 'litieres' && !a.species)) && a.family === r.family && Boolean(a.complement) === Boolean(r.complement) && a.score > seuil
     && (!format || formatAliment(p) === format)
     && (ageCible === null || stadeConvient(stadeDeVie(p, a.family), ageCible))
-    && !(a.compatibility || []).some((c) => c.type === 'alerte' || c.type === 'verif')
+    && !(a.compatibility || []).some((c) => c.type === 'alerte' || c.type === 'verif') && !allergieIncertaine(a)
     && (!vegetale || recetteVegetale(a));
   const rendre = (liste) => Object.assign(liste, { profil, incompatible, memeAge: ageCible !== null, sansEspece, vegetale });
   // Liste déjà notée et triée : on s'arrête dès que cinq produits conviennent

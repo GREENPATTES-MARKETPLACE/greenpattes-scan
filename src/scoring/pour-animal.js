@@ -14,7 +14,7 @@ export function analyserPourAnimal(r, profil, rules, sources) {
   const E = rules.species[profil.species];
   const v = { nom, espece: E.label.toLowerCase(), pluriel: rules.pluriels[profil.species], e: profil.sexe === 'femelle' ? 'e' : '', il: profil.sexe === 'femelle' ? 'elle' : 'il' };
   // Liste présente mais illisible : ne pas écrire qu'elle manque
-  v.listeEtat = r.missing?.includes('unreadable') ? T.listeIllisible : T.listeManque;
+  v.listeEtat = r.missing?.includes('unreadable') ? T.listeIllisible : r.family === 'litieres' && T.matiereManque ? T.matiereManque : T.listeManque;
   const titreSubstances = fill(T.substances, v); // « Ce qu'elle doit éviter » pour une femelle
   const src = (k) => (sources[k] ? { key: k, titre: sources[k].titre, court: sources[k].court, url: sources[k].url } : undefined);
   const lignes = r.compatibility || [];

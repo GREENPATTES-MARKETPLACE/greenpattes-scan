@@ -57,7 +57,7 @@ function tete(produit) {
     ${vignetteProduit(produit.image, produit.especeAffichee, { taille: 88, classe: 'produit-image' })}
     <div class="produit-titre">
       <h1${produit.nameLang ? ` lang="${esc(produit.nameLang)}"` : ''}>${esc(majuscule(nom) || 'Produit sans nom')}</h1>
-      ${LANGUES[produit.nameLang] ? `<p class="produit-langue">Nom d\'origine, en ${LANGUES[produit.nameLang]}</p>` : ''}
+      ${LANGUES[produit.nameLang] ? `<p class="produit-langue">Nom repris tel quel de la fiche en ${LANGUES[produit.nameLang]}</p>` : ''}
       ${descriptionUtile(produit) ? `<p class="produit-description">${esc(descriptionUtile(produit))}</p>` : ''}
       <p class="produit-marque">${esc([marque, formatQuantite(produit.quantity)].filter(Boolean).join(' · '))}</p>
     </div>
@@ -132,7 +132,7 @@ function ficheHtml(produit, r, profil) {
     ${pourAnimalHtml(r, profil)}
     <section class="carte analyses">
       <div class="onglets-fiche" role="tablist" aria-label="Analyses">${onglet('compo', accessoire ? 'Matières' : 'Composition', true)}${onglet('env', 'Environnement', false)}</div>
-      <div role="tabpanel" id="p-compo" aria-labelledby="o-compo">${pointsHtml(r)}${compo || (r.status === 'medicine' ? '' : `<p class="sous compo-absente">${r.missing?.includes('unreadable') ? 'La liste des ingrédients n\'a pas pu être lue.' : 'La liste des ingrédients manque.'}</p>`)}${completerHtml(produit, r)}</div>
+      <div role="tabpanel" id="p-compo" aria-labelledby="o-compo">${pointsHtml(r)}${compo || (r.status === 'medicine' ? '' : `<p class="sous compo-absente">${r.missing?.includes('unreadable') ? 'La liste des ingrédients n\'a pas pu être lue.' : r.family === 'litieres' ? 'La matière de la litière n\'est pas indiquée.' : 'La liste des ingrédients manque.'}</p>`)}${completerHtml(produit, r)}</div>
       <div role="tabpanel" id="p-env" aria-labelledby="o-env" hidden>${environnementHtml(r)}</div>
     </section>
     <div id="apres-analyses"></div>`;

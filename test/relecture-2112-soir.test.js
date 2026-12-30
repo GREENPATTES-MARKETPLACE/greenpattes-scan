@@ -57,7 +57,11 @@ test('savon ou shampoing sans rien qui lave : pas de note ; saponification ou te
 
 test('soin : un ingrédient inconnu est dit, sans retirer de points', () => {
   const r = analyze({ code: '2', source: 'releve', name: 'Baume pour chien', brand: 'X', species: 'chien', family: 'soins', categories: '', ingredientsText: 'Beurre de karité, Huile de coco, Zorglubium, Cire d’abeille', analysis: {} }, null);
-  assert.ok(pointsFiche(r).infos.some((x) => /ne connaissons pas/.test(x.titre) && /Zorglubium/.test(x.texte)));
+  // 30/12 : quand la note est limitée pour cette raison, il est dit une seule fois, dans les points de vigilance
+  const f = pointsFiche(r);
+  const lignes = [...f.infos, ...f.vigilances].filter((x) => /ne connaissons pas/.test(x.titre));
+  assert.equal(lignes.length, 1);
+  assert.match(lignes[0].texte, /Zorglubium/);
 });
 
 test('bâtonnets à mâcher et crèmes à lécher : friandises', () => {

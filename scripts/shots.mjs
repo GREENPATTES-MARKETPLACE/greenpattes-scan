@@ -1,5 +1,5 @@
 // Captures Playwright de l'appli construite (dist/) en 390 px et 1280 px.
-// Usage : npm run build && npm run shots [-- /chemin#ecran ...]
+// Usage : npm run build && npm run shots [-- /chemin#ecran ...] (PROFIL='{…}' pour un animal enregistré)
 import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
@@ -38,6 +38,8 @@ try {
         } catch { /* page sans stockage (about:blank) */ }
       });
     }
+    // PROFIL='{"id":"a1","name":"Rex","species":"chien",...}' : captures avec un animal enregistré
+    if (process.env.PROFIL) await ctx.addInitScript((pr) => { try { localStorage.setItem('gp-profils', JSON.stringify([JSON.parse(pr)])); localStorage.setItem('gp-profil-actif', JSON.stringify(JSON.parse(pr).id)); } catch { /* page sans stockage */ } }, process.env.PROFIL);
     const page = await ctx.newPage();
     const erreurs = [];
     page.on('pageerror', (e) => erreurs.push(e.message));

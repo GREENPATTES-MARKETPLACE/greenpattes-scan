@@ -100,6 +100,8 @@ export function pointsFiche(r) {
     const seulementAdditifs = !(r.composition?.lignes || []).some((l) => !l.reconnu);
     vigilances.push({ titre: seulementAdditifs ? (liste.length > 1 ? 'Substances ajoutées que nous ne connaissons pas' : 'Une substance ajoutée que nous ne connaissons pas') : liste.length > 1 ? 'Ingrédients que nous ne connaissons pas' : 'Un ingrédient que nous ne connaissons pas', court: `La note est limitée à ${P.score}/100`, texte: `Nous ne savons pas évaluer : ${liste.join(', ')}. Nous ne pouvons donc pas dire que tout va bien.${limite('inconnus')}` });
   }
+  // Relecture du 30/12 : ingrédients inconnus déjà dits dans les points de vigilance (note limitée), pas une deuxième fois dans « Bon à savoir »
+  if (P?.cause === 'inconnus') return { qualites, vigilances, infos: infos.filter((i) => !/que nous ne connaissons pas/.test(i.titre || '')) };
   return { qualites, vigilances, infos };
 }
 

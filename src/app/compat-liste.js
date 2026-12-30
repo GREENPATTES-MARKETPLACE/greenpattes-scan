@@ -9,8 +9,11 @@ export function compatLigne(e, profil = profilActif()) {
   const produit = e?.code ? produitEnCache(e.code) : null;
   if (produit && profil) {
     try {
-      const comp = analyze(produit, profil).compatibility || [];
-      return { attention: comp.some((c) => c.type === 'alerte'), verif: comp.some((c) => c.type === 'verif'), profil: profil.name };
+      const r = analyze(produit, profil);
+      const comp = r.compatibility || [];
+      // 30/12 : allergies impossibles à vérifier (ingrédient illisible) : même badge « À vérifier » que sur la recherche
+      const allergieIncertaine = (r.pourAnimal?.lignes || []).some((l) => /allergies/i.test(l.titre || '') && l.etat === 'inconnu');
+      return { attention: comp.some((c) => c.type === 'alerte'), verif: comp.some((c) => c.type === 'verif') || allergieIncertaine, profil: profil.name };
     } catch { /* fiche illisible : on garde ce qui a été enregistré */ }
   }
   // Fiche plus en cache : l'alerte enregistrée n'est montrée que si elle concerne l'animal actif
