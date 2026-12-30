@@ -1115,6 +1115,20 @@ function analyser(product, profile, rules, sources) {
     capSubstance = Math.min(capSubstance ?? 100, rules.caps[(family === 'soins' && p.ingredients.length > 1 && t.capSoins) || t.cap || 'toxic']);
     alerts.push({ type: 'toxique', parNom: Boolean(t.parNom && !t.text), especes, ...(t.court ? { court: t.court } : {}), nom: /\{trouve\}/.test(t.text || '') ? t.trouve : t.label, substance: t.label, text: fill(t.text || (t.parNom ? (t.sansListe ? rules.texts.toxicNom : rules.texts.toxicNomAbsent) : rules.texts.toxic), { substance: t.label, trouve: t.trouveTexte ?? t.trouve, article: especes.map((sp) => rules.species[sp].article).join(' et '), source: t.source.court }), source: t.source });
   }
+  // Ligne de la composition qui contient une substance signalée (30/12) : la fiche ne la présente plus comme un ingrédient ordinaire
+  // (« Ail en poudre — Apporte des fibres »), elle renvoie à l'alerte. Copie des lignes : la lecture peut servir à une autre espèce.
+  if (parSubstance.size && lecture?.lignes?.length) {
+    const marquees = lecture.lignes.map((l) => {
+      for (const { t, especes } of parSubstance.values()) {
+        if (t.parNom) continue;
+        const alerte = alerts.find((a) => a.type === 'toxique' && a.substance === t.label && a.source === t.source);
+        const texte = (t.except || []).reduce((acc, e) => removeWord(acc, e), norm(`${l.nom} ${l.detail || ''}`));
+        if (findWords(texte, t.words).length) return { ...l, signale: { substance: t.label, texte: alerte?.text || '', article: especes.map((sp) => rules.species[sp].article).join(' et '), source: t.source } };
+      }
+      return l;
+    });
+    if (marquees.some((l) => l.signale)) base.composition = { ...lecture, lignes: marquees };
+  }
 
   if (isMedicine(p, rules)) {
     return { ...base, family: 'medicament', familyLabel: rules.medicineLabel, status: 'medicine', score: null, level: null, criteria: [], alerts: [...alerts, { type: 'info', text: rules.texts.medicine, source: src(rules, sources, 'anmv') }], compatibility: compatibility(p, profile, target, rules, sources, { verdict: false }) };

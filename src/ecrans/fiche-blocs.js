@@ -45,16 +45,19 @@ export function pourAnimalHtml(r, profil) {
 // ---------- Ce qu'il y a dedans ----------
 function ligneIngredient(l) {
   const role = l.role.split(/\. |;/)[0].replace(/\.$/, '');
-  const sousTitre = !l.reconnu ? 'Nous ne connaissons pas encore cet ingrédient' : l.categorie ? (l.detail ? 'On sait en partie ce que c\'est' : 'On ne sait pas exactement ce que c\'est') : role;
-  const detail = l.reconnu ? `<dl>
-      <div><dt>C'est quoi ?</dt><dd>${esc(l.quoi)} ${lienSource(l.source)}</dd></div>
-      <div><dt>À quoi ça sert ?</dt><dd>${esc(l.role)}</dd></div>
+  // Substance signalée pour l'espèce (30/12) : en rouge, renvoi à l'alerte, sans la fonction habituelle de l'ingrédient
+  const s = l.signale;
+  const sousTitre = s ? `Substance signalée pour ${s.article}` : !l.reconnu ? 'Nous ne connaissons pas encore cet ingrédient' : l.categorie ? (l.detail ? 'On sait en partie ce que c\'est' : 'On ne sait pas exactement ce que c\'est') : role;
+  const pourquoi = s ? `<div><dt>Pourquoi c'est signalé ?</dt><dd>${esc(s.texte)} Voir aussi « Les points de vigilance ». ${lienSource(s.source)}</dd></div>` : '';
+  const detail = s && !l.reconnu ? `<dl>${pourquoi}</dl>` : l.reconnu ? `<dl>
+      ${pourquoi}<div><dt>C'est quoi ?</dt><dd>${esc(l.quoi)} ${lienSource(l.source)}</dd></div>
+      ${s ? '' : `<div><dt>À quoi ça sert ?</dt><dd>${esc(l.role)}</dd></div>`}
       ${l.detail ? `<div><dt>Ce que précise l'étiquette</dt><dd>${esc(l.detail)}</dd></div>` : ''}
       ${l.note ? `<div><dt>Ce que disent les études</dt><dd>${esc(l.note.texte)} ${lienSource(l.note.source)}</dd></div>` : ''}</dl>`
     : '<p>Nous préférons ne rien en dire plutôt que de nous tromper.</p>';
   return `<li><details class="ingredient">
     <summary><span class="ing-rang g-${l.groupe || 'autre'}" aria-hidden="true">${l.rang}</span>
-      <span class="ing-texte"><strong>${l.nomFr ? `<span lang="${esc(l.langue)}">${esc(majuscule(l.nom))}</span> <span class="ing-fr">(${esc(l.nomFr)})</span>` : esc(majuscule(l.nom))}</strong><small${l.categorie ? ' class="ing-vague"' : ''}>${esc(sousTitre)}</small></span>
+      <span class="ing-texte"><strong>${l.nomFr ? `<span lang="${esc(l.langue)}">${esc(majuscule(l.nom))}</span> <span class="ing-fr">(${esc(l.nomFr)})</span>` : esc(majuscule(l.nom))}</strong><small${s ? ' class="ing-signale"' : l.categorie ? ' class="ing-vague"' : ''}>${esc(sousTitre)}</small></span>
       ${Number.isFinite(l.percent) ? `<span class="ing-pc">${pourcent(l.percent)}</span>` : ''}<span class="chevron">${icones.chevron}</span></summary>
     <div class="ing-detail">${detail}</div></details></li>`;
 }

@@ -666,6 +666,7 @@ button.puce-age[aria-pressed="true"] { background: var(--accent); border-color: 
 .ing-texte .ing-fr { font-weight: 400; }
 .ing-texte small { font-size: 13px; color: var(--texte-doux); }
 .ing-texte .ing-vague { color: #8A4B08; }
+.ing-texte .ing-signale { color: #A61E1E; font-weight: 600; }
 .ing-pc { flex: none; font-weight: 600; font-size: 14px; white-space: nowrap; }
 .ingredient .chevron svg { width: 18px; height: 18px; transition: transform .15s; }
 .ingredient[open] > summary .chevron svg { transform: rotate(90deg); }

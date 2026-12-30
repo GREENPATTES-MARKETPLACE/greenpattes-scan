@@ -3253,3 +3253,23 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - 31/12 : relecture indépendante finale sur l'appli, puis rapport de fin de phase A dans ce journal.
 ### À faire par Chloé
 - Rien de nouveau.
+
+## 30 décembre 2026, 22 h 40 (séance programmée de 21 h 47) — Ingrédient signalé marqué dans la composition (méthode 2.74-provisoire)
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Déploiements de la journée réussis. Phase A : il ne reste que le rapport final du 31/12. Les deux relectures indépendantes obligatoires du 30/12 ont été faites à 4 h 45 et 13 h 20.
+### Constat
+- En préparant les captures du rapport, j'ai relu les fiches d'aliments qui contiennent une substance signalée. **Défaut d'affichage** : dans « Ce qu'il y a dedans », « ail en poudre », « aglio » ou « oignon » étaient présentés comme un légume ordinaire (« Apporte des fibres, souvent en petite quantité »), alors que la fiche signale l'ail comme toxique pour le chien plus haut. « Garlic powder » et « Garlic oil » étaient « Nous préférons ne rien en dire ». Ce n'était pas faux, mais un propriétaire pouvait lire deux messages contraires.
+### Fait
+- `engine.js` : une ligne de la composition qui contient une substance signalée pour l'espèce reçoit `signale` (substance, texte de l'alerte, source). Copie des lignes : la lecture partagée n'est pas modifiée. Les substances vues seulement dans le nom du produit ne marquent aucune ligne.
+- `fiche-blocs.js` : la ligne affiche en rouge « Substance signalée pour le chien » (le rouge est bien réservé à ce qui ne va pas). En l'ouvrant : « Pourquoi c'est signalé ? » avec le texte et la source de l'alerte, puis « C'est quoi ? ». « À quoi ça sert ? » n'est plus affiché pour cette ligne.
+- `rules.js` : version 2.74-provisoire et entrée dans l'historique de la page Méthode. Aucune note ne change (seul l'affichage de la composition change).
+### Vérifié
+- 854 tests (5 nouveaux, `test/ligne-signalee.test.js` : ail, oignon, raisin en français, anglais et italien, « sans ail » non marqué, rendu de la fiche, lecture partagée intacte). Build sans avertissement, vocabulaire conforme, accessibilité sans problème (`npm run a11y`).
+- Captures 390 et 1280 px regardées : Pro Plan Veterinary Diets HA (0038100138521, « Garlic oil » en rouge, détail ouvert), et pour le rapport de demain : accueil, Atavik au buffle avec un chien allergique au bœuf, Kivo Verse Zalm, Premium, classements. Rien de coupé, pas de débordement.
+- Les classements restent vides dans une construction locale (fichiers fabriqués au déploiement) et l'adresse publique reste inaccessible depuis cette session : la relecture de demain testera une construction locale avec les classements fabriqués, comme le 30/12 à 13 h 20.
+### Non retenu
+- Pro Plan HA : « Guar gum salt choline chloride (sel) » est une seule ligne (virgules absentes dans la fiche de la base). Déjà comme ça avant, plus tard.
+- Naturo (5010708791464) : « Nom repris tel quel de la fiche en anglais » est exact (nom anglais « Natural Pet Food » de la base). Rien à corriger.
+### Prochaine tâche
+- 31/12 : relecture indépendante finale, puis rapport de fin de phase A dans ce journal.
+### À faire par Chloé
+- Rien de nouveau.
