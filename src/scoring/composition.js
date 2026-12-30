@@ -253,11 +253,18 @@ export function lireComposition(p, famille, espece, rules, sources = {}) {
     rang += 1;
     // 29/12 : liste écrite dans une autre langue (langue donnée par la base) : nom français de l'entrée reconnue, montré à côté du mot lu
     // (« Rapsolje (huile végétale) »). Rien si le mot lu partage déjà un mot avec ce nom (liste en partie française).
-    const motsFr = g && (!g.categorie || g.garderNom) && !fleur && p.ingredientsLang && p.ingredientsLang !== 'fr' ? norm(g.nom).replace(/\([^)]*\)/g, ' ').split(/[^a-z0-9]+/).filter((m) => m.length >= 4) : [];
+    const motsNom = g && (!g.categorie || g.garderNom) && !fleur && p.ingredientsLang && p.ingredientsLang !== 'fr' ? norm(g.nom).replace(/\([^)]*\)/g, ' ').split(/[^a-z0-9]+/).filter(Boolean) : [];
+    // 30/12 : un nom français d'un seul mot court (« Sel », « Riz ») compte aussi (« Salt » restait sans traduction)
+    const motsFr = motsNom.length === 1 && motsNom[0].length === 3 ? motsNom : motsNom.filter((m) => m.length >= 4);
     // Nom français sans sa parenthèse (« fibres spéciales », pas « fibres spéciales (inuline, FOS, MOS) »). Rien non plus si le mot lu est dans ce nom (« Inulin »).
     const nomFrCourt = g ? g.nom.replace(/\s*\([^)]*\)/g, '').trim() : '';
     const lu = norm(nom);
-    const nomFr = motsFr.length && !motsFr.some((m) => lu.includes(m)) && !(lu.length >= 4 && norm(g.nom).includes(lu)) ? (/^.[a-zà-ÿ]/.test(nomFrCourt) ? nomFrCourt.charAt(0).toLowerCase() + nomFrCourt.slice(1) : nomFrCourt) : '';
+    // 30/12 : un mot en commun ne suffit plus quand le mot lu n'a rien de français (« Potassium chloride » → « chlorure de potassium »).
+    // Il suffit toujours si le mot lu est écrit en français (« huile de colza » dans une liste allemande) ou s'il contient tous les mots du nom français.
+    const luFrancais = /(^| )(de|du|des|d|et|la|le|les|au|aux)( |$)|[éèêàùç]/.test(nom.toLowerCase().replace(/['’]/g, ' '));
+    const enCommun = motsFr.filter((m) => lu.includes(m)).length;
+    const dejaDit = enCommun > 0 && (luFrancais || enCommun === motsFr.length);
+    const nomFr = motsFr.length && !dejaDit && !(lu.length >= 4 && norm(g.nom).includes(lu)) ? (/^.[a-zà-ÿ]/.test(nomFrCourt) ? nomFrCourt.charAt(0).toLowerCase() + nomFrCourt.slice(1) : nomFrCourt) : '';
     const l = {
       rang, nom: nom.length > 3 && nom === nom.toUpperCase() ? nom.toLowerCase() : nom, nomFr, langue: nomFr ? p.ingredientsLang : '', fonction: g?.nom || '', texte, percent, detail: couper(nomme.replace(/\s*;\s*/g, ', '), L.longueurDetail), detailPrecis,
       id: g?.id || null, groupe: g?.groupe || null, categorie: !!g?.categorie, reconnu: !!g, partNommee: Math.max(0, ...parts),
