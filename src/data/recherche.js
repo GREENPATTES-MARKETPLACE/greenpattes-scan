@@ -11,7 +11,8 @@ import { produitsEnCache } from './products.js';
 import { dansRayon, SOUS_RAYONS } from './rayons.js';
 
 // Relecture du 30/12 : un ingrédient illisible empêche de vérifier les allergies. Le produit n'est jamais proposé comme « sans alerte ».
-const allergieIncertaine = (a) => (a?.pourAnimal?.lignes || []).some((l) => /allergies/i.test(l.titre || '') && ['inconnu', 'verif', 'attention'].includes(l.etat));
+// Contre-relecture du 30/12 : un « Attention » ou « À vérifier » de l'analyse pour l'animal (protéines trop basses…) écarte aussi le produit.
+const allergieIncertaine = (a) => ['attention', 'verif'].includes(a?.pourAnimal?.verdict) || (a?.pourAnimal?.lignes || []).some((l) => /allergies/i.test(l.titre || '') && ['inconnu', 'verif', 'attention'].includes(l.etat));
 
 const BASES = {
   opff: 'https://world.openpetfoodfacts.org',

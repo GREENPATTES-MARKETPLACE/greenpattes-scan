@@ -11,7 +11,11 @@ export function elementsACompleter(family, rules) {
   return elements;
 }
 
-export function texteACompleter(family, rules) {
-  const e = elementsACompleter(family, rules);
+// manque (r.missing, facultatif) : seulement ce qui manque vraiment à cette fiche (contre-relecture du 30/12)
+export function texteACompleter(family, rules, manque = null) {
+  const t = rules.texts.aCompleter;
+  const voulus = manque ? new Set(manque.map((k) => t[k]).filter(Boolean)) : null;
+  const e = elementsACompleter(family, rules).filter((x, i) => i === 0 || !voulus || voulus.has(x))
+    .concat(voulus?.has(t.unreadable) ? [t.unreadable] : []);
   return e.length > 1 ? `${e.slice(0, -1).join(', ')} et ${e.at(-1)}` : e[0];
 }

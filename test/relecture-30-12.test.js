@@ -65,3 +65,16 @@ test('« inuline (prébiotique) » : la fonction annoncée par la marque n\'est 
   const l = r.composition.lignes.find((x) => /inuline/i.test(x.nom));
   assert.ok(l && !/prébiotique/i.test(l.detail || ''), JSON.stringify(l));
 });
+
+test('« Il manque » ne cite que ce qui manque vraiment', async () => {
+  const { texteACompleter } = await import('../src/data/completer.js');
+  const { default: rules } = await import('../src/scoring/rules.js');
+  assert.equal(texteACompleter('alimentation', rules, ['analysis']), 'photos de l\'étiquette et les constituants analytiques');
+});
+
+test('badges de l\'historique : « Attention » de l\'analyse pour l\'animal compte aussi', async () => {
+  const { badgesDe } = await import('../src/app/compat-liste.js');
+  assert.deepEqual(badgesDe({ compatibility: [], pourAnimal: { verdict: 'attention', lignes: [] } }), { attention: true, verif: false });
+  assert.deepEqual(badgesDe({ compatibility: [], pourAnimal: { verdict: 'partiel', lignes: [{ titre: 'Ses allergies', etat: 'inconnu' }] } }), { attention: false, verif: true });
+  assert.deepEqual(badgesDe({ compatibility: [], pourAnimal: { verdict: 'ok', lignes: [] } }), { attention: false, verif: false });
+});

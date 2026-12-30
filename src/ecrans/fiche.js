@@ -1,4 +1,5 @@
 import rules from '../scoring/rules.js';
+import { badgesDe } from '../app/compat-liste.js';
 import { analyze, statutCourt, hasGenericClaim } from '../scoring/engine.js';
 import { pourAnimalHtml, compositionHtml, matieresHtml, environnementHtml, methodeHtml, sourcesHtml } from './fiche-blocs.js';
 import { pointsHtml } from './fiche-points.js';
@@ -98,7 +99,7 @@ function problemeHtml(produit, r) {
   return `<details class="repli"><summary>Un problème sur ce produit ?${icones.chevron}</summary><ul class="liens-probleme">
     <li><a href="mailto:contact@greenpattes.com?subject=${sujet}">Signaler une erreur par e-mail</a></li>
     ${/^\d{8,14}$/.test(produit.code) && r.status !== 'scored' && r.status !== 'medicine' ? `<li><a href="#/ajouter/${esc(produit.code)}">Compléter la fiche avec mes photos</a></li>` : ''}
-    ${base ? `<li><a href="${esc(produit.url)}" target="_blank" rel="noopener">Corriger la fiche sur ${produit.source === 'opf' ? 'Open Products Facts' : 'Open Pet Food Facts'}</a>${r.status !== 'scored' && r.missing?.some((x) => rules.texts.aCompleter?.[x]) ? `<small>Il manque : ${esc(texteACompleter(r.family, rules))}</small>` : ''}</li>` : ''}
+    ${base ? `<li><a href="${esc(produit.url)}" target="_blank" rel="noopener">Corriger la fiche sur ${produit.source === 'opf' ? 'Open Products Facts' : 'Open Pet Food Facts'}</a>${r.status !== 'scored' && r.missing?.some((x) => rules.texts.aCompleter?.[x]) ? `<small>Il manque : ${esc(texteACompleter(r.family, rules, r.missing))}</small>` : ''}</li>` : ''}
     <li><a href="#/fabricants">Je suis le fabricant</a></li></ul></details>`;
 }
 
@@ -271,7 +272,7 @@ export function fiche(params, code) {
         // Historique enregistré même si l'utilisateur a déjà quitté la fiche
         if (!r.missing?.includes('notPet')) ajouterHistorique({
           code, name: produit.name, brand: produit.brand, image: produit.image,
-          score: r.score, color: r.level?.color, species: r.species, profil: profil?.name, attention: (r.compatibility || []).some((c) => c.type === 'alerte'), verif: (r.compatibility || []).some((c) => c.type === 'verif'),
+          score: r.score, color: r.level?.color, species: r.species, profil: profil?.name, ...(profil ? badgesDe(r) : { attention: false, verif: false }),
           statut: statutCourt(r),
         });
         if (!zone.isConnected) return;
@@ -291,7 +292,7 @@ export function fiche(params, code) {
           d.querySelector('summary').focus();
         });
         if (altPossible) this.alternatives(racine, produit, r, profil);
-        const entree = { code, name: produit.name, brand: produit.brand, image: produit.image, score: r.score, color: r.level?.color, species: r.species, profil: profil?.name, attention: (r.compatibility || []).some((c) => c.type === 'alerte'), verif: (r.compatibility || []).some((c) => c.type === 'verif'), statut: statutCourt(r) };
+        const entree = { code, name: produit.name, brand: produit.brand, image: produit.image, score: r.score, color: r.level?.color, species: r.species, profil: profil?.name, ...(profil ? badgesDe(r) : { attention: false, verif: false }), statut: statutCourt(r) };
         // « Disponible sur GREENPATTES » : seulement sur la fiche du produit scanné, s'il est vendu sur le site (jamais sur les alternatives)
         venduSurGreenpattes(produit).then((gp) => {
           if (!gp?.url || !zone.isConnected) return;
