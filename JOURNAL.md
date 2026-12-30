@@ -3233,3 +3233,23 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - 31/12 : relecture indépendante finale sur l'appli déployée, puis rapport de fin de phase A dans ce journal.
 ### À faire par Chloé
 - Rien de nouveau.
+
+## 30 décembre 2026, 19 h 45 (séance programmée de 18 h 47) — Huiles et graisses dans les listes en néerlandais, polydextrose (méthode 2.73-provisoire)
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Déploiements de l'après-midi réussis. Phase A : il ne reste que le rapport final du 31/12.
+### Constat
+- Contrôle sur 2 061 fiches Open Pet Food Facts (les plus scannées de 12 pays, plus des fiches en néerlandais) : je cherche les ingrédients reconnus par un mot trouvé à l'intérieur d'un mot plus long (comme « chia » dans « longibrachiatum » hier).
+- **Défauts trouvés** : « zonnebloemolie » (huile de tournesol) lu comme une « Graine riche en huile », « zalmolie » (huile de saumon) lu comme un poisson, « gevogeltevet » (graisse de volaille) lu comme une viande. « koolzaadolie », « olijfolie », « visolie », « kippenvet », « rundervet » restaient inconnus. « Polydextrose » était lu comme du sucre (le mot « dextrose » est dedans).
+- Le reste du relevé est juste : mots allemands composés (« Wildfleisch », « Hühnerleber »), « whitefish meal », « fructooligosaccharides ». « Curcumina » est lu par le mot « cumin », mais c'est la même entrée (« Plante ou extrait de plante »), l'affichage ne change pas.
+### Fait
+- `ingredients.js` : mots néerlandais ajoutés aux entrées déjà sourcées « Huile végétale », « Huile de poisson » et « Graisse animale ». « Polydextrose » n'est plus du sucre : il est dit « nous ne connaissons pas » (pas de source relue pour l'expliquer).
+- `rules.js` : version 2.73-provisoire et entrée dans l'historique de la page Méthode.
+### Vérifié
+- Avant / après sur les 2 061 fiches, avec trois profils (sans profil, chatte stérilisée allergique au poulet, chien allergique au bœuf, au blé et au poisson) : aucune note et aucun statut ne change. 4 lignes de composition changent, relues, toutes justes. Un seul résultat change pour un profil : pour le chien allergique, Frosty Paws (0072554001918) cite maintenant aussi « polydextrose » parmi les ingrédients non reconnus, ce qui est exact. Un test vérifie que l'alerte d'allergie au poulet reste sur « kippenvet ».
+- 849 tests (4 nouveaux, `test/huiles-neerlandais.test.js`, 3 en échec sans la correction). Build sans avertissement, vocabulaire conforme. `npm run a11y` non relancé (aucun changement d'écran).
+- Captures regardées : Kivo Verse Zalm (8718858301546) en 390 et 1280 px, composition dépliée (« Gevogeltevet (graisse animale) », « Zalmolie (huile de poisson) »), et Naturo Natural Pet Food (5010708791464) en 390 px (« Zonnebloemolie (huile végétale) »). Rien de coupé, pas de débordement. Pas de relecture indépendante (changement limité, relecture finale demain).
+### Non retenu
+- Naturo (5010708791464) affiche « Nom repris tel quel de la fiche en anglais » alors que la liste est en néerlandais : la langue vient de la fiche de la base. Déjà comme ça avant, à regarder plus tard.
+### Prochaine tâche
+- 31/12 : relecture indépendante finale sur l'appli, puis rapport de fin de phase A dans ce journal.
+### À faire par Chloé
+- Rien de nouveau.
