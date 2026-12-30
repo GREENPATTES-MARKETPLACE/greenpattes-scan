@@ -3215,3 +3215,21 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - 31/12 : relecture indépendante finale, puis rapport de fin de phase A dans ce journal.
 ### À faire par Chloé
 - Rien de nouveau.
+
+## 30 décembre 2026, 16 h 30 (séance programmée de 15 h 47) — Nom français des ingrédients courts, chia et vitamine C mal reconnus (méthode 2.72-provisoire)
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Déploiements du matin réussis. Phase A : il ne reste que le rapport final du 31/12.
+### Constat
+- Point noté à 13 h 20 : dans une liste écrite dans une autre langue, « Salt », « Water » et « Potassium chloride » restaient sans nom français. « Sel » et « eau » sont trop courts pour la règle (mots de 4 lettres et plus). « Potassium » est commun aux deux langues, donc la ligne passait pour déjà traduite.
+- Le relevé avant / après a montré deux erreurs de reconnaissance déjà présentes : « Dried Trichoderma longibrachiatum fermentation extract » lu comme du chia (le mot « chia » est dans « longibrachiatum »), « L-ascorbyl-2-polyphosphate » (vitamine C) lu comme un phosphate de calcium.
+### Fait
+- `composition.js` : un nom français d'un seul mot de 3 lettres compte (« Salt (sel) », « Water (eau) », « Natriumchlorid (sel) »). Un mot en commun ne suffit plus si le mot lu n'est pas écrit en français et ne contient pas tous les mots du nom français (« Potassium chloride (chlorure de potassium) »). « huile de colza » dans une liste allemande reste sans ajout.
+- `ingredients.js` : « chia » seulement en début de mot, et l'entrée « phosphate de calcium » ne prend plus les lignes « ascorbyl » (elles restent lues comme vitamine C par la liste des substances ajoutées).
+- `rules.js` : version 2.72-provisoire et entrée dans l'historique de la page Méthode.
+### Vérifié
+- Avant / après sur 1 355 fiches parmi les plus scannées (Allemagne, Royaume-Uni, Espagne, Italie, Pays-Bas, Pologne, États-Unis, Belgique), sans profil, chien allergique au bœuf et au blé, chatte allergique au poulet : aucune note, aucun statut, aucune alerte ne change. 67 lignes gagnent un nom français, toutes relues (sel, eau, chlorure de potassium, carbonate de calcium, gluten de céréale, phosphate de sodium…). 2 fiches américaines changent un peu plus : l'extrait de Trichoderma est maintenant dit « nous ne connaissons pas » (au lieu de « graine de lin ou de chia »), c'est exact.
+- 845 tests (4 nouveaux, `test/nom-francais-court.test.js`). Build sans avertissement, vocabulaire conforme, accessibilité sans problème (`npm run a11y`).
+- Captures 390 et 1280 px regardées : Dog Chow (0017800101851), composition dépliée (« Salt (sel) », « Potassium chloride (chlorure de potassium) »), page Méthode. Rien de coupé, pas de débordement. Pas de relecture indépendante (changement limité, relecture finale le 31/12, deux relectures déjà faites aujourd'hui à 4 h 45 et 13 h 20).
+### Prochaine tâche
+- 31/12 : relecture indépendante finale sur l'appli déployée, puis rapport de fin de phase A dans ce journal.
+### À faire par Chloé
+- Rien de nouveau.
