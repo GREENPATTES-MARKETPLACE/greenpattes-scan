@@ -3105,3 +3105,46 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Relecture indépendante complète de l'appli déployée le 30/12, corrections, puis rapport le 31/12.
 ### À faire par Chloé
 - Rien de nouveau.
+
+## 30 décembre 2026, 4 h 45 (séance programmée de 3 h 49) — Relecture indépendante obligatoire du 30/12, corrections (méthode 2.67-provisoire)
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Déploiement de la veille réussi. Phase A : il ne reste que le rapport final du 31/12.
+### Relecture indépendante
+- Un sous-agent qui n'a pas écrit le code a testé l'appli comme un utilisateur sur téléphone (390 px, quelques écrans en 1280 px) : intro, compte complet (création, connexion, mot de passe oublié, suppression), 39 codes-barres (chat, chien, lapin, rongeur, oiseau, poisson, cheval, litières, soins, jouet, antiparasitaire, codes inconnus), 3 profils, toutes les pages du menu.
+- Limite : le réseau de la session refuse `greenpattes-marketplace.github.io`, Supabase et les photos des bases. Il a donc testé une construction locale du même commit (d613243). Classements, rappels, paiement et envoi d'un ajout de produit n'ont pas pu être testés pour cette raison (fichiers fabriqués au déploiement).
+- Bon : parcours de compte, questionnaire, vitesse (0,25 à 1,3 s par fiche), aucun débordement, aucune erreur JavaScript, mentions présentes partout, pas de mot interdit.
+- Puis contre-vérification par un second sous-agent sur la version corrigée : les 7 points sont corrigés. Il a trouvé 3 nouveaux défauts, corrigés aussi (voir plus bas).
+### Fait (sécurité et fiabilité)
+- **Allergies, fausses alertes** : « porc 30 % (viandes 20 %…) » et « viande d'agneau » faisaient écrire « il peut y avoir du bœuf ». Le mot « viande » qui désigne un animal nommé n'est plus lu comme une viande d'origine inconnue (`sansViandesNommees` dans `engine.js`, listes dans `rules.js`).
+- **Allergies, fausses assurances** : foie, abats, « huiles et graisses », facteurs d'appétence, sans animal nommé, sont maintenant « à vérifier » (ils peuvent venir du poulet ou du bœuf). Buffle, bison et yak : « Comme le bœuf, c'est un bovin… demandez à votre vétérinaire » pour un chien allergique au bœuf. On ne parle pas d'allergie croisée (pas de source lue).
+- **Alternatives et besoins** : un produit dont les allergies ne peuvent pas être vérifiées (ingrédient illisible), ou dont l'analyse pour l'animal dit « Attention » ou « À vérifier » (protéines trop basses…), n'est plus proposé comme « sans alerte ».
+- **Historique et favoris** : mêmes badges que l'encadré de la fiche (`badgesDe`).
+- **Liste mal recopiée notée 74/100** (Purina One 7613287162151) : au moins deux parenthèses jamais refermées = texte coupé, pas de note.
+- **« Conservateurs et antioxygènes : extrait de tocophérol, extrait de romarin »** : la ligne « Conservateurs : l'étiquette ne dit pas lesquels » n'est plus affichée (Atavik 3760260843812, la note de 100 était juste, l'affichage non).
+- « inuline (prébiotique) » : la fonction annoncée par la marque n'est plus reprise dans « Ce que précise l'étiquette » (règl. 767/2009, art. 13).
+### Fait (textes)
+- Confidentialité : §6 et §7 disent maintenant que l'IA de vision (Anthropic, États-Unis) ne sert qu'à l'ajout de produit par photos. Le §4 dit que le compte reste sur le téléphone pendant la démonstration.
+- CGU : 4.1 (compte de démonstration enregistré sur le téléphone), 3.5 (classements tirés des bases ouvertes et du catalogue, plus « les plus scannés »).
+- Aide : le score « regarde surtout ce que dit l'étiquette » et « ne dit pas qu'un aliment est meilleur pour la santé », comme la page Méthode.
+- Fiche : ingrédients inconnus dits une seule fois quand la note est limitée pour cette raison. « Nom repris tel quel de la fiche en polonais » au lieu de « Nom d'origine, en polonais ». Litière : « La matière de la litière n'est pas indiquée » (encadré, onglet, sources). « Il manque » ne cite que ce qui manque vraiment. Alternatives : la fiche dit quand elle ne sait pas s'il s'agit de croquettes ou de pâtée (et la page « Comment nous classons »).
+- « Stérilisée » pour une femelle dans « Besoins ». Yucca « Ajouté ». Fruit : plus de « souvent en petite quantité ». Code-barres fait de zéros refusé.
+- `scripts/shots.mjs` : variable `PROFIL` pour les captures avec un animal enregistré.
+### Vérifié
+- Avant / après sur 1 001 fiches parmi les plus scannées (France, Belgique, Allemagne, Royaume-Uni, Espagne, Italie, Pays-Bas, Pologne, Suisse), sans profil, chat allergique au poulet, chien allergique au bœuf, au blé et au poisson, lapin : aucune note ne change, aucune liste de substances ajoutées ne change. 49 lignes d'allergies changent : presque toutes ajoutent « huiles et graisses » ou « foie » à une ligne déjà « à vérifier ». 3 verdicts changent, vérifiés un par un (« Viande de poulet » ne fait plus croire à du bœuf, etc.).
+- 827 tests (11 nouveaux, `test/relecture-30-12.test.js`, 6 sur les 7 premiers en échec sans les corrections). Build sans avertissement, vocabulaire conforme, accessibilité sans problème (`npm run a11y`).
+- Captures 390 et 1280 px regardées avec un chien allergique au bœuf et au blé, puis une chatte stérilisée allergique au poulet : Atavik au buffle, Ultra Premium Direct, Purina One, Pro Plan, litière Top Budget, Confidentialité, Aide. Rien de coupé, pas de débordement.
+### Non retenu (vérifié ou décidé)
+- Propylène glycol dans une mousse pour chat (Disane) non signalé : voulu depuis la méthode 2.3. La source (21 CFR 589.1001) ne vise que les aliments du chat.
+- Vitakraft Drops (4008239257888) « destiné aux rongeurs, pas à Caramel » : l'étiquette dit « pour tous les rongeurs », et le lapin n'est pas un rongeur. On suit l'étiquette.
+- « Vinaigre de cidre de pomme » lu comme un fruit : pas de source relue pour une entrée « vinaigre ». À faire.
+- Texte parasite d'une photo (« Additivi tecnologia ») expliqué comme un ingrédient sur une fiche sans note : connu, plus tard.
+- « Antipoison » (centre antipoison) : nom officiel, gardé. Le contrôle du vocabulaire ne le refuse pas.
+- Message « Un chiffre semble erroné » pour 0000000000000 : un peu inexact mais sans conséquence.
+### Questions pour Chloé (non bloquantes, au rapport du 31/12)
+- Les trois niveaux de l'encadré (« Attention », « À vérifier », « Nous ne pouvons pas tout vérifier ») : le relecteur trouve les deux derniers trop proches pour un non-spécialiste. Garder ou fusionner ?
+- « Besoins » d'une chatte stérilisée allergique au poulet : aucun produit proposé (63 écartés car « à vérifier »). C'est prudent mais la page est vide. À regarder ensemble.
+- Une friandise dont tous les ingrédients sont des catégories (Creamy 4008429170737) a 61/100 « Bon ». La règle actuelle plafonne ce cas à 74. Faut-il plus sévère ?
+- Ajout de produit par photos : la confidentialité dit que les garanties du transfert vers Anthropic (États-Unis) seront précisées avant l'ouverture. Le bouton est déjà visible, l'envoi dépend de tes clés. À confirmer avec ton avocat avant l'ouverture.
+### Prochaine tâche
+- 31/12 : relecture indépendante finale sur l'appli déployée, puis rapport de fin de phase A dans ce journal.
+### À faire par Chloé
+- Rien de nouveau.
