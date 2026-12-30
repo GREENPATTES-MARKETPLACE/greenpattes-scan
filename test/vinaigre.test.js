@@ -34,3 +34,12 @@ test('l\'entrée « Vinaigre » ne cite pas le catalogue européen', () => {
 test('la méthode 2.68 a son entrée dans l\'historique', () => {
   assert.ok(rules.changelog.some((c) => c.version === '2.68-provisoire'));
 });
+
+test('mots espagnols et allemands reconnus (méthode 2.69)', () => {
+  const l = lire('Pollo, jarabe de glucosa, gelatina, aromas, pectina', 'es').composition.lignes;
+  assert.equal(l.find((x) => /glucosa/i.test(x.texte || x.nom)).id, 'sucre');
+  assert.equal(l.find((x) => /gelatina/i.test(x.texte || x.nom)).id, 'gelatine');
+  assert.equal(l.find((x) => /aromas/i.test(x.texte || x.nom)).id, 'arome');
+  assert.ok(!l.some((x) => /pectina/i.test(x.texte || x.nom) && !x.reconnu));
+  assert.ok(rules.changelog.some((c) => c.version === '2.69-provisoire'));
+});
