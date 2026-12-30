@@ -182,6 +182,7 @@ export function normalizeOff(raw, source = 'opff') {
 export function isValidBarcode(code) {
   const c = String(code || '').replace(/\s/g, '');
   if (!/^\d{8}$|^\d{12,14}$/.test(c)) return false;
+  if (/^0+$/.test(c)) return false; // 30/12 : que des zéros, ce n'est pas un code de produit
   const digits = c.split('').map(Number);
   const check = digits.pop();
   const sum = digits.reverse().reduce((s, d, i) => s + d * (i % 2 === 0 ? 3 : 1), 0);

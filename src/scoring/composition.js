@@ -123,6 +123,7 @@ const TITRE_CONSERVATION = /(conservateurs?|antioxygenes?|antioxydants?|preserva
 const NOTE_BIO = /^(\d+ ?° ?)?((les )?ingredients? |produits? )?(issus?|provenant|obtenus?|produits?) (de l'|d'une )?agriculture biologique|^(\d+ ?° ?)?(certified )?organic(ally)? (produced |grown )?ingredients?$|^(ingredients? )?(from|of) (certified )?organic (farming|agriculture|origin)|^(zutaten )?aus (kontrolliert )?(biologischem|okologischem) (anbau|landbau)|^(zutaten )?aus (kontrolliert )?(biologischer|okologischer) (landwirtschaft|erzeugung)|^(ingredienti )?(da|provenienti da) agricoltura biologica|^(ingredientes )?(procedentes )?de (la )?agricultura ecologica|^(ingredienten )?(van|uit) (de )?biologische (landbouw|oorsprong)/;
 // 26/12 : répartition du paquet (« 1° Contenu total dans le produit : 1,6 % de bœuf », « Composition type : 80 % de croquettes en forme de cube ») : rien n'est un ingrédient de plus
 const REPARTITION = /^(\d+ ?° ?)?((contenu|teneur|quantite) totale?|composition type|repartition)\b/;
+const FONCTION_ANNONCEE = /^(source de )?(prebiotiques?|probiotiques?|prebiotics?|probiotics?|prebiotisch\w*|prebiotic[oi]s?|prebiotici?)$/;
 const ARGUMENT = /\b(cliniquement|scientifiquement|prouvee?s?|recommandee?s? par|veterinaires?|favorise(nt)?|contribue(nt)? a|assimilation|a l'interieur comme|clinically|scientifically|proven|recommended by|klinisch|wissenschaftlich|clinicamente|scientificamente)\b/;
 // 26/12 (après-midi) : consignes de l'emballage, type d'aliment et arguments de vente recopiés dans la liste,
 // en anglais, allemand, italien, espagnol et français (« Trocken lagern », « feed up to 2 chews per week »,
@@ -238,7 +239,8 @@ export function lireComposition(p, famille, espece, rules, sources = {}) {
     const somme = parts.reduce((x, y) => x + y, 0);
     if (percent === undefined && !g?.categorie && parts.length > 1 && !/\b(dont|incl|davon|min)|[ée]quival/i.test(precision) && somme <= 100) percent = Math.round(somme * 10) / 10;
     if (percent > 100) percent = undefined;
-    const nomme = precision && !/^[\d.,\s%]*$/.test(precision) ? precision : '';
+    // 30/12 : une fonction annoncée par la marque (« inuline (prébiotique) ») n'est pas reprise (règl. 767/2009, art. 13)
+    const nomme = precision && !/^[\d.,\s%]*$/.test(precision) && !FONCTION_ANNONCEE.test(norm(precision)) ? precision : '';
     // « tierisches Protein (hydrolysiert) », « viandes (fraîches) » : un mot sur la préparation ne dit pas de quel animal ou de quelle plante il s'agit
     const detailPrecis = Boolean(nomme) && /[a-zà-ÿœ]/i.test(nomme.replace(new RegExp(`(?<![a-zà-ÿœ])(${L.etatsIngredient}|et|and|und|e|y|en|ou|or)(?![a-zà-ÿœ])|\\d+(?:[.,]\\d+)?\\s*[%℅]|[\\s,;.:/+-]`, 'gi'), ''));
     // Catégorie d'étiquetage : toujours son nom français, quelle que soit la langue de l'étiquette

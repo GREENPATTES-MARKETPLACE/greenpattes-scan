@@ -53,3 +53,15 @@ test('la méthode 2.67 a son entrée dans l\'historique', async () => {
   const { default: rules } = await import('../src/scoring/rules.js');
   assert.ok(rules.changelog.some((c) => c.version === '2.67-provisoire'));
 });
+
+test('code-barres fait seulement de zéros : refusé', async () => {
+  const { isValidBarcode } = await import('../src/data/normalize.js');
+  assert.equal(isValidBarcode('0000000000000'), false);
+  assert.equal(isValidBarcode('3760260843812'), true);
+});
+
+test('« inuline (prébiotique) » : la fonction annoncée par la marque n\'est pas reprise', () => {
+  const r = analyze(aliment('agneau 30%, courgette 6%, minéraux, inuline (prébiotique), huile de lin 0,2%.'), null);
+  const l = r.composition.lignes.find((x) => /inuline/i.test(x.nom));
+  assert.ok(l && !/prébiotique/i.test(l.detail || ''), JSON.stringify(l));
+});
