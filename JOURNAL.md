@@ -3148,3 +3148,24 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - 31/12 : relecture indépendante finale sur l'appli déployée, puis rapport de fin de phase A dans ce journal.
 ### À faire par Chloé
 - Rien de nouveau.
+
+## 30 décembre 2026, 7 h 25 (séance programmée de 6 h 49) — Vinaigre et sources du glossaire vérifiées (méthodes 2.68 et 2.69-provisoire)
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Déploiements de la nuit réussis. Phase A : il ne reste que le rapport final du 31/12.
+### Constat
+- Point noté à la séance précédente : « vinaigre de cidre de pomme » était lu comme un fruit (« Pomme »), « rice vinegar » comme une céréale. L'entrée « Vinaigre » existait mais passait après le fruit.
+- **Défaut de source** : cette entrée citait le catalogue européen des matières premières (règlement (UE) n° 68/2013). Un sous-agent a relu la partie C en entier (version remplacée par le règlement (UE) 2017/1017, legislation.gov.uk) : ni « vinegar » ni « acetic » n'y figurent.
+- Contrôle des autres entrées qui citent ce catalogue (25 points vérifiés dans le texte) : MSM (13.9.1), yucca (7.12.1), chondroïtine (13.12.2), glucosamine (13.2.8), collagène (9.10.1), gélatine (9.12.1), farine de plumes (9.11.1), cretons (9.13.1 « Greaves »), insectes (9.16), pulpes de fruits (5.4, 5.13, 5.22), carotte et épinard (4.3, 7.11.1), chicorée et inuline (4.4), FOS (4.1.14), produits de boulangerie (13.1.1), maltodextrine (13.3.6), algues (7.1), glycérine (13.8), propylène glycol (13.11.1), sels de potassium (11.5), bicarbonate (11.4.2), lin (2.8.1), alpiste (5.8.1), foin et luzerne (6.6.1, 6.10.1), herbes (13.1.9). Tout y est. Seuls manquent par leur nom, dans des entrées qui regroupent plusieurs ingrédients : chia (entrée « lin »), MOS (entrée « fibres spéciales »), fléole, et les baies comme la canneberge (le catalogue parle de pulpes de fruits). Gardé : la source vaut pour l'entrée, pas pour chaque mot.
+### Fait
+- `ingredients.js` : « Vinaigre » placé en tête du glossaire (vinaigre, vinegar, aceto, Essig, azijn, vinagre), sans source (on ne cite plus un texte qui ne le dit pas). Commentaire dans le code.
+- Mots ajoutés à des entrées déjà sourcées, trouvés sur des fiches espagnoles et allemandes : « gelatina », « jarabe de glucosa », « aromas », « pectina », « Citronensäure ».
+- `rules.js` : versions 2.68 et 2.69-provisoire, entrées dans l'historique de la page Méthode.
+### Vérifié
+- Avant / après sur 669 fiches parmi les plus scannées (France, Allemagne, Italie, Espagne, Pays-Bas, Royaume-Uni, Belgique) et toutes les fiches des deux bases marquées « vinegar », sans profil, chatte allergique au poulet, chien allergique au bœuf, au blé et au poisson : aucune note, aucun statut, aucune alerte, aucune compatibilité ne change. 4 fiches changent d'affichage (vinaigre, mots espagnols), vérifiées.
+- 833 tests (6 nouveaux, `test/vinaigre.test.js`, 4 en échec sans la correction du vinaigre). Build sans avertissement, vocabulaire conforme, accessibilité sans problème (`npm run a11y`).
+- Captures 390 et 1280 px regardées : Freshpet small dog chicken (0627975012045, ligne « Vinegar (vinaigre) » ouverte, sans source affichée), fiche espagnole hors animaux (8402001021374), page Méthode (version 2.69). Rien de coupé, pas de débordement. Pas de relecture indépendante (changement limité, relecture finale le 31/12).
+### Non retenu
+- « Farbstoff (Pflanzenkohle) » (E153) et « Überzugsmittel (Carnaubawachs) » (E903) restent inconnus : autorisation pour les animaux non relue dans le registre européen des additifs.
+### Prochaine tâche
+- 31/12 : relecture indépendante finale sur l'appli déployée, puis rapport de fin de phase A dans ce journal.
+### À faire par Chloé
+- Rien de nouveau.
