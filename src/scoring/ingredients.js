@@ -55,7 +55,14 @@ export const fleursAnglais = {
 export const glossaire = [
   // 30/12 : en tête, pour que « vinaigre de cidre de pomme » ou « malt vinegar » soit du vinaigre, pas un fruit ou une céréale.
   // Sans source : le catalogue européen (règlement (UE) n° 68/2013, partie C, relu en entier le 30/12) ne cite pas le vinaigre.
-  { id: 'vinaigre', re: /vinaigre|vinegar|\baceto\b|\bessig\b|\bazijn\b|\bvinagre\b/, nom: 'Vinaigre', groupe: 'autre', quoi: 'Du vinaigre, comme celui de la cuisine.', role: 'Règle l\'acidité et donne du goût.' },
+  // 30/12/2026 (méthode 2.70) : tourteau = ce qui reste d'une graine après extraction de l'huile. Avant, « tourteau de colza »
+  // ou « sunflower meal » étaient lus comme une graine riche en huile (« apporte surtout des graisses »), ce qui est faux.
+  // Source relue : catalogue européen (règlement (UE) n° 68/2013 modifié par le règlement (UE) 2017/1017), partie C,
+  // 2.14.2 et 2.14.3 (colza), 2.18.2 et 2.18.3 (soja), 2.19.2 et 2.19.3 (tournesol) : « Product of oil manufacture,
+  // obtained by pressing / by extraction », déclaration obligatoire des protéines brutes. Seules ces trois graines sont lues.
+  // « Canola » est une variété de colza (le catalogue ne cite pas ce mot), « huile de canola » est déjà une huile de colza ici.
+  { id: 'tourteau', re: /\btourteaux?( d'extraction)?( de| d'aliment de)? (graines? de )?(soja|colza|tournesol)\b|\b(soya?|soja|soybean|soya ?bean|rape ?seed|canola|sunflower|sunflower ?seed) (meal|expeller|cake)\b|\b(soja|raps|sonnenblumen)(extraktions)?schrot\b|\b(soja|raps|sonnenblumen)kuchen\b|\btorta de (soja|girasol|colza)\b/, nom: 'Tourteau (graine sans son huile)', groupe: 'protveg', source: 'reg68', quoi: 'Ce qui reste des graines de soja, de colza ou de tournesol quand on en a retiré l\'huile.', role: 'Apporte surtout des protéines.' },
+  { id: 'vinaigre', re:/vinaigre|vinegar|\baceto\b|\bessig\b|\bazijn\b|\bvinagre\b/, nom: 'Vinaigre', groupe: 'autre', quoi: 'Du vinaigre, comme celui de la cuisine.', role: 'Règle l\'acidité et donne du goût.' },
   // ----- Catégories d'étiquetage (règlement 767/2009, article 17) -----
   { id: 'cat-viandes', re: /(viandes? et |^|dont )sous-produits? (animaux|d'origine animale)|viandes? et sous-produits?|animal derivatives|animal by-products|sous-produits? animaux|meats? (&|and) (meats? )?(by|co)[- ]?products?|meats? (by|co)[- ]?products? (&|and) meats?|^(dried |fresh )?meats? (by|co)[- ]?products?$/, nom: 'Viandes et sous-produits animaux', groupe: 'animal', categorie: true, source: 'reg767',
     quoi: 'C\'est une grande famille autorisée par la loi, pas un ingrédient précis : viande, abats ou autres morceaux d\'animaux. On ne sait pas lesquels.',

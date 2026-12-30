@@ -58,7 +58,7 @@ test('constituants analytiques à l\'américaine et adresse du fabricant écart�
 test('ingrédients courants en anglais reconnus', () => {
   const r = ids('soybean meal, kale, beets, celery, butternut squash, cherries, strawberries, papaya, ginger, paprika, chamomile, fennel seed, green tea, nori, oyster mushrooms, pacific whiting meal, green lipped mussels, magnesium proteinate, calcium lactate, sodium acid pyrophosphate');
   for (const [nom, id] of Object.entries(r)) assert.ok(id, `${nom} inconnu`);
-  assert.equal(r['soybean meal'], 'legumineuse');
+  assert.equal(r['soybean meal'], 'tourteau'); // méthode 2.70 : un tourteau, pas une graine entière
   assert.equal(r['sodium acid pyrophosphate'], 'phosphates-sodium');
 });
 
