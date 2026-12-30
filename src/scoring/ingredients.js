@@ -53,6 +53,9 @@ export const fleursAnglais = {
 };
 
 export const glossaire = [
+  // 30/12 : en tête, pour que « vinaigre de cidre de pomme » ou « malt vinegar » soit du vinaigre, pas un fruit ou une céréale.
+  // Sans source : le catalogue européen (règlement (UE) n° 68/2013, partie C, relu en entier le 30/12) ne cite pas le vinaigre.
+  { id: 'vinaigre', re: /vinaigre|vinegar|\baceto\b|\bessig\b|\bazijn\b|\bvinagre\b/, nom: 'Vinaigre', groupe: 'autre', quoi: 'Du vinaigre, comme celui de la cuisine.', role: 'Règle l\'acidité et donne du goût.' },
   // ----- Catégories d'étiquetage (règlement 767/2009, article 17) -----
   { id: 'cat-viandes', re: /(viandes? et |^|dont )sous-produits? (animaux|d'origine animale)|viandes? et sous-produits?|animal derivatives|animal by-products|sous-produits? animaux|meats? (&|and) (meats? )?(by|co)[- ]?products?|meats? (by|co)[- ]?products? (&|and) meats?|^(dried |fresh )?meats? (by|co)[- ]?products?$/, nom: 'Viandes et sous-produits animaux', groupe: 'animal', categorie: true, source: 'reg767',
     quoi: 'C\'est une grande famille autorisée par la loi, pas un ingrédient précis : viande, abats ou autres morceaux d\'animaux. On ne sait pas lesquels.',
@@ -197,7 +200,6 @@ export const glossaire = [
   // ----- Humectants, divers -----
   { id: 'glycerine', re: /glycerin|glycerol|glicerin/, nom: 'Glycérine', groupe: 'autre', source: 'reg68', quoi: 'Un liquide épais au goût légèrement sucré, tiré de graisses.', role: 'Garde un aliment moelleux, ou sert de base à un produit liquide.' },
   { id: 'humectant', re: /\bhumectants?\b/, nom: 'Humectant', groupe: 'autre', quoi: 'Une substance que l\'étiquette ne nomme pas. Elle dit seulement à quoi elle sert.', role: 'Garde l\'aliment moelleux.' },
-  { id: 'vinaigre', re: /vinaigre|vinegar/, nom: 'Vinaigre', groupe: 'autre', source: 'reg68', quoi: 'Du vinaigre, comme celui de la cuisine.', role: 'Règle l\'acidité et donne du goût.' },
   { id: 'eau', re: /^eau\b|^water\b|^(trink)?wasser\b|^acqua\b|^agua\b|^vann\b|^vatten\b|^vand\b/, nom: 'Eau', groupe: 'autre', quoi: 'De l\'eau ajoutée à la recette.', role: 'Rend l\'aliment humide.' },
 ];
 
