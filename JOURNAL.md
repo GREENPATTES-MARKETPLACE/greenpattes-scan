@@ -3387,3 +3387,15 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Corrections demandées par Chloé. Phase B seulement après sa validation écrite.
 ### À faire par Chloé
 - Rien de nouveau (voir le rapport de fin de phase A).
+
+## 31 décembre 2026, 12 h 55 (séance programmée de 12 h 49) — Contrôle de santé
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Le rapport de fin de phase A est déjà écrit (plus haut) : pas de nouvelle fonctionnalité.
+### Fait
+- Contrôle de `main` : 867 tests réussis, build sans avertissement, vocabulaire conforme. Dernier déploiement GitHub Pages réussi (ece67b7).
+- Tous les petits défauts notés par la relecture de 1 h 40 sont corrigés, sauf ceux qui attendent le module PrestaShop (« Mon compte » sans changement de nom ou d'e-mail, mot de passe oublié de démonstration). Litière « pour animaux familiers » : laissée telle quelle (décision de 7 h).
+### Décision
+- Pas de changement de code pour cette séance. Mieux vaut laisser à Chloé une appli stable pendant sa validation que d'ajouter des retouches sans demande.
+### Prochaine tâche
+- Corrections demandées par Chloé. Phase B seulement après sa validation écrite.
+### À faire par Chloé
+- Rien de nouveau (voir le rapport de fin de phase A).
