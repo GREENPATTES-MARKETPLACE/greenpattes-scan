@@ -3273,3 +3273,75 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - 31/12 : relecture indépendante finale, puis rapport de fin de phase A dans ce journal.
 ### À faire par Chloé
 - Rien de nouveau.
+
+## 31 décembre 2026, 1 h 40 (séance programmée de 0 h 49) — Relecture indépendante finale et corrections (méthode 2.75-provisoire)
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Déploiements du 30/12 réussis.
+### Relecture indépendante
+- L'adresse publique et les fichiers du déploiement restent inaccessibles depuis cette session (réseau). Comme le 30/12, j'ai construit l'appli ici avec les classements fabriqués par le script du déploiement (bases ouvertes lues en direct). Seuls le catalogue greenpattes.com et les rappels RappelConso manquaient.
+- Un sous-agent qui n'a pas écrit le code a testé en 390 px tactile et en 1280 px : intro, création du compte, questionnaire, déconnexion, reconnexion, mot de passe oublié, suppression du compte, 26 fiches (chien, chat, lapin, rongeur, oiseau, poisson, cheval, aliments, friandises, soins, litières, jouets, médicaments, produit inconnu), historique, favoris, recherche, classements, comparateur, Premium, Mes animaux, toutes les pages du menu, ajout d'un produit.
+- Bon : aucun débordement, aucun texte coupé, aucune erreur JavaScript, mentions obligatoires sur toutes les fiches, aucun mot interdit, aucun point-virgule, aucune note environnementale, aucun effet santé attribué à un ingrédient. Alertes pour l'animal pertinentes.
+### Fait (tout ce qu'il a trouvé et qui relève d'une correction)
+- **Sources d'une autre espèce** : « Pas de fibres longues en premier » du cheval citait un livre sur le lapin, le sucre des friandises du cheval, du lapin et des oiseaux citait un article sur le chien et le chat. Le cheval cite maintenant le NRC (2007), le cobaye Keeble (2023), le furet Fox et Marini (2014). Le lapin et les oiseaux citent de nouveau leur source (une erreur de code renvoyait toujours celle du chien et du chat). Quand la seule source trouvée porte sur une autre espèce (rongeur, poisson, reptile pour le sucre, sel pour les animaux autres que le chien et le chat), la fiche le dit : « Cette source porte sur le chien et le chat : nous n'en avons pas trouvé pour le rongeur. »
+- **Vitamines et minéraux** : pour les animaux autres que le chien et le chat, la source est le règlement européen des additifs (CE) n° 1831/2003, plus la FEDIAF.
+- **Chocolat** pour le lapin, le cobaye, le chinchilla, les rongeurs, le furet, les oiseaux et le cheval : l'avis de l'EFSA (2008) n'a pas été relu pour ces animaux. Même texte prudent que pour le chat (Merck : « touche surtout le chien, mais beaucoup d'espèces y sont sensibles », dose inconnue), note plafonnée à 49 au lieu de 10. Page Méthode mise à jour. Seule note qui change dans les classements : baguettes Cora au chocolat pour rongeurs (3257980617897), 10 → 49.
+- **Contradiction** : la fiche disait que les additifs non nommés « ne comptent pas dans la note », alors que la note est limitée à 74. La fiche dit maintenant « la note ne dépasse donc pas 74/100 », comme la Méthode.
+- **Médicaments et biocides** (Frontline, Seresto) : l'onglet Composition était vide. Il explique maintenant pourquoi la composition n'est pas analysée. « Méthode de notation » dit que les médicaments et biocides ne sont jamais notés (au lieu de la phrase générale).
+- **Même badge partout** : « Attention pour Minou » dans l'historique, les favoris, la recherche et le comparateur, comme sur la fiche (avant : « Ne convient pas à Minou »). Aide mise à jour.
+- Mention ODbL sur la page Favoris.
+- Phrases plus claires : additifs non précisés (« Certaines peuvent être sur notre liste, comme du xylitol : regardez l'emballage »), huiles essentielles (phrase sans sujet), « À quoi ça sert ? » des champignons, du yucca, du citrate de zinc (« Le fabricant l'ajoute pour un effet qu'il annonce. L'appli n'évalue pas cet effet. »).
+- `rules.js` : version 2.75-provisoire du 31/12 et entrée dans l'historique de la page Méthode.
+### Vérifié
+- 860 tests (6 nouveaux, `test/sources-especes.test.js`, plus le test du chocolat pour rongeurs mis à jour). Build sans avertissement, vocabulaire conforme, accessibilité sans problème (`npm run a11y`).
+- Avant / après sur les 254 produits des classements : une seule note change (chocolat pour rongeurs, voulu).
+- Captures 390 et 1280 px regardées : chocolat pour rongeurs, friandises cheval, Frontline, Hill's, Atavik avec un chien, page Méthode, accueil, classements, Premium, Mes animaux, Scanner. Rien de coupé, pas de débordement.
+- **Contre-vérification** par le même relecteur indépendant sur la nouvelle construction : les 8 points corrigés sont réglés, aucune régression. Ses trois dernières remarques : page Méthode sur le chocolat (corrigée ensuite), sel du cheval (corrigé ensuite), titre « Chocolat, chocolate » en double (laissé, voir plus bas).
+### Non retenu (décisions à prendre avec Chloé, voir le rapport)
+- Alternatives et page « Besoins » vides pour un animal avec un souci de santé (déjà noté le 30/12).
+- Aliments diététiques vétérinaires (Hill's r/d…) notés et classés comme les autres.
+- « Besoins » : un mot du nom (« maxi ») suffit à proposer un produit pour un chien de grand gabarit.
+- Beaucoup de notes entre 98 et 100 parmi les croquettes : conforme à la méthode publiée, mais elle distingue peu les produits.
+- Petits défauts gardés pour janvier : « Chocolat, chocolate » en double dans un titre, Frontline « Chat & Furet » présenté pour le chat seulement, litière « pour animaux familiers » présentée pour le chat, trois « Non indiqué » dans l'onglet Environnement des fiches vides, « Mon compte » sans changement de nom ou d'e-mail (viendra avec le module PrestaShop), mot de passe oublié de démonstration (remplacé par le vrai parcours du module).
+- Le produit inconnu 3760999999996 a montré « Partager » et « Favori » au relecteur. Dans le code, ces boutons restent cachés quand le produit est introuvable : non reproduit.
+
+## 31 décembre 2026 — RAPPORT DE FIN DE PHASE A
+**Adresse de l'appli : https://greenpattes-marketplace.github.io/greenpattes-scan/** (à ouvrir sur téléphone, puis « Sur l'écran d'accueil » pour l'installer).
+Captures du jour (390 px) : `docs/rapport-phase-a/` (accueil, fiche, classements, Premium, Mes animaux, Scanner, et la fiche en 1280 px).
+
+### Ce qui marche (vérifié par moi et par un relecteur indépendant les 30 et 31/12)
+- Intro en 3 écrans, compte obligatoire (création, connexion, mot de passe oublié, Mon compte, suppression du compte), en **version de démonstration** : le compte est enregistré sur le téléphone seulement, avec un bandeau qui le dit. Case d'accord pour les offres séparée et non précochée.
+- Profil de l'animal en 4 étapes, pour 11 espèces. 1 animal en gratuit.
+- Scan du code-barres par la caméra, saisie du code à la main, recherche par nom ou marque (tolérante aux fautes).
+- Fiche produit dans l'ordre demandé : note /100 et mot, analyse pour l'animal, onglets Composition (ou Matières) et Environnement, qualités en vert, points de vigilance en rouge, alternatives mieux notées, Méthode de notation, sources, « Un problème sur ce produit ? », mentions obligatoires et ODbL.
+- Alimentation, friandises, soins et hygiène, litières, jouets et accessoires (matières, sans note), médicaments et biocides (sans note), produits inconnus (« Ajouter ce produit »).
+- Classements par rayon et par espèce, recalculés à chaque déploiement. Historique (30 scans), favoris, partage d'une fiche.
+- Alertes de rappel RappelConso pour tous (liste relue chaque nuit).
+- Catalogue greenpattes.com relu chaque nuit (lecture seule) : « Disponible sur GREENPATTES · Voir le produit » seulement sur le produit scanné.
+- Pages : Méthode (version 2.75-provisoire, historique complet), Comment nous classons, Aide, Mentions légales, Confidentialité, CGU, CGV Premium, Contact fabricants (droit de réponse sous 15 jours ouvrés).
+- Appli installable (PWA), fonctionne aussi hors connexion pour les fiches déjà vues. Accessibilité contrôlée automatiquement (WCAG 2.1 AA).
+
+### Ce qui reste « Bientôt » dans l'appli
+- **Paiement Premium** : la page Premium, les prix, les CGV et le récapitulatif avant paiement sont en place (adresse directe du récapitulatif : `#/premium/souscrire`), le bouton affiche « Bientôt disponible » tant que Stripe n'est pas branché.
+- **Envoi des photos d'un produit ajouté** : le formulaire est prêt, l'envoi affiche « Bientôt disponible » tant que les secrets Supabase ne sont pas posés. Même chose pour les e-mails Brevo et l'écran de validation.
+- **Reconnaissance d'un produit par photo** (décision le 4 janvier).
+- **Connexion avec Google**.
+- **Vrais comptes** greenpattes.com : arrivent en phase B avec le module PrestaShop.
+
+### Ce que Chloé doit vérifier pour valider l'application
+1. Sur ton iPhone (Safari) et sur un Android (Chrome) : ouvrir l'adresse, installer l'appli sur l'écran d'accueil, vérifier qu'elle s'ouvre en plein écran avec la bonne icône.
+2. Faire le parcours complet : intro, création du compte, profil de ton animal, puis scanner 5 à 10 produits que tu as chez toi (dont au moins un vendu sur GREENPATTES, un soin, un jouet).
+3. Sur chaque fiche : la note te paraît-elle juste, les textes sont-ils clairs pour un propriétaire, l'analyse pour ton animal a-t-elle du sens ?
+4. Vérifier qu'un produit vendu sur greenpattes.com affiche bien « Disponible sur GREENPATTES » et le bon lien.
+5. Relire la page Méthode, Comment nous classons, CGU, CGV Premium, Confidentialité et Mentions légales (adresse, SIRET, hébergeur, contact). Une relecture par un avocat reste conseillée avant le lancement.
+6. Le design : couleurs, logo, tailles de texte, ordre de la fiche. Dis-moi ce que tu veux changer.
+7. Trois décisions à prendre :
+   - pour un animal avec un souci de santé (surpoids, troubles urinaires), faut-il montrer les alternatives avec un badge orange « À vérifier » plutôt qu'une liste vide ?
+   - les aliments diététiques vétérinaires (Hill's r/d, Pro Plan Veterinary Diets…) doivent-ils être notés comme les autres, ou signalés « à donner sur avis vétérinaire » et retirés des classements ?
+   - beaucoup de croquettes ont 98 à 100/100 : veux-tu une méthode plus sévère (par exemple sur les céréales en tête de liste), sachant que chaque nouvelle règle doit avoir sa source ?
+8. Écrire ta validation (ou tes corrections) dans le journal ou par message : la phase B (module PrestaShop) ne commence qu'après.
+
+### À faire par Chloé (rien ne bloque la validation)
+- Ouvrir le compte Stripe de GREENPATTES, puis suivre `docs/premium-stripe.md` : clés Stripe et secret du webhook dans les secrets Supabase, `SUPABASE_ACCESS_TOKEN` dans les secrets GitHub.
+- Pour l'ajout de produits : clé d'une IA de vision et clé Brevo dans les secrets Supabase (`docs/ajout-produits.md`), et ton accès à l'écran de validation.
+- Jamais de clé dans un message : tu les poses toi-même dans Supabase et GitHub.
+### Prochaine tâche
+- Corrections demandées par Chloé, puis, après sa validation écrite, phase B (module PrestaShop).

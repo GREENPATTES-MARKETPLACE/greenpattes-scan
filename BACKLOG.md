@@ -61,7 +61,7 @@ Prendre toujours la première tâche non cochée. Une tâche n'est cochée que l
 - [x] Relecture indépendante complète par un sous-agent (parcours réel sur mobile, 20 produits variés de toutes espèces et familles), corrections — faite le 17/12 (35 produits) puis contre-vérifiée ; à refaire le 30 et le 31/12 sur l'appli déployée
 - [x] Contrôle juridique : `lint:textes`, mentions, page Méthode, ODbL, aucune note environnementale — contrôle automatique ajouté (`test/juridique.test.js`), à rejouer le 31/12
 - [x] Performance (fiche en moins de 2 s), accessibilité (contrastes, libellés), installation PWA iPhone et Android — audit automatique `npm run a11y` (axe-core, WCAG 2.1 AA) ; installation à confirmer par Chloé sur ses téléphones
-- [ ] Rapport final pour Chloé : adresse de l'appli, ce qui marche, captures, ce qui reste « Bientôt », **liste de ce qu'elle doit vérifier pour valider l'application**
+- [x] Rapport final pour Chloé : adresse de l'appli, ce qui marche, captures, ce qui reste « Bientôt », **liste de ce qu'elle doit vérifier pour valider l'application** — dans `JOURNAL.md` (31/12), captures dans `docs/rapport-phase-a/`
 
 ## Phase B — Après la validation de Chloé : module PrestaShop et vrais comptes
 **Ne commencer cette phase qu'après la validation écrite de Chloé, notée dans `JOURNAL.md`.** Tant qu'elle n'a pas validé, une fois la phase A finie : corriger ce qu'elle signale, puis améliorer l'appli (finition visuelle, textes, performance, accessibilité, couverture des produits), une amélioration vérifiée à la fois, notée dans le journal.
