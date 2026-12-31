@@ -1118,7 +1118,7 @@ export default {
   firstIngredientSourceParEspece: { cheval: 'nrc2007', cobaye: 'keeble2023', furet: 'furet' },
   sucreSourceParEspece: { cheval: 'nrc2007' },
   // Espèces sur lesquelles porte chaque source de nutrition. Une source empruntée à une autre espèce est dite comme telle sur la fiche.
-  especesDesReperes: { glucides2024: ['chien', 'chat'], macdonald1984: ['chat'], lapinNutrition: ['lapin'], koutsos2001: ['oiseau'], nrc2007: ['cheval'], keeble2023: ['cobaye'], furet: ['furet'] },
+  especesDesReperes: { glucides2024: ['chien', 'chat'], sodium2008: ['chien', 'chat'], macdonald1984: ['chat'], lapinNutrition: ['lapin'], koutsos2001: ['oiseau'], nrc2007: ['cheval'], keeble2023: ['cobaye'], furet: ['furet'] },
   vagueIngredients: ['viandes et sous-produits animaux', 'sous-produits animaux', 'sous-produits d\'origine animale', 'sous-produits d\'origine végétale', 'céréales', 'extraits de protéines végétales', 'substances minérales', 'légumes', 'poissons et sous-produits de poissons', 'huiles et graisses', 'produits de boulangerie', 'sucres', 'meat and animal derivatives', 'animal derivatives', 'cereals', 'vegetable protein extracts', 'derivatives of vegetable origin',
     // Mêmes catégories d'étiquetage (règlement (CE) n° 767/2009) en anglais, allemand, néerlandais, italien et espagnol
     'meat and animal by-products', 'fleisch und tierische nebenerzeugnisse', 'fleisch und tierische nebenprodukte', 'vlees en dierlijke bijproducten', 'carni e derivati', 'carnes y subproductos animales',

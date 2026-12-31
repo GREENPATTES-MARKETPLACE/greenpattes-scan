@@ -649,7 +649,7 @@ function scoreTreatNutrients(p, speciesId, max, rules, sources) {
   if (!sugars.length) notes.push({ type: 'plus', titre: 'Pas de sucre ajouté', court: 'Aucun dans la liste', text: 'Pas de sucre ajouté dans la liste' });
   // Sel : aucune source ne montre un problème chez l'animal en bonne santé → information
   const salt = findWords(p._ing, rules.saltWords);
-  if (salt.length) notes.push({ type: 'info', text: rules.texts.sel, source: src(rules, sources, T.source.salt) });
+  if (salt.length) notes.push({ type: 'info', text: rules.texts.sel + emprunt(rules, T.source.salt, speciesId), source: src(rules, sources, T.source.salt) });
   if (energyIncoherent(p.analysis, rules)) notes.push({ type: 'info', text: fill(rules.texts.energyIgnored, { kcal: fmtKcal(p.analysis.energyKcal) }) });
   return { points: clamp(round(pts), 0, max), notes };
 }
