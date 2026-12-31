@@ -3432,3 +3432,14 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Corrections demandées par Chloé. Phase B seulement après sa validation écrite.
 ### À faire par Chloé
 - Rien de nouveau (voir le rapport de fin de phase A).
+
+## 1er janvier 2027, 0 h 55 (séance programmée de 0 h 49) — Contrôle de santé
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Pas encore de validation écrite de la phase A : la phase B (module PrestaShop) attend.
+### Fait
+- Contrôle de `main` : 867 tests réussis, build sans avertissement, vocabulaire conforme. Dernier déploiement GitHub Pages réussi (4de07de).
+### Décision
+- Pas de changement de code. L'appli reste stable pendant la validation de Chloé.
+### Prochaine tâche
+- Corrections demandées par Chloé. Phase B seulement après sa validation écrite.
+### À faire par Chloé
+- Rien de nouveau (voir le rapport de fin de phase A du 31/12).
