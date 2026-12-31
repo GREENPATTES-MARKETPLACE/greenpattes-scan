@@ -3346,7 +3346,7 @@ Captures du jour (390 px) : `docs/rapport-phase-a/` (accueil, fiche, classements
 ### Prochaine tâche
 - Corrections demandées par Chloé, puis, après sa validation écrite, phase B (module PrestaShop).
 
-## 31 décembre 2026, 4 h 15 (séance programmée de 3 h 49) — Deux petits défauts de la relecture corrigés
+## 31 décembre 2026, 3 h 55 (séance programmée de 3 h 49) — Deux petits défauts de la relecture corrigés
 Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Déploiements de la nuit réussis. Le rapport de fin de phase A est déjà écrit (plus haut) : pas de nouvelle fonctionnalité, seulement deux petits défauts notés par la relecture indépendante de 1 h 40.
 ### Fait
 - **« Chocolat, chocolate » en double** dans le titre d'une alerte : le chocolat et le cacao écrits dans une autre langue (« chocolate », « Schokolade », « cocoa », « Kakao »…) sont maintenant nommés en français dans les alertes (« Chocolat, cacao »). Les traductions vivent dans `rules.js` (`displayFrSubstances`), dans un dictionnaire à part : la lecture de la composition garde le mot d'origine, pour que « cocoa butter » reste reconnu comme du beurre de cacao (pas d'alerte). Aucune note ne change.
