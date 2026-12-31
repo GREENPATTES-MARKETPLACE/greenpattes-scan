@@ -125,6 +125,8 @@ export function environnementHtml(r) {
   }
   if (emballage.length) L.push({ icone: 'emballage', titre: 'Emballage', court: emballage.map((f, i) => { const t = f.replace(/^Emballage (déclaré )?(: )?/, ''); return i ? t : majuscule(t); }).join(', ') }); else inconnu('emballage', 'Emballage');
   for (const f of autres) L.push({ icone: 'label', titre: f.split(' : ')[0], court: f.split(' : ')[1] || 'Déclaré sur la fiche' });
+  // 31/12 : fiche qui ne dit rien (fabrication, origine, emballage) → une seule ligne au lieu de trois « Non indiqué »
+  if (r.family !== 'jouets' && L.length && L.every((p) => p.valeur === 'Non indiqué')) L.splice(0, L.length, { icone: 'lieu', titre: 'Fabrication, origine, emballage', valeur: 'Non indiqué', court: 'La fiche n\'en dit rien. Regardez l\'étiquette.' });
   if (r.family === 'jouets') {
     const fin = m.some((x) => x.id === 'graines') ? rules.texts.recyclagePlante : m.some((x) => x.id === 'electronique') ? rules.texts.recyclagePile : m.some((x) => x.id === 'carton') ? rules.texts.recyclageCarton : rules.texts.recyclage;
     const sansSource = [rules.texts.recyclagePile, rules.texts.recyclagePlante].includes(fin);

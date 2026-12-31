@@ -44,7 +44,7 @@ function sansViandesNommees(text, rules = defaultRules) {
 const motOriginal = (texte, motNorm) => String(texte || '').split(/[^\p{L}0-9]+/u).find((t) => norm(t) === motNorm) || motNorm;
 /** Liste lisible en français des mots reconnus (sans doublon). */
 // « céréales » et « cereales » : un seul mot à l'affichage, le mieux écrit
-const fr = (list, rules) => [...new Map([...list].reverse().map((w) => rules.displayFr?.[w] || rules.huilesEssentiellesFr?.[w] || w).map((w) => [norm(w), w])).values()].reverse().join(', ');
+const fr = (list, rules) => [...new Map([...list].reverse().map((w) => rules.displayFr?.[w] || rules.displayFrSubstances?.[w] || rules.huilesEssentiellesFr?.[w] || w).map((w) => [norm(w), w])).values()].reverse().join(', ');
 const fill = (tpl, vars) => elider(String(tpl), vars).replace(/\{(\w+)\}/g, (_, k) => (vars[k] ?? ''));
 const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
 const round = (v) => Math.round(v);

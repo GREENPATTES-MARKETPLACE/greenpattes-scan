@@ -3345,3 +3345,17 @@ Captures du jour (390 px) : `docs/rapport-phase-a/` (accueil, fiche, classements
 - Jamais de clé dans un message : tu les poses toi-même dans Supabase et GitHub.
 ### Prochaine tâche
 - Corrections demandées par Chloé, puis, après sa validation écrite, phase B (module PrestaShop).
+
+## 31 décembre 2026, 4 h 15 (séance programmée de 3 h 49) — Deux petits défauts de la relecture corrigés
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Déploiements de la nuit réussis. Le rapport de fin de phase A est déjà écrit (plus haut) : pas de nouvelle fonctionnalité, seulement deux petits défauts notés par la relecture indépendante de 1 h 40.
+### Fait
+- **« Chocolat, chocolate » en double** dans le titre d'une alerte : le chocolat et le cacao écrits dans une autre langue (« chocolate », « Schokolade », « cocoa », « Kakao »…) sont maintenant nommés en français dans les alertes (« Chocolat, cacao »). Les traductions vivent dans `rules.js` (`displayFrSubstances`), dans un dictionnaire à part : la lecture de la composition garde le mot d'origine, pour que « cocoa butter » reste reconnu comme du beurre de cacao (pas d'alerte). Aucune note ne change.
+- **Trois « Non indiqué »** dans l'onglet Environnement d'une fiche qui ne dit rien : une seule ligne « Fabrication, origine, emballage · Non indiqué · La fiche n'en dit rien. Regardez l'étiquette. » Dès qu'un fait est donné, les autres restent listés un par un comme avant.
+### Vérifié
+- 864 tests (4 nouveaux, `test/petits-defauts-3112.test.js`, dont « cocoa butter » sans alerte). Build sans avertissement, vocabulaire conforme, accessibilité sans problème (`npm run a11y`).
+- Captures 390 et 1280 px regardées (base ouverte simulée, car elle reste injoignable depuis cette session) : fiche sans aucune information environnementale, friandise pour rongeur au chocolat. Rien de coupé, pas de débordement, aucune erreur JavaScript.
+- Pas de nouvelle relecture indépendante complète : celle du jour a été faite à 1 h 40, et ces deux corrections ne touchent ni les notes ni les parcours.
+### Prochaine tâche
+- Corrections demandées par Chloé. Sinon, les autres petits défauts gardés pour janvier (Frontline « Chat & Furet », litière « pour animaux familiers »). Phase B seulement après sa validation écrite.
+### À faire par Chloé
+- Rien de nouveau (voir le rapport de fin de phase A).

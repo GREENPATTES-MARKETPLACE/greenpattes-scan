@@ -1162,6 +1162,8 @@ export default {
     grape: 'raisin', grapes: 'raisin', weintraube: 'raisin', weintrauben: 'raisin', rosine: 'raisin sec', rosinen: 'raisins secs', uvetta: 'raisin sec', pasas: 'raisins secs', rozijnen: 'raisins secs', druiven: 'raisin',
     rosiner: 'raisins secs', russin: 'raisins secs', druer: 'raisin', vindruer: 'raisin', vindruvor: 'raisin',
   },
+  // 31/12 : le chocolat écrit dans une autre langue est nommé en français (évite « Chocolat, chocolate » dans un titre). Réservé aux noms des alertes : la lecture de la composition garde le mot d'origine (« cocoa butter » reste écarté comme beurre de cacao)
+  displayFrSubstances: { chocolate: 'chocolat', schokolade: 'chocolat', cioccolato: 'chocolat', chocolade: 'chocolat', czekolada: 'chocolat', 'čokoláda': 'chocolat', 'čokolada': 'chocolat', sjokolade: 'chocolat', chokolade: 'chocolat', choklad: 'chocolat', cocoa: 'cacao', kakao: 'cacao', cacau: 'cacao' },
   displayFr: {
     'poultry': 'volaille',
     // 29/12 soir : mots de sucre lus dans d'autres langues
