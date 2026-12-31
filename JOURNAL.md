@@ -3399,3 +3399,14 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Corrections demandées par Chloé. Phase B seulement après sa validation écrite.
 ### À faire par Chloé
 - Rien de nouveau (voir le rapport de fin de phase A).
+
+## 31 décembre 2026, 15 h 55 (séance programmée de 15 h 47) — Contrôle de santé
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Le rapport de fin de phase A est déjà écrit (plus haut) : pas de nouvelle fonctionnalité.
+### Fait
+- Contrôle de `main` : 867 tests réussis, build sans avertissement, vocabulaire conforme. Dernier déploiement GitHub Pages réussi (34c395a).
+### Décision
+- Pas de changement de code. L'appli reste stable pendant la validation de Chloé.
+### Prochaine tâche
+- Corrections demandées par Chloé. Phase B seulement après sa validation écrite.
+### À faire par Chloé
+- Rien de nouveau (voir le rapport de fin de phase A).
