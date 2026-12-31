@@ -3359,3 +3359,19 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Corrections demandées par Chloé. Sinon, les autres petits défauts gardés pour janvier (Frontline « Chat & Furet », litière « pour animaux familiers »). Phase B seulement après sa validation écrite.
 ### À faire par Chloé
 - Rien de nouveau (voir le rapport de fin de phase A).
+
+## 31 décembre 2026, 7 h 00 (séance programmée de 6 h 49) — Antiparasitaires « Chat & Furet »
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Déploiements de la nuit réussis. Le rapport de fin de phase A est déjà écrit (plus haut) : pas de nouvelle fonctionnalité, seulement un petit défaut gardé par la relecture de 1 h 40.
+### Fait
+- **Frontline « Chat & Furet »** était présenté pour le chat seulement : avec un furet enregistré, la fiche disait « Ce produit est destiné au chat, pas à Filou ». Les mots « chat et furet », « chats & furets », « cat and ferret »… sont ajoutés aux produits pour plusieurs espèces (`multiSpecies` dans `rules.js`). La fiche dit maintenant « Ce produit est fait pour les furets ». Le produit reste sans note (médicament ou biocide). Aucune note ne change.
+### Décision
+- Litière « pour animaux familiers » présentée pour le chat : laissée telle quelle. C'est ce qui permet au classement « Litières pour chat » de montrer les 42 litières françaises étiquetées ainsi (décision du journal, ligne « un seul produit »). À revoir avec Chloé si elle le souhaite.
+### Vérifié
+- 866 tests (2 nouveaux dans `test/petits-defauts-3112.test.js`). Build sans avertissement, vocabulaire conforme, accessibilité sans problème (`npm run a11y`).
+- Captures 390 et 1280 px regardées (base ouverte simulée, toujours injoignable depuis cette session) : Frontline Combo Chat & Furet avec un furet enregistré. Rien de coupé, pas de débordement, aucune erreur JavaScript.
+### Petit défaut noté pour janvier
+- Sur un médicament, l'analyse pour l'animal affiche encore « Ce qu'il doit éviter · La liste des ingrédients manque ». Sans gravité, mais inutile pour un produit dont on n'analyse pas la composition.
+### Prochaine tâche
+- Corrections demandées par Chloé. Phase B seulement après sa validation écrite.
+### À faire par Chloé
+- Rien de nouveau (voir le rapport de fin de phase A).

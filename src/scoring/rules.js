@@ -595,6 +595,8 @@ export default {
     { species: ['chien', 'chat', 'rongeur'], words: ['chien, chat et rongeur', 'chiens, chats et rongeurs', 'chien, chat, rongeur'] },
     { species: ['chien', 'chat'], words: ['chien et chat', 'chiens et chats', 'chat et chien', 'chats et chiens', 'chien & chat', 'chat & chien', 'dog & cat', 'dog and cat', 'cat & dog', 'cat and dog', 'dogs & cats', 'cats & dogs', 'dogs and cats', 'cats and dogs', 'chiot et chaton', 'chiots et chatons', 'chien, chat', 'chiens, chats'], tagsAll: ['en:dog-food', 'en:cat-food'] },
     { species: ['chien', 'chat', 'cheval'], words: ['chien, chat et cheval', 'chiens, chats et chevaux', 'chien, chat, cheval'] },
+    // Antiparasitaires « Chat & Furet » (relecture du 31/12/2026)
+    { species: ['chat', 'furet'], words: ['chat et furet', 'chats et furets', 'chat & furet', 'chats & furets', 'furet et chat', 'furets et chats', 'chat, furet', 'chats, furets', 'cat & ferret', 'cat and ferret', 'cats & ferrets', 'cats and ferrets'] },
   ],
 
   // Référentiels nutritionnels en % de matière sèche (MS) : [minimum, idéal bas, idéal haut, maximum]
