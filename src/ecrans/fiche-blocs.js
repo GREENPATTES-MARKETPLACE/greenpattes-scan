@@ -139,7 +139,7 @@ export function environnementHtml(r) {
 // ---------- Pourquoi cette note ? ----------
 export function methodeHtml(r) {
   const lien = '<a class="lien-secondaire" href="#/methode">Lire toute la méthode</a>';
-  if (r.status !== 'scored') return `<details class="repli"><summary>Méthode de notation${icones.chevron}</summary><p>Ce produit n'a pas de note. Nous notons seulement quand l'étiquette donne assez d'informations et quand des sources sérieuses existent.</p>${lien}</details>`;
+  if (r.status !== 'scored') return `<details class="repli"><summary>Méthode de notation${icones.chevron}</summary><p>${r.status === 'medicine' ? 'Les médicaments vétérinaires et les biocides (comme les antiparasitaires) ne sont jamais notés. Pour les choisir, demandez conseil à votre vétérinaire ou à votre pharmacien.' : 'Ce produit n\'a pas de note. Nous notons un produit seulement quand l\'étiquette donne assez d\'informations et quand des sources sérieuses existent. La raison pour ce produit est écrite sous « Pas de note », en haut de la fiche.'}</p>${lien}</details>`;
   const rangee = (c) => {
     if (!c.evalue) return `<li><details class="critere"><summary><span class="critere-texte"><strong>${esc(c.label)}</strong><small>${esc(c.question)}</small></span><span class="critere-valeur non-compte">On ne sait pas</span><span class="chevron">${icones.chevron}</span></summary><div class="critere-detail"><ul class="notes">${c.notes.map(noteHtml).join('')}</ul></div></details></li>`;
     const ratio = c.points / c.max; const niveau = levelFor(ratio * 100);

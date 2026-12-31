@@ -356,6 +356,22 @@ function src(rules, sources, key) {
   return s ? { key, titre: s.titre, court: s.court || s.titre, url: s.url } : null;
 }
 
+// Source de nutrition empruntée à une autre espèce (31/12) : phrase ajoutée au texte, vide si la source porte sur cet animal
+function emprunt(rules, key, speciesId) {
+  const especes = rules.especesDesReperes?.[key];
+  if (!especes || especes.includes(speciesId)) return '';
+  const noms = especes.map((e) => rules.species[e]?.article || e);
+  const liste = noms.length > 1 ? `${noms.slice(0, -1).join(', ')} et ${noms.at(-1)}` : noms[0];
+  return ` Cette source porte sur ${liste} : nous n'en avons pas trouvé pour ${rules.species[speciesId]?.article || 'cet animal'}.`;
+}
+function sourceSucre(rules, speciesId) {
+  const c = rules.composition;
+  return rules.sucreSourceParEspece?.[speciesId] || c.noSugarByDiet?.[rules.species[speciesId]?.diet] || c.source.noSugar;
+}
+function sourcePremier(rules, speciesId, diet) {
+  return rules.firstIngredientSourceParEspece?.[speciesId] || rules.firstIngredientSource[diet] || rules.composition.source.firstIngredient;
+}
+
 // ---------- Règles de sécurité ----------
 export function findToxics(p, speciesId, rules = defaultRules, sources = defaultSources) {
   const list = rules.toxics[speciesId] || [];
@@ -539,8 +555,8 @@ function scoreComposition(p, speciesId, max, grid, rules, sources, ctx) {
     // Chien : aucune source ne fixe un premier ingrédient animal ; c'est une information, pas un reproche
     if (c.firstIngredientPart?.[speciesId] === 1) notes.push({ type: 'info', text: `Le premier ingrédient, donc le plus présent, n'est pas d'origine animale : ${premier}. Information sans effet sur la note du chien.` });
     // Carnivore strict, liste entièrement lue et rien d'animal dedans : dit clairement
-    else if (fi.diet === 'carnivore' && L?.lignes.length && L.partReconnue === 1 && !L.lignes.some((l) => l.groupe === 'animal') && !hasAny(p._ing, [...good0(rules, fi.diet), 'animal', 'animale', 'animales', 'animaux'])) notes.push({ type: 'moins', titre: 'Aucun ingrédient animal', court: 'Dans la liste, tout vient de plantes ou de minéraux', text: `Nous n'avons trouvé aucun ingrédient d'origine animale dans la liste. ${speciesId === 'chat' ? 'Le chat' : 'Cet animal'} est un carnivore strict : parlez-en à votre vétérinaire avant de choisir cet aliment.`, source: src(rules, sources, rules.firstIngredientSource[fi.diet] || c.source.firstIngredient) });
-    else notes.push({ type: 'moins', titre: fi.diet === 'herbivore' ? 'Pas de fibres longues en premier' : 'Pas d\'ingrédient animal en premier', court: premier, text: fi.diet === 'herbivore' ? `Le premier ingrédient, donc le plus présent, n'est pas une source de fibres longues : ${premier}` : `Le premier ingrédient, donc le plus présent, n'est pas d'origine animale : ${premier}`, source: src(rules, sources, rules.firstIngredientSource[fi.diet] || c.source.firstIngredient) });
+    else if (fi.diet === 'carnivore' && L?.lignes.length && L.partReconnue === 1 && !L.lignes.some((l) => l.groupe === 'animal') && !hasAny(p._ing, [...good0(rules, fi.diet), 'animal', 'animale', 'animales', 'animaux'])) notes.push({ type: 'moins', titre: 'Aucun ingrédient animal', court: 'Dans la liste, tout vient de plantes ou de minéraux', text: `Nous n'avons trouvé aucun ingrédient d'origine animale dans la liste. ${speciesId === 'chat' ? 'Le chat' : 'Cet animal'} est un carnivore strict : parlez-en à votre vétérinaire avant de choisir cet aliment.${emprunt(rules, sourcePremier(rules, speciesId, fi.diet), speciesId)}`, source: src(rules, sources, sourcePremier(rules, speciesId, fi.diet)) });
+    else notes.push({ type: 'moins', titre: fi.diet === 'herbivore' ? 'Pas de fibres longues en premier' : 'Pas d\'ingrédient animal en premier', court: premier, text: `${fi.diet === 'herbivore' ? `Le premier ingrédient, donc le plus présent, n'est pas une source de fibres longues : ${premier}` : `Le premier ingrédient, donc le plus présent, n'est pas d'origine animale : ${premier}`}.${emprunt(rules, sourcePremier(rules, speciesId, fi.diet), speciesId)}`, source: src(rules, sources, sourcePremier(rules, speciesId, fi.diet)) });
   }
   // 2. Précision des noms : part des ingrédients nommés, les premiers de la liste comptant davantage
   const precision = L ? L.precision : 0;
@@ -564,7 +580,7 @@ function scoreComposition(p, speciesId, max, grid, rules, sources, ctx) {
   if (grid.noSugar) {
     const sugars = findWords(p._ingSucres ?? p._ing, rules.addedSugars);
     if (!sugars.length) { pts += grid.noSugar; notes.push({ type: 'plus', titre: 'Pas de sucre ajouté', court: 'Aucun dans la liste', text: 'Pas de sucre ajouté dans la liste' }); }
-    else notes.push({ type: 'moins', titre: 'Sucre ajouté', court: fr(sugars, rules), text: `Contient du sucre ajouté : ${fr(sugars, rules)}.${['chien', 'chat', 'furet'].includes(speciesId) ? ' Le chien et le chat n\'ont pas besoin de sucre dans leur repas.' : ''}`, source: src(rules, sources, c.source.noSugarByDiet?.[rules.species[speciesId]?.diet] || c.source.noSugar) });
+    else notes.push({ type: 'moins', titre: 'Sucre ajouté', court: fr(sugars, rules), text: `Contient du sucre ajouté : ${fr(sugars, rules)}.${['chien', 'chat', 'furet'].includes(speciesId) ? ' Le chien et le chat n\'ont pas besoin de sucre dans leur repas.' : ''}${emprunt(rules, sourceSucre(rules, speciesId), speciesId)}`, source: src(rules, sources, sourceSucre(rules, speciesId)) });
   }
   // 5. Règles propres à l'espèce ou au régime
   const diet = rules.species[speciesId]?.diet;
@@ -613,7 +629,7 @@ function scoreAdditives(p, speciesId, max, rules, sources, ctx) {
   // Seules des familles sont citées (« colorant, conservateur ») : on ne sait pas lesquels, donc ni qualité ni points (méthode 2.31)
   const nommes = (L?.additifs || []).filter((a) => !a.anonyme && a.id !== 'aromes');
   if (!codes.length && anonymes.length && !nommes.length && !commerciaux.length && !(L?.additifsInconnus || []).length) {
-    return { evalue: false, points: null, notes: [{ type: 'info', anonymes: true, text: fill(rules.texts.additifsAnonymes, { liste: anonymes.map((a) => a.nom.toLowerCase()).join(', ') }), source: src(rules, sources, 'reg767') }] };
+    return { evalue: false, points: null, notes: [{ type: 'info', anonymes: true, text: fill(rules.texts.additifsAnonymes, { liste: anonymes.map((a) => a.nom.toLowerCase()).join(', '), cap: rules.additives.plafondInconnu }), source: src(rules, sources, 'reg767') }] };
   }
   if (anonymes.length) notes.push({ type: 'info', text: `${anonymes.map((a) => a.nom).join(', ')} : l'étiquette ne dit pas lesquels. C'est permis, et vous pouvez le demander au fabricant.`, source: src(rules, sources, 'reg767') });
   if (commerciaux.length) notes.push({ type: 'info', text: fill(rules.texts.additifsCommerciaux, { liste: commerciaux.map((n) => `« ${n} »`).join(', ') }) });
@@ -629,7 +645,7 @@ function scoreTreatNutrients(p, speciesId, max, rules, sources) {
   let pts = max;
   const notes = [];
   const sugars = findWords(p._ingSucres ?? p._ing, rules.addedSugars);
-  if (sugars.length) { pts -= T.sugarPenalty; notes.push({ type: 'moins', titre: 'Sucre ajouté', court: fr(sugars, rules), text: `Contient du sucre ajouté : ${fr(sugars, rules)}.${['chien', 'chat', 'furet'].includes(speciesId) ? ' Le chien et le chat n\'ont pas besoin de sucre dans leur repas.' : ''}`, source: src(rules, sources, T.source.sugar) }); }
+  if (sugars.length) { pts -= T.sugarPenalty; notes.push({ type: 'moins', titre: 'Sucre ajouté', court: fr(sugars, rules), text: `Contient du sucre ajouté : ${fr(sugars, rules)}.${['chien', 'chat', 'furet'].includes(speciesId) ? ' Le chien et le chat n\'ont pas besoin de sucre dans leur repas.' : ''}${emprunt(rules, sourceSucre(rules, speciesId), speciesId)}`, source: src(rules, sources, sourceSucre(rules, speciesId)) }); }
   if (!sugars.length) notes.push({ type: 'plus', titre: 'Pas de sucre ajouté', court: 'Aucun dans la liste', text: 'Pas de sucre ajouté dans la liste' });
   // Sel : aucune source ne montre un problème chez l'animal en bonne santé → information
   const salt = findWords(p._ing, rules.saltWords);

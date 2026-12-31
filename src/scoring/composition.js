@@ -161,7 +161,9 @@ const propre = (s) => String(s).replace(/\*/g, '').replace(/\s+/g, ' ').replace(
  */
 export function lireComposition(p, famille, espece, rules, sources = {}) {
   const L = rules.composition.lecture;
-  const src = (k) => (sources[k] ? { key: k, titre: sources[k].titre, court: sources[k].court || sources[k].titre, url: sources[k].url } : null);
+  // 31/12 : la FEDIAF ne parle que du chien et du chat. Pour les autres animaux, les vitamines et minéraux ajoutés renvoient au règlement des additifs.
+  const horsFediaf = espece && !['chien', 'chat'].includes(espece);
+  const src = (k0) => { const k = horsFediaf && k0 === 'fediaf' ? 'reg1831' : k0; return sources[k] ? { key: k, titre: sources[k].titre, court: sources[k].court || sources[k].titre, url: sources[k].url } : null; };
   const soin = famille === 'soins';
   const litiere = famille === 'litieres';
   const brut = String(p.ingredientsText || (p.ingredients || []).map((i) => i.text || i).join(', '));
@@ -302,7 +304,7 @@ export function lireComposition(p, famille, espece, rules, sources = {}) {
   }
   for (const nom of commerciaux) affiches.push({ nom, familleLabel: familleAdditif.autre, role: rules.texts?.composition?.additifNomCommercial || '', source: null });
   for (const c of lus.inconnus) affiches.push({ nom: c.toUpperCase(), familleLabel: familleAdditif.autre, role: rules.texts?.composition?.additifCodeInconnu || '', source: null });
-  for (const x of affiches) if (x.lot && lotsAdditifs[x.lot].roleSansAD && !x.noms.some((n) => /^[AD]/.test(n))) x.role = lotsAdditifs[x.lot].roleSansAD;
+  for (const x of affiches) if (x.lot && lotsAdditifs[x.lot].roleSansAD && (horsFediaf || !x.noms.some((n) => /^[AD]/.test(n)))) x.role = lotsAdditifs[x.lot].roleSansAD;
   const ajoutes = lus.liste.map((a) => ({ id: a.id, nom: a.nom, famille: a.famille, familleLabel: familleAdditif[a.famille], role: a.role, precision: a.precision || '', anonyme: !!a.anonyme, code: a.code || [], source: src(a.source) }));
   const reconnus = lignes.filter((l) => l.reconnu);
   // Précision des noms, pondérée par la place dans la liste : les premiers ingrédients sont les plus présents (règlement 767/2009, art. 17)

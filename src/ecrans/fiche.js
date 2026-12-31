@@ -133,7 +133,7 @@ function ficheHtml(produit, r, profil) {
     ${pourAnimalHtml(r, profil)}
     <section class="carte analyses">
       <div class="onglets-fiche" role="tablist" aria-label="Analyses">${onglet('compo', accessoire ? 'Matières' : 'Composition', true)}${onglet('env', 'Environnement', false)}</div>
-      <div role="tabpanel" id="p-compo" aria-labelledby="o-compo">${pointsHtml(r)}${compo || (r.status === 'medicine' ? '' : `<p class="sous compo-absente">${r.missing?.includes('unreadable') ? 'La liste des ingrédients n\'a pas pu être lue.' : r.family === 'litieres' ? 'La matière de la litière n\'est pas indiquée.' : 'La liste des ingrédients manque.'}</p>`)}${completerHtml(produit, r)}</div>
+      <div role="tabpanel" id="p-compo" aria-labelledby="o-compo">${pointsHtml(r)}${compo || (r.status === 'medicine' ? '<p class="sous compo-absente">Pour un médicament vétérinaire ou un biocide, nous n\'analysons pas la composition. Elle est écrite sur sa notice ou son emballage. Demandez conseil à votre vétérinaire ou à votre pharmacien.</p>' : `<p class="sous compo-absente">${r.missing?.includes('unreadable') ? 'La liste des ingrédients n\'a pas pu être lue.' : r.family === 'litieres' ? 'La matière de la litière n\'est pas indiquée.' : 'La liste des ingrédients manque.'}</p>`)}${completerHtml(produit, r)}</div>
       <div role="tabpanel" id="p-env" aria-labelledby="o-env" hidden>${environnementHtml(r)}</div>
     </section>
     <div id="apres-analyses"></div>`;

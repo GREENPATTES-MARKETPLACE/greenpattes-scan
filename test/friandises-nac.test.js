@@ -22,7 +22,9 @@ test('bâtonnets au chocolat pour rongeurs : alerte et score plafonné', () => {
   const r = analyze({ ...base, categoriesTags: ['en:rodent-food'], name: 'Baguettes pour rongeurs Pop Corn & Céréales chocolatées', ingredientsText: 'Céréales (maïs soufflé 4 %, céréales soufflées au chocolat 2 %), graines, sucres' }, { name: 'Noisette', species: 'rongeur' });
   assert.equal(r.family, 'friandises');
   assert.ok(r.alerts.some((a) => a.type === 'toxique'));
-  assert.ok(r.score <= 10);
+  // 31/12 : source Merck (« beaucoup d'espèces y sont sensibles »), dose inconnue → plafond 49 comme pour le chat
+  assert.ok(r.score <= 49);
+  assert.match(r.alerts.find((a) => a.type === 'toxique').text, /beaucoup d'espèces/);
 });
 
 test('aliment complet pour lapin sans ces mots : reste dans les aliments', () => {

@@ -178,7 +178,7 @@ export const glossaire = [
   { id: 'alpiste', re: /alpiste|canary (grass )?seeds?|kanariensaat|glanzgras/, nom: 'Graine d\'alpiste', groupe: 'cereale', source: 'reg68', quoi: 'La petite graine d\'une herbe, l\'alpiste. On la donne surtout aux oiseaux.', role: 'Apporte surtout de l\'amidon.' },
 
   // ----- Levures, algues -----
-  { id: 'champignons', re: /mai?take|shii?take|\breishi\b|champignons?|mushrooms?/, nom: 'Champignon', groupe: 'vegetal', quoi: 'Un champignon, le plus souvent séché et en poudre.', role: 'L\'appli n\'évalue pas l\'effet annoncé.' },
+  { id: 'champignons', re: /mai?take|shii?take|\breishi\b|champignons?|mushrooms?/, nom: 'Champignon', groupe: 'vegetal', quoi: 'Un champignon, le plus souvent séché et en poudre.', role: 'Le fabricant l\'ajoute pour un effet qu\'il annonce. L\'appli n\'évalue pas cet effet.' },
   { id: 'levure', re: /levures?|yeast|leveduras?|\bgist\b|levadura|lievit[oi]|hefe|biergist|bakkersgist|saccharomyces|beta-?glucanes?|gjaer|\bjast\b|\bgaer\b|\bkvas(ac|ca)\b/, nom: 'Levure', groupe: 'levure', source: 'reg68', quoi: 'Un champignon minuscule, comme celui de la bière ou du pain. Il n\'est plus vivant.', role: 'Apporte des protéines, des vitamines B et du goût.' },
   { id: 'algues', re: /algues?|spirulin[ae]|varech|kelp|seaweed|ascophyllum|laminaire|algen\b|\balghe\b|\balgas?\b|seetang|\bnori\b|\bdulse\b|micro-?algas?|mikroalg/, nom: 'Algue', groupe: 'vegetal', source: 'reg68', quoi: 'Une algue séchée et broyée.', role: 'Apporte des minéraux.' },
 
@@ -297,9 +297,9 @@ export const additifs = [
 export const glossaireSoins = [
   { id: 's-vague', re: /base (lavante|lactee|aqueuse)|^agents? |tensioactifs? doux|excipients?|^conservateurs?$|^emulsifiants?\b/, nom: 'Mélange non détaillé', categorie: true, source: 'codeConso', quoi: 'Un mélange dont l\'étiquette ne dit pas ce qu\'il contient.', role: 'On ne peut pas le savoir sans la liste complète.' },
   { id: 's-arome', re: /arome/, nom: 'Arôme', source: 'inci', quoi: 'Une substance ajoutée pour l\'odeur ou le goût.', role: 'Donne de l\'odeur ou du goût.' },
-  { id: 's-fleurs', re: /essences? florales?|fleurs? de bach/, nom: 'Préparation de fleurs', quoi: 'De l\'eau dans laquelle des fleurs ont trempé, très diluée.', role: 'L\'appli n\'évalue pas l\'effet annoncé.' },
+  { id: 's-fleurs', re: /essences? florales?|fleurs? de bach/, nom: 'Préparation de fleurs', quoi: 'De l\'eau dans laquelle des fleurs ont trempé, très diluée.', role: 'Le fabricant l\'ajoute pour un effet qu\'il annonce. L\'appli n\'évalue pas cet effet.' },
   { id: 's-goudron', re: /goudron|huile de cade|coal tar/, nom: 'Goudron de bois', source: 'carlotti2005', quoi: 'Un liquide sombre obtenu en chauffant du bois.', role: 'Donne une odeur forte. À ne pas utiliser chez le chat.' },
-  { id: 's-ail', re: /^(ail|oignon)\b/, nom: 'Ail ou oignon', source: 'allium', quoi: 'Une plante au goût fort.', role: 'L\'appli n\'évalue pas l\'effet annoncé. Avalé, il est signalé comme toxique pour le chien et le chat.' },
+  { id: 's-ail', re: /^(ail|oignon)\b/, nom: 'Ail ou oignon', source: 'allium', quoi: 'Une plante au goût fort.', role: 'Le fabricant l\'ajoute pour un effet qu\'il annonce. L\'appli n\'évalue pas cet effet. Avalé, il est signalé comme toxique pour le chien et le chat.' },
   { id: 's-savon', re: /saponifi(?!cation)/, nom: 'Savon', source: 'inci', quoi: 'Une huile transformée en savon.', role: 'Lave et fait mousser.' },
   { id: 's-soude', re: /soude\b/, nom: 'Soude', source: 'inci', quoi: 'Une base utilisée pour fabriquer le savon.', role: 'Transforme les huiles en savon pendant la fabrication.' },
   { id: 's-amidon', re: /amidon|maltodextrine|starch/, nom: 'Amidon', source: 'inci', quoi: 'Une poudre tirée d\'une céréale ou d\'un tubercule.', role: 'Donne de la texture et absorbe.' },
@@ -324,7 +324,7 @@ export const glossaireSoins = [
   { id: 's-gras', re: /huiles?|beurre|karite|triglyceride|\boil\b|butter|macerat|\bcires?\b|\bcera\b|lanoline/, nom: 'Huile, beurre ou cire', source: 'inci', quoi: 'Une huile, un beurre ou une cire.', role: 'Donne une texture grasse. Dans un savon, elle est transformée en savon.' },
   { id: 's-alcool', re: /alcool denat|alcohol denat|^alco(ol|hol)$/, nom: 'Alcool', source: 'inci', quoi: 'De l\'alcool rendu impropre à la boisson.', role: 'Mélange les ingrédients et sèche vite.' },
   { id: 's-zinc', re: /oxyde de zinc|zinc oxide/, nom: 'Oxyde de zinc', source: 'vcaSoins', quoi: 'Une poudre blanche à base de zinc.', role: 'Forme une couche blanche sur la peau. L\'animal ne doit pas l\'avaler.' },
-  { id: 's-citrate-zinc', re: /citrate de zinc|zinc citrate/, nom: 'Sel de zinc', quoi: 'Un sel qui contient du zinc, utilisé dans des dentifrices.', role: 'L\'appli n\'évalue pas l\'effet annoncé.' },
+  { id: 's-citrate-zinc', re: /citrate de zinc|zinc citrate/, nom: 'Sel de zinc', quoi: 'Un sel qui contient du zinc, utilisé dans des dentifrices.', role: 'Le fabricant l\'ajoute pour un effet qu\'il annonce. L\'appli n\'évalue pas cet effet.' },
   { id: 's-sel', re: /chlorures? de sodium|sodium chloride|\bsels?\b/, nom: 'Sel', source: 'inci', quoi: 'Le même sel que dans la cuisine.', role: 'Épaissit le produit.' },
   // 27/12 : couleurs des shampoings (« mica », « titanium dioxide », « red 33 »), jusque-là inconnues
   { id: 's-colorant-mineral', re: /dioxyde de titane|titanium dioxide|\bmica\b|\bci ?77\d{3}\b|oxydes? de fer|iron oxides?/, nom: 'Colorant minéral', source: 'inci', quoi: 'Une poudre minérale.', role: 'Colore, blanchit ou donne un reflet nacré.' },

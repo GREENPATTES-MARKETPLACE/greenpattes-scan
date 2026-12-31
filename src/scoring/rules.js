@@ -76,6 +76,10 @@ const XYLITOL = ['xylitol', 'e967', 'xylit', 'xilitol', 'xilitolo', 'ksylitol'];
 const premiersAnimauxEtrangers = ['hühnerfleisch', 'hühnerbrust', 'hähnchenfleisch', 'hähnchenbrust', 'hähnchenbrustfilet', 'entenbrust', 'entenbrustfilet', 'entenfleisch', 'putenfleisch', 'putenbrust', 'lammfleisch', 'rinderfleisch', 'hirsch', 'rothirsch', 'rothirschprotein', 'hirschfleisch', 'gevogelte', 'zalm', 'carp', 'carpe', 'rawhide',
   // Italien, espagnol, portugais, polonais, croate (23/12) : lus sur de vraies étiquettes vendues en Europe
   'carni', 'pesci', 'buey', 'vacuno', 'ternera', 'cordero', 'pavo', 'salmón', 'atún', 'pescado', 'frango', 'borrego', 'salmão', 'atum', 'peixe', 'mięso', 'wołowina', 'drób', 'kurczak', 'indyk', 'łosoś', 'jagnięcina', 'meso', 'govedina', 'piletina', 'puretina', 'janjetina'];
+// Chocolat pour les autres espèces que le chien (31/12) : l'avis EFSA de 2008 n'a pas été relu pour elles.
+// Même texte prudent que pour le chat (Merck : « touche surtout le chien, mais beaucoup d'espèces y sont sensibles »), plafond « dose inconnue ».
+const ARTICLES_CHOCOLAT = { lapin: 'le lapin', cobaye: 'le cobaye', chinchilla: 'le chinchilla', rongeur: 'les rongeurs', furet: 'le furet', oiseau: 'les oiseaux', cheval: 'le cheval' };
+const chocolatAutreEspece = (espece) => ({ words: CHOCOLAT, except: BEURRE_CACAO, sauf: 'le beurre de cacao', label: 'du chocolat ou du cacao (théobromine)', text: 'Contient du chocolat ou du cacao (lu sur l\'étiquette : {trouve}). Selon {source}, l\'intoxication touche surtout le chien, mais beaucoup d\'espèces y sont sensibles. La dose n\'est pas connue : demandez l\'avis de votre vétérinaire.', source: 'merckChocolat', cap: 'doseInconnue', court: `Beaucoup d'espèces y sont sensibles, dose inconnue pour ${ARTICLES_CHOCOLAT[espece]}` });
 export const sources = {
   fediaf: { court: 'FEDIAF (2025)',
     titre: 'FEDIAF, Nutritional Guidelines for Complete and Complementary Pet Food for Cats and Dogs (septembre 2025)',
@@ -190,7 +194,7 @@ const TOURNESOL_TRANSFORME = ['huile de tournesol', 'huiles de tournesol', 'tour
 const COMPOSANTS_MELANGE = ['granulés', 'granulé', 'extrudés', 'extrudé'];
 
 export default {
-  version: '2.74-provisoire',
+  version: '2.75-provisoire',
   date: '2026-12-30',
   provisional: true,
   provisionalNotice: 'Méthode provisoire, publique et sourcée : elle peut évoluer. Elle ne remplace pas l\'avis d\'un vétérinaire.',
@@ -247,6 +251,7 @@ export default {
     { version: '2.56-provisoire', date: '2026-12-28', note: 'La vitamine E écrite sous son nom chimique (« acétate d\'alpha-tocophéryle ») est reconnue comme une vitamine, et non plus comme un conservateur ou un ingrédient inconnu. La terre de diatomées (kieselguhr, un additif qui fait tenir l\'aliment, EFSA 2025), les « protéines de légumineuses » et les « herbes et épices » sont reconnues. Aucune règle de notation ne change.' },
     { version: '2.55-provisoire', date: '2026-12-28', note: 'Quand l\'étiquette nomme les épaississants, les conservateurs ou les antioxydants après leur rôle (« gélifiant (gomme de guar) »), la fiche ne dit plus « l\'étiquette ne dit pas lesquels ». Un nom inconnu après un rôle (« épaississant (konjac) ») reste affiché comme un ingrédient inconnu, au lieu de disparaître. Carraghénanes, méthylcellulose et gomme de caroube sont aussi lus en norvégien, en anglais et en allemand, ainsi que les produits laitiers et les phosphates de sodium en norvégien. Aucune règle de notation ne change.' },
     { version: '2.69-provisoire', date: '2026-12-30', note: 'Mots espagnols et allemands reconnus dans des entrées existantes : « gelatina » (gélatine), « jarabe de glucosa » (sucre), « aromas » (arôme), « pectina » (pectine), « Citronensäure » (acide citrique). Avant, ils comptaient comme des ingrédients inconnus. Aucune note ne change sur les 669 fiches relues.' },
+    { version: '2.75-provisoire', date: '2026-12-31', note: 'Chocolat ou cacao pour le lapin, le cobaye, le chinchilla, les rongeurs, le furet, les oiseaux et le cheval : l\'avis de l\'EFSA (2008) cité jusqu\'ici n\'a pas été relu pour ces animaux. Nous citons maintenant le Merck Veterinary Manual, comme pour le chat : l\'intoxication touche surtout le chien, mais beaucoup d\'espèces y sont sensibles, et la dose n\'est pas connue. La note ne dépasse pas 49/100 (avant : 10/100). Sources de nutrition propres à l\'animal quand nous en avons une : NRC (2007) pour le cheval (sucre ajouté, fibres longues en premier), Keeble (2023) pour le cobaye et Fox et Marini (2014) pour le furet (premier ingrédient). Le sucre ajouté du lapin et des oiseaux cite de nouveau la source de leur espèce (une erreur citait celle du chien et du chat). Quand la seule source trouvée porte sur une autre espèce, la fiche le dit. Vitamines et minéraux ajoutés : pour les animaux autres que le chien et le chat, la source est le règlement européen des additifs, plus la FEDIAF (qui ne parle que du chien et du chat). Aucune autre note ne change.' },
     { version: '2.74-provisoire', date: '2026-12-30', note: 'Aucune note ne change. Dans « Ce qu\'il y a dedans », un ingrédient qui contient une substance signalée pour l\'animal (ail, oignon, raisin…) est écrit en rouge « Substance signalée » et renvoie à l\'alerte. Il n\'est plus présenté comme un ingrédient ordinaire (« Ail en poudre : apporte des fibres »).' },
     { version: '2.73-provisoire', date: '2026-12-30', note: 'Aucune note ne change. Listes en néerlandais : « zonnebloemolie » (huile de tournesol) n\'est plus lue comme une graine, « zalmolie » (huile de saumon) n\'est plus lue comme un poisson. « koolzaadolie », « olijfolie », « visolie », « kippenvet », « gevogeltevet » (graisse de volaille), « rundervet »… sont reconnus. « Polydextrose » n\'est plus lu comme du sucre : on dit qu\'on ne le connaît pas.' },
     { version: '2.72-provisoire', date: '2026-12-30', note: 'Aucune note ne change. Liste écrite dans une autre langue : « Salt » devient « Salt (sel) », « Potassium chloride » devient « Potassium chloride (chlorure de potassium) ». « Trichoderma longibrachiatum » (extrait de fermentation) n\'est plus lu comme du chia : on dit qu\'on ne le connaît pas. « L-ascorbyl-2-polyphosphate » n\'est plus lu comme un phosphate de calcium, c\'est de la vitamine C.' },
@@ -395,7 +400,7 @@ export default {
       substances: 'Ce qu\'{il} doit éviter', substancesAVerifier: 'Une substance à vérifier', substancesOk: 'Rien de notre liste à éviter pour les {pluriel} n\'apparaît dans les ingrédients.',
       substancesFleurs: 'Rien de notre liste à éviter pour les {pluriel} n\'apparaît, mais nous ne savons pas évaluer les préparations de fleurs.',
       substancesSauf: 'Rien de notre liste à éviter pour les {pluriel} n\'apparaît, mais nous ne connaissons pas : {inconnus}.', allergieInconnue: 'Pas trouvé : {liste}. Mais nous n\'avons pas pu lire ou reconnaître : {inconnus}. Vérifiez sur l\'emballage.',
-      substancesSansAdditifs: 'Rien de notre liste à éviter pour les {pluriel} n\'apparaît dans les ingrédients. Mais la fiche ne dit pas quelles substances ont été ajoutées, et notre liste en compte : {additifs}. Regardez l\'emballage.', substancesListeCourte: 'Notre liste pour les {pluriel} est encore courte. Nous avons cherché : {liste}. Rien de cela n\'apparaît dans les ingrédients.', substancesSansListe: 'Nous n\'avons pas encore de liste de substances à éviter pour les {pluriel}.',
+      substancesSansAdditifs: 'Rien de notre liste à éviter pour les {pluriel} n\'apparaît dans les ingrédients. Mais la fiche ne dit pas quelles substances ont été ajoutées. Certaines peuvent être sur notre liste, comme {additifs} : regardez l\'emballage.', substancesListeCourte: 'Notre liste pour les {pluriel} est encore courte. Nous avons cherché : {liste}. Rien de cela n\'apparaît dans les ingrédients.', substancesSansListe: 'Nous n\'avons pas encore de liste de substances à éviter pour les {pluriel}.',
       autreEspece: 'L\'alerte de cette fiche concerne {article}, pas {nom}. Elle limite la note, car le produit est aussi vendu pour cet animal.',
       complement: 'En plus de ses repas', complementAvis: 'L\'appli ne peut pas dire si cet aliment complémentaire est utile à {nom}, ni en quelle quantité. Demandez à votre vétérinaire avant de le donner.',
       risqueSoin: 'Contient {quoi}. {d}',
@@ -467,7 +472,7 @@ export default {
     soinMelange: 'L\'étiquette ne détaille pas ce qu\'il y a dans : {liste}. Nous ne pouvons donc pas donner de note fiable. L\'appli ne vérifie pas les effets annoncés.',
     soinLavant: 'La liste des ingrédients ne dit pas ce qui lave : elle est sans doute incomplète. Nous préférons ne pas donner de note.', ingredientInconnu: 'Nous ne connaissons pas encore : {liste}. La note ne dit donc rien sur ce point.', additifsCommerciaux: 'Nous ne savons pas ce qu\'est : {liste}. L\'étiquette donne un nom commercial. La note ne dit donc rien sur ce point.', additifsCodesInconnus: 'Nous ne savons pas ce qu\'est : {liste}. Ce numéro n\'est pas dans notre liste, ou il a été mal lu sur l\'étiquette. La note ne dit donc rien sur ce point.',
     soinSansNote: 'Trop peu d\'ingrédients de ce soin peuvent être évalués avec des sources sérieuses. Nous préférons ne pas donner de note. L\'appli ne vérifie pas les effets annoncés.',
-    additifsInconnus: 'La fiche n\'en parle pas. Regardez l\'emballage.', additifsAnonymes: 'L\'étiquette cite seulement des familles ({liste}), sans dire lesquelles. C\'est permis, mais on ne peut pas les évaluer : cela ne compte pas dans la note. Vous pouvez le demander au fabricant.', limite: 'La note est donc limitée à {cap}/100. Sans cela, elle serait de {sum}/100.',
+    additifsInconnus: 'La fiche n\'en parle pas. Regardez l\'emballage.', additifsAnonymes: 'L\'étiquette cite seulement des familles ({liste}), sans dire lesquelles. C\'est permis, mais on ne peut pas les évaluer : la note ne dépasse donc pas {cap}/100. Vous pouvez le demander au fabricant.', limite: 'La note est donc limitée à {cap}/100. Sans cela, elle serait de {sum}/100.',
     additifEvalue: '{name} ({code}) : {avis}. L\'étiquette ne donne pas toujours la dose.',
     greenpattesMatiere: 'La page de ce produit sur greenpattes.com ne précise pas une matière que la méthode sait évaluer.',
     greenpattesAnalyse: 'La page de ce produit sur greenpattes.com ne publie pas toutes les informations nécessaires (composition complète et constituants analytiques).',
@@ -1109,6 +1114,11 @@ export default {
   firstIngredientSource: {
     carnivore: 'macdonald1984', 'carnivore-omnivore': 'reg767', herbivore: 'lapinNutrition',
   },
+  // 31/12 : source propre à l'espèce quand nous en avons une (avant : livre sur le lapin pour le cheval, article sur le chat pour le furet)
+  firstIngredientSourceParEspece: { cheval: 'nrc2007', cobaye: 'keeble2023', furet: 'furet' },
+  sucreSourceParEspece: { cheval: 'nrc2007' },
+  // Espèces sur lesquelles porte chaque source de nutrition. Une source empruntée à une autre espèce est dite comme telle sur la fiche.
+  especesDesReperes: { glucides2024: ['chien', 'chat'], macdonald1984: ['chat'], lapinNutrition: ['lapin'], koutsos2001: ['oiseau'], nrc2007: ['cheval'], keeble2023: ['cobaye'], furet: ['furet'] },
   vagueIngredients: ['viandes et sous-produits animaux', 'sous-produits animaux', 'sous-produits d\'origine animale', 'sous-produits d\'origine végétale', 'céréales', 'extraits de protéines végétales', 'substances minérales', 'légumes', 'poissons et sous-produits de poissons', 'huiles et graisses', 'produits de boulangerie', 'sucres', 'meat and animal derivatives', 'animal derivatives', 'cereals', 'vegetable protein extracts', 'derivatives of vegetable origin',
     // Mêmes catégories d'étiquetage (règlement (CE) n° 767/2009) en anglais, allemand, néerlandais, italien et espagnol
     'meat and animal by-products', 'fleisch und tierische nebenerzeugnisse', 'fleisch und tierische nebenprodukte', 'vlees en dierlijke bijproducten', 'carni e derivati', 'carnes y subproductos animales',
@@ -1266,29 +1276,29 @@ export default {
       { words: ARBRE_THE, label: 'de l\'huile essentielle d\'arbre à thé', text: 'Contient de l\'huile essentielle d\'arbre à thé, signalée comme toxique pour {article} par {source}. Les cas publiés concernent l\'huile concentrée. Si l\'étiquette ne donne pas la dose, demandez à votre vétérinaire.', source: 'arbreATthe', capSoins: 'doseInconnue' },
     ],
     lapin: [
-      { words: CHOCOLAT, except: BEURRE_CACAO, sauf: 'le beurre de cacao', label: 'du chocolat ou du cacao (théobromine)', source: 'efsaTheobromine' },
+      chocolatAutreEspece('lapin'),
       { words: ['avocat', 'avocado'], label: 'de l\'avocat', source: 'aspcaAliments' },
     ],
     cobaye: [
-      { words: CHOCOLAT, except: BEURRE_CACAO, sauf: 'le beurre de cacao', label: 'du chocolat ou du cacao (théobromine)', source: 'efsaTheobromine' },
+      chocolatAutreEspece('cobaye'),
       { words: ['avocat', 'avocado'], label: 'de l\'avocat', text: 'Contient de l\'avocat, signalé comme toxique pour les lapins, les chevaux et les oiseaux par {source}. Par prudence, évitez-le aussi pour cet animal.', source: 'aspcaAliments' },
     ],
-    chinchilla: [{ words: CHOCOLAT, except: BEURRE_CACAO, sauf: 'le beurre de cacao', label: 'du chocolat ou du cacao (théobromine)', source: 'efsaTheobromine' }],
+    chinchilla: [chocolatAutreEspece('chinchilla')],
     rongeur: [
-      { words: CHOCOLAT, except: BEURRE_CACAO, sauf: 'le beurre de cacao', label: 'du chocolat ou du cacao (théobromine)', source: 'efsaTheobromine' },
+      chocolatAutreEspece('rongeur'),
       { words: ['avocat', 'avocado'], label: 'de l\'avocat', text: 'Contient de l\'avocat, signalé comme toxique pour les lapins, les chevaux et les oiseaux par {source}. Par prudence, évitez-le aussi pour cet animal.', source: 'aspcaAliments' },
     ],
-    furet: [{ words: CHOCOLAT, except: BEURRE_CACAO, sauf: 'le beurre de cacao', label: 'du chocolat ou du cacao (théobromine)', source: 'efsaTheobromine' }],
+    furet: [chocolatAutreEspece('furet')],
     oiseau: [
       { words: ['avocat', 'avocado'], label: 'de l\'avocat', source: 'aspcaAliments' },
-      { words: CHOCOLAT, except: BEURRE_CACAO, sauf: 'le beurre de cacao', label: 'du chocolat ou du cacao (théobromine)', source: 'efsaTheobromine' },
+      chocolatAutreEspece('oiseau'),
     ],
     poisson: [],
     reptile: [],
     cheval: [
       { words: ['avocat', 'avocado'], label: 'de l\'avocat', source: 'aspcaAliments' },
       { words: ['monensin', 'monensine', 'lasalocide', 'salinomycine', 'narasin'], label: 'un anticoccidien ionophore', source: 'ionophores' },
-      { words: CHOCOLAT, except: BEURRE_CACAO, sauf: 'le beurre de cacao', label: 'du chocolat ou du cacao (théobromine)', source: 'efsaTheobromine' },
+      chocolatAutreEspece('cheval'),
     ],
   },
 
@@ -1317,7 +1327,7 @@ export default {
     { words: ['parfum', 'fragrance', 'parfumé', 'linalool', 'limonene', 'citronellol', 'geraniol'], label: 'Parfum', penalty: 10, d: 'Chez l\'humain, les parfums peuvent donner des allergies de peau. Chez l\'animal, c\'est encore peu étudié. Les shampoings font partie des causes possibles d\'allergie.', source: 'dermatoUmn' },
     { words: ['sodium lauryl sulfate', 'laurylsulfate de sodium', 'laurylsulfate'], label: 'Laurylsulfate de sodium (produit lavant)', penalty: 8, d: 'Classé irritant pour la peau et les yeux chez l\'humain. Avalé, il peut déranger le ventre de l\'animal.', source: 'vcaSoins' },
     { words: ['propylparaben', 'butylparaben', 'isopropylparaben', 'isobutylparaben', 'phenylparaben', 'benzylparaben', 'pentylparaben'], label: 'Certains parabènes', penalty: 6, d: 'Conservateurs limités ou interdits dans les produits de beauté pour humains en Europe.', source: 'parabenes' },
-    { animal: 'une huile essentielle', animaux: 'des huiles essentielles', words: ['huile essentielle', 'huiles essentielles', 'essential oil', ...HE_LANGUES, ...HE_INCI], label: 'Huile essentielle', penalty: 8, court: 'Certaines sont signalées comme toxiques pour les animaux', d: 'Très concentrée. Certaines sont signalées comme toxiques pour les animaux, surtout pour le chat.', source: 'pdsaHuiles' },
+    { animal: 'une huile essentielle', animaux: 'des huiles essentielles', words: ['huile essentielle', 'huiles essentielles', 'essential oil', ...HE_LANGUES, ...HE_INCI], label: 'Huile essentielle', penalty: 8, court: 'Certaines sont signalées comme toxiques pour les animaux', d: 'C\'est un extrait de plante très concentré. Certaines huiles essentielles sont signalées comme toxiques pour les animaux, surtout pour le chat.', source: 'pdsaHuiles' },
     { animal: 'de l\'oxyde de zinc', words: ['oxyde de zinc', 'zinc oxide'], label: 'Oxyde de zinc', penalty: 8, d: 'Si l\'animal se lèche et en avale, il peut avoir des troubles digestifs ou une anémie.', source: 'vcaSoins' },
   ],
   care: {

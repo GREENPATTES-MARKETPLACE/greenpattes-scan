@@ -22,7 +22,7 @@ function invitationPremium() {
 function compatTexte(r, profil) {
   if (!profil) return '';
   const c = r.compatibility || [];
-  if (c.some((x) => x.type === 'alerte')) return `<span class="cmp-compat non">${icones.alerte}Ne convient pas</span>`;
+  if (c.some((x) => x.type === 'alerte')) return `<span class="cmp-compat non">${icones.alerte}Attention</span>`;
   if (c.some((x) => x.type === 'verif')) return `<span class="cmp-compat verif">${icones.info}À vérifier</span>`;
   // Même prudence que la fiche : « rien à signaler » seulement si tout a pu être vérifié
   const v = r.pourAnimal?.verdict;
