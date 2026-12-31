@@ -3375,3 +3375,15 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Corrections demandées par Chloé. Phase B seulement après sa validation écrite.
 ### À faire par Chloé
 - Rien de nouveau (voir le rapport de fin de phase A).
+
+## 31 décembre 2026, 10 h 15 (séance programmée de 9 h 47) — Analyse pour l'animal d'un médicament
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Déploiements de la nuit réussis. Le rapport de fin de phase A est déjà écrit (plus haut) : pas de nouvelle fonctionnalité, seulement le petit défaut noté à 7 h.
+### Fait
+- **Médicaments et biocides** : l'encadré pour l'animal disait « Ce qu'il doit éviter · La liste des ingrédients manque : impossible à vérifier », alors que nous n'analysons jamais leur composition. Il dit maintenant « Pour un médicament ou un biocide, nous n'analysons pas la composition. Suivez la notice et demandez conseil à votre vétérinaire ou à votre pharmacien. » Le titre de l'encadré reste « Nous ne pouvons pas tout vérifier pour [nom] » (jamais « Rien de gênant » sur un produit non analysé). Texte dans `rules.js` (`substancesMedicament`). Aucune note ne change.
+### Vérifié
+- 867 tests (1 nouveau dans `test/petits-defauts-3112.test.js`). Build sans avertissement, vocabulaire conforme, accessibilité sans problème (`npm run a11y`).
+- Captures 390 et 1280 px regardées (base ouverte simulée, toujours injoignable depuis cette session) : Frontline Combo Chat & Furet avec un furet enregistré. Rien de coupé, pas de débordement, aucune erreur JavaScript.
+### Prochaine tâche
+- Corrections demandées par Chloé. Phase B seulement après sa validation écrite.
+### À faire par Chloé
+- Rien de nouveau (voir le rapport de fin de phase A).

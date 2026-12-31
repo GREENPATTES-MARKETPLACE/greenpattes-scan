@@ -48,6 +48,8 @@ export function analyserPourAnimal(r, profil, rules, sources) {
   // Une simple vérification n'est pas « ce qu'il doit éviter » : titre plus mesuré (ne pas affirmer plus que la source)
   if (de('substance').length) for (const l of de('substance')) ajoute(etatDe(l), etatDe(l) === 'attention' ? titreSubstances : r.family === 'litieres' && T.litiereAVerifier ? T.litiereAVerifier : T.substancesAVerifier, l.text, l.source);
   else if (autreEspece) { /* rien à rassurer */ }
+  // Médicament ou biocide : la composition n'est pas analysée, le dire plutôt que « la liste manque » (relecture du 31/12/2026)
+  else if (r.status === 'medicine') ajoute('inconnu', titreSubstances, T.substancesMedicament);
   // Texte qui ne contient que les constituants analytiques ou les additifs (« ingredients » manquants) : la liste manque,
   // comme le dit la ligne des allergies (sinon « une partie n'a pas pu être lue » la contredisait)
   else if (r.composition?.lignes.length && !r.missing?.some((m) => ['unreadable', 'ingredients'].includes(m)) && r.family !== 'jouets') {

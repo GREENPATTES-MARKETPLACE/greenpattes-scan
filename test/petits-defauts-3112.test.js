@@ -47,3 +47,11 @@ test('antiparasitaire « Chat & Furet » avec un furet enregistré : l\'espèce 
   assert.equal(pour('Frontline Combo Chat & Furet').lignes.find((l) => l.titre === 'Son espèce').etat, 'ok');
   assert.equal(pour('Frontline Combo Chat').verdict, 'attention');
 });
+
+test('médicament : l\'analyse pour l\'animal dit que la composition n\'est pas analysée, pas que la liste manque', () => {
+  const prof = { species: 'chat', name: 'Minou', allergies: [] };
+  const a = analyserPourAnimal(analyze({ source: 'opff', name: 'Milbemax chat', brand: 'Elanco', categoriesTags: ['en:cat-food'] }, prof), prof, rules, sources);
+  assert.ok(!a.lignes.some((l) => /liste des ingrédients manque/.test(l.texte)));
+  assert.ok(a.lignes.some((l) => /nous n'analysons pas la composition/.test(l.texte)));
+  assert.notEqual(a.verdict, 'ok'); // jamais « rien de gênant » sur un produit dont on n'analyse pas la composition
+});
