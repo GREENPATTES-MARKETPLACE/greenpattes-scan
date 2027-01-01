@@ -3585,3 +3585,29 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Corrections demandées par Chloé. Sinon, une autre amélioration vérifiée. Phase B seulement après sa validation écrite.
 ### À faire par Chloé
 - Rien de nouveau (voir le rapport de fin de phase A du 31/12) : valider l'appli ou noter tes corrections.
+
+## 2 janvier 2027, 1 h 35 (séance programmée de 0 h 49) — Désodorisant pour litière présenté comme une litière (méthode 2.80)
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Pas encore de validation écrite de la phase A : la phase B attend. Une amélioration vérifiée en attendant, comme le prévoit le backlog.
+### Fait
+- Contrôle de santé d'abord : 897 tests, build sans avertissement, vocabulaire conforme, cinq derniers déploiements GitHub Pages réussis.
+- Fiches relues au téléphone avec un chat et un lapin enregistrés (désodorisant, friandises chat, mélange lapin, foin, bonbons rongeur).
+- **Défaut trouvé** : le « Désodorisant pour litière » Carrefour (3270190696711, sépiolite parfumée) était présenté comme une litière (« Litière parfumée ») et ses « Alternatives mieux notées » étaient des litières (Catsan, Cocoon, Auchan…). Ce n'est pas le même usage : on ne remplace pas un désodorisant par un sac de litière.
+- Correction : un produit dont le nom dit « désodorisant pour litière » (et quelques équivalents en anglais et en allemand, liste dans `rules.js`, `litter.additifWords`) garde exactement les mêmes règles que les litières (parfum, poussière, matière), mais :
+  - la fiche dit « Produit parfumé » au lieu de « Litière parfumée » ;
+  - il n'est comparé qu'aux autres désodorisants (« Même usage », sinon « Aucun autre désodorisant pour litière mieux noté trouvé pour l'instant ») ;
+  - il n'entre plus dans le classement « Litières pour chat ».
+- Une litière « désodorisante » reste une litière (test).
+- Méthode **2.80-provisoire**, entrée dans l'historique de la page Méthode.
+### Vérifié
+- 900 tests (3 nouveaux, `test/desodorisant-litiere.test.js`). Build sans avertissement, vocabulaire conforme, accessibilité sans problème (`npm run a11y`).
+- Captures 390 et 1280 px regardées avec les vraies données : le désodorisant Carrefour et la litière végétale Auchan (inchangée, 100/100). Rien de coupé, pas de débordement, structure de fiche respectée.
+- Note inchangée pour le désodorisant (65/100) : seule la présentation et les comparaisons changent.
+- Pas de relecture indépendante complète : petite correction, aucun parcours touché.
+### Décisions
+- Reconnaissance par le nom seulement, avec des expressions entières : le mot « désodorisant » seul aurait fait sortir des litières « désodorisantes ».
+- Le fichier principal de l'appli est à 599,8 ko pour un seuil d'avertissement de 600 ko. J'ai raccourci mon ajout plutôt que de relever le seuil. La prochaine amélioration qui ajoute du code devra d'abord alléger ce fichier (par exemple sortir l'historique de la méthode, affiché seulement sur la page Méthode).
+- Les classements publiés ne sont pas lisibles depuis cette séance (accès réseau au site déployé refusé ici) : vérification sur les fiches, avec les bases ouvertes.
+### Prochaine tâche
+- Corrections demandées par Chloé. Sinon, alléger le fichier principal, puis une autre amélioration vérifiée. Phase B seulement après sa validation écrite.
+### À faire par Chloé
+- Rien de nouveau (voir le rapport de fin de phase A du 31/12) : valider l'appli ou noter tes corrections.

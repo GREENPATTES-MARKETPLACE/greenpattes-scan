@@ -119,7 +119,7 @@ function noterProduit(produit, r = analyze(produit, null)) {
     detail: r.family === 'litieres' ? matieresLitiere(produit) : (r.matieres || []).map((m) => m.nom).slice(0, 3).join(', '),
     cle: cleDoublon(produit, r.family), especes: r.species ? [r.species, ...(r.alsoSpecies || [])] : [], code: produit.code, name: produit.name, brand: produit.brand, image: produit.image, species: r.species,
     score: r.score, color: r.level?.color, statut: statutCourt(r),
-    source: produit.source, revendeur: !!produit.revendeur, famille: r.family, horsAnimal: !!r.missing?.includes('notPet'), stade: stadeDeVie(produit, r.family),
+    source: produit.source, revendeur: !!produit.revendeur, famille: r.family, ...(r.additifLitiere ? { additifLitiere: true } : {}), horsAnimal: !!r.missing?.includes('notPet'), stade: stadeDeVie(produit, r.family),
   };
 }
 
@@ -227,7 +227,7 @@ export function stadeDuFiltre(stade, age) {
 export function construireClassement(cat, produits, catalogue) {
   const vus = new Set();
   return produits.map((p) => ({ l: noterProduit(p), p }))
-    .filter(({ l }) => Number.isFinite(l.score) && l.famille === cat.famille && (!l.species || l.species === cat.espece))
+    .filter(({ l }) => Number.isFinite(l.score) && l.famille === cat.famille && !l.additifLitiere && (!l.species || l.species === cat.espece))
     .concat(catalogue.filter((p) => p.species === cat.espece && p.family === cat.famille && p.ingredientsText)
       .map((p) => ({ l: { ...noterProduit(p), gp: true }, p })).filter(({ l }) => Number.isFinite(l.score)))
     .filter(({ l }) => { const k = cleDe(l); return vus.has(k) ? false : vus.add(k); })
@@ -527,7 +527,8 @@ export async function alternatives(produit, r, profilActif) {
  * huile, plantes, sans note) des friandises (relecture du 30/12 : une friandise à 49 ne voyait pas celles à 51).
  */
 const vraiComplement = (x) => (x.missing || []).includes('complement');
-const memeType = (a, r) => (r.family === 'friandises' ? vraiComplement(a) === vraiComplement(r) : Boolean(a.complement) === Boolean(r.complement));
+const memeType = (a, r) => (r.family === 'friandises' ? vraiComplement(a) === vraiComplement(r) : Boolean(a.complement) === Boolean(r.complement))
+  && Boolean(a.additifLitiere) === Boolean(r.additifLitiere); // désodorisant pour litière : comparé aux désodorisants seulement
 
 /** Soins mieux notés du même sous-rayon (shampoings avec shampoings, yeux avec yeux), toutes marques confondues. */
 async function alternativesSoins(produit, r, profilActif) {

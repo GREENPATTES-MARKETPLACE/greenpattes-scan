@@ -690,13 +690,16 @@ function scoreCare(p, speciesId, family, rules, sources) {
 
 // « 88% bois résineuxPouvoir absorbant… » : texte collé, le mot est cherché aussi à l'intérieur
 const a_resineux = (text, L) => hasAny(text, L.softwood) || (L.softwoodStems || []).some((m) => norm(text).includes(m));
+/** Désodorisant ou perles à ajouter à la litière : noté avec les règles des litières, mais ce n'est pas une litière. */
+const estAdditifLitiere = (p, rules) => hasAny(p._name, rules.litter.additifWords || []);
 function scoreLitter(p, speciesId, family, rules, sources) {
   const L = rules.litter;
   const crit = rules.families[family].criteria;
   const text = p._all;
   const out = {};
   let r = crit[0].max; const n1 = [];
-  if (hasAny(text, L.perfume)) { r -= L.perfumePenalty; n1.push({ type: 'moins', titre: 'Litière parfumée', court: 'À éviter pour un chat sensible des bronches', text: 'Litière parfumée. Les parfums sont à éviter pour un chat sensible des bronches.', source: src(rules, sources, L.perfumeSource) }); }
+  const quoi = estAdditifLitiere(p, rules) ? 'Produit parfumé' : 'Litière parfumée';
+  if (hasAny(text, L.perfume)) { r -= L.perfumePenalty; n1.push({ type: 'moins', titre: quoi, court: 'À éviter pour un chat sensible des bronches', text: `${quoi}. Les parfums sont à éviter pour un chat sensible des bronches.`, source: src(rules, sources, L.perfumeSource) }); }
   if (hasAny(text, L.dusty) && !hasAny(p._allRaw, L.dustFree)) { r -= L.dustPenalty; n1.push({ type: 'moins', titre: 'Poussière possible', court: 'Matière minérale, sans la mention « sans poussière »', text: 'Matière minérale, sans la mention « sans poussière ». La poussière de litière fait partie des causes possibles d\'asthme du chat.', source: src(rules, sources, L.dustSource) }); }
   if (!n1.length) n1.push({ type: 'plus', titre: 'Parfum et poussière', court: 'Rien à signaler', text: 'Pas de parfum indiqué. Cette matière n\'est pas dans notre liste des litières poussiéreuses.' });
   out.respiratoire = { points: clamp(r, 0, crit[0].max), notes: n1 };
@@ -1116,6 +1119,7 @@ function analyser(product, profile, rules, sources) {
     supplement: estComplement(p, family, rules),
     complement: estComplement(p, family, rules) || hasAny(p._all, rules.complementaryWords) || hasAny(p._name, rules.complementaryNames),
     aMacher: family === 'jouets' && hasAny(`${p._name} ${p._cat}`, rules.toys.aMacher),
+    additifLitiere: family === 'litieres' && estAdditifLitiere(p, rules),
     tailleUtile: family === 'jouets' && hasAny(`${p._name} ${p._cat}`, rules.toys.tailles),
   };
 
