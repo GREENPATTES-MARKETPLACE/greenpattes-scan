@@ -1,4 +1,4 @@
-import { esc, icones } from '../ui.js';
+import { esc, icones, messageEchec } from '../ui.js';
 import { rechercher, especesResultats, filtrerResultats, PAGES_MAX } from '../data/recherche.js';
 import { barrePage } from './pages.js';
 import { ligneProduit } from './favoris.js';
@@ -64,7 +64,7 @@ export function pageRecherche(params) {
         afficher = () => {
           const vue = filtrerResultats(liste, filtre);
           const puces = (avecEspeces || avecNotes) ? `<div class="filtre-ages filtre-recherche" role="group" aria-label="Filtrer les résultats">${avecEspeces ? puce('data-espece', '', 'Toutes', !filtre.espece) + especes.map((e) => puce('data-espece', e.id, `${e.libelle} · ${e.n}`, filtre.espece === e.id)).join('') : ''}${avecNotes ? puce('data-notes', '1', `Notés · ${filtrerResultats(liste, { espece: filtre.espece, notes: true }).length}`, filtre.notes) : ''}</div>` : '';
-          zone.innerHTML = `<p class="compteur" tabindex="-1">${liste.coupee ? `${liste.length} premiers résultats` : `${liste.length} résultat${liste.length > 1 ? 's' : ''}`}${liste.corrigee ? ` · recherche élargie à « ${esc(liste.corrigee)} »` : ''}${vue.length !== liste.length ? ` · ${vue.length} affiché${vue.length > 1 ? 's' : ''}` : ''}</p>${liste.coupee ? `<p class="sous intro-classement">Il y en a d'autres. Ajoutez la marque ou la saveur pour préciser${pages < PAGES_MAX ? ', ou touchez « Voir plus de résultats » en bas de la liste' : ''}.</p>` : ''}${liste.horsLigne ? '<p class="sous intro-classement">Hors connexion : résultats parmi le catalogue greenpattes.com et les fiches déjà consultées sur ce téléphone.</p>' : ''}${puces}${filtre.espece ? '<p class="sous intro-classement">Espèce lue sur l\'étiquette. Ordre et notes inchangés.</p>' : ''}${vue.length
+          zone.innerHTML = `<p class="compteur" tabindex="-1">${liste.coupee ? `${liste.length} premiers résultats` : `${liste.length} résultat${liste.length > 1 ? 's' : ''}`}${liste.corrigee ? ` · recherche élargie à « ${esc(liste.corrigee)} »` : ''}${vue.length !== liste.length ? ` · ${vue.length} affiché${vue.length > 1 ? 's' : ''}` : ''}</p>${liste.coupee ? `<p class="sous intro-classement">Il y en a d'autres. Ajoutez la marque ou la saveur pour préciser${pages < PAGES_MAX ? ', ou touchez « Voir plus de résultats » en bas de la liste' : ''}.</p>` : ''}${liste.horsLigne ? '<p class="sous intro-classement">Hors connexion : résultats parmi le catalogue greenpattes.com et les fiches déjà consultées sur ce téléphone.</p>' : ''}${liste.basesRefusent ? '<p class="sous intro-classement">Les bases de produits ne répondent pas pour le moment : résultats parmi le catalogue greenpattes.com, les produits déjà notés et les fiches déjà consultées sur ce téléphone. Réessayez dans quelques instants.</p>' : ''}${puces}${filtre.espece ? '<p class="sous intro-classement">Espèce lue sur l\'étiquette. Ordre et notes inchangés.</p>' : ''}${vue.length
             ? `<ul class="carte liste-histo">${vue.map(ligneProduit).join('')}</ul>`
             : '<div class="carte vide-scans"><p><strong>Aucun produit avec ces filtres</strong></p><p class="sous">Touchez « Toutes » ou retirez « Notés » pour revoir tous les résultats.</p></div>'}${liste.coupee && pages < PAGES_MAX ? '<button type="button" class="bouton-contour-vert voir-plus" data-plus="1">Voir plus de résultats</button>' : ''}<p class="pied">${sourcesHtml(vue)}</p>`;
         };
@@ -91,8 +91,8 @@ export function pageRecherche(params) {
       });
       try {
         await charger();
-      } catch {
-        zone.innerHTML = '<div class="carte vide-scans"><p><strong>Connexion impossible</strong></p><p class="sous">Vérifiez votre connexion internet puis réessayez.</p></div>';
+      } catch (e) {
+        zone.innerHTML = messageEchec(e);;
       }
     },
   };

@@ -3565,3 +3565,23 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Corrections demandées par Chloé. Sinon, une autre amélioration vérifiée. Phase B seulement après sa validation écrite.
 ### À faire par Chloé
 - Rien de nouveau (voir le rapport de fin de phase A du 31/12) : valider l'appli ou noter tes corrections.
+
+## 1er janvier 2027, 22 h 20 (séance programmée de 21 h 49) — Recherche : ne plus accuser la connexion quand une base refuse
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Pas encore de validation écrite de la phase A : la phase B attend. Une amélioration vérifiée en attendant, comme le prévoit le backlog.
+### Fait
+- Contrôle de santé d'abord : 894 tests, build sans avertissement, vocabulaire conforme, trois derniers déploiements GitHub Pages réussis.
+- Relecture de l'audit du catalogue greenpattes.com (journal du déploiement de 5 h) : 457 produits, 13 notés. Les autres sont des jouets (sans note par principe), des soins dont la base n'est pas détaillée et des aliments complémentaires (sans note par principe). Rien d'anormal. Les fleurs de Bach Velbecia ont bien leurs fleurs traduites, « Urgence » reste inconnu (décision du 21/12 gardée).
+- **Défaut trouvé** : depuis cette séance, Open Pet Food Facts refuse sa recherche par catégorie aux « utilisateurs non identifiés » (page d'erreur « heavy abuse from robots »). La recherche par nom utilisée par l'appli répond toujours normalement, et la lecture de nuit de GitHub a marché à 5 h. Mais si une base refusait un jour la recherche de l'appli, celle-ci aurait affiché « Hors connexion » ou « Vérifiez votre connexion internet » à un téléphone bien connecté. C'est faux.
+- Correction (`src/data/recherche.js`, `src/ui.js`, écrans Recherche et « Selon ses besoins ») : quand une base répond par un refus ou une page d'erreur, l'appli dit « Base de produits indisponible. Une des bases de produits ne répond pas pour le moment. Réessayez dans quelques instants. » S'il y a des résultats du catalogue, des classements ou des fiches déjà vues, ils restent affichés avec une phrase qui le dit. Une vraie coupure de réseau garde « Hors connexion » et « Connexion impossible ».
+### Vérifié
+- 897 tests (3 nouveaux, `test/bases-refusent.test.js` : page d'erreur, refus 403, vraie coupure). Build sans avertissement, vocabulaire conforme, accessibilité sans problème (`npm run a11y`).
+- Captures 390 et 1280 px regardées, avec les bases simulées en refus : résultats avec la phrase d'explication, et message « Base de produits indisponible ». Rien de coupé, pas de débordement.
+- Pas de relecture indépendante complète : message d'erreur seulement, aucun parcours ni fiche touché.
+### Décisions
+- Je ne contourne pas le refus d'Open Pet Food Facts (pas de faux navigateur) : ce serait contraire à leurs règles.
+- À surveiller : si la lecture de nuit des classements (`node scripts/classements.mjs --lire`) est refusée aussi, la dernière liste publiée reste en place (garde-fou existant). Il faudrait alors un compte Open Food Facts au nom de GREENPATTES, que seule Chloé peut créer. Pas besoin pour l'instant.
+- Pas de nouvelle version de la méthode : aucune règle de notation ne change.
+### Prochaine tâche
+- Corrections demandées par Chloé. Sinon, une autre amélioration vérifiée. Phase B seulement après sa validation écrite.
+### À faire par Chloé
+- Rien de nouveau (voir le rapport de fin de phase A du 31/12) : valider l'appli ou noter tes corrections.

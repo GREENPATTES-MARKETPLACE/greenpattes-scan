@@ -5,6 +5,11 @@ export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&a
 // (jamais un mot seul en fin de ligne). Même texte, découpe d'affichage seulement.
 export const mentionHtml = (texte) => { const [a, ...b] = String(texte ?? '').split(' — '); return b.length ? `${esc(a)} — <span class="insecable">${esc(b.join(' — '))}</span>` : esc(a); };
 
+/** Message d'échec d'une liste : le téléphone hors connexion, ou une base de produits qui ne répond pas (01/01, soir). */
+export const messageEchec = (e) => (e?.message === 'base-injoignable'
+  ? '<div class="carte vide-scans"><p><strong>Base de produits indisponible</strong></p><p class="sous">Une des bases de produits ne répond pas pour le moment. Réessayez dans quelques instants.</p></div>'
+  : '<div class="carte vide-scans"><p><strong>Connexion impossible</strong></p><p class="sous">Vérifiez votre connexion internet puis réessayez.</p></div>');
+
 export const icones = {
   maison: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5L12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg>',
   pattes: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><ellipse cx="6.5" cy="10" rx="1.8" ry="2.3"/><ellipse cx="17.5" cy="10" rx="1.8" ry="2.3"/><ellipse cx="9.8" cy="6" rx="1.8" ry="2.3"/><ellipse cx="14.2" cy="6" rx="1.8" ry="2.3"/><path d="M12 12.5c-2.6 0-5.2 3.4-5.2 5.6 0 2 1.9 2.4 3 2 1.4-.5 3-.5 4.4 0 1.1.4 3-.1 3-2 0-2.2-2.6-5.6-5.2-5.6z"/></svg>',

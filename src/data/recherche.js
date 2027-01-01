@@ -64,8 +64,10 @@ async function lireJson(url, delai = 12000) {
   const minuteur = setTimeout(() => ctrl.abort(), delai);
   try {
     const r = await fetch(url, { signal: ctrl.signal, headers: { Accept: 'application/json' } });
-    if (!r.ok) throw new Error(`HTTP ${r.status}`);
-    return await r.json();
+    // 01/01 (soir) : la base a répondu, mais par un refus ou une page d'erreur. Le téléphone est donc connecté :
+    // on ne lui dira pas « Hors connexion » (`repondu`).
+    if (!r.ok) throw Object.assign(new Error(`HTTP ${r.status}`), { repondu: true });
+    try { return await r.json(); } catch { throw Object.assign(new Error('reponse-illisible'), { repondu: true }); }
   } finally { clearTimeout(minuteur); }
 }
 
@@ -182,8 +184,10 @@ export async function rechercher(texte, profil = null, pages = 1) {
   const gp = (await Promise.all(requetes.map((q) => rechercherGreenpattes(q).catch(() => [])))).flat().map((p) => avecCompat(noterProduit(p), p, profil));
   // Hors connexion (aucune base ouverte jointe) : on cherche aussi parmi les fiches déjà consultées sur ce téléphone
   const horsLigne = !ok.length;
+  // Aucune base jointe, mais au moins une a répondu (refus, page d'erreur) : le téléphone est connecté, ce sont les bases qui ne répondent pas
+  const basesRefusent = horsLigne && resultats.some((r) => r.reason?.repondu);
   const locaux = horsLigne ? requetes.flatMap((q) => produitsLocaux(q)).map((p) => avecCompat(noterProduit(p), p, profil)) : [];
-  if (horsLigne && !gp.length && !locaux.length) throw new Error('hors-ligne');
+  if (horsLigne && !gp.length && !locaux.length) throw new Error(basesRefusent ? 'base-injoignable' : 'hors-ligne');
   const releves = (await produitsReleves()).filter((p) => requetes.some((q) => motsPresents(q, `${p.brand} ${p.name} ${p.categories} ${(p.especes || []).join(' ')}`))).map((p) => avecCompat(noterProduit(p), p, profil));
   // Produits notés des classements, déjà préparés : les bases ouvertes n'envoient qu'une page de résultats
   const classes = (await Promise.all(CATEGORIES.map((c) => listePreparee(c.id)))).flatMap((l) => l || []).map(({ p }) => p)
@@ -198,7 +202,7 @@ export async function rechercher(texte, profil = null, pages = 1) {
     .filter((p) => !p.horsAnimal) // savon, livre… : pas un produit pour animal
     .filter((p) => !espece || !p.species || estPour(p, espece))
     .sort((a, b) => (Number.isFinite(b.score) ? b.score : -1) - (Number.isFinite(a.score) ? a.score : -1));
-  return Object.assign(liste, { corrigee: corrigee !== sansAccent(texte) ? corrigee : null, horsLigne, coupee });
+  return Object.assign(liste, { corrigee: corrigee !== sansAccent(texte) ? corrigee : null, horsLigne: horsLigne && !basesRefusent, basesRefusent, coupee });
 }
 
 /** Classement d'une catégorie : produits notés, du meilleur score au moins bon (cache d'une journée). */
@@ -350,7 +354,7 @@ export async function produitsPourBesoin(profil, besoinId) {
       return (d.products || []).filter((p) => p.code && (p.product_name || p.product_name_fr)).map((p) => normalizeOff(p, base));
     }));
     const ok = res.filter((r) => r.status === 'fulfilled');
-    if (!ok.length) throw new Error('hors-ligne');
+    if (!ok.length) throw new Error(res.some((r) => r.reason?.repondu) ? 'base-injoignable' : 'hors-ligne');
     const vus = new Set();
     produits = ok.flatMap((r) => r.value).filter((p) => (vus.has(p.code) ? false : vus.add(p.code)));
     // On ne garde en cache que les produits de l'espèce qui annoncent l'usage (le profil peut changer).
