@@ -14,6 +14,11 @@ export function norm(s) {
     .trim();
 }
 
+// Mots de préparation écrits seuls après une virgule (« séchée », « dessucrée », « getrocknet », « dried »). Outil de lecture du
+// texte, pas une valeur de la méthode : rien n'est noté ici.
+const MOT_PREPARATION = '(?:sech(?:e|ee|es|ees)|deshydrate(?:e|s|es)?|hydrolyse(?:e|s|es)?|dessucre(?:e|s|es)?|concasse(?:e|s|es)?|broye(?:e|s|es)?|moulue?s?|cuite?s?|entiere?s?|pauvres? en cendres|en poudre|getrocknet\\w*|hydrolysiert\\w*|gemahlen\\w*|dried|dehydrated|hydroly[sz]ed|ground|essiccat[aoie]|idrolizzat[aoie]|desidratat[aoie]|secad[oa]s?|deshidratad[oa]s?|hidrolizad[oa]s?|gedroogd|gehydrolyseerd)';
+export const QUALIFICATIF = new RegExp(`^${MOT_PREPARATION}(?:(?:\\s*,\\s*|\\s+(?:et|and|und|e|y|en)\\s+|\\s+)${MOT_PREPARATION})*$`);
+
 export const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 // Mots des règles normalisés une seule fois : ils sont cherchés des milliers de fois (gain de vitesse sur téléphone)
 const normCache = new Map();
@@ -73,7 +78,15 @@ export function splitIngredients(text) {
     if ((ch === ',' || ch === ';') && depth === 0 && !decimal) { out.push(cur); cur = ''; } else cur += ch;
   }
   out.push(cur);
-  return out.map((s) => s.trim().replace(/\.$/, '')).filter(Boolean).map((t) => {
+  // « protéine de volaille, pauvre en cendres, séchée (15%) », « pulpe de betterave séchée, dessucrée » (01/01/2027) :
+  // un morceau fait seulement d'un mot de préparation décrit l'ingrédient d'avant. Il lui est rattaché, avec son pourcentage,
+  // au lieu de devenir un faux ingrédient (« séchée » inconnu, « hydrolysée » compté comme ingrédient animal).
+  const morceaux = [];
+  for (const s of out.map((x) => x.trim().replace(/\.$/, '')).filter(Boolean)) {
+    if (morceaux.length && QUALIFICATIF.test(norm(s).replace(/\([^)]*\)|\[[^\]]*\]/g, ' ').replace(/[\d.,%℅:]+/g, ' ').trim())) morceaux[morceaux.length - 1] += `, ${s}`;
+    else morceaux.push(s);
+  }
+  return morceaux.map((t) => {
     const m = t.match(/(\d+(?:[.,]\d+)?)\s*%/);
     return { text: t, percent: m ? parseFloat(m[1].replace(',', '.')) : undefined };
   });

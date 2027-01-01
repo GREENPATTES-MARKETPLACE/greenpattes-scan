@@ -49,7 +49,7 @@ test('mots croates, portugais et bulgares reconnus, avec le bon sens', () => {
   const attendu = {
     'Piletina': 'viande', 'pileće meso': 'viande', 'Dehidrirana janjetina': 'proteine-animale-seche', 'riža': 'cereale', 'krumpir': 'pomme-terre', 'grašak': 'legumineuse',
     'mrkva': 'legume', 'jetra': 'abats', 'želudac': 'abats', 'losos': 'poisson', 'pileća mast': 'graisse-animale', 'pivski kvasac': 'levure', 'kolagen': 'collagene',
-    'goveđa juha': 'bouillon', 'ljuske jaja': 'calcium', 'triticale': 'cereale',
+    'goveđa juha': 'bouillon', 'ljuske jaja': 'coquille-oeuf', 'triticale': 'cereale',
     'miúdo de ave': 'abats', 'milheto': 'cereale', 'óleo de soja': 'huile-vegetale', 'grão de linhaça': 'lin', 'feijão': 'legumineuse', 'banha refinada': 'graisse-animale',
     'frutoligossacarídeos': 'fos', 'sulfato de glicosamina': 'glucosamine',
   };

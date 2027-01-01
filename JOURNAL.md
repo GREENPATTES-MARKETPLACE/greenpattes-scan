@@ -3515,3 +3515,31 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Corrections demandées par Chloé. Sinon, une autre amélioration vérifiée. Phase B seulement après sa validation écrite.
 ### À faire par Chloé
 - Rien de nouveau (voir le rapport de fin de phase A du 31/12).
+
+## 1er janvier 2027, 16 h 10 (séance programmée de 15 h 47) — Mots de préparation seuls, explications d'ingrédients corrigées (méthode 2.78)
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Pas encore de validation écrite de la phase A : la phase B attend. Une amélioration vérifiée en attendant, comme le prévoit le backlog.
+### Fait
+- Les 505 produits des classements ont déjà été passés en revue deux fois aujourd'hui, et la base française ne donne que 18 fiches de plus. J'ai donc relu 498 fiches chien et chat d'autres pays (importations, étiquettes allemandes, anglaises, italiennes, espagnoles), que l'appli lit aussi au scan.
+- **Découpage de la composition** (`src/scoring/texte.js`) : un morceau fait seulement d'un mot de préparation (« séchée », « dessucrée », « hydrolysée », « getrocknet », « dried »…) reste avec l'ingrédient d'avant. Sur la recette Belcando, « protéine de volaille, pauvre en cendres, séchée (15%) » perdait ses 15 % (partis sur un faux ingrédient « séchée »), et « hydrolysée » devenait un ingrédient animal à part. La fiche passe de 26 à 20 lignes, toutes justes.
+- **Explications fausses corrigées** (visibles aussi sur des fiches françaises des classements) :
+  - coquilles d'œufs : décrites comme de l'œuf qui « apporte des protéines et des graisses ». Nouvelle entrée : du calcium ;
+  - pépins de raisin : décrits comme « un fruit frais ou séché ». Nouvelle entrée : les pépins, pas le fruit (toujours aucune alerte raisin, règle inchangée) ;
+  - caroube : décrite comme « un légume ». Nouvelle entrée : la gousse d'un arbre ;
+  - gomme de caroube (E410) : présentée comme un légume, et « locust bean gum » comme un insecte (« locust » = criquet). C'est maintenant un additif de texture, comme la gomme de guar.
+- **Allergie à l'œuf** : « Eierschalen », « eggshell » donnaient « pas trouvé », alors que « coquilles d'œufs » donnait « Contient de l'œuf ». Aligné (`rules.js`).
+- Mots ajoutés à des entrées existantes : Bohnenmehl, Muskelmagen, Seealgenmehl, algae, Insekten, Barsch, merlu, hake, catfish, pflanzliche Fasern, Dicalciumphosphat, turnip, saskatoon, « semi » (graines), « whole grain » (céréales sans précision), cloruro di sodio / sódico / potásico, fosfato monosodico, solfato di calcio, farro (déjà compté comme blé pour les allergies), psillio, fruttoligosaccaridi, mandioca, carnitina.
+- Méthode **2.78-provisoire**, entrée dans l'historique de la page Méthode.
+### Vérifié
+- Avant / après sur 1 406 fiches (classements et fiches étrangères) : une seule note change, à la hausse (Zignature Catfish, « En cours d'analyse » → 92/100). Aucune ne baisse. 38 fiches ont des lignes de composition plus justes, relues une par une.
+- 888 tests (7 nouveaux, `test/couverture-0101-apres-midi.test.js`, dont « poulet, œufs séchés » qui reste deux ingrédients et « locusts » qui reste un insecte). Un test ajusté : « ljuske jaja » (croate) est maintenant reconnu comme coquille d'œuf, plus précis que « carbonate de calcium ». Build sans avertissement, vocabulaire conforme, accessibilité sans problème (`npm run a11y`).
+- Captures 390 et 1280 px regardées avec les vraies données : Belcando Adult Active (chien allergique à l'œuf) et Leonardo Huhn mit Thunfischfilet (chat allergique à l'œuf, l'alerte apparaît bien). Rien de coupé, pas de débordement, structure de fiche respectée.
+- Pas de relecture indépendante complète : corrections de lecture de la composition, aucun parcours ni écran touché.
+### Décisions
+- Étiquettes en russe laissées de côté : produits quasi absents en France.
+- Fautes de frappe (« mackarel », « lignocellullose », « huile de carthage ») laissées inconnues : on ne devine pas.
+- « nucleotides » et « bone marrow » non ajoutés : une fiche chacun, à reprendre si on les retrouve sur des produits vendus en France.
+- La liste des mots de préparation vit dans `texte.js` : c'est un outil de lecture, pas une valeur de la méthode, rien n'est noté avec.
+### Prochaine tâche
+- Corrections demandées par Chloé. Sinon, une autre amélioration vérifiée. Phase B seulement après sa validation écrite.
+### À faire par Chloé
+- Rien de nouveau (voir le rapport de fin de phase A du 31/12) : valider l'appli ou noter tes corrections.
