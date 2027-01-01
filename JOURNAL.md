@@ -3465,3 +3465,27 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Corrections demandées par Chloé. Phase B seulement après sa validation écrite.
 ### À faire par Chloé
 - Rien de nouveau (voir le rapport de fin de phase A du 31/12).
+
+## 1er janvier 2027, 10 h 15 (séance programmée de 9 h 49) — Ingrédients réels non reconnus (méthode 2.76)
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Pas encore de validation écrite de la phase A : la phase B attend. Comme le prévoit le backlog, une amélioration vérifiée en attendant.
+### Fait
+- Open Pet Food Facts répond de nouveau depuis la session. J'ai relu les bases (505 produits des classements) et listé les ingrédients que l'appli ne reconnaît pas. La plupart sont des étiquettes mal lues (texte illisible) : il est juste de ne pas les noter. Six vrais manques limitaient à tort la note à 74/100 :
+  - « substances miné­rales » écrit avec une césure invisible (copiée d'une mise en page) : la césure et les espaces sans largeur sont retirés à la lecture (`src/scoring/texte.js`) ;
+  - « Oméga 3 », « Oméga 6 » (constituants analytiques) pris pour des noms commerciaux : « omega » ajouté aux exceptions (`rules.js`, `nomCommercialSauf`) ;
+  - titre de rubrique « OLIGO-ÉLÉMENTS » écrit seul, comme « VITAMINES », et « potassium » seul : reconnus (`ingredients.js`) ;
+  - « glycine » : un acide aminé. « lard » en tête de ligne : une graisse animale (déjà compté comme porc pour les allergies).
+- Défaut trouvé en chemin : « chélate de zinc de glycine » ou « chélate de fer d'acides aminés » ajoutait « Acides aminés » aux substances ajoutées. C'est un oligo-élément : ce n'est plus compté comme acide aminé.
+- Méthode **2.76-provisoire**, entrée dans l'historique de la page Méthode.
+### Vérifié
+- Avant / après sur les 505 produits : 7 notes remontent (74 → 91 à 99, dont la pâtée William's et les croquettes Ultima), aucune ne baisse. 7 autres fiches perdent un « Acides aminés » inventé, sans changement de note.
+- 874 tests (7 nouveaux, `test/couverture-0101.test.js`, dont un vrai nom commercial toujours signalé et une vraie DL-méthionine toujours comptée à côté d'un chélate). Build sans avertissement, vocabulaire conforme, accessibilité sans problème (`npm run a11y`).
+- Captures 390 et 1280 px regardées, avec les vraies données cette fois : pâtée William's (96/100) et croquettes Ultima (99/100) avec un chat enregistré. Rien de coupé, pas de débordement.
+- Pas de relecture indépendante complète : petite correction de reconnaissance, aucun parcours ni texte d'écran touché.
+### Décisions
+- « rose 0,03 % » (une recette Lily's Kitchen) laissé inconnu : on ne sait pas s'il s'agit de pétales ou d'autre chose. On ne devine pas.
+- « natural ingredients » laissé inconnu : ce n'est pas un nom d'ingrédient.
+- Le gros fichier principal (191 ko compressés, surtout le moteur de notation) n'est pas découpé pendant la validation : trop de changements au démarrage pour un gain faible, et le service worker le garde en cache.
+### Prochaine tâche
+- Corrections demandées par Chloé. Sinon, une autre amélioration vérifiée. Phase B seulement après sa validation écrite.
+### À faire par Chloé
+- Rien de nouveau (voir le rapport de fin de phase A du 31/12).

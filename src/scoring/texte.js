@@ -8,6 +8,8 @@ export function norm(s) {
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')
     .replace(/[’`]/g, "'")
+    // Césure invisible et espaces sans largeur (« miné\u00ADrales » copié d'une mise en page) : retirées, sinon le mot n'est pas reconnu (01/01/2027)
+    .replace(/[\u00AD\u200B-\u200D\u2060\uFEFF]/g, '')
     .replace(/\s+/g, ' ')
     .trim();
 }
