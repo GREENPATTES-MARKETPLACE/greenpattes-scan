@@ -3489,3 +3489,29 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Corrections demandées par Chloé. Sinon, une autre amélioration vérifiée. Phase B seulement après sa validation écrite.
 ### À faire par Chloé
 - Rien de nouveau (voir le rapport de fin de phase A du 31/12).
+
+## 1er janvier 2027, 13 h 00 (séance programmée de 12 h 49) — Ingrédients encore inconnus, pas d'eau supposée sans repère (méthode 2.77)
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Pas encore de validation écrite de la phase A : la phase B attend. Une amélioration vérifiée en attendant, comme le prévoit le backlog.
+### Fait
+- Relecture des 505 produits des classements (bases ouvertes relues depuis la session). Vrais ingrédients encore inconnus, maintenant reconnus (`src/scoring/ingredients.js`) :
+  - chitosane (une fibre tirée de carapaces de crustacés ou de champignons, sans effet annoncé repris) ;
+  - malt et extrait de malt (céréale). Le malt peut venir du blé : ajouté aux mots de céréale imprécis (`rules.js`), donc un animal allergique au blé reçoit « à vérifier », jamais « pas trouvé » ;
+  - baobab (fruit), « Früchte » et « Saaten » (allemand : fruits, graines), grit pour oiseaux (petits cailloux) ;
+  - proies entières pour reptiles (souris, rats, poussins) et insectes nommés (grillons, criquets, vers de farine, vers à soie). Un poussin compte comme du poulet pour les allergies ;
+  - « vit b1 » (vitamine B) et « huiles graisses » / « huiles de graisses » (faute de frappe de la catégorie légale « Huiles et graisses »).
+- Défaut trouvé en chemin : pour une espèce sans repère publié (reptiles, oiseaux…), quand l'eau n'est pas indiquée, la fiche affichait un calcul « hors eau » sur une eau supposée de 10 %, faux pour des souris congelées. Cela ne comptait pas dans la note, mais c'était une affirmation incertaine. La fiche donne maintenant la valeur de l'étiquette (« Protéines : 19,9 % d'après l'étiquette »). Chien et chat : inchangé.
+- Méthode **2.77-provisoire**, entrée dans l'historique de la page Méthode.
+### Vérifié
+- Avant / après sur les 505 produits : aucune note ne change. Les souris Blijkie reçoivent une note (74/100, plafond habituel « substances ajoutées non indiquées »), elles n'en avaient pas. Une terrine Whiskas affiche « Vitamines : B » en plus.
+- 881 tests (7 nouveaux, `test/couverture-0101-midi.test.js`). Build sans avertissement, vocabulaire conforme, accessibilité sans problème (`npm run a11y`).
+- Captures 390 et 1280 px regardées, avec les vraies données : souris Blijkie (reptile) et croquettes Tonivet (chat). Rien de coupé, pas de débordement, structure de fiche respectée.
+- Pas de relecture indépendante complète : petite correction de reconnaissance, aucun parcours ni écran touché.
+### Décisions
+- « saule 2 % » (friandise rongeur Vadigran) laissé inconnu : l'étiquette ne dit pas si ce sont des branches, des feuilles ou de l'écorce. L'écorce de saule reste reconnue à part.
+- Fautes de frappe des étiquettes (« Petit poids », « Marc de raison », « extrait de thé ver ») laissées inconnues : on ne devine pas.
+- Pas de source citée pour les nouvelles entrées : elles disent seulement ce qu'est l'ingrédient, sans règle pénalisante.
+- Produit fait d'un seul ingrédient sans « 100 % » écrit : règle existante gardée (quantité non indiquée, plafond à 74/100).
+### Prochaine tâche
+- Corrections demandées par Chloé. Sinon, une autre amélioration vérifiée. Phase B seulement après sa validation écrite.
+### À faire par Chloé
+- Rien de nouveau (voir le rapport de fin de phase A du 31/12).

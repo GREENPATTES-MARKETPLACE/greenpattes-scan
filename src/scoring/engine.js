@@ -480,7 +480,11 @@ function scoreNutrition(p, speciesId, max, rules, sources, ctx) {
   for (const k of keys) {
     if (indicatif) {
       sum += 1;
-      notes.push({ type: 'info', text: `${rules.nutrition.nutrientLabels[k]} : ${values[k].toFixed(0)} % hors eau. Il n'existe pas de repère public reconnu pour cette espèce : cela ne compte pas dans la note.` });
+      // 01/01/2027 : eau non déclarée et aucun repère pour l'espèce : pas de calcul « hors eau » sur une quantité d'eau supposée
+      // (des souris congelées ne contiennent pas 10 % d'eau). On donne la valeur de l'étiquette, qui est sûre.
+      const sansCalcul = moist.assumed;
+      if (sansCalcul && !Number.isFinite(p.analysis[k])) continue;
+      notes.push({ type: 'info', text: `${rules.nutrition.nutrientLabels[k]} : ${sansCalcul ? `${fr(p.analysis[k])} % d'après l'étiquette` : `${values[k].toFixed(0)} % hors eau`}. Il n'existe pas de repère public reconnu pour cette espèce : cela ne compte pas dans la note.` });
       continue;
     }
     let s = nutrientScore(values[k], ref[k], rules.nutrition.curve);
@@ -515,9 +519,10 @@ function scoreNutrition(p, speciesId, max, rules, sources, ctx) {
     }
   }
   const infos = (ref.infos || []).filter((k) => values[k] !== undefined).map((k) => `${rules.nutrition.nutrientLabels[k].toLowerCase()} ${values[k].toFixed(0)} %`);
-  if (infos.length) notes.push({ type: 'info', text: `On trouve aussi, hors eau : ${infos.join(', ')}. Cela ne compte pas dans la note, car nos références ne fixent pas de limite.`, source: ref.noteGlucides && values.carbs !== undefined ? src(rules, sources, ref.noteGlucides) : undefined });
-  notes.push({ type: 'info', text: rules.texts.horsEau });
-  if (moist.assumed) notes.push({ type: 'info', text: `La quantité d'eau n'est pas indiquée. Nous avons compté ${moist.value} %, une valeur courante pour ce type d'aliment.` });
+  const sansHorsEau = indicatif && moist.assumed;
+  if (infos.length && !sansHorsEau) notes.push({ type: 'info', text: `On trouve aussi, hors eau : ${infos.join(', ')}. Cela ne compte pas dans la note, car nos références ne fixent pas de limite.`, source: ref.noteGlucides && values.carbs !== undefined ? src(rules, sources, ref.noteGlucides) : undefined });
+  if (!sansHorsEau) notes.push({ type: 'info', text: rules.texts.horsEau });
+  if (moist.assumed && !sansHorsEau) notes.push({ type: 'info', text: `La quantité d'eau n'est pas indiquée. Nous avons compté ${moist.value} %, une valeur courante pour ce type d'aliment.` });
   if (ctx.complementary) notes.push({ type: 'info', text: rules.texts.complementary });
   if (energyIncoherent(p.analysis, rules)) notes.push({ type: 'info', text: fill(rules.texts.energyIgnored, { kcal: fmtKcal(p.analysis.energyKcal) }) });
   if (indicatif) return { evalue: false, points: null, notes };
