@@ -194,7 +194,7 @@ const TOURNESOL_TRANSFORME = ['huile de tournesol', 'huiles de tournesol', 'tour
 const COMPOSANTS_MELANGE = ['granulés', 'granulé', 'extrudés', 'extrudé'];
 
 export default {
-  version: '2.78-provisoire',
+  version: '2.79-provisoire',
   date: '2026-12-30',
   provisional: true,
   provisionalNotice: 'Méthode provisoire, publique et sourcée : elle peut évoluer. Elle ne remplace pas l\'avis d\'un vétérinaire.',
@@ -251,6 +251,7 @@ export default {
     { version: '2.56-provisoire', date: '2026-12-28', note: 'La vitamine E écrite sous son nom chimique (« acétate d\'alpha-tocophéryle ») est reconnue comme une vitamine, et non plus comme un conservateur ou un ingrédient inconnu. La terre de diatomées (kieselguhr, un additif qui fait tenir l\'aliment, EFSA 2025), les « protéines de légumineuses » et les « herbes et épices » sont reconnues. Aucune règle de notation ne change.' },
     { version: '2.55-provisoire', date: '2026-12-28', note: 'Quand l\'étiquette nomme les épaississants, les conservateurs ou les antioxydants après leur rôle (« gélifiant (gomme de guar) »), la fiche ne dit plus « l\'étiquette ne dit pas lesquels ». Un nom inconnu après un rôle (« épaississant (konjac) ») reste affiché comme un ingrédient inconnu, au lieu de disparaître. Carraghénanes, méthylcellulose et gomme de caroube sont aussi lus en norvégien, en anglais et en allemand, ainsi que les produits laitiers et les phosphates de sodium en norvégien. Aucune règle de notation ne change.' },
     { version: '2.69-provisoire', date: '2026-12-30', note: 'Mots espagnols et allemands reconnus dans des entrées existantes : « gelatina » (gélatine), « jarabe de glucosa » (sucre), « aromas » (arôme), « pectina » (pectine), « Citronensäure » (acide citrique). Avant, ils comptaient comme des ingrédients inconnus. Aucune note ne change sur les 669 fiches relues.' },
+    { version: '2.79-provisoire', date: '2027-01-01', note: 'Constituants analytiques en espagnol et en croate mieux lus (« aceites y grasas brutos », « fibras brutas », « materia inorgánica », « Analitički sastav ») : ils ne sont plus pris pour des ingrédients. Ingrédients reconnus : nucléotides, DHA (un oméga 3), polydextrose (une fibre, pas un sucre), mono- et diglycérides d\'acides gras (E471, un additif de texture), baies de genièvre et racine de réglisse (des plantes). Sur les 505 produits des classements, aucune note ne change. Sur 588 autres fiches, trois aliments reçoivent une note grâce à leur analyse enfin lue.' },
     { version: '2.78-provisoire', date: '2027-01-01', note: 'Lecture de la composition corrigée. Un mot de préparation écrit seul après une virgule (« protéine de volaille, pauvre en cendres, séchée (15 %) », « pulpe de betterave séchée, dessucrée ») reste avec son ingrédient et son pourcentage, au lieu de devenir un faux ingrédient. Explications corrigées : les coquilles d\'œufs apportent du calcium (ce n\'était pas de l\'œuf « qui apporte des protéines »), les pépins de raisin ne sont pas le fruit, la caroube est la gousse d\'un arbre, pas un légume. La gomme de caroube (E410) est un additif de texture, pas un légume ni un insecte. Allergie à l\'œuf : les coquilles d\'œufs sont aussi lues en allemand et en anglais. Mots allemands, anglais, italiens et espagnols ajoutés à des entrées existantes (Bohnenmehl, Muskelmagen, Seealgenmehl, Insekten, Barsch, merlu, catfish, pflanzliche Fasern, Dicalciumphosphat, cloruro di sodio, farro, psillio…). Aucune note des classements ne baisse.' },
     { version: '2.77-provisoire', date: '2027-01-01', note: 'Nouveaux ingrédients reconnus : chitosane, malt et extrait de malt, baobab, grit pour oiseaux, proies entières pour reptiles (souris, rats, poussins), insectes nommés (grillons, criquets, vers de farine), « vit B1 », et les mots allemands « Saaten » (graines) et « Früchte » (fruits). Un poussin compte comme du poulet pour les allergies. Le malt pouvant venir du blé, un animal allergique au blé reçoit « à vérifier ». Pour une espèce sans repère publié, quand l\'eau n\'est pas indiquée, la fiche donne les protéines et les graisses de l\'étiquette, sans calcul sur une quantité d\'eau supposée. Sur les 505 produits des classements, 1 produit reçoit une note (il n\'en avait pas), aucune note ne change.' },
     { version: '2.76-provisoire', date: '2027-01-01', note: 'Des ingrédients bien réels n\'étaient pas reconnus, ce qui limitait la note à 74/100 : « substances minérales » écrit avec une césure invisible, le titre « oligo-éléments », « potassium » écrit seul, la glycine (un acide aminé) et le lard (une graisse de porc). « Oméga 3 » et « Oméga 6 » ne sont plus pris pour des noms commerciaux : ce sont des constituants analytiques. La glycine ou les acides aminés d\'un chélate (« chélate de zinc de glycine ») ne sont plus comptés comme des acides aminés ajoutés : c\'est un oligo-élément. Sur les 505 produits des classements, 7 notes remontent, aucune ne baisse.' },
@@ -505,13 +506,13 @@ export default {
   // Lecture des constituants analytiques imprimés dans le texte de composition (src/scoring/lecture-analyse.js).
   // Motifs comparés au texte en minuscules sans accents. Ce n'est pas une règle de note : seulement la lecture de l'étiquette.
   lectureAnalyse: {
-    intitules: 'constituants?(?: analytiques?)?|guaranteed analysis|composants? analytiques?|analytiques|analytical (?:constituents?|compounds?|components?)|analytische (?:bestanddelen|bestandteile)|componenti analitici|componentes analiticos|constituintes analiticos',
+    intitules: 'constituants?(?: analytiques?)?|guaranteed analysis|composants? analytiques?|analytiques|analytical (?:constituents?|compounds?|components?)|analytische (?:bestanddelen|bestandteile)|componenti analitici|componentes analiticos|constituintes analiticos|analiticki sastav',
     libelles: {
-      protein: 'proteines?|proteins?|proteina|eiwit|rohprotein',
-      fat: 'matieres? grasses?|graisses? brutes?|lipides|fat|rohfett|ruw vet|grassi|grasa|gordura',
-      fiber: 'cellulose|fibres?(?: alimentaires)?|fibers?|rohfaser|ruwe celstof|fibra',
-      ash: 'cendres?|matieres? (?:minerales?|inorganiques?)|ash|inorganic matter|rohasche|ruwe as|ceneri|cenizas?|cinza',
-      moisture: 'humidite|moisture|feuchtigkeit|vocht|umidita|humedad|umidade',
+      protein: 'proteines?|proteins?|proteinas?|eiwit|rohprotein|(?:sir\\. |sirove )?bjelancevine',
+      fat: 'matieres? grasses?|graisses? brutes?|lipides|fat|rohfett|ruw vet|grassi|(?:aceites y )?grasas?(?: brut[ao]s)?|gordura|(?:sir\\. |sirove )?masti',
+      fiber: 'cellulose|fibres?(?: alimentaires)?|fibers?|rohfaser|ruwe celstof|fibras?(?: brutas?)?|(?:sir\\. |sirova )?vlaknina',
+      ash: 'cendres?|matieres? (?:minerales?|inorganiques?)|ash|inorganic matter|rohasche|ruwe as|ceneri|cenizas?|cinza|materia inorganica|(?:sir\\. |sirovi )?pepeo',
+      moisture: 'humidite|moisture|feuchtigkeit|vocht|umidita|humedad|umidade|udio vode|vlaga',
     },
     // Origine nommée entre le libellé et la valeur (« protéines végétales … 5 % ») : c'est un ingrédient, pas un constituant
     origines: 'vegetales?|animales?|lait|poissons?|volailles?|poulet|hydrolysees?|deshydratees?',

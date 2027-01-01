@@ -3543,3 +3543,25 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Corrections demandées par Chloé. Sinon, une autre amélioration vérifiée. Phase B seulement après sa validation écrite.
 ### À faire par Chloé
 - Rien de nouveau (voir le rapport de fin de phase A du 31/12) : valider l'appli ou noter tes corrections.
+
+## 1er janvier 2027, 19 h 25 (séance programmée de 18 h 49) — Analyses en espagnol et en croate, ingrédients anglais (méthode 2.79)
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Pas encore de validation écrite de la phase A : la phase B attend. Une amélioration vérifiée en attendant, comme le prévoit le backlog.
+### Fait
+- Contrôle de santé d'abord : 888 tests, build sans avertissement, vocabulaire conforme, dernier déploiement GitHub Pages réussi.
+- Relecture de 588 fiches Open Pet Food Facts pas encore vues (pages 6 à 10 des chiens et chats les plus scannés dans le monde, et 88 aliments pour lapins, rongeurs, oiseaux et poissons). Presque tous les mots inconnus sont des étiquettes mal lues ou en russe et ukrainien (laissées de côté, comme décidé ce matin).
+- **Constituants analytiques en espagnol** (`rules.js`, `lectureAnalyse`) : « aceites y grasas brutos », « fibras brutas » et « materia inorgánica » n'étaient pas reconnus (seul le singulier « grasa » l'était). Tout le bloc « COMPONENTES ANALÍTICOS » devenait des ingrédients inconnus (« humedad », « calcio », « fósforo »…) et la fiche n'avait pas de note.
+- **Constituants analytiques en croate** : « Analitički sastav », « bjelančevine », « masti », « vlaknina », « pepeo », « udio vode » reconnus.
+- **Ingrédients reconnus** (`ingredients.js`), en disant seulement ce qu'ils sont : nucléotides, DHA (un acide gras oméga 3), polydextrose (une fibre), mono- et diglycérides d'acides gras (E471, additif de texture, registre européen des additifs), baies de genièvre et racine de réglisse (plantes, comme les autres plantes de la liste).
+- Méthode **2.79-provisoire**, entrée dans l'historique de la page Méthode.
+### Vérifié
+- Avant / après sur les 505 produits des classements : aucune note ne change. Sur les 588 fiches relues, trois aliments sans note en reçoivent une, avec des valeurs identiques à l'étiquette : Feral Cats (74/100, plafond « ingrédient inconnu » pour « prebióticos »), une friandise croate au poulet (61/100), une pâtée vendue en Roumanie et Croatie (74/100).
+- 894 tests (6 nouveaux, `test/couverture-0101-soir.test.js`, dont « proteínas vegetales 10 % » qui reste un ingrédient). Build sans avertissement, vocabulaire conforme, accessibilité sans problème (`npm run a11y`).
+- Captures 390 et 1280 px regardées, avec les vraies données : Feral Cats súper premium et Earthborn Wild Sea Catch. Rien de coupé, pas de débordement, structure de fiche respectée.
+- Pas de relecture indépendante complète : petite correction de lecture, aucun parcours ni écran touché.
+### Décisions
+- Polydextrose : le 25/12, il était laissé inconnu pour ne plus être compté comme du sucre. Il est maintenant reconnu comme une fibre (toujours jamais comme un sucre). Le test du 25/12 est adapté dans ce sens.
+- « prebióticos », « ingredientes naturales » et les extraits de fermentation (Aspergillus, Trichoderma) laissés inconnus : ce ne sont pas des noms d'ingrédients précis.
+### Prochaine tâche
+- Corrections demandées par Chloé. Sinon, une autre amélioration vérifiée. Phase B seulement après sa validation écrite.
+### À faire par Chloé
+- Rien de nouveau (voir le rapport de fin de phase A du 31/12) : valider l'appli ou noter tes corrections.

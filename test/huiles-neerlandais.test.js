@@ -35,6 +35,7 @@ test('allergie au poulet : « kippenvet » reste signalé', () => {
 });
 
 test('« polydextrose » n\'est pas un sucre, « dextrose » en reste un', () => {
-  assert.equal(ligne('chicken, rice, polydextrose', 'polydextrose', 'en').reconnu, false);
+  // 01/01/2027 soir : reconnu comme une fibre (E1200), jamais comme un sucre
+  assert.equal(ligne('chicken, rice, polydextrose', 'polydextrose', 'en').groupe, 'fibre');
   assert.equal(ligne('chicken, rice, dextrose', 'dextrose', 'en').id, 'sucre');
 });
