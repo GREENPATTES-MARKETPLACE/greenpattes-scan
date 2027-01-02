@@ -3725,3 +3725,24 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Corrections demandées par Chloé. Sinon, une autre amélioration vérifiée. Phase B seulement après sa validation écrite.
 ### À faire par Chloé
 - Rien de nouveau (voir le rapport de fin de phase A du 31/12) : valider l'appli ou noter tes corrections.
+
+## 2 janvier 2027, 19 h 40 (séance programmée de 18 h 49) — Nourriture pour poissons et tortues : petits animaux d'eau reconnus (méthode 2.85)
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Pas encore de validation écrite de la phase A : la phase B attend. Une amélioration vérifiée en attendant, comme le prévoit le backlog.
+### Fait
+- Contrôle de santé d'abord : 924 tests, build sans avertissement (après `npm ci`, les dépendances manquaient dans cette copie), vocabulaire conforme, cinq derniers déploiements GitHub Pages réussis.
+- Relecture de 335 produits vendus en France sur Open Pet Food Facts, au-delà des 300 plus scannés relus à 15 h 49, et de 37 produits pour poissons et tortues. Les mots inconnus restants sont presque tous des morceaux d'étiquette mal lus par la photo.
+- **Défaut trouvé** : un aliment pour poissons rouges fait d'un seul ingrédient (« Daphnies. », Carrefour, 3609231842778) affichait un ingrédient inconnu. Même chose pour les gammares, artémias, mysis et tubifex, courants dans la nourriture pour poissons et tortues.
+- Correction (`ingredients.js`) : nouvelle entrée « Petits animaux d'eau » (daphnies, gammares, artémias, mysis, tubifex, en français, anglais et latin), rangée en produit animal : « De petits animaux d'eau, souvent séchés ou congelés… Apporte des protéines. » Vers de vase, larves de chironomes et « bloodworms » rangés avec les insectes (ce sont des larves d'insectes). Définition seulement, aucune règle ni point.
+- Méthode **2.85-provisoire**, entrée dans `versions.js`.
+### Vérifié
+- Avant / après sur les 370 fiches relues : aucune note ne change.
+- 929 tests (5 nouveaux, `test/petits-animaux-eau.test.js`, dont l'armoise « artemisia » pas prise pour des artémias et l'absence d'effet annoncé dans le texte). Build sans avertissement, vocabulaire conforme.
+- Captures 390 et 1280 px de la fiche « Goldfish » (Daphnies) : l'ingrédient est reconnu (« 1 produit animal », « Apporte des protéines »), « Pas de note » car les taux manquent. Rien de coupé, pas de débordement, structure de fiche respectée.
+- Pas de relecture indépendante complète : petite correction de lecture, aucun parcours ni écran touché.
+### Décisions
+- Pas de source réglementaire citée pour cette entrée : la page EUR-Lex du catalogue européen (règlement (UE) n° 68/2013) n'a pas pu être lue depuis cette séance. Le texte se limite donc à dire ce que sont ces animaux, sans renvoi à une règle, comme pour le vinaigre. À compléter quand la page sera lisible.
+- Les fiches de ces produits restent « Pas de note » quand les taux de protéines et de graisses manquent : c'est le cas de la plupart.
+### Prochaine tâche
+- Corrections demandées par Chloé. Sinon, une autre amélioration vérifiée. Phase B seulement après sa validation écrite.
+### À faire par Chloé
+- Rien de nouveau (voir le rapport de fin de phase A du 31/12) : valider l'appli ou noter tes corrections.
