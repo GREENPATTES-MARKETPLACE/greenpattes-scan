@@ -304,9 +304,22 @@ export function compositionEstUneAnalyse(p, rules = defaultRules) {
   return Boolean(premier) && hasAny(premier, rules.analyseAuLieuIngredients || []);
 }
 
+/** Bac à litière, sacs, pelle, tapis : un accessoire. Vrai si le nom, une fois ces mots retirés, ne parle plus de litière. */
+export function accessoireLitiere(p, rules = defaultRules) {
+  const A = rules.accessoiresLitiere;
+  if (!A) return false;
+  const nom = norm(p.name || ''); // sans la marque (« World's Best Cat Litter »)
+  const parNom = hasAny(nom, A.words);
+  const parTag = (p.categoriesTags || []).some((t) => A.tagParts.some((x) => t.includes(x)));
+  if (!parNom && !parTag) return false;
+  const reste = A.words.reduce((t, w) => removeWord(t, w), nom);
+  return !hasAny(reste, rules.familyWords.litieres);
+}
+
 export function detectFamily(p, rules = defaultRules) {
   if (hasAny(p._name, rules.outils || [])) return 'jouets';
   if (p.family && rules.families[p.family]) return p.family;
+  if (accessoireLitiere(p, rules)) return 'jouets';
   const tags = new Set(p.categoriesTags || []);
   for (const [fam, list] of Object.entries(rules.familyTags)) if (list.some((t) => tags.has(t))) return fam;
   // Rangé avec des aliments (« dry-food-for-dogs »), ou fiche de la base des aliments : une étiquette vague (« accessories-and-supplies »,

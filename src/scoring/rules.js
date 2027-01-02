@@ -194,7 +194,7 @@ const TOURNESOL_TRANSFORME = ['huile de tournesol', 'huiles de tournesol', 'tour
 const COMPOSANTS_MELANGE = ['granulés', 'granulé', 'extrudés', 'extrudé'];
 
 export default {
-  version: '2.80-provisoire',
+  version: '2.81-provisoire',
   date: '2027-01-02', // date de la version : prise dans versions.js sur la page Méthode
   provisional: true,
   provisionalNotice: 'Méthode provisoire, publique et sourcée : elle peut évoluer. Elle ne remplace pas l\'avis d\'un vétérinaire.',
@@ -223,6 +223,12 @@ export default {
   caps: { toxic: 10, banned: 24, doseInconnue: 49, sousMinimum: 74 }, // doseInconnue : huile essentielle déconseillée par le PDSA, qui juge le risque faible en très petite quantité
   // Outils (tire-tique) rangés avec les antiparasitaires ou les soins : ce sont des accessoires
   outils: ['tire-tique', 'tire-tiques', 'tire tique', 'tire tiques', 'tick twister', 'crochet à tiques'],
+  // Accessoires de la litière (bac, sacs, pelle, tapis) : des accessoires, pas une litière (02/01/2027). Reconnus par le nom, ou par une
+  // catégorie (« en:cat-litter-boxes ») quand le nom, sans ces mots, ne parle plus de litière. « Litière pour bac à litière » reste une litière.
+  accessoiresLitiere: {
+    words: ['bac à litière', 'bacs à litière', 'bac litière', 'maison de toilette', 'toilette pour chat', 'toilettes pour chat', 'sac pour bac', 'sacs pour bac', 'sachet bac', 'sachets bac', 'sachet pour bac', 'sachets pour bac', 'pelle à litière', 'pelle litière', 'tapis de litière', 'tapis pour litière', 'tapis litière', 'litter box', 'litter boxes', 'litter pan', 'litter pans', 'litter tray', 'litter trays', 'litter scoop', 'litter mat', 'litter liner', 'litter liners', 'katzentoilette', 'katzenklo', 'streuschaufel', 'kattenbak', 'bandeja sanitaria'],
+    tagParts: ['litter-box', 'litter-pan', 'litter-tray', 'litter-scoop', 'litter-mat', 'litter-liner'],
+  },
   // Alternatives proposées quand le produit scanné ne convient pas : note minimale
   // Recette sans ingrédient d'origine animale lu (tous les ingrédients reconnus) : les produits proposés à la place doivent l'être aussi,
   // sinon une pâtée végétale se voit proposer des pâtées à la viande. Ne sert qu'à choisir les produits comparables, jamais à noter.

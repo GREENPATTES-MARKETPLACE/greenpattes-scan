@@ -3617,3 +3617,25 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Corrections demandées par Chloé. Sinon, une autre amélioration vérifiée. Phase B seulement après sa validation écrite.
 ### À faire par Chloé
 - Rien de nouveau (voir le rapport de fin de phase A du 31/12) : valider l'appli ou noter tes corrections.
+
+## 2 janvier 2027, 4 h 15 (séance programmée de 3 h 49) — Bac à litière et sacs pour bac rangés avec les accessoires (méthode 2.81)
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Pas encore de validation écrite de la phase A : la phase B attend. Une amélioration vérifiée en attendant, comme le prévoit le backlog.
+### Fait
+- Contrôle de santé d'abord : 901 tests, build sans avertissement, vocabulaire conforme, cinq derniers déploiements GitHub Pages réussis.
+- Relecture d'une centaine de fiches Open Products Facts d'accessoires et de soins (litières, jouets, colliers, shampoings, gamelles, bacs).
+- **Défaut trouvé** : un bac à litière (« Cat Litter Pan », 0079441004007, catégorie « Cat Litter Boxes ») et des sacs pour bac (« 10 sachet bac à litière », 3250391428946) étaient pris pour des litières. La fiche disait « En cours d'analyse » faute de matière de litière, avec l'invitation à ajouter le produit, et ils étaient traités comme des litières.
+- Correction (`rules.js`, `accessoiresLitiere`, et `engine.js`, `accessoireLitiere`) : bac, maison de toilette, sacs ou sachets pour bac, pelle et tapis de litière (en français, anglais, allemand, néerlandais, espagnol) sont des accessoires : « Pas de note », matières expliquées, comme les autres accessoires. Reconnus par le nom du produit (sans la marque) ou par la catégorie. Si le nom parle encore de litière une fois ces mots retirés (« Litière agglomérante pour bac à litière »), c'est toujours une litière.
+- Méthode **2.81-provisoire**, entrée dans `versions.js`.
+### Vérifié
+- Avant / après sur les fiches relues : seuls ces deux produits changent de famille. Aucune note ne change (ils n'en avaient pas).
+- 905 tests (4 nouveaux, `test/accessoires-litiere.test.js` : bac, sacs, litière qui parle du bac, marque « World's Best Cat Litter », classement des litières). Build sans avertissement, vocabulaire conforme, accessibilité sans problème (`npm run a11y`).
+- Captures 390 et 1280 px regardées avec les vraies données : les deux fiches affichent « Pas de note », l'onglet « Matières » et les mentions. Rien de coupé, pas de débordement.
+- Pas de relecture indépendante complète : petite correction de rangement, aucun parcours ni écran touché.
+### Décisions
+- « Cat Litter Packaging » (Tesco) laissé en litière : c'est l'emballage d'une litière, la fiche décrit la litière.
+- Pas de purge des copies locales des classements et alternatives : un accessoire n'a jamais de note, il n'y entrait donc pas.
+- Les données publiées (classements, catalogue) ne sont toujours pas lisibles depuis cette séance (accès réseau au site déployé refusé ici). Vérification sur les bases ouvertes.
+### Prochaine tâche
+- Corrections demandées par Chloé. Sinon, une autre amélioration vérifiée. Phase B seulement après sa validation écrite.
+### À faire par Chloé
+- Rien de nouveau (voir le rapport de fin de phase A du 31/12) : valider l'appli ou noter tes corrections.
