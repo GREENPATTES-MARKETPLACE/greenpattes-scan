@@ -194,7 +194,7 @@ const TOURNESOL_TRANSFORME = ['huile de tournesol', 'huiles de tournesol', 'tour
 const COMPOSANTS_MELANGE = ['granulés', 'granulé', 'extrudés', 'extrudé'];
 
 export default {
-  version: '2.82-provisoire',
+  version: '2.83-provisoire',
   date: '2027-01-02', // date de la version : prise dans versions.js sur la page Méthode
   provisional: true,
   provisionalNotice: 'Méthode provisoire, publique et sourcée : elle peut évoluer. Elle ne remplace pas l\'avis d\'un vétérinaire.',

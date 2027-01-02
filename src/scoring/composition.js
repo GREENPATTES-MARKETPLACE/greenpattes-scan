@@ -112,6 +112,8 @@ function lireAdditifs(p, texteAdditifs, texteCompo) {
   const nommes = (f, id) => trouves.some((a) => a.famille === f && !a.anonyme && a.id !== id);
   const liste = trouves.filter((a) => !(a.anonyme && ((a.id === 'antioxydants' && ['bha', 'bht', 'gallate', 'tocopherols', 'romarin-add', 'ascorbique'].some((x) => ids.has(x)))
     || (a.id === 'conservateurs' && ['sorbate', 'benzoate', 'nitrite'].some((x) => ids.has(x)))
+    // 02/01/2027 : « Émulsifiants : lécithine de soja » ou « lécithine (émulsifiant) » : l'étiquette dit lequel
+    || (a.id === 'emulsifiants' && ['lecithine', 'mono-diglycerides'].some((x) => ids.has(x)))
     // 30/12 : titre suivi de noms (« Conservateurs et antioxygènes : extrait de tocophérol, extrait de romarin ») : l'étiquette dit lesquels
     || (['conservateurs', 'antioxydants'].includes(a.id) && TITRE_CONSERVATION.test(propre) && nommes('conservation', a.id))
     || (a.id === 'colorants' && ['dioxyde-titane', 'tartrazine', 'e110', 'e124', 'e129', 'oxydes-fer', 'colorants-nommes'].some((x) => ids.has(x)) && nommes('sensoriel', a.id)))));

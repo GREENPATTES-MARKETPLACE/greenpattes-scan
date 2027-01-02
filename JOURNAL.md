@@ -3661,3 +3661,25 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Corrections demandées par Chloé. Sinon, une autre amélioration vérifiée. Phase B seulement après sa validation écrite.
 ### À faire par Chloé
 - Rien de nouveau (voir le rapport de fin de phase A du 31/12) : valider l'appli ou noter tes corrections.
+
+## 2 janvier 2027, 10 h 25 (séance programmée de 9 h 49) — Émulsifiants non nommés et ingrédients d'Europe du Nord et du Portugal (méthode 2.83)
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Pas encore de validation écrite de la phase A : la phase B attend. Une amélioration vérifiée en attendant, comme le prévoit le backlog.
+### Fait
+- Contrôle de santé d'abord : 911 tests, build sans avertissement, vocabulaire conforme, cinq derniers déploiements GitHub Pages réussis (dont le commit de 6 h 57).
+- Relecture de 1 491 fiches Open Pet Food Facts modifiées le plus récemment (300 par pays : Royaume-Uni, Belgique, Pays-Bas, Pologne, Portugal). La lecture est déjà très bonne : 39 fiches sur 1 491 gardent un mot inconnu, presque toujours un morceau d'étiquette mal lu par la photo (« kcal 84/100g », « input by hadi »).
+- **« émulsifiants » écrit sans nom** (« emulsifiers », « Emulgatoren », « emulsionantes », « emulsionanti ») : c'était un ingrédient inconnu. C'est maintenant une substance ajoutée non détaillée, « Pour la texture », comme les épaississants : « Aident l'eau et les graisses à se mélanger. L'étiquette ne dit pas lesquels, et c'est autorisé : vous pouvez le demander au fabricant. » Si l'étiquette les nomme (« Émulsifiants : lécithine de soja », « lécithine (émulsifiant) »), seul le nom précis reste (`composition.js`).
+- **Reconnus dans des entrées existantes** (`ingredients.js`) : « herbs » et « mixed herbs » (herbes non détaillées), chicorée en allemand (« Chicoréwurzel ») et en espagnol (« achicoria »), basilic (« albahaca ») et ortie (« ortiga ») en espagnol, églantier (« rosa mosqueta », rangé en fruit comme « cynorhodon »), « Maisschrot » (maïs concassé).
+- Méthode **2.83-provisoire**, entrée dans `versions.js`.
+### Vérifié
+- Avant / après sur les 1 491 fiches : 5 fiches perdent des ingrédients inconnus (James Wellbeloved, deux Naturo, Purina One Bifensis, Smectite Easypill). Aucune note ne change.
+- 916 tests (5 nouveaux, `test/couverture-0201-matin.test.js`, dont l'absence d'effet annoncé dans le nouveau texte). Build sans avertissement, vocabulaire conforme.
+- Captures 390 et 1280 px regardées avec les vraies données et un chien enregistré : Smectite Easypill (lécithine affichée seule, pas de doublon « Émulsifiants ») et Naturo (74/100, inchangé). Rien de coupé, pas de débordement, structure de fiche respectée.
+- Pas de relecture indépendante complète : petite correction de lecture, aucun parcours ni écran touché.
+### Décisions
+- « maçã » (pomme en portugais) laissé inconnu : sans accents, le mot devient « maca », qui est aussi une racine du Pérou. Je ne peux pas les distinguer de façon sûre.
+- « Natural ingredients » laissé inconnu. Dans certaines listes c'est un renvoi en bas de page, dans d'autres (Vitakraft, Nordic Waters) un vrai élément trop vague. L'étoile du renvoi est retirée avant la lecture, donc impossible de les séparer sans risque : mieux vaut « on ne sait pas ».
+- Laissés de côté : « inositol » (pas de source vérifiée sur son statut pour les animaux, et la fiche était une boisson pour humains), « Autolysat » seul (on ne sait pas de quoi), « sauce végétarienne » (vague), fautes de lecture.
+### Prochaine tâche
+- Corrections demandées par Chloé. Sinon, une autre amélioration vérifiée. Phase B seulement après sa validation écrite.
+### À faire par Chloé
+- Rien de nouveau (voir le rapport de fin de phase A du 31/12) : valider l'appli ou noter tes corrections.
