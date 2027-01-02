@@ -552,6 +552,20 @@ export function especesResultats(liste) {
     .map(([id, k]) => ({ id, libelle: rules.species[id].label, n: k }));
 }
 /**
+ * Avec un animal enregistré (et une requête qui ne nomme pas d'espèce) : les produits annoncés pour son espèce d'abord,
+ * puis ceux dont l'espèce n'est pas lue sur l'étiquette, puis ceux des autres espèces. Chaque groupe garde l'ordre par note.
+ * Même règle pour toutes les marques. Renvoie la liste telle quelle (même objet) s'il n'y a rien à déplacer.
+ */
+export function ordrePourAnimal(liste, profil, requete = '') {
+  const sp = profil?.species;
+  if (!sp || !rules.species[sp] || especeDeRequete(requete)) return liste;
+  const groupe = (p) => (estPour(p, sp) ? 0 : (p.species ? 2 : 1));
+  if (!liste.some((p) => groupe(p) === 0) || !liste.some((p) => groupe(p) === 2)) return liste;
+  const ordonnee = liste.map((p, i) => [p, i]).sort((a, b) => groupe(a[0]) - groupe(b[0]) || a[1] - b[1]).map(([p]) => p);
+  if (ordonnee.every((p, i) => p === liste[i])) return liste;
+  return Object.assign(ordonnee, { corrigee: liste.corrigee, horsLigne: liste.horsLigne, basesRefusent: liste.basesRefusent, coupee: liste.coupee, pourAnimal: true });
+}
+/**
  * Filtre choisi par l'utilisateur : espèce reconnue sur l'étiquette (les produits d'espèce inconnue restent sous « Toutes »)
  * et/ou seulement les produits notés. L'ordre (par score) et les notes ne changent jamais.
  */

@@ -3683,3 +3683,22 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Corrections demandées par Chloé. Sinon, une autre amélioration vérifiée. Phase B seulement après sa validation écrite.
 ### À faire par Chloé
 - Rien de nouveau (voir le rapport de fin de phase A du 31/12) : valider l'appli ou noter tes corrections.
+
+## 2 janvier 2027, 13 h 20 (séance programmée de 12 h 49) — Recherche : les produits pour l'animal enregistré d'abord
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Pas encore de validation écrite de la phase A : la phase B attend. Une amélioration vérifiée en attendant, comme le prévoit le backlog.
+### Fait
+- Contrôle de santé d'abord : 916 tests, build sans avertissement, vocabulaire conforme, trois derniers déploiements GitHub Pages réussis.
+- Relecture visuelle des écrans secondaires en 390 et 1280 px (accueil, compte, Premium, classements, aide, fabricants, vétérinaires, animaux, besoins, rappels, favoris, photo, CGV, recherche). Rien de coupé, pas de débordement.
+- **Défaut trouvé** : avec un chien enregistré, la recherche « croquettes » affichait d'abord 18 produits pour chat, tous marqués « Attention pour Rex ». Les 4 produits pour chien n'arrivaient qu'en bas de la liste.
+- Correction (`src/data/recherche.js`, `ordrePourAnimal`) : quand un animal est enregistré et que la recherche ne nomme pas d'espèce, les produits annoncés pour son espèce passent d'abord (y compris « chien et chat »), puis ceux dont l'espèce n'est pas lue sur l'étiquette, puis ceux des autres espèces. Dans chaque groupe, l'ordre reste celui des notes. Une phrase l'explique sous les filtres : « Produits pour Rex en premier, puis les autres. Dans chaque groupe, du mieux noté au moins bien noté. »
+### Vérifié
+- 919 tests (3 nouveaux, `test/recherche-ordre-animal.test.js` : ordre des groupes, notes jamais modifiées, rien ne bouge sans animal ou quand la requête nomme une espèce, filtres qui gardent l'ordre). Build sans avertissement, vocabulaire conforme.
+- Captures 390 et 1280 px avec les vraies données et un chien enregistré : « croquettes » (produits pour chien en tête, phrase lisible) et « croquettes chat » (inchangé, pas de phrase). Rien de coupé, pas de débordement.
+- Pas de relecture indépendante complète : petite correction d'ordre, aucun parcours touché.
+### Décisions
+- Ordre neutre envers les marques : la même règle vaut pour tous les produits, GREENPATTES compris. Aucune note ne change.
+- Les produits des autres espèces restent visibles (pas de filtre imposé) : le propriétaire peut chercher pour un autre animal.
+### Prochaine tâche
+- Corrections demandées par Chloé. Sinon, une autre amélioration vérifiée. Phase B seulement après sa validation écrite.
+### À faire par Chloé
+- Rien de nouveau (voir le rapport de fin de phase A du 31/12) : valider l'appli ou noter tes corrections.
