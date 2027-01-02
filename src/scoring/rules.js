@@ -194,7 +194,7 @@ const TOURNESOL_TRANSFORME = ['huile de tournesol', 'huiles de tournesol', 'tour
 const COMPOSANTS_MELANGE = ['granulés', 'granulé', 'extrudés', 'extrudé'];
 
 export default {
-  version: '2.83-provisoire',
+  version: '2.84-provisoire',
   date: '2027-01-02', // date de la version : prise dans versions.js sur la page Méthode
   provisional: true,
   provisionalNotice: 'Méthode provisoire, publique et sourcée : elle peut évoluer. Elle ne remplace pas l\'avis d\'un vétérinaire.',
@@ -467,15 +467,18 @@ export default {
   prefixesEspeceSauf: ['hundert', 'hunderass', 'katzenzung', 'katzenaug', 'kattenoog', 'kattentong'],
   motsEspeceFaibles: ['lapin', 'lapins', 'rabbit', 'rabbits', 'cheval', 'chevaux', 'horse', 'horses', 'poule', 'poules', 'souris', 'rat', 'rats', 'cane', 'kot', 'psy'],
   gammesEspece: {
-    chat: ['whiskas', 'sheba', 'felix', 'catisfactions', 'kitekat', 'dreamies', 'coshida', 'leonardo', 'gourmet perle', 'gourmet gold',
+    // Fido, Adventuros, Dogmio (chien), Carny (Animonda, chat), Cuni (Versele-Laga, lapin) : gammes vérifiées une par une
+    // sur Open Pet Food Facts le 02/01/2027 (aucune fiche d'une autre espèce). Canaillou écarté : la marque fait aussi du chat
+    chat: ['whiskas', 'sheba', 'felix', 'catisfactions', 'kitekat', 'dreamies', 'coshida', 'leonardo', 'gourmet perle', 'gourmet gold', 'carny',
       // Races de chat (gammes « race » des fabricants : « Royal Canin Maine Coon »)
       'maine coon', 'persan', 'persian', 'british shorthair', 'sacré de birmanie', 'ragdoll', 'sphynx', 'siamois', 'norvégien'],
-    chien: ['pedigree', 'frolic', 'cesar', 'rinti', 'belcando', 'dentastix',
+    chien: ['pedigree', 'frolic', 'cesar', 'rinti', 'belcando', 'dentastix', 'fido', 'adventuros', 'dogmio',
       // Tailles de race : on ne parle de « petite race » que pour les chiens (22/12, « Senior petites races »)
       'petite race', 'petites races', 'moyenne race', 'moyennes races', 'grande race', 'grandes races', 'small breed', 'medium breed', 'large breed', 'giant breed',
       // Races de chien (gammes « race » des fabricants : « Royal Canin Pomeranian »)
       'pomeranian', 'poméranien', 'labrador', 'golden retriever', 'yorkshire', 'chihuahua', 'berger allemand', 'german shepherd', 'jack russell', 'bouledogue', 'bulldog',
       'teckel', 'dachshund', 'shih tzu', 'cavalier king charles', 'west highland', 'westie', 'carlin', 'beagle', 'rottweiler', 'caniche', 'poodle', 'bichon', 'cocker', 'épagneul'],
+    lapin: ['cuni'],
   },
   lisibilite: {
     partFragments: 0.35, // part maximale de fragments (mots de 1-2 lettres inconnus, mots sans voyelle)

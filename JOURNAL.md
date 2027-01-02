@@ -3702,3 +3702,26 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Corrections demandées par Chloé. Sinon, une autre amélioration vérifiée. Phase B seulement après sa validation écrite.
 ### À faire par Chloé
 - Rien de nouveau (voir le rapport de fin de phase A du 31/12) : valider l'appli ou noter tes corrections.
+
+## 2 janvier 2027, 16 h 20 (séance programmée de 15 h 49) — Espèce reconnue par la gamme : Fido, Adventuros, Dogmio, Carny, Cuni (méthode 2.84)
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Pas encore de validation écrite de la phase A : la phase B attend. Une amélioration vérifiée en attendant, comme le prévoit le backlog.
+### Fait
+- Contrôle de santé d'abord : 919 tests, build sans avertissement, vocabulaire conforme, cinq derniers déploiements GitHub Pages réussis.
+- Relecture des 300 produits les plus scannés en France sur Open Pet Food Facts (ceux que les utilisateurs verront le plus). 42 ont une note, 258 sont « Pas de note ». Ce n'est pas un défaut de l'appli : la liste des ingrédients manque (206), les taux de protéines et de graisses manquent (181), ou les chiffres sont impossibles (27, par exemple « protéines 0,35 % » pour des croquettes, sans doute 35 % saisi en fraction). J'ai laissé ces fiches sans note : deviner l'unité serait affirmer une chose dont on n'est pas sûr.
+- **Défaut trouvé** : 93 de ces produits n'avaient pas d'espèce, dont des gammes qui n'existent que pour une espèce (« Fido croq mix purina », « Adventuros Nuggets », « Animonda Carny Rind + Lamm », « Versele-laga Cuni Sensitive », « Mark nuggets » de Dogmio). Avec un chat enregistré, la fiche Fido ne disait pas qu'elle est faite pour le chien.
+- Correction (`rules.js`, `gammesEspece`) : Fido, Adventuros, Dogmio (chien), Carny (chat), Cuni (lapin). Même règle que Whiskas, Pedigree ou Felix : la gamme sert seulement quand la catégorie et l'étiquette ne disent pas l'espèce.
+- Méthode **2.84-provisoire**, entrée dans `versions.js`.
+### Vérifié
+- Chaque gamme vérifiée sur Open Pet Food Facts avant l'ajout (recherche par nom) : 9 fiches Fido, 12 Adventuros, 3 Dogmio, 48 Carny, 4 Cuni, aucune d'une autre espèce. Toutes reçoivent la bonne espèce.
+- Avant / après sur les 300 produits : 5 fiches reçoivent leur espèce, aucune note ne change.
+- 924 tests (5 nouveaux, `test/gammes-espece-0201.test.js`, dont « l'étiquette passe avant la gamme » et Canaillou non retenu). Build sans avertissement, vocabulaire conforme.
+- Captures 390 et 1280 px avec un chat enregistré : Fido croq mix (alerte « Ce produit est destiné au chien, pas à Mina ») et Animonda Carny (« Ce produit est fait pour les chats »). Rien de coupé, pas de débordement, structure de fiche respectée.
+- Pas de relecture indépendante complète : petite correction de lecture, aucun parcours ni écran touché.
+### Décisions
+- **Canaillou écarté** : je le croyais réservé au chien, mais la base montre des terrines et croquettes Canaillou pour chat. Vérifier avant d'ajouter a évité une fausse alerte.
+- Chappi, Perfect Fit, Friskies, Gourmet seul, Dentalife, Carnilove, Brit Care non ajoutés : pas de fiche pour vérifier, ou la marque fait plusieurs espèces selon les pays.
+- Le test de la séance de 9 h 49 ne fige plus la version en cours (il vérifie que la 2.83 reste dans l'historique).
+### Prochaine tâche
+- Corrections demandées par Chloé. Sinon, une autre amélioration vérifiée. Phase B seulement après sa validation écrite.
+### À faire par Chloé
+- Rien de nouveau (voir le rapport de fin de phase A du 31/12) : valider l'appli ou noter tes corrections.

@@ -46,6 +46,5 @@ test('aucun effet annoncé dans les nouveaux textes, version 2.83 dans l\'histor
   const r = fiche('poulet 40%, riz, émulsifiants');
   const role = r.composition.additifs.find((x) => x.id === 'emulsifiants').role;
   assert.doesNotMatch(role, /prévien|trait|soulag|guéri|santé|;/i);
-  assert.equal(rules.version, '2.83-provisoire');
-  assert.ok(changelog.some((v) => v.version === rules.version && v.date === rules.date));
+  assert.ok(changelog.some((v) => v.version === '2.83-provisoire' && v.date === '2027-01-02'));
 });
