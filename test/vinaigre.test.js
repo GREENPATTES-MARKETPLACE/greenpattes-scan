@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { analyze } from '../src/scoring/engine.js';
 import { glossaire } from '../src/scoring/ingredients.js';
 import rules from '../src/scoring/rules.js';
+import { changelog } from '../src/scoring/versions.js';
 
 const lire = (ingredientsText, ingredientsLang = 'fr') => analyze({
   code: '0000000000000', name: 'Croquettes', brand: 'Marque', categories: 'dog food', species: 'chien', family: 'alimentation',
@@ -32,7 +33,7 @@ test('l\'entrée « Vinaigre » ne cite pas le catalogue européen', () => {
 });
 
 test('la méthode 2.68 a son entrée dans l\'historique', () => {
-  assert.ok(rules.changelog.some((c) => c.version === '2.68-provisoire'));
+  assert.ok(changelog.some((c) => c.version === '2.68-provisoire'));
 });
 
 test('mots espagnols et allemands reconnus (méthode 2.69)', () => {
@@ -41,5 +42,5 @@ test('mots espagnols et allemands reconnus (méthode 2.69)', () => {
   assert.equal(l.find((x) => /gelatina/i.test(x.texte || x.nom)).id, 'gelatine');
   assert.equal(l.find((x) => /aromas/i.test(x.texte || x.nom)).id, 'arome');
   assert.ok(!l.some((x) => /pectina/i.test(x.texte || x.nom) && !x.reconnu));
-  assert.ok(rules.changelog.some((c) => c.version === '2.69-provisoire'));
+  assert.ok(changelog.some((c) => c.version === '2.69-provisoire'));
 });

@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { analyze, ingredientsIllisibles } from '../src/scoring/engine.js';
 import { pointsFiche } from '../src/ecrans/fiche-points.js';
+import { changelog } from '../src/scoring/versions.js';
 
 const aliment = (ingredientsText, extra = {}) => ({ source: 'opff', code: 'r30', name: 'Pâtée', brand: 'X', species: 'chien', family: 'alimentation', ingredientsText, ingredientsLang: 'fr', analysis: { protein: 10, fat: 6, fiber: 0.5, ash: 2, moisture: 78 }, ...extra });
 const REX = { name: 'Rex', species: 'chien', ageMonths: 36, allergies: ['boeuf', 'ble'] };
@@ -51,7 +52,7 @@ test('soin : ingrédients inconnus dits une seule fois quand la note est limité
 
 test('la méthode 2.67 a son entrée dans l\'historique', async () => {
   const { default: rules } = await import('../src/scoring/rules.js');
-  assert.ok(rules.changelog.some((c) => c.version === '2.67-provisoire'));
+  assert.ok(changelog.some((c) => c.version === '2.67-provisoire'));
 });
 
 test('code-barres fait seulement de zéros : refusé', async () => {

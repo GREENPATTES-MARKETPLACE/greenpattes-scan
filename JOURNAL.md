@@ -3605,9 +3605,15 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Pas de relecture indépendante complète : petite correction, aucun parcours touché.
 ### Décisions
 - Reconnaissance par le nom seulement, avec des expressions entières : le mot « désodorisant » seul aurait fait sortir des litières « désodorisantes ».
-- Le fichier principal de l'appli est à 599,8 ko pour un seuil d'avertissement de 600 ko. J'ai raccourci mon ajout plutôt que de relever le seuil. La prochaine amélioration qui ajoute du code devra d'abord alléger ce fichier (par exemple sortir l'historique de la méthode, affiché seulement sur la page Méthode).
+- Le fichier principal de l'appli était à 599,8 ko pour un seuil d'avertissement de 600 ko. J'ai raccourci mon ajout plutôt que de relever le seuil, puis allégé ce fichier (voir plus bas).
 - Les classements publiés ne sont pas lisibles depuis cette séance (accès réseau au site déployé refusé ici) : vérification sur les fiches, avec les bases ouvertes.
+### Ensuite, dans la même séance : fichier principal allégé
+- L'historique des versions de la méthode (84 entrées, 44 ko) était chargé à chaque ouverture de l'appli, alors qu'il ne sert que sur la page Méthode. Il vit maintenant dans `src/scoring/versions.js`, chargé seulement quand on ouvre cette page (et gardé par le service worker pour le hors connexion).
+- Fichier principal : 600 ko → 554 ko (195 → 180 ko compressés). Ouverture de l'appli un peu plus rapide sur un téléphone lent.
+- Au passage, la page Méthode affichait « Version 2.80-provisoire du 30/12/2026 » : la date n'était plus mise à jour. Elle est maintenant prise dans l'historique (02/01/2027). Un test vérifie que la version en cours y figure avec la même date.
+- Vérifié : 901 tests, build sans avertissement, vocabulaire conforme, accessibilité sans problème. Page Méthode ouverte en 390 et 1280 px, « Les versions de la méthode » dépliée : 84 versions, la plus récente en tête, aucune erreur dans la page.
+- Règle pour les séances suivantes : une nouvelle version de la méthode s'ajoute dans `versions.js` (plus dans `rules.js`), et `rules.date` prend la même date.
 ### Prochaine tâche
-- Corrections demandées par Chloé. Sinon, alléger le fichier principal, puis une autre amélioration vérifiée. Phase B seulement après sa validation écrite.
+- Corrections demandées par Chloé. Sinon, une autre amélioration vérifiée. Phase B seulement après sa validation écrite.
 ### À faire par Chloé
 - Rien de nouveau (voir le rapport de fin de phase A du 31/12) : valider l'appli ou noter tes corrections.

@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { analyze } from '../src/scoring/engine.js';
 import rules from '../src/scoring/rules.js';
+import { changelog } from '../src/scoring/versions.js';
 
 const lignes = (texte, especes = 'chien') => analyze({ source: 'opff', name: 'Trockenfutter', brand: 'X', species: especes, family: 'alimentation', ingredientsText: texte, analysis: { protein: 26, fat: 14, moisture: 9 } }, null).composition.lignes;
 const id = (texte) => lignes(texte)[0].id;
@@ -56,7 +57,7 @@ test('« Konservierungsmittel » seul : famille de substances, sans nom précis'
 });
 
 test('Méthode 2.33 dans l\'historique, une seule fois', () => {
-  assert.equal(rules.changelog.filter((h) => h.version === '2.33-provisoire').length, 1);
+  assert.equal(changelog.filter((h) => h.version === '2.33-provisoire').length, 1);
 });
 
 const additifs = (texte) => analyze({ source: 'opff', name: 'Pâtée pour chat', brand: 'X', species: 'chat', family: 'alimentation', ingredientsText: texte, analysis: { protein: 9, fat: 5, moisture: 80 } }, null);

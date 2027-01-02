@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { analyze } from '../src/scoring/engine.js';
 import rules from '../src/scoring/rules.js';
+import { changelog } from '../src/scoring/versions.js';
 
 const ligne = (ing) => {
   const r = analyze({ source: 'opff', name: 'Croquettes pour chien', categoriesTags: ['en:dog-food'], ingredientsText: ing }, null);
@@ -31,8 +32,8 @@ test('la précision de l\'étiquette baisse quand la parenthèse ne contient qu\
 });
 
 test('Historique de la méthode : 2.38 décrite une fois', () => {
-  assert.equal(rules.changelog.filter((h) => h.version === '2.38-provisoire').length, 1);
-  assert.ok(rules.changelog.some((h) => h.version === rules.version));
+  assert.equal(changelog.filter((h) => h.version === '2.38-provisoire').length, 1);
+  assert.ok(changelog.some((h) => h.version === rules.version));
 });
 
 test('protéines de plantes sans nom de plante, en allemand, italien, espagnol et néerlandais : reconnues, nom vague', () => {

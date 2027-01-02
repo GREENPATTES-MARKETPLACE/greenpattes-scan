@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { analyze } from '../src/scoring/engine.js';
 import rules from '../src/scoring/rules.js';
+import { changelog } from '../src/scoring/versions.js';
 
 const lire = (ingredientsText, ingredientsLang = 'en') => analyze({
   code: '0000000000000', name: 'Dry dog food', brand: 'Marque', categories: 'dog food', species: 'chien', family: 'alimentation',
@@ -53,7 +54,7 @@ test('lucerne et capsicum reconnus', () => {
 });
 
 test('la méthode 2.64 a son entrée dans l\'historique', () => {
-  assert.ok(rules.changelog.some((c) => c.version === '2.64-provisoire'));
+  assert.ok(changelog.some((c) => c.version === '2.64-provisoire'));
 });
 
 test('graisse ou huile de volaille : graisse animale, pas de la viande', () => {

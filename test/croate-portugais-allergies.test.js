@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { analyze } from '../src/scoring/engine.js';
 import rules from '../src/scoring/rules.js';
+import { changelog } from '../src/scoring/versions.js';
 
 const produit = (ingredientsText, extra = {}) => ({ source: 'opff', code: 'x1', name: 'Dog treat', brand: 'X', species: 'chien', family: 'friandises', ingredientsText, ingredientsLang: 'hr', analysis: {}, ...extra });
 const ROX = { name: 'Rox', species: 'chien', ageMonths: 48, allergies: ['poulet', 'boeuf'] };
@@ -77,7 +78,7 @@ test('« meso » seul n\'est pas lu comme une viande nommée (abréviation de ca
 });
 
 test('la méthode 2.65 a son entrée dans l\'historique', () => {
-  assert.ok(rules.changelog.some((c) => c.version === '2.65-provisoire'));
+  assert.ok(changelog.some((c) => c.version === '2.65-provisoire'));
 });
 
 test('allergènes : formes croates déclinées et mots portugais', () => {

@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { analyze } from '../src/scoring/engine.js';
 import rules from '../src/scoring/rules.js';
+import { changelog } from '../src/scoring/versions.js';
 
 const lignes = (texte) => analyze({ source: 'opff', name: 'Droogvoer', brand: 'X', species: 'chien', family: 'alimentation', ingredientsText: texte, analysis: { protein: 26, fat: 14, moisture: 9 } }, null).composition.lignes;
 const id = (texte) => lignes(texte)[0].id;
@@ -53,5 +54,5 @@ test('Les noms français ne changent pas', () => {
 });
 
 test('Méthode 2.34 dans l\'historique, une seule fois', () => {
-  assert.equal(rules.changelog.filter((h) => h.version === '2.34-provisoire').length, 1);
+  assert.equal(changelog.filter((h) => h.version === '2.34-provisoire').length, 1);
 });

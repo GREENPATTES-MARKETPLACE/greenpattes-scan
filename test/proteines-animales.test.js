@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { analyze } from '../src/scoring/engine.js';
 import rules from '../src/scoring/rules.js';
+import { changelog } from '../src/scoring/versions.js';
 
 const croq = (x) => analyze({ source: 'opff', name: 'Croquettes pour chat', brand: 'X', species: 'chat', family: 'alimentation', ingredientsText: `Poulet déshydraté 30 %, riz, ${x}, huile de tournesol, pulpe de betterave`, analysis: { protein: 34, fat: 14, moisture: 8 } }, null);
 const ligne = (r) => r.composition.lignes[2];
@@ -60,6 +61,6 @@ test('Un produit pour chien avec « protéines animales » reste signalé à vé
 });
 
 test('Historique de la méthode : 2.37 décrite une fois', () => {
-  assert.equal(rules.changelog.filter((h) => h.version === '2.37-provisoire').length, 1);
-  assert.ok(rules.changelog.some((h) => h.version === rules.version), 'la version en cours est décrite');
+  assert.equal(changelog.filter((h) => h.version === '2.37-provisoire').length, 1);
+  assert.ok(changelog.some((h) => h.version === rules.version), 'la version en cours est décrite');
 });

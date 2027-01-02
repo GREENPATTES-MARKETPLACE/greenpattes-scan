@@ -86,7 +86,7 @@ function route() {
   if (chemin === '/premium') return differe('premium', 'pagePremium', params);
   if (chemin === '/premium/souscrire') return differe('premium', 'pageSouscrire', params);
   if (chemin === '/premium/bienvenue') return differe('premium', 'pageBienvenuePremium');
-  if (chemin === '/methode') return pageMethode();
+  if (chemin === '/methode') return import('./scoring/versions.js').then(({ changelog }) => pageMethode(changelog));
   if (chemin === '/veterinaires') return pageVeterinaires();
   if (chemin === '/classement-explique') return pageClassement();
   if (chemin === '/fabricants') return pageFabricants();

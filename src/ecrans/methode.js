@@ -74,7 +74,7 @@ function niveauxHtml() {
   }).join('')}</ul>`;
 }
 
-export function pageMethode() {
+export function pageMethode(changelog = []) {
   const li = (t) => `<li>${esc(insecables(t))}</li>`;
   const liste = Object.values(sources).filter((s) => s.url).map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.titre)}</a></li>`).join('');
   const points = (k) => `<ul class="crit-liste">${rules.families[k].criteria.map((c) => `<li><span class="crit-nom">${esc(c.label)}</span><span class="crit-barre" aria-hidden="true"><i style="width:${c.max}%"></i></span><span class="crit-max">${c.max}&nbsp;pts</span></li>`).join('')}</ul>`;
@@ -85,7 +85,7 @@ export function pageMethode() {
       ${niveauxHtml()}
       <p>Nous lisons l'étiquette, puis nous la comparons à des sources sérieuses : lois européennes, agences officielles, manuels vétérinaires, études scientifiques. Chaque règle qui enlève des points cite sa source, ou dit que c'est notre choix. Les produits vendus sur GREENPATTES suivent exactement les mêmes règles.</p>
       <p>Quand nous ne sommes pas sûrs, nous le disons, ou nous ne donnons pas de note.</p>
-      <p class="sous petit">Version ${esc(rules.version)} du ${new Date(rules.date).toLocaleDateString('fr-FR')}. Cette méthode peut encore évoluer. Elle ne remplace pas l'avis d'un vétérinaire.</p>
+      <p class="sous petit">Version ${esc(rules.version)} du ${new Date(changelog.find((c) => c.version === rules.version)?.date || rules.date).toLocaleDateString('fr-FR')}. Cette méthode peut encore évoluer. Elle ne remplace pas l'avis d'un vétérinaire.</p>
     </section>
     <section class="carte">
       <h2>Ce que la note regarde</h2>
@@ -173,7 +173,7 @@ export function pageMethode() {
     </section>
     <section class="carte"><h2>Qui sont nos sources ?</h2><ul class="qui">${qui}</ul></section>
     <details class="carte sources"><summary>Toutes les sources (${Object.values(sources).filter((s) => s.url).length})</summary><ol>${liste}</ol></details>
-    <details class="carte sources"><summary>Les versions de la méthode</summary><ul class="regles">${versionsRecentes(rules.changelog).map((c) => `<li><strong>${esc(c.version)}</strong>, ${new Date(c.date).toLocaleDateString('fr-FR')} : ${esc(insecables(c.note))}</li>`).join('')}</ul></details>`);
+    <details class="carte sources"><summary>Les versions de la méthode</summary><ul class="regles">${versionsRecentes(changelog).map((c) => `<li><strong>${esc(c.version)}</strong>, ${new Date(c.date).toLocaleDateString('fr-FR')} : ${esc(insecables(c.note))}</li>`).join('')}</ul></details>`);
 }
 
 /** Espace des vétérinaires : la méthode soumise à leur critique. Ne jamais annoncer une validation ou une collaboration qui n'existe pas. */

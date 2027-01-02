@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { analyze } from '../src/scoring/engine.js';
 import { glossaire } from '../src/scoring/ingredients.js';
 import rules from '../src/scoring/rules.js';
+import { changelog } from '../src/scoring/versions.js';
 
 const lire = (ingredientsText, ingredientsLang = 'fr', profil = null) => analyze({
   code: '0000000000000', name: 'Croquettes', brand: 'Marque', categories: 'dog food', species: 'chien', family: 'alimentation',
@@ -42,5 +43,5 @@ test('texte de l\'entrée : protéines, source, aucune allégation', () => {
   assert.equal(g.source, 'reg68');
   assert.match(g.role, /protéines/);
   assert.doesNotMatch(`${g.quoi} ${g.role}`, /prévien|trait|soulag|guéri|santé/i);
-  assert.ok(rules.changelog.some((c) => c.version === '2.70-provisoire'));
+  assert.ok(changelog.some((c) => c.version === '2.70-provisoire'));
 });

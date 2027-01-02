@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { analyze } from '../src/scoring/engine.js';
 import rules from '../src/scoring/rules.js';
+import { changelog } from '../src/scoring/versions.js';
 
 const lire = (ingredientsText) => analyze({
   code: '0000000000000', name: 'Aliment cru chien', brand: 'Marque', categories: 'dog food', species: 'chien', family: 'alimentation',
@@ -24,7 +25,7 @@ test('bone broth reste un bouillon, bone meal et bone marrow ne sont pas deviné
 });
 
 test('la méthode est passée en 2.63 avec son entrée dans l\'historique', () => {
-  assert.ok(rules.changelog.some((c) => c.version === '2.63-provisoire'));
+  assert.ok(changelog.some((c) => c.version === '2.63-provisoire'));
 });
 
 test('nom inconnu suivi d\'une parenthèse : le premier élément de la parenthèse d\'abord', () => {

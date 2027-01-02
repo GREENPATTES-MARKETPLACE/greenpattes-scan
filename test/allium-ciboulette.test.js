@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { analyze } from '../src/scoring/engine.js';
 import rules from '../src/scoring/rules.js';
+import { changelog } from '../src/scoring/versions.js';
 
 const rex = { name: 'Rex', species: 'chien', ageMonths: 48, allergies: [] };
 const mimi = { name: 'Mimi', species: 'chat', ageMonths: 48, allergies: [] };
@@ -40,6 +41,6 @@ test('La ciboulette est un ingrédient reconnu (plus « non reconnu »)', () => 
 });
 
 test('Méthode 2.35 dans l\'historique, une seule fois, et version à jour', () => {
-  assert.equal(rules.changelog.filter((h) => h.version === '2.35-provisoire').length, 1);
+  assert.equal(changelog.filter((h) => h.version === '2.35-provisoire').length, 1);
   assert.ok(rules.version >= '2.35-provisoire');
 });

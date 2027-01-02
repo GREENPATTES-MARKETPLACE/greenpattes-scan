@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { analyze } from '../src/scoring/engine.js';
 import rules from '../src/scoring/rules.js';
+import { changelog } from '../src/scoring/versions.js';
 
 const croq = (x) => analyze({ source: 'opff', name: 'Croquettes pour chat', brand: 'X', species: 'chat', family: 'alimentation', ingredientsText: `Poulet déshydraté 30 %, riz, ${x}, graisse de poulet, pulpe de betterave`, analysis: { protein: 34, fat: 14, moisture: 8 } }, null);
 const noms = (r) => r.criteria.find((c) => c.id === 'composition').notes.find((n) => n.cle === 'noms');
@@ -40,7 +41,7 @@ test('La plante donnée entre parenthèses compte en partie', () => {
 });
 
 test('Historique de la méthode : 2.30, 2.31 et 2.32 décrits chacun une fois', () => {
-  for (const v of ['2.30-provisoire', '2.31-provisoire', '2.32-provisoire']) assert.equal(rules.changelog.filter((h) => h.version === v).length, 1, v);
-  assert.match(rules.changelog.find((h) => h.version === '2.31-provisoire').note, /familles?/);
-  assert.match(rules.changelog.find((h) => h.version === '2.30-provisoire').note, /Huiles essentielles/);
+  for (const v of ['2.30-provisoire', '2.31-provisoire', '2.32-provisoire']) assert.equal(changelog.filter((h) => h.version === v).length, 1, v);
+  assert.match(changelog.find((h) => h.version === '2.31-provisoire').note, /familles?/);
+  assert.match(changelog.find((h) => h.version === '2.30-provisoire').note, /Huiles essentielles/);
 });

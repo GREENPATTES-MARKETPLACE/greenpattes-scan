@@ -4,6 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { analyze } from '../src/scoring/engine.js';
+import { changelog } from '../src/scoring/versions.js';
 
 const produit = (ingredientsText, espece = 'chien') => ({
   code: '0000000000000', name: 'Prueba', brand: 'Marca', categories: espece === 'chat' ? 'cat food' : 'dog food',
@@ -44,7 +45,7 @@ test('arbre à thé en allemand et en espagnol : alerte chat', () => {
 test('page Méthode : versions affichées de la plus récente à la plus ancienne', async () => {
   const { versionsRecentes } = await import('../src/ecrans/methode.js');
   const { default: rules } = await import('../src/scoring/rules.js');
-  const v = versionsRecentes(rules.changelog);
+  const v = versionsRecentes(changelog);
   assert.equal(v[0].version, rules.version);
   assert.equal(v.at(-1).version, '1.0-provisoire');
   assert.deepEqual(versionsRecentes([{ version: '2.40-provisoire', date: '2026-12-26' }, { version: '2.47-provisoire', date: '2026-12-27' }, { version: '2.5-provisoire', date: '2026-12-27' }]).map((c) => c.version), ['2.47-provisoire', '2.5-provisoire', '2.40-provisoire']);

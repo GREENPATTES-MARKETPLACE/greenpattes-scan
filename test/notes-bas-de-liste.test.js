@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { analyze } from '../src/scoring/engine.js';
 import rules from '../src/scoring/rules.js';
+import { changelog } from '../src/scoring/versions.js';
 
 const lignes = (texte) => analyze({ source: 'opff', name: 'Pâtée', brand: 'X', species: 'chat', family: 'alimentation', ingredientsText: texte, analysis: { protein: 10, fat: 5, moisture: 80 } }, null).composition.lignes;
 const ids = (texte) => lignes(texte).map((l) => l.id);
@@ -48,5 +49,5 @@ test('« Latte e derivati », « leche y productos lácteos » : la famille du l
 });
 
 test('Méthode 2.39 dans l\'historique, une seule fois', () => {
-  assert.equal(rules.changelog.filter((h) => h.version === '2.39-provisoire').length, 1);
+  assert.equal(changelog.filter((h) => h.version === '2.39-provisoire').length, 1);
 });

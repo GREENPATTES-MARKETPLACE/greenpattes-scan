@@ -28,3 +28,11 @@ test('le désodorisant sort du classement des litières', () => {
   const liste = construireClassement(cat, [deo, litiere], []);
   assert.deepEqual(liste.map(({ p }) => p.code), ['3596710478675']);
 });
+
+test('page Méthode : la date affichée est celle de la version en cours', async () => {
+  const { changelog } = await import('../src/scoring/versions.js');
+  const rules = (await import('../src/scoring/rules.js')).default;
+  const v = changelog.find((c) => c.version === rules.version);
+  assert.ok(v, 'la version en cours est dans l\'historique');
+  assert.equal(v.date, rules.date);
+});
