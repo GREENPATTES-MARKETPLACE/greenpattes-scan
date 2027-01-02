@@ -3639,3 +3639,25 @@ Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt
 - Corrections demandées par Chloé. Sinon, une autre amélioration vérifiée. Phase B seulement après sa validation écrite.
 ### À faire par Chloé
 - Rien de nouveau (voir le rapport de fin de phase A du 31/12) : valider l'appli ou noter tes corrections.
+
+## 2 janvier 2027, 7 h 40 (séance programmée de 6 h 49) — Ingrédients italiens, allemands et espagnols reconnus (méthode 2.82)
+Aucune nouvelle demande de Chloé (journal, backlog, `docs/`, tickets du dépôt). Pas encore de validation écrite de la phase A : la phase B attend. Une amélioration vérifiée en attendant, comme le prévoit le backlog.
+### Fait
+- Contrôle de santé d'abord : 905 tests, build sans avertissement, vocabulaire conforme, cinq derniers déploiements GitHub Pages réussis.
+- Relecture de 1 400 fiches Open Pet Food Facts modifiées le plus récemment (500 vendues en France, 300 en Italie, 300 en Allemagne, 300 en Espagne). Les fiches françaises sont presque toutes bien lues (6 mots inconnus sur 500 fiches). Les autres langues laissaient des ingrédients courants inconnus.
+- **« olio », « grassi », « Fette », « grasas », « fats », « vetten », « olej », « tłuszcze » écrits seuls** (`rules.js`, `displayFrMotSeul`) : la catégorie « huiles et graisses », comme « huiles » seul en français. Les singuliers courts (« fat », « Fett ») restent de côté : ce sont aussi des constituants analytiques.
+- **Ingrédients reconnus dans des entrées existantes** (`ingredients.js`), sans rien changer aux règles : « Ei » (œuf), « Wildlachs » et « baccalà » (poisson), « Karotte » et « pomodori » (légumes), « Bohne » et « Bohnenmehl » (légumineuse), « Flohsamen » (psyllium), amarante (céréale), « Euter » et « rumine » (abats), « Frischkäse » (lait), fibre et cosse de pois en italien et espagnol, huiles de carthame (italien) et de navette (espagnol), « dextrosa », « sal yodada », cassis (« Johannisbeeren »), grenade (« granada »), pissenlit (« dente di leone »), thé vert (« té verde ») et feuilles de plantes en italien (« foglie di », rangées avec les plantes, pas avec les fruits).
+- Allergies : « ei » et « baccalà » ajoutés aux mots de l'œuf et du poisson, pour que la fiche qui nomme l'œuf déclenche bien l'alerte d'allergie.
+- Méthode **2.82-provisoire**, entrée dans `versions.js`.
+### Vérifié
+- Avant / après sur les 1 400 fiches : 18 fiches perdent des ingrédients inconnus. Deux reçoivent une note : Chips di baccalà (Arquivet, 100/100, 92 % de morue) et Kulinarischer Wildlachs (Mjamjam, 74/100). Une perd 2 points : une croquette italienne, car « olio, grassi » ne disent pas quelles huiles (même règle qu'en français). Aucune autre note ne change.
+- 911 tests (6 nouveaux, `test/couverture-0201.test.js`, dont l'alerte d'allergie à l'œuf pour « Ei » et l'absence d'effet annoncé dans les textes). Build sans avertissement, vocabulaire conforme, accessibilité sans problème (`npm run a11y`).
+- Captures 390 et 1280 px regardées avec les vraies données et un chien allergique à l'œuf : Kulinarischer Wildlachs (alerte « Contient de l'œuf » et alerte d'espèce, produit pour chat) et Chips di baccalà. Rien de coupé, pas de débordement, structure de fiche respectée.
+- Pas de relecture indépendante complète : petite correction de lecture, aucun parcours ni écran touché.
+### Décisions
+- « girofle » (clou de girofle, 0,04 % dans une friandise Canichef) laissé inconnu : son huile essentielle est déjà signalée pour le chat, et je n'ai pas de source vérifiée sur l'épice elle-même. Mieux vaut « on ne sait pas » qu'un « Rien de gênant » non prouvé.
+- Laissés de côté : fautes de frappe (« araxhides », « molluschie »), mots vagues (« interiora aromatizzanti », « Distillat »), « Hals » seul (animal non nommé), et une fiche espagnole de bonbons pour humains rangée par erreur chez les animaux.
+### Prochaine tâche
+- Corrections demandées par Chloé. Sinon, une autre amélioration vérifiée. Phase B seulement après sa validation écrite.
+### À faire par Chloé
+- Rien de nouveau (voir le rapport de fin de phase A du 31/12) : valider l'appli ou noter tes corrections.
